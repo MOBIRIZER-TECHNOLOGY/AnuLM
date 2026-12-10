@@ -35,11 +35,15 @@ object Tools {
 
     fun timeText(t: Agent.Time?, lang: String): String {
         if (t == null) return ""
+        t.inSec?.let { return if (hi(lang)) duration(it, lang) + " बाद" else "in " + duration(it, lang) }
         val day = if (t.day == 1) (if (hi(lang)) "कल " else "tomorrow ") else ""
         return if (t.h == null) day.trim() else day + "%d:%02d".format(t.h, t.m)
     }
 
     /** What the action card says before anything runs. */
+    /** The person named, when the model copied one ("call सुनीता"): the dialler still needs the number. */
+    private fun who(a: Map<String, Any?>): String = (a["contact"] as String?)?.takeIf { it.isNotBlank() }?.let { "$it " } ?: ""
+
     fun describe(s: Agent.Step, lang: String): String {
         val a = s.args
         val h = hi(lang)
@@ -48,8 +52,9 @@ object Tools {
             "set_timer" -> (if (h) "टाइमर " else "Timer ") + ((a["seconds"] as Int?)?.let { duration(it, lang) } ?: if (h) "(समय चुनें)" else "(choose a length)")
             "set_reminder" -> (if (h) "याद दिलाना: " else "Reminder: ") + (a["text"] as String).ifEmpty { "…" } +
                 timeText(a["when"] as Agent.Time?, lang).let { if (it.isEmpty()) "" else " · $it" }
-            "call" -> (if (h) "कॉल " else "Call ") + ((a["number"] as String?) ?: if (h) "(नंबर डालें)" else "(enter the number)")
-            "send_sms" -> (if (h) "मैसेज " else "Message ") + ((a["number"] as String?) ?: "…") + ": " + (a["text"] as String).ifEmpty { "…" }
+            "call" -> (if (h) "कॉल " else "Call ") + who(a) + ((a["number"] as String?) ?: if (h) "(नंबर डालें)" else "(enter the number)")
+            "send_sms" -> (if (h) "मैसेज " else "Message ") + who(a) + ((a["number"] as String?) ?: "…") + ": " +
+                ((a["text"] as String?) ?: "").ifEmpty { "…" }
             "send_email" -> (if (h) "ईमेल " else "Email ") + (a["to"] as String).ifEmpty { if (h) "(पता चुनें)" else "(choose who)" } +
                 listOf(a["subject"] as String, a["text"] as String).filter { it.isNotEmpty() }.joinToString(" · ").let { if (it.isEmpty()) "" else ": $it" }
             "flashlight" -> if (a["on"] == true) (if (h) "टॉर्च चालू" else "Torch on") else (if (h) "टॉर्च बंद" else "Torch off")
@@ -85,7 +90,11 @@ object Tools {
         val a = s.args
         return when (s.tool) {
             "set_alarm" -> Intent(AlarmClock.ACTION_SET_ALARM).apply {
-                (a["time"] as Agent.Time?)?.h?.let { putExtra(AlarmClock.EXTRA_HOUR, it); putExtra(AlarmClock.EXTRA_MINUTES, (a["time"] as Agent.Time).m) }
+                val t = a["time"] as Agent.Time?
+                if (t?.inSec != null) {                    // "in two hours": the clock time then
+                    val c = (now.clone() as Calendar).apply { add(Calendar.SECOND, t.inSec) }
+                    putExtra(AlarmClock.EXTRA_HOUR, c.get(Calendar.HOUR_OF_DAY)); putExtra(AlarmClock.EXTRA_MINUTES, c.get(Calendar.MINUTE))
+                } else t?.h?.let { putExtra(AlarmClock.EXTRA_HOUR, it); putExtra(AlarmClock.EXTRA_MINUTES, t.m) }
                 putExtra(AlarmClock.EXTRA_MESSAGE, "AnuLM")
                 putExtra(AlarmClock.EXTRA_SKIP_UI, false)
             }
@@ -98,7 +107,7 @@ object Tools {
                 putExtra(CalendarContract.Events.TITLE, (a["text"] as String).ifEmpty { "Reminder" })
                 val t = a["when"] as Agent.Time?
                 if (t != null) {
-                    if (t.h == null) putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
+                    if (t.h == null && t.inSec == null) putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
                     val at = reminderMillis(t, now)
                     putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, at)
                     putExtra(CalendarContract.EXTRA_EVENT_END_TIME, at + 30 * 60_000L)
@@ -126,6 +135,7 @@ object Tools {
     /** When a reminder is due: the given day and time; "at 5 pm" said after 5 pm means tomorrow;
      *  a day with no time ("tomorrow") means 9:00 that day. */
     fun reminderMillis(t: Agent.Time, now: Calendar = Calendar.getInstance()): Long {
+        t.inSec?.let { return now.timeInMillis / 1000 * 1000 + it * 1000L }
         val c = now.clone() as Calendar
         c.add(Calendar.DAY_OF_YEAR, t.day)
         c.set(Calendar.HOUR_OF_DAY, t.h ?: 9); c.set(Calendar.MINUTE, if (t.h == null) 0 else t.m)

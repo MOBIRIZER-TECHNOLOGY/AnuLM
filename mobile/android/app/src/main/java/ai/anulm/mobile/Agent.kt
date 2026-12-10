@@ -16,9 +16,12 @@ package ai.anulm.mobile
  */
 class Agent(private val intent: (String) -> String,
             private val kbMode: ((String) -> String)? = null,
-            private val calc: ((String) -> String?)? = null) {
+            private val calc: ((String) -> String?)? = null,
+            /** A model trained to write tool calls: used instead of the intent label (ToolCall.kt). */
+            private val toolCall: ((String) -> Pair<String, Map<String, String>>?)? = null) {
 
-    data class Time(val h: Int? = null, val m: Int = 0, val day: Int = 0)
+    /** A clock time (h, m, day offset), or [inSec] seconds from now ("in two hours"). */
+    data class Time(val h: Int? = null, val m: Int = 0, val day: Int = 0, val inSec: Int? = null)
 
     data class Step(
         val kind: String,                       // tool | answer | unsupported
@@ -113,7 +116,7 @@ class Agent(private val intent: (String) -> String,
         private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
         private val SPLIT = rxi("""\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+""")
         private val REFER = rxi("""\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा""")
-        private val TOMORROW = rx("""\btomorrow\b|कल""")
+        private val TOMORROW = rx("""\btomorrow\b|कल|\bkal\b""")
 
         fun normDigits(s: String): String = buildString { for (c in s) append(if (c in '०'..'९') '0' + (c - '०') else c) }
         fun fold(s: String): String = normDigits(s.lowercase()).replace("़", "")
@@ -131,15 +134,21 @@ class Agent(private val intent: (String) -> String,
             return null
         }
 
-        private val T1 = rx("""\b(\d{1,2})(?::|\.)(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?""")
-        private val T2 = rx("""\b(\d{1,2})()\s*(am|pm|a\.m\.|p\.m\.|o'?clock|बजे)""")
+        private val T1 = rx("""\b(\d{1,2})(?::|\.)(\d{2})(?!\s*(?:घंटे|घंटा|ghante|hours?))\s*(am|pm|a\.m\.|p\.m\.)?""")
+        private val T2 = rx("""\b(\d{1,2})()\s*(am|pm|a\.m\.|p\.m\.|o'?clock|बजे|baje)""")
         private val T3 = rx("""(?:at|by|for|पर|को)\s+(\d{1,2})()(?!\d)(?!\s*(?:minute|min|hour|second|मिनट|घंटे|सेकंड|%|rupee|रुपये))""")
 
         /** '6 am', '5:30', '7 pm', 'सुबह 7 बजे', 'शाम 4 बजे', 'रात 9 बजे' -> hour, minute, day offset. */
         fun findTime(q: String): Time? {
             val s = normDigits(q.lowercase())
             val day = if (TOMORROW.containsMatchIn(s)) 1 else 0
-            val m = T1.find(s) ?: T2.find(s) ?: T3.find(s) ?: return null
+            val m = T1.find(s) ?: T2.find(s) ?: T3.find(s)
+            if (m == null) {
+                // A length of time and no clock time: from now ("in two hours", "अभी से दो घंटे", an
+                // alarm "for two hours"). "पांच मिनट पहले" (before something) is not one.
+                val sec = findSeconds(s)
+                return if (sec != null && !Regex("""\bbefore\b|पहले|\bpehle\b""").containsMatchIn(s)) Time(null, 0, 0, sec) else null
+            }
             val g = m.groupValues
             var h = g[1].toInt()
             val mi = g.getOrNull(2)?.takeIf { it.isNotEmpty() }?.toInt() ?: 0
@@ -147,25 +156,28 @@ class Agent(private val intent: (String) -> String,
             if (h > 23 || mi > 59) return null
             if (ap == "pm" && h < 12) h += 12
             if (ap == "am" && h == 12) h = 0
-            if (ap.isEmpty() || ap in listOf("बजे", "oclock", "o'clock")) {
-                if (Regex("""शाम|रात|evening|night|tonight|दोपहर|afternoon""").containsMatchIn(s) && h < 12) {
-                    val night = Regex("""रात|night""").containsMatchIn(s)
-                    if (!(night && h >= 10)) h += 12
-                    if (night && h == 12) h = 0
-                }
+            if (ap.isEmpty() || ap in listOf("बजे", "baje", "oclock", "o'clock")) {
+                val night = Regex("""रात|night|\braat\b""").containsMatchIn(s)
+                if (night && h <= 12) h = if (h == 12) 0 else if (h >= 6) h + 12 else h    // रात 9 -> 21, रात 2 -> 2
+                else if (Regex("""शाम|evening|दोपहर|afternoon|\bshaam\b|\bsham\b|\bdopahar\b""").containsMatchIn(s) && h < 12) h += 12
             }
             return Time(h, mi, day)
         }
 
         fun findSeconds(q: String): Int? {
             val s = normDigits(q.lowercase())
-            if (Regex("""half an? hour|आधे?\s*घंटे""").containsMatchIn(s)) return 1800
+            if (Regex("""half an? hour|आधे?\s*घंटे|aadhe?\s*ghante""").containsMatchIn(s)) return 1800
+            if (Regex("""\b1:30\s*(?:घंटे|ghante|hours?)""").containsMatchIn(s)) return 5400      // डेढ़ घंटे
+            if (Regex("""\b2:30\s*(?:घंटे|ghante|hours?)""").containsMatchIn(s)) return 9000      // ढाई घंटे
+            if (!s.any { it.isDigit() }) for ((p, sec) in listOf("""\ban hour\b|\bek ghante?\b|\bek ghanta\b""" to 3600,
+                    """\ba minute\b""" to 60, """\bdedh ghante?\b""" to 5400, """\bdhai ghante?\b""" to 9000))
+                if (Regex(p).containsMatchIn(s)) return sec
             var total = 0.0
-            val p = Regex("""(\d+(?:\.\d+)?|${WORD_NUM.keys.joinToString("|")})\s*(hours?|hrs?|घंटे|घंटा|minutes?|mins?|मिनट|seconds?|secs?|सेकंड)""")
+            val p = Regex("""(\d+(?:\.\d+)?|${WORD_NUM.keys.joinToString("|")})\s*(hours?|hrs?|घंटे|घंटा|ghante|ghanta|minutes?|mins?|मिनट|seconds?|secs?|सेकंड)""")
             for (m in p.findAll(s)) {
                 val n = m.groupValues[1]; val unit = m.groupValues[2]
                 val v = if (n[0].isDigit()) n.toDouble() else WORD_NUM.getValue(n)
-                total += v * (if (unit[0] in "hघ") 3600 else if (unit[0] in "mम") 60 else 1)
+                total += v * (if (unit[0] in "hघg") 3600 else if (unit[0] in "mम") 60 else 1)
             }
             return total.toInt().takeIf { it != 0 }
         }
@@ -188,6 +200,8 @@ class Agent(private val intent: (String) -> String,
                 t = m?.groupValues?.get(1) ?: after(q, """याद\s*दिला[\p{L}\p{M}]*\s*(कि)?""")
             }
             t = rxi("""\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b""").replace(t, "")
+            t = rxi("""\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b""").replace(t, "")
+            t = Regex("""\d+\s*(?:मिनट|घंटे)\s*(?:बाद|में)""").replace(t, "")
             t = Regex("""(कल|आज|सुबह|शाम|रात|दोपहर|मुझे)\s*""").replace(t, "")
             t = Regex("""\d{1,2}\s*बजे""").replace(normDigits(t), "")
             t = Regex("""\s+""").replace(t, " ").trim(' ', ',', '.')
@@ -273,6 +287,26 @@ class Agent(private val intent: (String) -> String,
         var label: String? = null
         if (tool == null) {
             if (calc?.invoke(wordsToOps(Spoken.spoken(q))) != null) { tool = "calculator"; why = "calculator" }
+            else if (toolCall != null) {
+                // The model writes the call: tool and argument spans copied from the message.
+                val tc = toolCall.invoke(q)
+                why = "model"
+                when {
+                    tc == null || tc.first == "answer" -> return Step("answer", q, why)
+                    tc.first == "unsupported" -> return Step("unsupported", q, why)
+                    tc.first in TOOLS -> {
+                        val args = ToolCall.args(tc.first, tc.second, q)
+                        val miss = missing(tc.first, args).filter {
+                            !(it == "number" && (args["contact"] as? String).orEmpty().isNotEmpty()) }
+                        // As with the label: a question, or a command missing its details, is answered.
+                        if (tc.first !in ALWAYS_ASKED && ASKS.containsMatchIn(fold(q)) && miss.isNotEmpty())
+                            return Step("answer", q, "question")
+                        if (kbMode?.invoke(q) == "read") return Step("answer", q, why)
+                        return Step("tool", q, why, tc.first, args, null, miss)
+                    }
+                    else -> return Step("answer", q, why)
+                }
+            }
             else {
                 label = intent(q); tool = labelTool(label, q); why = "model"
                 // The model's tool guess stands only for a command: a question, or one missing its details, is answered.

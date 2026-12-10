@@ -230,6 +230,15 @@ object DevTools {
             val r = JSONObject(line)
             val q = r.getString("q")
             val t0 = System.nanoTime()
+            val steps = a.actionPlan(q)                // a command: what the chat screen would show
+            if (steps != null) {
+                val lang = a.langOf(q)
+                r.put("mode", "act").put("answer", steps.joinToString("\n") { Tools.describe(it, lang) })
+                    .put("tools", JSONArray(steps.map { it.tool ?: it.kind })).put("ms", (System.nanoTime() - t0) / 1_000_000)
+                outF.appendText(r.toString() + "\n")
+                Log.i(TAG, "SCRIPT ${i + 1}/${lines.size} ${r.optString("id")} ACT")
+                continue
+            }
             val res = try { a.answer(q) } catch (e: Throwable) {
                 r.put("error", e.toString()); outF.appendText(r.toString() + "\n"); continue
             }

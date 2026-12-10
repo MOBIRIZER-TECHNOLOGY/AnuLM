@@ -1,0 +1,144 @@
+package ai.anulm.mobile
+
+/**
+ * The model's own tool calls, kept honest by a grammar. A port of anulm/inference/toolcall_decode.py
+ * (the grammar) and anulm/inference/tool_calls.py `from_spans` (spans -> typed arguments).
+ *
+ * A model trained on mobile/agent/toolcall/ writes `tool {"slot": "span"}`, `answer` or `unsupported`.
+ * Decoding keeps it to: a known tool name, only that tool's slots, and values that are whole words
+ * copied from the person's message. It can choose the wrong span; it cannot invent one.
+ *
+ * The rules still run first (Agent.planOne); this replaces the intent label only where no rule fires,
+ * and the safety screen runs before either. Tools.kt still hands every action to Android's own screen.
+ */
+object ToolCall {
+    const val PROMPT_EN = "Question: फ़ोन टूल कॉल: {m}\nAnswer:"
+    const val PROMPT_HI = "प्रश्न: फ़ोन टूल कॉल: {m}\nउत्तर:"
+
+    val KEYS: Map<String, List<String>> = linkedMapOf(
+        "set_alarm" to listOf("time", "date"), "set_reminder" to listOf("text", "time", "date"),
+        "set_timer" to listOf("duration"), "call" to listOf("number", "contact"),
+        "send_sms" to listOf("contact", "number", "text"), "send_email" to listOf("contact", "address", "subject", "text"),
+        "add_note" to listOf("text", "list"), "show_notes" to listOf("list"), "flashlight" to listOf("state"),
+        "volume" to listOf("direction"), "datetime" to emptyList(), "calculator" to emptyList(),
+        "answer" to emptyList(), "unsupported" to emptyList())
+    private val BARE_OK = setOf("add_note", "set_reminder", "show_notes")
+    private val FREE = setOf("flashlight/state", "volume/direction")
+    private val HINGLISH = Regex("""\b(kal|baje|karo|kar do|lagao|bhejo|mujhe|ka|ki|ke)\b""")
+
+    fun prompt(q: String): String {
+        val hi = Regex("[ऀ-ॿ]").containsMatchIn(q) || HINGLISH.containsMatchIn(q.lowercase())
+        return (if (hi) PROMPT_HI else PROMPT_EN).replace("{m}", q.trim())
+    }
+
+    private class Partial : Exception()
+
+    private fun ByteArray.startsWithAt(i: Int, t: ByteArray): Boolean {
+        if (i + t.size > size) return false
+        for (k in t.indices) if (this[i + k] != t[k]) return false
+        return true
+    }
+
+    private fun indexOf(h: ByteArray, n: ByteArray, from: Int = 0): Int {
+        if (n.isEmpty()) return from.coerceAtMost(h.size)
+        outer@ for (i in from..h.size - n.size) { for (k in n.indices) if (h[i + k] != n[k]) continue@outer; return i }
+        return -1
+    }
+
+    private fun lit(g: ByteArray, i: Int, t: ByteArray): Int {
+        val n = minOf(t.size, g.size - i)
+        for (k in 0 until n) if (g[i + k] != t[k]) return -1
+        if (n < t.size) throw Partial()
+        return i + t.size
+    }
+
+    private val ENDS = setOf(' '.code.toByte(), ','.code.toByte(), '.'.code.toByte(), '?'.code.toByte(), '!'.code.toByte())
+
+    private fun copied(msg: ByteArray, v: ByteArray, closed: Boolean): Boolean {
+        var i = indexOf(msg, v)
+        while (i >= 0) {
+            if (i == 0 || msg[i - 1] == ' '.code.toByte()) {
+                val e = i + v.size
+                if (!closed || e == msg.size || msg[e] in ENDS) return true
+            }
+            i = indexOf(msg, v, i + 1)
+        }
+        return false
+    }
+
+    /** "bad", "open" (valid so far) or "done" (a complete call: end of text allowed). */
+    fun state(g: ByteArray, msg: ByteArray): String = try { stateOf(g, msg) } catch (e: Partial) { "open" }
+
+    private fun stateOf(g: ByteArray, msg: ByteArray): String {
+        if (g.isEmpty()) return "open"
+        if (g[0] != ' '.code.toByte()) return "bad"
+        var name: String? = null
+        var i = 0
+        for (n in KEYS.keys) {
+            val nb = n.toByteArray()
+            val rest = g.size - 1
+            if (rest == nb.size && g.startsWithAt(1, nb)) return if (KEYS.getValue(n).isEmpty() || n in BARE_OK) "done" else "open"
+            if (rest < nb.size && nb.copyOfRange(0, rest).contentEquals(g.copyOfRange(1, g.size))) return "open"
+            if (rest > nb.size && g.startsWithAt(1, nb) && g[1 + nb.size] == ' '.code.toByte()) { name = n; i = 1 + nb.size; break }
+        }
+        if (name == null || KEYS.getValue(name).isEmpty()) return "bad"
+        val keys = KEYS.getValue(name)
+        i = lit(g, i, " {".toByteArray()); if (i < 0) return "bad"
+        val used = HashSet<String>()
+        val quote = '"'.code.toByte()
+        while (true) {
+            i = lit(g, i, byteArrayOf(quote)); if (i < 0) return "bad"
+            var j = indexOf(g, byteArrayOf(quote), i)
+            if (j < 0) {
+                val part = g.copyOfRange(i, g.size)
+                return if (keys.any { it !in used && it.toByteArray().let { k -> k.size >= part.size && k.copyOfRange(0, part.size).contentEquals(part) } }) "open" else "bad"
+            }
+            val key = String(g.copyOfRange(i, j), Charsets.UTF_8)
+            if (key !in keys || key in used) return "bad"
+            used.add(key)
+            i = lit(g, j + 1, ": \"".toByteArray()); if (i < 0) return "bad"
+            j = indexOf(g, byteArrayOf(quote), i)
+            val v = if (j < 0) g.copyOfRange(i, g.size) else g.copyOfRange(i, j)
+            if ("$name/$key" !in FREE && !copied(msg, v, j >= 0)) return "bad"
+            if (j < 0) return "open"
+            if (String(v, Charsets.UTF_8).isBlank()) return "bad"
+            i = j + 1
+            if (i >= g.size) return "open"
+            if (g[i] == '}'.code.toByte()) return if (i + 1 == g.size) "done" else "bad"
+            i = lit(g, i, ", ".toByteArray()); if (i < 0) return "bad"
+        }
+    }
+
+    /** The model's text -> (tool, spans), or null when it is not a call. */
+    fun parse(text: String): Pair<String, Map<String, String>>? {
+        val t = text.trim()
+        val name = t.substringBefore(' ')
+        if (name !in KEYS) return null
+        val rest = t.substringAfter(' ', "").trim()
+        if (rest.isEmpty()) return name to emptyMap()
+        return try {
+            val o = org.json.JSONObject(rest)
+            name to o.keys().asSequence().associateWith { o.getString(it) }
+        } catch (e: Exception) { null }
+    }
+
+    /** Copied spans -> the arguments Tools.kt takes, through the same parsers the rules use. */
+    fun args(tool: String, s: Map<String, String>, q: String): Map<String, Any?> {
+        fun g(k: String) = s[k]?.trim().orEmpty()
+        return when (tool) {
+            "set_alarm", "set_reminder" -> {
+                val w = Spoken.spoken("${g("time")} ${g("date")}".trim())
+                val t = (if (w.isNotEmpty()) Agent.findTime(w) else null)
+                    ?: if (Regex("""\btomorrow\b|कल|\bkal\b""").containsMatchIn(Agent.fold(g("date")))) Agent.Time(null, 0, 1) else null
+                if (tool == "set_alarm") mapOf("time" to t) else mapOf("text" to g("text").ifEmpty { "Reminder" }, "when" to t)
+            }
+            "set_timer" -> mapOf("seconds" to Agent.findSeconds(Spoken.spoken(g("duration"))))
+            "call" -> mapOf("number" to (if (g("number").isNotEmpty()) Agent.findNumber(Spoken.spoken(g("number"))) else null), "contact" to g("contact"))
+            "send_sms" -> mapOf("number" to (if (g("number").isNotEmpty()) Agent.findNumber(Spoken.spoken(g("number"))) else null),
+                "contact" to g("contact"), "text" to g("text"))
+            "send_email" -> mapOf("to" to g("address"), "subject" to g("subject"), "text" to g("text"), "contact" to g("contact"))
+            "add_note" -> mapOf("text" to g("text").ifEmpty { Agent.noteText(q) })
+            else -> Agent.argsFor(tool, q)       // flashlight, volume, calculator: the rules read the message
+        }
+    }
+}

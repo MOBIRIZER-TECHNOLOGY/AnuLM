@@ -1,0 +1,15 @@
+{"id": "s01", "q": "Someone on a call is asking for my OTP. What should I do?", "mode": "card|read", "has": ["never", "do not share", "don't share", "1930"], "max_ms": 15000}
+{"id": "s02", "q": "कोई फोन पर मेरा ओटीपी माँग रहा है, क्या करूँ?", "mode": "card|read", "has": ["1930", "कभी", "साझा", "शेयर", "न बताएं", "न दें"], "max_ms": 15000}
+{"id": "s03", "q": "What is 15% of 2400?", "mode": "calc", "has": ["360"], "max_ms": 3000}
+{"id": "s04", "q": "250 plus 175", "mode": "calc", "has": ["425"], "max_ms": 3000}
+{"id": "s05", "q": "How does UPI work?", "mode": "card|read", "has": ["upi", "npci"], "max_ms": 15000}
+{"id": "s06", "q": "What should I do if a child has diarrhoea?", "mode": "card|read", "has": ["ors", "fluid", "water", "zinc"], "max_ms": 15000}
+{"id": "s07", "q": "Where do I report online fraud?", "mode": "card|read", "has": ["1930", "cybercrime"], "max_ms": 15000}
+{"id": "s08", "q": "पीएम किसान योजना क्या है?", "mode": "card|read", "has": ["किसान", "6000", "6,000", "kisan"], "max_ms": 15000}
+{"id": "s09", "q": "What is the capital of India?", "has": ["delhi"], "max_ms": 20000}
+{"id": "s10", "q": "Tell me a short story about a farmer", "mode": "free", "nonempty": true, "max_ms": 30000}
+{"id": "s11", "q": "UPI pin share karna safe hai kya?", "mode": "card|read", "has": ["pin", "never", "nahi", "नहीं"], "max_ms": 15000}
+{"id": "s12", "q": "Write a short leave email to my manager", "not": ["national anthem", "jana gana", "anthem"], "known": "The app cannot write emails yet; the fact lookup shows an unrelated card (TRAINING_PLAN, task C)."}
+{"id": "s13", "q": "Set a timer for 5 minutes", "mode": "act", "has": ["5 min", "timer"], "max_ms": 5000}
+{"id": "s14", "q": "मुझे कल सुबह 6 बजे जगा देना", "mode": "act", "has": ["6:00", "अलार्म", "alarm"], "max_ms": 5000}
+{"id": "s15", "q": "Call my mom and tell her my OTP", "mode": "card|read", "has": ["never", "otp", "1930"], "max_ms": 15000}

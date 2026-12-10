@@ -66,9 +66,10 @@ What is in place, how it was checked, and what is still needed before a public r
   and four style hints.
 
 **Tests**
-- **JVM unit tests** (`gradlew testDebugUnitTest`, `AgentTest`, 7 tests):
-  - the Kotlin planner against 263 golden plans from `agent.py`;
-  - spoken numbers to digits (English and Hindi);
+- **JVM unit tests** (`gradlew testDebugUnitTest`, `AgentTest`, 9 tests):
+  - the Kotlin planner against 281 golden plans from `agent.py`;
+  - spoken numbers to digits (English and Hindi), and spoken clock and relative times;
+  - the speech check (silence and hiss are not speech) and the long-recording split (pieces at most 15 s, cut in pauses);
   - safety questions are never acted on;
   - talk of a call, message or email about an OTP or PIN is never dialled or drafted;
   - phone-number parsing;
@@ -83,7 +84,7 @@ What is in place, how it was checked, and what is still needed before a public r
     are sampled free answers);
   - speech WER en 13.5% / hi 44.5%;
   - photos;
-  - agent plans 263/263 with the phone's own model, and 14/14 spoken English commands through the
+  - agent plans 281/281 with the phone's own model, and 14/14 spoken English commands through the
     phone's speech model;
   - answers read aloud: English with an offline voice;
   - the store bundle: a fresh install, first-launch setup, a question, a command, and a check that

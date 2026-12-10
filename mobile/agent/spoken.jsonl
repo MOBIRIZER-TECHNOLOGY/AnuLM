@@ -27,3 +27,21 @@
 {"id":"e09","q":"Check my email","tool":"unsupported"}
 {"id":"v19","q":"send a message to nine eight seven six five four one 0 saying i will be late","tool":"send_sms","args":{"number":null,"text":"i will be late"}}
 {"id":"v20","q":"Send a message to mom saying I reached","tool":"send_sms","args":{"number":null,"text":"I reached"}}
+{"id":"g01","q":"Set an alarm for noon","tool":"set_alarm","args":{"time":{"h":12,"m":0,"day":0}}}
+{"id":"g02","q":"wake me up at quarter to nine","tool":"set_alarm","args":{"time":{"h":8,"m":45,"day":0}}}
+{"id":"g03","q":"दोपहर दो बजे का अलार्म लगा दो","tool":"set_alarm","args":{"time":{"h":14,"m":0,"day":0}}}
+{"id":"g04","q":"रात 10 बजे का अलार्म लगाओ","tool":"set_alarm","args":{"time":{"h":22,"m":0,"day":0}}}
+{"id":"g05","q":"kal subah 6 baje ka alarm laga do","tool":"set_alarm","args":{"time":{"h":6,"m":0,"day":1}}}
+{"id":"g06","q":"Set an alarm in two hours","tool":"set_alarm","args":{"time":{"in":7200,"day":0}}}
+{"id":"g07","q":"अभी से दो घंटे के लिए अलार्म लगाओ","tool":"set_alarm","args":{"time":{"in":7200,"day":0}}}
+{"id":"g08","q":"Remind me in 20 minutes to check the oven","tool":"set_reminder","args":{"text":"check the oven","when":{"in":1200,"day":0}}}
+{"id":"g09","q":"2 ghante ka timer lagao","tool":"set_timer","args":{"seconds":7200}}
+{"id":"g10","q":"डेढ़ घंटे का टाइमर लगाओ","tool":"set_timer","args":{"seconds":5400}}
+{"id":"g11","q":"set an alarm for eight hundred am","tool":"set_alarm","args":{"time":{"h":8,"m":0,"day":0}}}
+{"id":"g12","q":"रात 12 बजे का अलार्म लगा दो","tool":"set_alarm","args":{"time":{"h":0,"m":0,"day":0}}}
+{"id":"g13","q":"shaam 7 baje ka alarm","tool":"set_alarm","args":{"time":{"h":19,"m":0,"day":0}}}
+{"id":"g14","q":"Wake me at half past six tomorrow","tool":"set_alarm","args":{"time":{"h":6,"m":30,"day":1}}}
+{"id":"g15","q":"दो पी.एम. का अलार्म लगाओ","tool":"set_alarm","args":{"time":{"h":14,"m":0,"day":0}}}
+{"id":"g16","q":"set an alarm for three hundred and thirty p. m.","tool":"set_alarm","args":{"time":{"h":15,"m":30,"day":0}}}
+{"id":"g17","q":"Set a timer for an hour","tool":"set_timer","args":{"seconds":3600}}
+{"id":"g18","q":"दो घंटे के लिए अलार्म लगाओ","tool":"set_alarm","args":{"time":{"in":7200,"day":0}}}

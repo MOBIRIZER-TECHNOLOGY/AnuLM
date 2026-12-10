@@ -21,6 +21,7 @@ AnuLM-specific (no OpenAI equivalent):
 
     POST /v1/decide                    typed, calibrated decisions (Jev-style)
     POST /v1/answer                    Wikipedia lookup with sources
+    GET  /v1/tools                     the phone tools /v1/chat/completions can call (OpenAI schema)
 
 Requests run one at a time on the device: the models share one GPU, and the
 chat model's weights are shared with the Decide adapters.
@@ -224,8 +225,11 @@ class ChatRequest(BaseModel):
     n: int = Field(1, description="Only 1 is supported.")
     stream: bool = False
     stream_options: Optional[dict[str, Any]] = None
-    tools: Optional[list[dict[str, Any]]] = Field(None, description="Not supported: the model was not "
-                                                                    "trained for tool calls.")
+    tools: Optional[list[dict[str, Any]]] = Field(None, description="OpenAI function tools. AnuLM chooses "
+                                                                    "among its 12 phone tools (GET /v1/tools) with "
+                                                                    "the phone app's planner; see docs/API.md.")
+    tool_choice: Union[str, dict[str, Any], None] = Field(None, description="'none' ignores the tools; "
+                                                                           "otherwise tools are used when a message is a command.")
     response_format: Optional[dict[str, Any]] = Field(None, description="Only {type: text}.")
 
 
@@ -286,8 +290,12 @@ decisions (`/v1/decide`) and Wikipedia lookup with sources (`/v1/answer`).
 `GET /v1/models` says, for every model, which parts are this project's own and which
 are borrowed. The guide with worked examples is `docs/API.md` in the repository.
 
-**Limits.** Context 1,024 tokens. The chat model is single-turn and has no tool
-calling or JSON mode. Its facts from memory are unreliable. Requests are served one
+**Tool calling.** Send OpenAI `tools` (any of the 12 in `GET /v1/tools`) and a command
+("set an alarm for 6:30 tomorrow", "कल सुबह 6 बजे जगा देना") gets `tool_calls`; send the
+tool's result back as a `tool` message and it becomes the answer. LangGraph and LangChain
+work unchanged. The tool is chosen by the phone app's tested planner, not yet by the model.
+
+**Limits.** Context 1,024 tokens. The chat model is single-turn and has no JSON mode. Its facts from memory are unreliable. Requests are served one
 at a time.
 """
 app = FastAPI(title="AnuLM API", version="1.0", description=DESCRIPTION,
@@ -557,14 +565,79 @@ def one_shot_reply(req: ChatRequest, content: str, extra: dict | None = None):
             "usage": usage(0, 0), **(extra or {})}
 
 
+@app.get("/v1/tools", tags=["AnuLM"], dependencies=[Depends(check_key)])
+def list_tools():
+    """The phone tools that /v1/chat/completions can call, in OpenAI's `tools` format: pass them
+    (or some of them) as `tools`."""
+    from anulm.inference import tool_calls as TC
+    return {"object": "list", "data": TC.SCHEMAS}
+
+
+# ANULM_MODEL_TOOLS=1: when no rule recognises a command, the model writes the tool call (needs a
+# model trained on mobile/agent/toolcall/, e.g. ANULM_OMNI=ckpt_omni_tools.pt). Off: rules only.
+MODEL_TOOLS = os.environ.get("ANULM_MODEL_TOOLS", "") not in ("", "0")
+
+
+def tool_reply(req: ChatRequest):
+    """A tool call, a reply built from tool results, a safety reply or a question back; None when
+    the message is a question for the chat model (the tools are then not needed)."""
+    from anulm.inference import tool_calls as TC
+    unknown = TC.unknown_tools(req.tools)
+    offered = [n for n in TC.offered_names(req.tools) if n in TC.NAMES]
+    if not offered:
+        raise APIError(400, f"AnuLM can call only its phone tools ({', '.join(TC.NAMES)}; see GET /v1/tools). "
+                            f"Not these: {', '.join(unknown)}. The model is not yet trained to call other tools.",
+                       param="tools")
+    msgs = [m.model_dump() for m in req.messages]
+    if msgs and msgs[-1].get("role") == "tool":
+        return one_shot_reply(req, TC.answer_from_results(msgs))
+    users = [m for m in req.messages if m.role == "user"]
+    if not users or not text_of(users[-1].content).strip():
+        return None
+    q = text_of(users[-1].content)
+    r, by = TC.plan(q, offered), "rules"
+    if r.get("answer") and MODEL_TOOLS:     # no rule recognised it: the model, if trained for it, decides
+        from anulm.inference.toolcall_decode import constrained_call
+
+        def generate(prompt):       # inside the tool grammar: known names and slots, spans from the message
+            with GPU:
+                eng = models.brain()
+                with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16,
+                                                     enabled=eng.device.startswith("cuda")):
+                    return constrained_call(eng.model, eng.tok, eng.encode(prompt), q, eng.cfg.vocab_size,
+                                            device=eng.device)
+        r, by = TC.model_plan(q, offered, generate), "model"
+    if "content" in r:
+        return one_shot_reply(req, r["content"])
+    if not r.get("tool_calls"):
+        return None
+    calls = TC.as_openai_calls(r["tool_calls"])
+    rid, now = f"chatcmpl-{uuid.uuid4().hex[:24]}", int(time.time())
+    if req.stream:
+        def events():
+            base = {"id": rid, "object": "chat.completion.chunk", "created": now, "model": req.model}
+            delta = {"role": "assistant", "content": None,
+                     "tool_calls": [{"index": i, **c} for i, c in enumerate(calls)]}
+            yield sse({**base, "choices": [{"index": 0, "delta": delta, "finish_reason": None}]})
+            yield sse({**base, "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}]})
+            yield "data: [DONE]\n\n"
+        return StreamingResponse(events(), media_type="text/event-stream")
+    return {"id": rid, "object": "chat.completion", "created": now, "model": req.model,
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": None, "tool_calls": calls},
+                         "finish_reason": "tool_calls"}],
+            "usage": usage(0, 0), "anulm": {"chosen_by": by}}
+
+
 @app.post("/v1/chat/completions", tags=["OpenAI-compatible"], dependencies=[Depends(check_key)])
 def chat_completions(req: ChatRequest):
     """Chat with `anulm-chat`, look facts up with `anulm-answer`, or ask about an image
     with `anulm-vision` (an image part in the last user message also selects it)."""
     if req.n != 1:
         raise APIError(400, "Only n=1 is supported.", param="n")
-    if req.tools:
-        raise APIError(400, "Tool calling is not supported: the model was not trained for it.", param="tools")
+    if req.tools and req.tool_choice != "none":
+        reply = tool_reply(req)
+        if reply is not None:
+            return reply
     if req.response_format and req.response_format.get("type") not in (None, "text"):
         raise APIError(400, "Only response_format {type: text} is supported.", param="response_format")
     users = [m for m in req.messages if m.role == "user"]

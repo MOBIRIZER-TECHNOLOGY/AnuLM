@@ -8,7 +8,8 @@ package ai.anulm.mobile
  * plan: card (checked text), read (the model reads the passages; its short answer is kept only
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
-class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>) {
+class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>,
+                val toolCalls: Boolean = false) {
     enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK, ACT }
 
     data class Answer(
@@ -33,7 +34,13 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     fun intent(q: String): String =
         Agent.LABELS[engine.chooseSequence(engine.tok.encode(Agent.INTENT_PROMPT.replace("{m}", q.trim())), labelSeqs)]
 
-    val agent = Agent(::intent, { kb.plan(it).mode }, { Calc.solve(it) })
+    /** The model's own tool call (ToolCall.kt), decoded inside the tool grammar; null if it is not one. */
+    fun toolCall(q: String): Pair<String, Map<String, String>>? {
+        val msg = q.trim().toByteArray()
+        return ToolCall.parse(engine.constrainedGreedy(engine.tok.encode(ToolCall.prompt(q)), 48) { ToolCall.state(it, msg) })
+    }
+
+    val agent = Agent(::intent, { kb.plan(it).mode }, { Calc.solve(it) }, if (toolCalls) ::toolCall else null)
 
     data class Seen(val text: String, val prepMs: Long, val encMs: Long, val decMs: Long, val tokens: Int)
 
@@ -62,16 +69,34 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** 16 kHz speech -> transcript, through the model's own ear (Whisper-small encoder + projector)
      *  and the same decoder that answers. At most 30 s is heard. */
     fun hear(audio: FloatArray): Heard {
-        val t0 = System.nanoTime()
-        val (mel, frames) = Mel.logMel(audio)
-        val t1 = System.nanoTime()
-        if (frames < 8) return Heard("", audio.size / 16000f, (t1 - t0) / 1_000_000, 0, 0, 0)
-        val (prefix, n) = engine.audioPrefix(mel, frames)
-        val t2 = System.nanoTime()
-        val ids = engine.transcribe(prefix, n)
-        val t3 = System.nanoTime()
-        val text = engine.tok.bytesToText(engine.tok.bytes(ids)).substringBefore("\n").trim()
-        return Heard(text, audio.size / 16000f, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (t3 - t2) / 1_000_000, ids.size)
+        val seconds = audio.size / 16000f
+        // No speech (silence, hiss, a pocket tap): say nothing rather than let the model invent a sentence.
+        if (!SpeechGate.hasSpeech(audio)) return Heard("", seconds, 0, 0, 0, 0)
+        val parts = ArrayList<String>()
+        var melMs = 0L; var encMs = 0L; var decMs = 0L; var tokens = 0
+        for (r in SpeechGate.split(audio)) {            // over 15 s: pieces cut at pauses
+            if (!SpeechGate.hasSpeech(audio, r.first, r.last + 1)) continue
+            val piece = audio.copyOfRange(r.first, r.last + 1)
+            val t0 = System.nanoTime()
+            val (mel, frames) = Mel.logMel(piece)
+            val t1 = System.nanoTime()
+            if (frames < 8) continue
+            val (prefix, n) = engine.audioPrefix(mel, frames)
+            val t2 = System.nanoTime()
+            val ids = engine.transcribe(prefix, n)
+            val t3 = System.nanoTime()
+            parts.add(engine.tok.bytesToText(engine.tok.bytes(ids)).substringBefore("\n").trim())
+            melMs += (t1 - t0) / 1_000_000; encMs += (t2 - t1) / 1_000_000; decMs += (t3 - t2) / 1_000_000; tokens += ids.size
+        }
+        return Heard(parts.filter { it.isNotEmpty() }.joinToString(" "), seconds, melMs, encMs, decMs, tokens)
+    }
+
+    /** The chat screen's routing: a command becomes actions (the steps); a question, or one sum
+     *  alone, goes to [answer] (null). The script mode uses this too, so tests see what users see. */
+    fun actionPlan(q: String): List<Agent.Step>? {
+        val steps = try { agent.plan(q) } catch (e: Throwable) { return null }
+        val plain = steps.size == 1 && (steps[0].kind == "answer" || steps[0].tool == "calculator")
+        return if (plain) null else steps
     }
 
     fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }): Answer {
@@ -80,7 +105,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         if (q.none { it.isLetterOrDigit() })
             return Answer(Kind.NOTE, lang, if (lang == "hi") "कृपया हिंदी या English में सवाल लिखें।"
                 else "Please type a question in English or Hindi.")
-        Calc.solve(q)?.let { return Answer(Kind.CALC, lang, it) }
+        // "250 plus 175", "पांच जमा दो": words become operators first (the model said 270).
+        (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
         val plan = kb.plan(q)
         return when (plan.mode) {
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)

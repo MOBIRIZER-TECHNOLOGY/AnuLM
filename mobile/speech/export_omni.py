@@ -111,7 +111,7 @@ def build(quant_audio: bool = True, fast: bool = True):
             quantize_(m, Int8DynamicActivationIntxWeightConfig(weight_dtype=torch.int8, weight_granularity=PerAxis(0)),
                       filter_fn=lambda m, f: isinstance(m, nn.Linear))
     from tokenizers import Tokenizer
-    tk = Tokenizer.from_file(str(SRC / "tokenizer.json"))
+    tk = Tokenizer.from_file(str(pc_asr.TOKENIZER))
     return dec, tok, front, eye, tk, ck
 
 
@@ -250,7 +250,9 @@ def main():
                       "caption_rep_penalty": 1.2, "caption_max": 40, "answer_max": 16,
                       "question": " Question: {q} Answer:"},
             "methods": ["token_embedding", "text_decoder", "audio_encoder", "image_encoder"],
-            "templates": {k: ck["qa_templates"][k] for k in ("en", "hi")}, "source": SRC.name}
+            "templates": {k: ck["qa_templates"][k] for k in ("en", "hi")}, "source": SRC.name,
+            # trained on mobile/agent/toolcall/: the app then lets the model write tool calls (ToolCall.kt)
+            "toolcall": "toolcall" in json.dumps(ck.get("tasks", ""), default=str)}
     out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size / 1e6:.0f} MB)")
 
@@ -262,7 +264,7 @@ def check(pte: Path, limit: int):
     et_llama_ops.register()           # llama::custom_sdpa / update_cache kernels for the runtime
     from executorch.runtime import Runtime
     from tokenizers import Tokenizer
-    tk = Tokenizer.from_file(str(SRC / "tokenizer.json"))
+    tk = Tokenizer.from_file(str(pc_asr.TOKENIZER))
     prog = Runtime.get().load_program(str(pte))
     emb_m = prog.load_method("token_embedding")
     aud_m = prog.load_method("audio_encoder")

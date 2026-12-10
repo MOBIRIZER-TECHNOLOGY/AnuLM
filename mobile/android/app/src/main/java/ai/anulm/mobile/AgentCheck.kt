@@ -17,7 +17,7 @@ object AgentCheck {
         if (s.kind == "tool") put("args", JSONObject().apply {
             for ((k, v) in s.args) put(k, when (v) {
                 null -> JSONObject.NULL
-                is Agent.Time -> JSONObject().apply { v.h?.let { put("h", it); put("m", v.m) }; put("day", v.day) }
+                is Agent.Time -> JSONObject().apply { v.h?.let { put("h", it); put("m", v.m) }; put("day", v.day); v.inSec?.let { put("in", it) } }
                 else -> v
             })
         })

@@ -6,10 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.Manifest
 import android.content.pm.PackageManager
-import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
-import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -658,13 +656,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
             vm.startListening() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        if (uri != null) {
-            val bmp = if (Build.VERSION.SDK_INT >= 28)
-                ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, _, _ ->
-                    d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
-            else @Suppress("DEPRECATION") MediaStore.Images.Media.getBitmap(ctx.contentResolver, uri)
-            vm.look(bmp, text); text = ""
-        }
+        if (uri != null) { vm.lookUri(uri, text); text = "" }
     }
     Surface(color = c.background) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {

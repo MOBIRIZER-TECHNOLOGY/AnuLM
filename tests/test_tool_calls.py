@@ -1,0 +1,85 @@
+"""Tool calling (anulm/inference/tool_calls.py): the phone planner's choices as OpenAI tool calls."""
+import json
+
+from anulm.inference import tool_calls as T
+
+
+def call(q, offered=None):
+    return T.plan(q, offered or T.NAMES)
+
+
+def test_alarm_english_and_hindi():
+    assert call("Set an alarm for 6:30 tomorrow") == {"tool_calls": [{"name": "set_alarm", "arguments": {"day_offset": 1, "hour": 6, "minute": 30}}]}
+    assert call("कल सुबह 6 बजे जगा देना")["tool_calls"][0]["arguments"] == {"day_offset": 1, "hour": 6, "minute": 0}
+
+
+def test_spoken_numbers_and_relative_time():
+    assert call("Set a timer for ten minutes")["tool_calls"] == [{"name": "set_timer", "arguments": {"seconds": 600}}]
+    r = call("Remind me in 20 minutes to check the oven")["tool_calls"][0]
+    assert r["arguments"] == {"text": "check the oven", "in_seconds": 1200}
+
+
+def test_calculator_gets_only_the_sum():
+    assert call("What is 250 plus 175")["tool_calls"][0]["arguments"] == {"expression": "250 + 175"}
+    assert call("What is 15% of 2400")["tool_calls"][0]["arguments"] == {"expression": "15% of 2400"}
+
+
+def test_two_commands_two_calls():
+    names = [c["name"] for c in call("Turn on the torch and set a timer for 2 minutes")["tool_calls"]]
+    assert names == ["flashlight", "set_timer"]
+
+
+def test_secrets_are_never_sent():
+    r = call("Call my mom and tell her my OTP")
+    assert "tool_calls" not in r and "1930" in r["content"]
+
+
+def test_questions_go_to_the_chat_model():
+    assert call("What is UPI?") == {"answer": True}
+
+
+def test_only_offered_tools_are_called():
+    assert call("Set a timer for 5 minutes", ["set_alarm"]) == {"answer": True}
+
+
+def test_tool_results_become_the_answer():
+    msgs = [{"role": "user", "content": "time?"},
+            {"role": "assistant", "content": None, "tool_calls": []},
+            {"role": "tool", "tool_call_id": "x", "content": "It is 10:05 on Thursday."}]
+    assert T.answer_from_results(msgs) == "It is 10:05 on Thursday."
+
+
+def test_schemas_are_openai_functions():
+    assert len(T.SCHEMAS) == 12 and all(s["type"] == "function" for s in T.SCHEMAS)
+    c = T.as_openai_calls([{"name": "set_timer", "arguments": {"seconds": 60}}])[0]
+    assert c["type"] == "function" and json.loads(c["function"]["arguments"]) == {"seconds": 60}
+
+
+def fixed(out):
+    return lambda prompt: out
+
+
+def test_model_spans_become_typed_arguments():
+    r = T.model_plan("wake me at six thirty tomorrow", T.NAMES, fixed('set_alarm {"time": "six thirty", "date": "tomorrow"}'))
+    assert r["tool_calls"] == [{"name": "set_alarm", "arguments": {"day_offset": 1, "hour": 6, "minute": 30}}]
+    r = T.model_plan("dhai ghante ka timer", T.NAMES, fixed('set_timer {"duration": "dhai ghante"}'))
+    assert r["tool_calls"][0]["arguments"] == {"seconds": 9000}
+
+
+def test_model_contact_without_number_is_kept():
+    r = T.model_plan("ring maa", T.NAMES, fixed('call {"contact": "maa"}'))
+    assert r["tool_calls"][0]["arguments"] == {"contact": "maa"}
+
+
+def test_model_garbage_or_answer_goes_to_chat():
+    assert T.model_plan("who is the PM", T.NAMES, fixed("answer"))["answer"]
+    assert T.model_plan("x", T.NAMES, fixed("set_alarm {broken"))["answer"]
+    assert T.model_plan("x", T.NAMES, fixed("delete_all_files {}"))["answer"]
+
+
+def test_model_unsupported_says_so():
+    assert "internet" in T.model_plan("play a song", T.NAMES, fixed("unsupported"))["content"]
+
+
+def test_model_tool_not_offered_is_not_called():
+    assert T.model_plan("ring maa", ["set_alarm"], fixed('call {"contact": "maa"}'))["answer"]

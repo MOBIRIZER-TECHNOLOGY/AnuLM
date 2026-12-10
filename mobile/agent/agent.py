@@ -176,6 +176,22 @@ def _run(ws: list[str]) -> list[str]:
     return out
 
 
+def _past_to(kind: str, rel: str, h: str) -> str:
+    h = int(h) if h.isdigit() else EN_UNITS[h]
+    m = 15 if kind == "quarter" else 30
+    if rel == "to":
+        h, m = (h - 1) or 12, 60 - m
+    return f"{h}:{m:02d}"
+
+
+def _frac_latn(w: str, h: int) -> str:
+    if w == "sawa":
+        return f"{h}:15"
+    if w == "paune":
+        return f"{(h - 1) or 12}:45"
+    return f"{h}:30"
+
+
 def spoken(q: str) -> str:
     """Number words in a message -> digits, for times, durations, phone numbers and sums."""
     s = norm_digits(q)
@@ -183,12 +199,23 @@ def spoken(q: str) -> str:
     s = re.sub(r"\bo\s*'?\s*clock\b", "o'clock", s, flags=re.I)
     s = re.sub(r"\bto morrow\b", "tomorrow", s, flags=re.I)
     s = re.sub(r"\b([ap])\s?\.?\s?m\b\.?", lambda m: m.group(1).lower() + "m", s, flags=re.I)
+    s = re.sub(r"पी\.?\s?एम\.?", "pm", s)
+    s = re.sub(r"ए\.?\s?एम\.?", "am", s)
     s = re.sub(r"(?<=\w)-(?=\w)", " ", s)
     for w, (dh, mi) in HI_FRAC.items():         # साढ़े छह -> 6:30, पौने आठ -> 7:45
         s = re.sub(w + r"\s+(\d{1,2}|" + "|".join(k for k, v in HI_NUM.items() if 1 <= v <= 12) + r")(?!\d)",
                    lambda m: f"{(int(m.group(1)) if m.group(1).isdigit() else HI_NUM[m.group(1)]) + dh}:{mi:02d}", s)
     s = re.sub(r"डेढ़|डेढ", "1:30", s)
     s = re.sub(r"ढाई", "2:30", s)
+    # "दो बजे", "दो घंटे": two, not the verb "give" ("लगा दो").
+    s = re.sub(r"(?<!\S)दो(?=\s+(?:बजे|मिनट|घंटे|घंटा|सेकंड|दिन|सौ|हजार|हज़ार|लाख|pm|am)(?![a-z]))", "2", s)
+    s = re.sub(r"\bnoon\b|\bmid-?day\b", "12 pm", s, flags=re.I)
+    s = re.sub(r"\bmidnight\b", "12 am", s, flags=re.I)
+    clock = r"(\d{1,2}|" + "|".join(k for k, v in EN_UNITS.items() if 1 <= v <= 12) + r")"
+    s = re.sub(r"\b(quarter|half)\s+(past|to)\s+" + clock + r"\b",
+               lambda m: _past_to(m.group(1).lower(), m.group(2).lower(), m.group(3).lower()), s, flags=re.I)
+    s = re.sub(r"\b(saa?dh?e|sawa|paune)\s+(\d{1,2})(?!\d)",          # Roman Hindi: saade 6 -> 6:30
+               lambda m: _frac_latn(m.group(1).lower(), int(m.group(2))), s, flags=re.I)
     toks = re.findall(r"\S+|\s+", s)
     out, run = [], []                          # run: (index in out of first word, words)
 
@@ -225,7 +252,11 @@ def spoken(q: str) -> str:
             flush()
             out.append(t)
     flush()
-    return "".join(out)
+    # "eight hundred am" (a clock read as hundreds) -> 8 am
+    # A clock read as hundreds: "eight hundred am" -> 8 am, "three hundred and thirty pm" -> 3:30 pm,
+    # "दो सौ बजे" -> 2 बजे.
+    s = re.sub(r"\b([1-9]|1[0-2])00(\s*(?:am|pm|बजे))", r"\1\2", "".join(out))
+    return re.sub(r"\b([1-9]|1[0-2])([0-5]\d)(\s*(?:am|pm|बजे))", r"\1:\2\3", s)
 
 
 RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to misread.
@@ -299,11 +330,17 @@ def find_number(q: str) -> str | None:
 def find_time(q: str) -> dict | None:
     """'6 am', '5:30', '7 pm', 'सुबह 7 बजे', 'शाम 4 बजे', 'रात 9 बजे', '18:00' -> {"h", "m", "day"}."""
     s = norm_digits(q.lower())
-    day = 1 if re.search(r"\btomorrow\b|कल", s) else 0
-    m = re.search(r"\b(\d{1,2})(?::|\.)(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?", s) or \
-        re.search(r"\b(\d{1,2})()\s*(am|pm|a\.m\.|p\.m\.|o'?clock|बजे)", s) or \
+    day = 1 if re.search(r"\btomorrow\b|कल|\bkal\b", s) else 0
+    m = re.search(r"\b(\d{1,2})(?::|\.)(\d{2})(?!\s*(?:घंटे|घंटा|ghante|hours?))\s*(am|pm|a\.m\.|p\.m\.)?", s) or \
+        re.search(r"\b(\d{1,2})()\s*(am|pm|a\.m\.|p\.m\.|o'?clock|बजे|baje)", s) or \
         re.search(r"(?:at|by|for|पर|को)\s+(\d{1,2})()(?!\d)(?!\s*(?:minute|min|hour|second|मिनट|घंटे|सेकंड|%|rupee|रुपये))", s)
     if not m:
+        # A length of time and no clock time: from now. "in two hours", "20 minutes from now",
+        # "अभी से दो घंटे", "2 घंटे बाद", and an alarm "for two hours". (find_time reads alarm and
+        # reminder times only.) "पांच मिनट पहले" (before something) is not one.
+        sec = find_seconds(s)
+        if sec and not re.search(r"\bbefore\b|पहले|\bpehle\b", s):
+            return {"in": sec, "day": 0}
         return None
     g = m.groups() + (None, None)
     h, mi, ap = int(g[0]), int(g[1] or 0), (g[2] or "").replace(".", "")
@@ -313,11 +350,12 @@ def find_time(q: str) -> dict | None:
         h += 12
     if ap in ("am",) and h == 12:
         h = 0
-    if not ap or ap in ("बजे", "oclock", "o'clock"):
-        if re.search(r"शाम|रात|evening|night|tonight|दोपहर|afternoon", s) and h < 12:
-            h = h + 12 if not (re.search(r"रात|night", s) and h >= 10) else h
-            if re.search(r"रात|night", s) and h == 12:
-                h = 0
+    if not ap or ap in ("बजे", "baje", "oclock", "o'clock"):
+        night = re.search(r"रात|night|\braat\b", s)
+        if night and h <= 12:                          # रात 9 -> 21, रात 12 -> 0, रात 2 -> 2 (early morning)
+            h = 0 if h == 12 else h + 12 if h >= 6 else h
+        elif re.search(r"शाम|evening|दोपहर|afternoon|\bshaam\b|\bsham\b|\bdopahar\b", s) and h < 12:
+            h += 12
         elif re.search(r"सुबह|morning", s):
             pass
     return {"h": h, "m": mi, "day": day}
@@ -325,12 +363,22 @@ def find_time(q: str) -> dict | None:
 
 def find_seconds(q: str) -> int | None:
     s = norm_digits(q.lower())
-    if re.search(r"half an? hour|आधे?\s*घंटे", s):
+    if re.search(r"half an? hour|आधे?\s*घंटे|aadhe?\s*ghante", s):
         return 1800
+    for pat, sec in ((r"\ban hour\b|\bek ghante?\b|\bek ghanta\b", 3600), (r"\ba minute\b", 60),
+                     (r"\bdedh ghante?\b", 5400), (r"\bdhai ghante?\b", 9000)):
+        if re.search(pat, s) and not re.search(r"\d", s):
+            return sec
+    m = re.search(r"\b1:30\s*(?:घंटे|ghante|hours?)", s)     # डेढ़ घंटे (spoken() wrote 1:30)
+    if m:
+        return 5400
+    m = re.search(r"\b2:30\s*(?:घंटे|ghante|hours?)", s)     # ढाई घंटे
+    if m:
+        return 9000
     total = 0
-    for n, unit in re.findall(r"(\d+(?:\.\d+)?|" + "|".join(WORD_NUM) + r")\s*(hours?|hrs?|घंटे|घंटा|minutes?|mins?|मिनट|seconds?|secs?|सेकंड)", s):
+    for n, unit in re.findall(r"(\d+(?:\.\d+)?|" + "|".join(WORD_NUM) + r")\s*(hours?|hrs?|घंटे|घंटा|ghante|ghanta|minutes?|mins?|मिनट|seconds?|secs?|सेकंड)", s):
         v = float(n) if n[0].isdigit() else WORD_NUM[n]
-        total += v * (3600 if unit[0] in "hघ" else 60 if unit[0] in "mम" else 1)
+        total += v * (3600 if unit[0] in "hघg" else 60 if unit[0] in "mम" else 1)
     return int(total) or None
 
 
@@ -353,6 +401,8 @@ def reminder_text(q: str) -> str:
         m = re.search(r"(.+?)\s*(?:की|का|के)\s*याद\s*दिला", q)
         t = m.group(1) if m else after(q, r"याद\s*दिला\w*\s*(कि)?")
     t = re.sub(r"\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b", "", t, flags=re.I)
+    t = re.sub(r"\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b", "", t, flags=re.I)
+    t = re.sub(r"\d+\s*(?:मिनट|घंटे)\s*(?:बाद|में)", "", t)
     t = re.sub(r"(कल|आज|सुबह|शाम|रात|दोपहर|मुझे)\s*", "", t)
     t = re.sub(r"\d{1,2}\s*बजे", "", norm_digits(t))
     t = re.sub(r"\s+", " ", t).strip(" ,.")

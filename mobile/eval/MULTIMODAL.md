@@ -47,6 +47,53 @@ the same quantized modules in PyTorch on the PC, and the full desktop model's sa
 read, calculator, note) are identical to the text-only file's; the 9 that differ are free-mode
 answers, which are sampled and change on every run.
 
+## Stress test and two fixes (2026-12-10, evening)
+
+`eval/stress/`: 120 harder clips and 160 harder photos (`make_stress.py`), scored by
+`score_stress.py`, full numbers in `eval/stress/RESULTS.md`.
+
+The stress test found two speech faults. Both are now fixed in the app (`SpeechGate.kt`, reference
+`speech/speech_gate.py`):
+
+- **No speech:** the model invented a Hindi sentence for 3 s of silence and for 3 s of hiss.
+  - Fix: a speech check runs before the encoder. Speech rises and falls; silence and hiss are flat.
+    When there is no speech, the app shows "didn't catch that".
+  - The check passes every real clip (172 of them), except two where background talk is as loud as
+    the speaker; the model could not transcribe those anyway.
+- **Long speech:** past about 20 s the model dropped most words.
+  - Fix: recordings over 15 s are cut at the quietest moment between 8 s and 15 s, so each piece
+    ends in a pause. Each piece is transcribed and the texts are joined.
+
+| Word error rate, phone | Before | After |
+|---|---|---|
+| English, 23 s clip | 35.4% | 15.4% |
+| English, 45 s clip | 79.5% | 11.8% |
+| Hindi, 25 s clip | 75.0% | 55.4% |
+| Hindi, 46 s clip | 91.3% | 55.7% |
+| Silence / hiss | a made-up sentence | nothing |
+
+- Clips under 15 s are transcribed exactly as before.
+- The microphone still stops at 30 s; the 45 s clips were run from files.
+
+**Photos from the camera could run out of memory (fixed the same evening):**
+- **Cause:** the app decoded a picked photo at full size on the screen's thread, so the screen froze
+  while it decoded. A 50 MP photo failed outright with OutOfMemoryError (200 MB in one block; the
+  app's limit is 256 MB).
+- **Fix:** photos are now decoded off the screen's thread at a reduced size (`Vision.load`).
+  Each halving keeps the short side at least 448 px, twice what the model uses.
+- **Result on the phone:**
+  - the 50 MP photo works, with about 0.1 s to prepare;
+  - 12 MP photos went from 1.4 s to 0.1 s to prepare;
+  - 14 normal-size photos give exactly the same answers as before.
+
+**Still open:**
+- **Background talk:** English rises from 16% to 38% word error with other people talking at
+  10 dB. 8 of 14 spoken commands keep their details.
+- **Photos are unstable:** a darker, rotated or smaller copy of a photo gives the original's
+  answer in 0–4 of 14 cases.
+- **ColorOS:** it killed the app once another app came to the front during a test run.
+- **Large photos:** the 12 MP photos and the screenshots were not reached in that run.
+
 ## What this means for a demo
 
 - English voice input works well enough to show. Hindi voice input is weak at 44.5% WER: about

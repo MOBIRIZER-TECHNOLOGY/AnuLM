@@ -1,0 +1,109 @@
+{
+ "train": {
+  "rows": 13699,
+  "by_src": {
+   "gen": 4850,
+   "massive": 8849
+  },
+  "by_lang": {
+   "en": 7026,
+   "hi": 5857,
+   "hi-latn": 816
+  },
+  "by_tool": {
+   "unsupported": 4266,
+   "set_reminder": 2063,
+   "answer": 1153,
+   "send_email": 1100,
+   "set_alarm": 877,
+   "add_note": 779,
+   "send_sms": 609,
+   "call": 589,
+   "volume": 530,
+   "show_notes": 458,
+   "set_timer": 440,
+   "calculator": 395,
+   "datetime": 368,
+   "flashlight": 72
+  },
+  "spans_parsed": {
+   "number": 600,
+   "number_ok": 600,
+   "time": 1733,
+   "time_ok": 1604,
+   "duration": 440,
+   "duration_ok": 440
+  }
+ },
+ "validation": {
+  "rows": 4307,
+  "by_src": {
+   "massive": 3972,
+   "gen": 335
+  },
+  "by_lang": {
+   "hi": 2077,
+   "en": 2171,
+   "hi-latn": 59
+  },
+  "by_tool": {
+   "unsupported": 2623,
+   "answer": 653,
+   "set_reminder": 293,
+   "send_email": 144,
+   "show_notes": 110,
+   "set_alarm": 96,
+   "add_note": 82,
+   "datetime": 80,
+   "volume": 64,
+   "call": 44,
+   "calculator": 44,
+   "send_sms": 42,
+   "set_timer": 32
+  },
+  "spans_parsed": {
+   "time": 212,
+   "time_ok": 187,
+   "duration": 32,
+   "duration_ok": 32,
+   "number": 40,
+   "number_ok": 40
+  }
+ },
+ "test": {
+  "rows": 6322,
+  "by_src": {
+   "massive": 5885,
+   "gen": 437
+  },
+  "by_lang": {
+   "hi": 3075,
+   "en": 3160,
+   "hi-latn": 87
+  },
+  "by_tool": {
+   "unsupported": 3849,
+   "answer": 993,
+   "set_reminder": 456,
+   "send_email": 257,
+   "set_alarm": 120,
+   "volume": 114,
+   "add_note": 114,
+   "datetime": 106,
+   "show_notes": 101,
+   "calculator": 67,
+   "call": 60,
+   "send_sms": 41,
+   "set_timer": 37,
+   "flashlight": 7
+  },
+  "spans_parsed": {
+   "time": 282,
+   "time_ok": 252,
+   "number": 20,
+   "number_ok": 20,
+   "duration": 37,
+   "duration_ok": 37
+  }
+ }
+}

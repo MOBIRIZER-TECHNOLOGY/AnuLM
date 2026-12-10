@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -30,7 +31,10 @@ from anulm.model import AnuLM, load_checkpoint  # noqa: E402
 from anulm.eval.eval_speech import wer  # noqa: E402
 from anulm_mobile import MobileAnuLM  # noqa: E402
 
-SRC = ROOT / "release" / "AnuLM-Omni-400M"
+# ANULM_EXPORT_SRC: another Omni checkpoint (a .pt or exported folder), e.g. ckpt_omni_tools.pt.
+SRC = Path(os.environ["ANULM_EXPORT_SRC"]) if os.environ.get("ANULM_EXPORT_SRC") else ROOT / "release" / "AnuLM-Omni-400M"
+# The tokenizer is the same for every Omni checkpoint; a bare .pt has no folder to hold it.
+TOKENIZER = (SRC if SRC.is_dir() else ROOT / "release" / "AnuLM-Omni-400M") / "tokenizer.json"
 TEXT_VOCAB = 32768
 STACK = 4
 
@@ -70,7 +74,7 @@ def load(quant: str = "none"):
     markers = {"speech_bos": emb[v.speech_bos], "text_bos": emb[v.text_bos],
                "image_bos": emb[v.image_bos], "image_eos": emb[v.image_eos]}
     from tokenizers import Tokenizer
-    tok = Tokenizer.from_file(str(SRC / "tokenizer.json"))
+    tok = Tokenizer.from_file(str(TOKENIZER))
     return ref, mob, proj, markers, emb[:TEXT_VOCAB], tok, v
 
 

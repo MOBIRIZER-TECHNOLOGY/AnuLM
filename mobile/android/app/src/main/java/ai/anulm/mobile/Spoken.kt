@@ -96,6 +96,8 @@ object Spoken {
         s = Regex("""\bo\s*'?\s*clock\b""", RegexOption.IGNORE_CASE).replace(s, "o'clock")
         s = Regex("""\bto morrow\b""", RegexOption.IGNORE_CASE).replace(s, "tomorrow")
         s = Regex("""\b([ap])\s?\.?\s?m\b\.?""", RegexOption.IGNORE_CASE).replace(s) { it.groupValues[1].lowercase() + "m" }
+        s = Regex("""पी\.?\s?एम\.?""").replace(s, "pm")
+        s = Regex("""ए\.?\s?एम\.?""").replace(s, "am")
         s = Regex("""(?<=\w)-(?=\w)""").replace(s, " ")
         val hiClock = HI_NUM.filter { it.value in 1..12 }.keys.joinToString("|")
         for ((w, f) in HI_FRAC) {
@@ -106,6 +108,18 @@ object Spoken {
         }
         s = Regex("डेढ़|डेढ").replace(s, "1:30")
         s = s.replace("ढाई", "2:30")
+        // "दो बजे", "दो घंटे": two, not the verb "give" ("लगा दो").
+        s = Regex("""(?<!\S)दो(?=\s+(?:बजे|मिनट|घंटे|घंटा|सेकंड|दिन|सौ|हजार|हज़ार|लाख|pm|am)(?![a-z]))""").replace(s, "2")
+        s = Regex("""\bnoon\b|\bmid-?day\b""", RegexOption.IGNORE_CASE).replace(s, "12 pm")
+        s = Regex("""\bmidnight\b""", RegexOption.IGNORE_CASE).replace(s, "12 am")
+        val clock = "(\\d{1,2}|" + EN_UNITS.filter { it.value in 1..12 }.keys.joinToString("|") + ")"
+        s = Regex("""\b(quarter|half)\s+(past|to)\s+$clock\b""", RegexOption.IGNORE_CASE).replace(s) { m ->
+            pastTo(m.groupValues[1].lowercase(), m.groupValues[2].lowercase(), m.groupValues[3].lowercase())
+        }
+        s = Regex("""\b(saa?dh?e|sawa|paune)\s+(\d{1,2})(?!\d)""", RegexOption.IGNORE_CASE).replace(s) { m ->
+            val w = m.groupValues[1].lowercase(); val h = m.groupValues[2].toInt()
+            when (w) { "sawa" -> "$h:15"; "paune" -> "${if (h - 1 == 0) 12 else h - 1}:45"; else -> "$h:30" }
+        }
         val toks = Regex("""\S+|\s+""").findAll(s).map { it.value }.toList()
         val out = StringBuilder()
         val pending = mutableListOf<String>()
@@ -139,6 +153,17 @@ object Spoken {
             }
         }
         flush()
-        return out.toString()
+        // A clock read as hundreds: "eight hundred am" -> 8 am, "three hundred and thirty pm" -> 3:30 pm,
+        // "दो सौ बजे" -> 2 बजे.
+        var r = Regex("""\b([1-9]|1[0-2])00(\s*(?:am|pm|बजे))""").replace(out.toString()) { it.groupValues[1] + it.groupValues[2] }
+        r = Regex("""\b([1-9]|1[0-2])([0-5]\d)(\s*(?:am|pm|बजे))""").replace(r) { "${it.groupValues[1]}:${it.groupValues[2]}${it.groupValues[3]}" }
+        return r
+    }
+
+    private fun pastTo(kind: String, rel: String, hs: String): String {
+        var h = if (isDigits(hs)) hs.toInt() else EN_UNITS.getValue(hs)
+        var m = if (kind == "quarter") 15 else 30
+        if (rel == "to") { h = if (h - 1 == 0) 12 else h - 1; m = 60 - m }
+        return "$h:${m.toString().padStart(2, '0')}"
     }
 }

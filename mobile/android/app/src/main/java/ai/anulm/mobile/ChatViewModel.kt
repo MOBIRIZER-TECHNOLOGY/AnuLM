@@ -145,12 +145,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val tok = BpeTokenizer(ctx.assets.open("tokenizer.json").bufferedReader().readText())
             val kb = Knowledge(ctx.assets.open("knowledge.json").bufferedReader().readText())
             var templates = mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:")
+            var toolCalls = false               // a model trained to write tool calls (anulm.json "toolcall": true)
             File(f.parentFile, "anulm.json").takeIf { it.exists() }?.let {
-                val t = JSONObject(it.readText()).getJSONObject("templates")
+                val meta = JSONObject(it.readText())
+                val t = meta.getJSONObject("templates")
                 templates = mapOf("en" to t.getString("en"), "hi" to t.getString("hi"))
+                toolCalls = meta.optBoolean("toolcall", false)
             }
             val t0 = System.currentTimeMillis()
-            val a = Assistant(AnuLMEngine(f.absolutePath, tok), kb, templates)
+            val a = Assistant(AnuLMEngine(f.absolutePath, tok), kb, templates, toolCalls)
             val ms = System.currentTimeMillis() - t0
             assistant = a
             set { load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size) }
@@ -181,10 +184,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
             // A command becomes actions; a question (or a plan that is one answer) goes to answer().
-            val steps = try { withContext(worker) { a.agent.plan(q) } } catch (e: Throwable) { null }
-            // One sum alone stays an answer: answer() shows it on the calculator card, as before.
-            val plain = steps != null && steps.size == 1 && (steps[0].kind == "answer" || steps[0].tool == "calculator")
-            if (steps != null && !plain) {
+            val steps = withContext(worker) { a.actionPlan(q) }
+            if (steps != null) {
                 val lang = a.langOf(q)
                 val acts = runLocalSteps(steps, lang)
                 val ans = Assistant.Answer(Assistant.Kind.ACT, lang, acts.joinToString("\n") { Tools.describe(it.step, lang) })
@@ -277,6 +278,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             hearing = false; busy = false
             if (h == null || h.text.isBlank()) voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again"
             else { heard = (nextId++ to h.text); voiceTurn = true }
+        }
+    }
+
+    /** A photo from the picker: decoded (at a reduced size) off the main thread, then [look]. */
+    fun lookUri(uri: android.net.Uri, question: String) {
+        val a = assistant ?: return
+        if (busy || !a.engine.multimodal) return
+        busy = true
+        viewModelScope.launch {
+            val bmp = try { withContext(Dispatchers.IO) { Vision.load(getApplication<Application>().contentResolver, uri) } }
+                catch (e: Throwable) { null }
+            busy = false
+            if (bmp == null) voiceNote = if (lang == "hi") "फ़ोटो नहीं खुल सकी" else "Could not open that photo"
+            else look(bmp, question)
         }
     }
 

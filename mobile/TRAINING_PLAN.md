@@ -8,7 +8,7 @@
 | Checked answers (UPI, scams, Aadhaar…) | works | knowledge pack, safety cards with 1930 |
 | **Voice input** | works, push to talk | hold the mic → on-device speech model → words in the input box → send |
 | Photos: caption, question | works (weak) | VQA 10.8 % |
-| Phone actions (agent) | works, 12 tools | timer, alarm, reminder, call, SMS, email, note, show notes, torch, volume, time, calculator; 263/263 plans; spoken numbers understood |
+| Phone actions (agent) | works, 12 tools | timer, alarm, reminder, call, SMS, email, note, show notes, torch, volume, time, calculator; 281/281 plans; spoken numbers and times understood |
 | Answers read aloud | works offline (English); Hindi needs the phone's Hindi voice installed | speaker button; automatic after a spoken question |
 | Store bundle | works | install-time asset pack, API 36 |
 
@@ -64,9 +64,25 @@ The base model stays AnuLM-Omni-400M. It gets one continued multitask fine-tune 
 
 ### Task A: tool calls (function calling)
 
+**Trained 2026-12-11** (`ckpt_omni_tools.pt`, `mobile/eval/OMNI_TOOLS.md`):
+- every release gate passes;
+- right tool 80.8% by the model, 84.0% with rules first (rules alone 44.5%);
+- exact call 61.2%;
+- on the phone, 45/65 commands that no rule recognises.
+
+The app uses it when `anulm.json` has `"toolcall": true`; decoding is constrained (`ToolCall.kt`).
+
+**Data: built 2026-12-10** (`mobile/agent/toolcall_data.py`, `mobile/agent/toolcall/README.md`).
+- Rows: 13,701 train, 4,307 validation, 6,322 test.
+- Sources: MASSIVE hi-IN and en-US, plus generated Indian examples. Nothing was written by an AI
+  model.
+- The arguments are copied spans, which the app's parsers turn into values. The output format below
+  is final.
+- Next: close the parser gaps the data showed, then add the task to the Omni training mix.
+
 **Output format:** one compact line the phone can parse:
 
-    <tool>set_alarm {"time":"06:30","day":"tomorrow"}
+    set_alarm {"time": "six thirty", "date": "tomorrow"}      (arguments copied from the message)
 
 **Data (licence: commercial use OK):**
 - **MASSIVE slot annotations, hi-IN and en-US** (CC BY 4.0, human-written, about 11.5k training rows each), e.g. "wake me up at [time : five am]". Converted to our 11 tools plus an `answer` / `unsupported` class. The model already knows MASSIVE's intents, so this teaches the arguments.

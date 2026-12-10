@@ -7,7 +7,7 @@ never asks the model to make up an argument.
 
 ## How a message becomes actions
 
-`mobile/agent/agent.py` is the reference; `Agent.kt` is its exact port (checked on 263 golden plans).
+`mobile/agent/agent.py` is the reference; `Agent.kt` is its exact port (checked on 281 golden plans).
 
 1. **Split** "X and Y" into parts when every part is a command ("set an alarm for 6 and remind me at
    9 pm…"). A later part that says "it" ("and add it to my notes") gets the earlier part's result.
@@ -33,6 +33,11 @@ never asks the model to make up an argument.
      recognition writes words. "six thirty" becomes 6:30, "nine eight seven six…" and "double nine…"
      become 98…, "fifteen percent of two thousand four hundred" becomes 15 % of 2400, and
      "साढ़े छह" / "पौने आठ" become 6:30 / 7:45.
+   - Clock words: "noon", "midnight", "quarter to nine" (8:45), "half past six", "eight hundred am"
+     (8 am), "दो पी.एम.", Roman Hindi "subah 6 baje" / "saade 6", and "दो बजे" (two, before बजे,
+     घंटे or मिनट). "रात 12" is midnight and "रात 2" is 2 am.
+   - A length of time with no clock time is read as from now: "in two hours", "अभी से दो घंटे",
+     "डेढ़ घंटे बाद" set the alarm or reminder that far ahead. "पांच मिनट पहले" is not one.
    - Messages and notes keep the person's own words, and "लगा दो" stays a verb, not the number two.
 
 ## What runs, and who confirms
@@ -61,7 +66,7 @@ Three test sets, each in English and Hindi:
 | `agent/commands.jsonl` | 50 | Commands written while building the rules | 50/50 |
 | `agent/heldout.jsonl` | 42 | Commands written afterwards, before any further tuning | 40/42 first run; 42/42 after fixes |
 | `agent/questions.jsonl` | 128 | The app's eval questions: each must still be answered (7 are sums: calculator) | 113/128 first run; 128/128 after fixes |
-| `agent/spoken.jsonl` | 29 | Commands as speech recognition writes them (number words, "to morrow", "reminding me"), Hindi spoken times and digits, and email commands. Rows give the expected arguments too, not just the tool | 29/29 |
+| `agent/spoken.jsonl` | 47 | Commands as speech recognition writes them (number words, "to morrow", "reminding me"), Hindi spoken times and digits, email commands, and the clock and relative times found missing while building the tool-call data (g01–g18). Rows give the expected arguments too, not just the tool | 47/47 |
 | `agent/safety.jsonl` | 14 | Talk about calls and messages that must not become one ("someone on a call is asking for my OTP"), plus polite commands that must | 14/14 |
 
 - **The first held-out run** found three misses: "Put sugar and tea on the list", "save it as a
@@ -87,10 +92,10 @@ Three test sets, each in English and Hindi:
   card opens with the number left for the person to type.
 - Hindi voice commands have not been tested, because there was no Hindi voice to record them with.
 
-**On the phone** (OPPO CPH2681, int8 model), all 263 golden messages were planned with the phone's
+**On the phone** (OPPO CPH2681, int8 model), all 281 golden messages were planned with the phone's
 own model labels:
 
-- **Plans:** 263/263 match the PC.
+- **Plans:** 281/281 match the PC.
 - **Labels:** the model was asked about 102 parts. On 12 the phone chose a different but neighbouring
   label from the PC (for example `qa_factoid` vs `qa_definition`), close calls under int8 rounding.
   No plan changed, because the plan depends only on which family the label is in.

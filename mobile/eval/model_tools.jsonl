@@ -1,0 +1,65 @@
+{"id": "m00", "q": "delete my dinner tomorrow", "gold": "unsupported", "gold_call": "unsupported", "lang": "en"}
+{"id": "m01", "q": "pandora", "gold": "unsupported", "gold_call": "unsupported", "lang": "en"}
+{"id": "m02", "q": "show future events", "gold": "unsupported", "gold_call": "unsupported", "lang": "en"}
+{"id": "m03", "q": "कुशवाहा कांटो से मेरी ऑडियो किताब फिर से शुरू करें", "gold": "unsupported", "gold_call": "unsupported", "lang": "hi"}
+{"id": "m04", "q": "कृपया पूजा को 500 रुपये भेजो ना", "gold": "unsupported", "gold_call": "unsupported", "lang": "hi"}
+{"id": "m05", "q": "tell vikram by sms that dinner is ready", "gold": "send_sms", "gold_call": "send_sms {\"contact\": \"vikram\", \"text\": \"dinner is ready\"}", "lang": "en"}
+{"id": "m06", "q": "anulm tell karthik by sms that please send the report please", "gold": "send_sms", "gold_call": "send_sms {\"contact\": \"karthik\", \"text\": \"please send the report\"}", "lang": "en"}
+{"id": "m07", "q": "माँ को संदेश भेज दो कि मैं रास्ते में हूँ", "gold": "send_sms", "gold_call": "send_sms {\"contact\": \"माँ\", \"text\": \"मैं रास्ते में हूँ\"}", "lang": "hi"}
+{"id": "m08", "q": "Tell Neha by SMS that dinner is ready", "gold": "send_sms", "gold_call": "send_sms {\"contact\": \"Neha\", \"text\": \"dinner is ready\"}", "lang": "en"}
+{"id": "m09", "q": "anulm tell my boss by SMS that call me when you are free quickly", "gold": "send_sms", "gold_call": "send_sms {\"contact\": \"my boss\", \"text\": \"call me when you are free\"}", "lang": "en"}
+{"id": "m10", "q": "लेटर ए से शुरू होने वाले सारे नाम ढूँढो और एक सूची बनाओ", "gold": "add_note", "gold_call": "add_note", "lang": "hi"}
+{"id": "m11", "q": "can you create a list for me", "gold": "add_note", "gold_call": "add_note", "lang": "en"}
+{"id": "m12", "q": "ज़रा काम की सूची में चीनी डाल दो", "gold": "add_note", "gold_call": "add_note {\"text\": \"चीनी\", \"list\": \"काम की\"}", "lang": "hi"}
+{"id": "m13", "q": "please create new list", "gold": "add_note", "gold_call": "add_note", "lang": "en"}
+{"id": "m14", "q": "खरीदारी की एक नई सूची बनाएं", "gold": "add_note", "gold_call": "add_note {\"list\": \"खरीदारी\"}", "lang": "hi"}
+{"id": "m15", "q": "add new email address and send email", "gold": "send_email", "gold_call": "send_email", "lang": "en"}
+{"id": "m16", "q": "कृपया राम द्वारा भेजे गए ईमेल में कहें कि मुझे पैसे चाहिए अब यह जरूरी है", "gold": "send_email", "gold_call": "send_email {\"contact\": \"राम\"}", "lang": "hi"}
+{"id": "m17", "q": "send a replay email", "gold": "send_email", "gold_call": "send_email", "lang": "en"}
+{"id": "m18", "q": "नए संपर्क को ईमेल करें", "gold": "send_email", "gold_call": "send_email", "lang": "hi"}
+{"id": "m19", "q": "माँ को ईमेल करें और पूछें कि मौसम कैसा है", "gold": "send_email", "gold_call": "send_email {\"contact\": \"माँ\"}", "lang": "hi"}
+{"id": "m20", "q": "प्रियंका चोपड़ा इतनी जवान कैसे दखती है", "gold": "answer", "gold_call": "answer", "lang": "hi"}
+{"id": "m21", "q": "tell me how to make a poor boy sandwich", "gold": "answer", "gold_call": "answer", "lang": "en"}
+{"id": "m22", "q": "where is new zealand located on a map", "gold": "answer", "gold_call": "answer", "lang": "en"}
+{"id": "m23", "q": "ट्रम्प", "gold": "answer", "gold_call": "answer", "lang": "hi"}
+{"id": "m24", "q": "क्या सॉफ्ट चीज हार्ड चीज से अच्छा होता है", "gold": "answer", "gold_call": "answer", "lang": "hi"}
+{"id": "m25", "q": "can you phone Shreya now", "gold": "call", "gold_call": "call {\"contact\": \"Shreya\"}", "lang": "en"}
+{"id": "m26", "q": "hey anulm phone my friend now", "gold": "call", "gold_call": "call {\"contact\": \"my friend\"}", "lang": "en"}
+{"id": "m27", "q": "please 7078951346 pe call lagao na", "gold": "call", "gold_call": "call {\"number\": \"7078951346\"}", "lang": "hi-latn"}
+{"id": "m28", "q": "hey anulm phone pooja now", "gold": "call", "gold_call": "call {\"contact\": \"pooja\"}", "lang": "en"}
+{"id": "m29", "q": "hey anulm phone Kavya now", "gold": "call", "gold_call": "call {\"contact\": \"Kavya\"}", "lang": "en"}
+{"id": "m30", "q": "just let me know the important meetings with my boss over the week", "gold": "set_reminder", "gold_call": "set_reminder {\"text\": \"important meetings with my boss\", \"time\": \"over the week\"}", "lang": "en"}
+{"id": "m31", "q": "यह आयोजन को मेरे कैलेंडर पर दोहराए जाने वाले प्रतिरूप में रखें", "gold": "set_reminder", "gold_call": "set_reminder", "lang": "hi"}
+{"id": "m32", "q": "खेल के लिए एक अधिसूचना सेट करें", "gold": "set_reminder", "gold_call": "set_reminder {\"text\": \"खेल\"}", "lang": "hi"}
+{"id": "m33", "q": "अपने कैलेंडर में एक मित्र जोड़ो कार्यक्रम ईवेंट जोड़ें", "gold": "set_reminder", "gold_call": "set_reminder", "lang": "hi"}
+{"id": "m34", "q": "मेरे समूह को सूचित करें कि नई बैठक की तारीख कल है", "gold": "set_reminder", "gold_call": "set_reminder {\"text\": \"बैठक\", \"date\": \"कल\"}", "lang": "hi"}
+{"id": "m35", "q": "मेरे पास कितनी सूचियां है", "gold": "show_notes", "gold_call": "show_notes", "lang": "hi"}
+{"id": "m36", "q": "मुझे मेरे कपड़ों की सूची दो", "gold": "show_notes", "gold_call": "show_notes {\"list\": \"कपड़ों\"}", "lang": "hi"}
+{"id": "m37", "q": "list items on my work list", "gold": "show_notes", "gold_call": "show_notes {\"list\": \"work\"}", "lang": "en"}
+{"id": "m38", "q": "मेरे लिए मेरी सूचियाँ पढ़ें", "gold": "show_notes", "gold_call": "show_notes", "lang": "hi"}
+{"id": "m39", "q": "recite the schedules of the list", "gold": "show_notes", "gold_call": "show_notes {\"list\": \"schedules\"}", "lang": "en"}
+{"id": "m40", "q": "is it afternoon yet", "gold": "datetime", "gold_call": "datetime", "lang": "en"}
+{"id": "m41", "q": "वर्तमान स्थानीय समय और समय क्षेत्र खोजने के लिए ढूंढें", "gold": "datetime", "gold_call": "datetime", "lang": "hi"}
+{"id": "m42", "q": "what day of the week was december four one thousand nine hundred and eighty two", "gold": "datetime", "gold_call": "datetime", "lang": "en"}
+{"id": "m43", "q": "when is the next friday the thirteenth", "gold": "datetime", "gold_call": "datetime", "lang": "en"}
+{"id": "m44", "q": "मुझे वर्तमान समय बताओ", "gold": "datetime", "gold_call": "datetime", "lang": "hi"}
+{"id": "m45", "q": "what's the sum of the two numbers four and six", "gold": "calculator", "gold_call": "calculator", "lang": "en"}
+{"id": "m46", "q": "12 का 12 प्रतिशत कितना है प्लीज़", "gold": "calculator", "gold_call": "calculator", "lang": "hi"}
+{"id": "m47", "q": "if a pencil cost four dollars and a book ten dollars cost how much i should pay if i buy two pencil and three book", "gold": "calculator", "gold_call": "calculator", "lang": "en"}
+{"id": "m48", "q": "कृपया 2400 का 12 प्रतिशत कितना है", "gold": "calculator", "gold_call": "calculator", "lang": "hi"}
+{"id": "m49", "q": "2400 का 18 प्रतिशत कितना है", "gold": "calculator", "gold_call": "calculator", "lang": "hi"}
+{"id": "m50", "q": "can you count down 3 hours", "gold": "set_timer", "gold_call": "set_timer {\"duration\": \"3 hours\"}", "lang": "en"}
+{"id": "m51", "q": "anulm count down 20 mins", "gold": "set_timer", "gold_call": "set_timer {\"duration\": \"20 mins\"}", "lang": "en"}
+{"id": "m52", "q": "can you count down 45 seconds", "gold": "set_timer", "gold_call": "set_timer {\"duration\": \"45 seconds\"}", "lang": "en"}
+{"id": "m53", "q": "could you count down 2 hours please", "gold": "set_timer", "gold_call": "set_timer {\"duration\": \"2 hours\"}", "lang": "en"}
+{"id": "m54", "q": "Count down 1 second quickly", "gold": "set_timer", "gold_call": "set_timer {\"duration\": \"1 second\"}", "lang": "en"}
+{"id": "m55", "q": "shut down the sound", "gold": "volume", "gold_call": "volume {\"direction\": \"mute\"}", "lang": "en"}
+{"id": "m56", "q": "quiet time", "gold": "volume", "gold_call": "volume {\"direction\": \"mute\"}", "lang": "en"}
+{"id": "m57", "q": "turn off the sounds", "gold": "volume", "gold_call": "volume {\"direction\": \"mute\"}", "lang": "en"}
+{"id": "m58", "q": "i can barely hear you", "gold": "volume", "gold_call": "volume {\"direction\": \"up\"}", "lang": "en"}
+{"id": "m59", "q": "आज मत बोलो", "gold": "volume", "gold_call": "volume {\"direction\": \"mute\"}", "lang": "hi"}
+{"id": "m60", "q": "गुरुवार सुबह सात बजे उठना सेट करें", "gold": "set_alarm", "gold_call": "set_alarm {\"time\": \"सात बजे\", \"date\": \"गुरुवार\"}", "lang": "hi"}
+{"id": "m61", "q": "i need you to get me up at six am", "gold": "set_alarm", "gold_call": "set_alarm {\"time\": \"six am\"}", "lang": "en"}
+{"id": "m62", "q": "मुझे कल दस बजे उठना है", "gold": "set_alarm", "gold_call": "set_alarm {\"time\": \"दस\", \"date\": \"कल\"}", "lang": "hi"}
+{"id": "m63", "q": "दोपहर दो बजे के लिए अलर्ट सेट करें", "gold": "set_alarm", "gold_call": "set_alarm {\"time\": \"दोपहर दो बजे\"}", "lang": "hi"}
+{"id": "m64", "q": "get me up at eight am", "gold": "set_alarm", "gold_call": "set_alarm {\"time\": \"eight am\"}", "lang": "en"}

@@ -365,6 +365,8 @@ class Omni:
             return
         from anulm.model import load_checkpoint
         src = load_checkpoint(path, "cpu")
+        if what == "vision" and "vision_proj" in src:     # a joint Omni checkpoint keeps both
+            key = "vision_proj"
         proj.load_state_dict(src[key])
         print(f"{what} projector warm-started from {path}")
 

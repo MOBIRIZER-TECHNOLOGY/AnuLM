@@ -183,6 +183,36 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
      * Once one sequence is left the rest is forced, so the model is not run for it. Same rule as
      * agent.py's LabelTrie (ties go to the lowest token id, like torch.argmax).
      */
+    /** Greedy, but each token must keep the output valid: `state(bytes)` says "bad", "open" or
+     *  "done" (end allowed). Looks at the [top] best tokens per step. Used for tool calls (ToolCall.kt). */
+    fun constrainedGreedy(prompt: IntArray, maxNew: Int, top: Int = 256, state: (ByteArray) -> String): String {
+        var logits = FloatArray(0)
+        var p = 0
+        while (p < prompt.size) { val e = minOf(p + maxChunk, prompt.size); logits = step(prompt, p, e, p); p = e }
+        var g = ByteArray(0)
+        var pos = prompt.size
+        val byteCache = HashMap<Int, ByteArray>()
+        for (n in 0 until maxNew) {
+            if (pos >= maxLen) break
+            val heap = java.util.PriorityQueue<Int>(top) { a, b -> logits[a].compareTo(logits[b]) }
+            for (i in logits.indices) {
+                if (heap.size < top) heap.add(i) else if (logits[i] > logits[heap.peek()!!]) { heap.poll(); heap.add(i) }
+            }
+            val order = heap.toList().sortedByDescending { logits[it] }
+            var pick = -1
+            for (t in order) {
+                if (t == tok.eosId) { if (state(g) == "done") { pick = t; break } else continue }
+                val tb = byteCache.getOrPut(t) { tok.bytes(listOf(t)) }
+                if (tb.isNotEmpty() && state(g + tb) != "bad") { pick = t; break }
+            }
+            if (pick < 0 || pick == tok.eosId) break
+            g += byteCache.getValue(pick)
+            logits = step(intArrayOf(pick), 0, 1, pos)
+            pos++
+        }
+        return String(g, Charsets.UTF_8).trim()
+    }
+
     fun chooseSequence(prompt: IntArray, seqs: List<IntArray>): Int {
         var logits = FloatArray(0)
         var p = 0

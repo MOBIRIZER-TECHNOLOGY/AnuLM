@@ -115,7 +115,8 @@ for chunk in client.chat.completions.create(model="anulm-chat", stream=True,
 | `stream`, `stream_options` | false | as OpenAI |
 | `top_p`, `frequency_penalty`, `presence_penalty`, `user` | | accepted and ignored |
 | `n` | 1 | only 1 |
-| `tools`, `response_format` other than text | | rejected with 400 |
+| `tools`, `tool_choice` | | the 12 phone tools only; see [Tool calling](#tool-calling) |
+| `response_format` other than text | | rejected with 400 |
 
 `finish_reason` is `stop` (end of answer or a stop sequence) or `length`.
 
@@ -280,10 +281,59 @@ support.invoke("Someone is using my card right now, block it!")    # 'escalate' 
 
 `ANULM_BASE_URL` and `ANULM_API_KEY` set the defaults for both helpers.
 
-What does not work: LangChain agents and anything else that needs **tool
-calling** or **structured output** (`bind_tools`, `with_structured_output`):
-the chat model was not trained for them, and the server returns 400 rather
-than pretending. For classification and routing use `AnuLMDecide`.
+LangChain's `bind_tools` and LangGraph agents work with the 12 phone tools (below).
+**Structured output** (`with_structured_output`) does not: the chat model was not trained
+for it, and the server returns 400 rather than pretending. For classification and routing
+use `AnuLMDecide`.
+
+## Tool calling
+
+Send OpenAI `tools` with a chat request. A command gets `tool_calls`. Send each tool's result
+back as a `tool` message, and the result becomes the answer. A question that needs no tool goes
+to the chat model as usual.
+
+- **Who chooses the tool:** AnuLM's phone planner (`anulm/inference/tool_calls.py`), the same code the
+  Android app runs. It is tested on 281 commands in English, Hindi and Hinglish, including spoken
+  numbers and times.
+- **Which tools:** the 12 in `GET /v1/tools`:
+  - set_alarm, set_timer, set_reminder;
+  - call, send_sms, send_email;
+  - flashlight, volume, datetime, calculator;
+  - add_note, show_notes.
+
+  Offer any subset. A request offering none of them is a 400. The model itself is not yet trained
+  to write tool calls, so it cannot choose other tools.
+- **Arguments** are plain JSON:
+  - alarms and reminders: `hour`, `minute`, `day_offset`, or `in_seconds`;
+  - a timer: `seconds`;
+  - the calculator: just the sum (`"250 + 175"`).
+- **Several commands in one message** ("turn on the torch and set a timer for 2 minutes") give
+  several calls.
+- **Safety:** a call, SMS or email that would pass on an OTP, PIN or password gets a safety reply
+  and no tool call. A command missing a detail ("set an alarm") gets a question back.
+- **Streaming:** `stream: true` sends the tool calls in one chunk.
+- **The model's own tool calls** (`ANULM_MODEL_TOOLS=1`, with a tool-trained model such as
+  `ANULM_OMNI=ckpt_omni_tools.pt`): when no rule recognises a command, the model writes the call.
+  Decoding allows only a known tool name and that tool's slots, and every argument value must be
+  words copied from the message (`anulm/inference/toolcall_decode.py`). The response's
+  `anulm.chosen_by` says `rules` or `model`. Right tool on 600 held-out commands: 84.0% (rules
+  alone 44.5%; `mobile/eval/OMNI_TOOLS.md`).
+
+```python
+from openai import OpenAI
+c = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="none")
+tools = c.get("/tools", cast_to=object)["data"]          # or write the schemas yourself
+r = c.chat.completions.create(model="anulm-chat", tools=tools,
+        messages=[{"role": "user", "content": "कल सुबह 6 बजे जगा देना"}])
+r.choices[0].message.tool_calls[0].function   # set_alarm {"day_offset": 1, "hour": 6, "minute": 0}
+```
+
+**LangGraph:** `examples/langgraph_agent/agent_graph.py` is the standard agent → tools → agent
+loop on AnuLM. Its tests are in `test_agent_graph.py`. LangGraph keeps the state, branching and
+retries; AnuLM picks the tool and its arguments.
+
+    pip install langgraph langchain-openai     # in its own venv: it needs no PyTorch
+    python examples/langgraph_agent/agent_graph.py "Turn on the torch and set a timer for 2 minutes"
 
 ## Errors
 
@@ -291,13 +341,13 @@ OpenAI's shape, so OpenAI clients raise their usual exceptions
 (`NotFoundError`, `BadRequestError`, `AuthenticationError`):
 
 ```json
-{"error": {"message": "Tool calling is not supported: the model was not trained for it.",
-           "type": "invalid_request_error", "param": "tools", "code": null}}
+{"error": {"message": "Only n=1 is supported.",
+           "type": "invalid_request_error", "param": "n", "code": null}}
 ```
 
 | status | when |
 | --- | --- |
-| 400 | unsupported parameter (`tools`, `n` > 1, JSON mode), empty or missing input, unreadable audio or image, remote image URL, too many options for the context |
+| 400 | unsupported parameter (tools other than the 12 phone tools, `n` > 1, JSON mode), empty or missing input, unreadable audio or image, remote image URL, too many options for the context |
 | 401 | `ANULM_API_KEY` is set and the key is missing or wrong |
 | 404 | unknown model, or a model whose checkpoint is not on this server |
 | 413 | an upload over its limit (see Limits) |
@@ -313,7 +363,8 @@ OpenAI's shape, so OpenAI clients raise their usual exceptions
   Use `anulm-answer` or `/v1/answer` for facts. The reader nearly always
   finds some span, so a question Wikipedia cannot answer ("What did I eat for
   breakfast?") gets a confident wrong one ("Breakfast cereal").
-* **No tool calling, JSON mode, embeddings or multiple choices (`n`).**
+* **Tool calling covers the 12 phone tools only**, chosen by the planner, not the model.
+* **No JSON mode, embeddings or multiple choices (`n`).**
 * **Context 1,024 tokens**; long prompts keep their last 1,023 tokens.
 * **One request at a time.** Concurrent requests queue. On the RTX 5070 Ti
   the chat model wrote 27 tokens in 0.85 s (about 30 tokens/s) and a decision
