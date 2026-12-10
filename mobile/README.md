@@ -1,0 +1,44 @@
+# AnuLM on the phone
+
+AnuLM-Omni-400M running fully offline on Android with ExecuTorch, plus an offline knowledge
+pack for everyday Indian questions. iOS comes later (it needs a Mac).
+
+| path | what |
+|---|---|
+| `anulm_mobile.py` | export-friendly copy of the model: static KV cache, fused MoE, ExecuTorch `llama::` ops |
+| `check_parity.py` | checks it against `anulm.model` (max logit gap ~3e-5) |
+| `export_pte.py` | quantises with torchao and writes the `.pte` plus a `.json` sidecar |
+| `check_pte.py --golden`, `compare_dump.py` | golden answers for the phone self-test; compares phone vs PC logits |
+| `knowledge/` | the knowledge pack: passages, `knowledge.py` (reference), `build_asset.py` (makes the app asset) |
+| `eval/` | 40 everyday-India questions, generation script, hand-graded `RESULTS.md` |
+| `android/` | the app (Kotlin, no UI framework): tokenizer, engine, knowledge pack, self-test |
+
+## Build and run
+
+Use ExecuTorch **1.5.1** on the export side, the same version as the app's Maven runtime. Use
+torch 2.14 CPU and torchao 0.18. 1.5.1's `flatc.exe` is blocked by Smart App Control here, so
+put ExecuTorch 1.6's `executorch/data/bin` on PATH.
+
+    python mobile/export_pte.py --quant mixed --fast --embed int8 --out mobile/out/anulm_fast_mixed.pte
+    python mobile/knowledge/build_asset.py          # after any change to the pack or knowledge.py
+    cd mobile/android && gradlew assembleDebug      # JDK 17; see the note below
+    adb install -r app/build/outputs/apk/debug/app-debug.apk
+    adb push mobile/out/anulm_fast_mixed.pte /sdcard/Android/data/ai.anulm.mobile/files/anulm.pte
+    adb push mobile/out/anulm_fast_mixed.json /sdcard/Android/data/ai.anulm.mobile/files/anulm.json
+
+On this PC Gradle needs this, or it fails with a loopback error:
+
+    JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<dir> -Djava.io.tmpdir=<dir>
+
+**TEST** in the app runs both checks: the model (teacher-forced against the PC's golden
+answers) and the knowledge pack (every plan must match `knowledge.py`).
+
+## Numbers (OPPO CPH2681, Dimensity 6300, 4 threads, screen on)
+
+- 4-bit experts, 8-bit everything else (`mixed`): 284 MB, loads in ~3.6 s, ~19.5 tok/s in chat.
+  Loss on held-out chat is +0.014 over fp32.
+- Everyday-India questions: 10/80 for the plain model, **72/80 with the knowledge pack**
+  (see `eval/RESULTS.md` for what that score does and does not mean).
+
+`knowledge.py` and `Knowledge.kt` must change together. The app's self-test fails if they
+drift apart.

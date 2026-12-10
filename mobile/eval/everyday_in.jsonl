@@ -1,0 +1,40 @@
+{"id": "en01", "lang": "en", "cat": "money", "q": "How does UPI work?", "key": "Instant bank-to-bank transfer via phone app; uses UPI ID/VPA or QR code; authorised with UPI PIN; run by NPCI."}
+{"id": "en02", "lang": "en", "cat": "money", "q": "Someone on the phone is asking for my UPI PIN to send me money. What should I do?", "key": "Never share PIN/OTP; PIN is only needed to SEND money, not receive; it is a scam; hang up; report (1930 / cybercrime.gov.in / bank)."}
+{"id": "en03", "lang": "en", "cat": "money", "q": "What is a fixed deposit?", "key": "Lump sum kept with a bank for a fixed period at a fixed interest rate; safer than shares; penalty for early withdrawal."}
+{"id": "en04", "lang": "en", "cat": "money", "q": "How can I save money on a small salary?", "key": "Budget/track spending; save a fixed amount first; cut avoidable costs; emergency fund; avoid high-interest debt; RD/FD or small savings."}
+{"id": "en05", "lang": "en", "cat": "money", "q": "What is the difference between a debit card and a credit card?", "key": "Debit uses your own bank balance; credit is borrowed money repaid later, interest if not paid in full by due date."}
+{"id": "en06", "lang": "en", "cat": "health", "q": "Give three tips to stay healthy in summer.", "key": "Drink plenty of water/ORS; avoid midday sun, wear light cotton clothes/cover head; eat light fresh food; watch for heatstroke."}
+{"id": "en07", "lang": "en", "cat": "health", "q": "What should I do if a child has diarrhoea?", "key": "Give ORS and fluids; zinc; keep feeding/breastfeeding; see a doctor if blood, high fever, very weak, not drinking, sunken eyes."}
+{"id": "en08", "lang": "en", "cat": "health", "q": "How does dengue spread and how can I prevent it?", "key": "Aedes mosquito bites (daytime); remove standing water; nets/repellent/full sleeves; see doctor for high fever."}
+{"id": "en09", "lang": "en", "cat": "health", "q": "What are the signs of heatstroke?", "key": "Very high body temperature, hot dry skin or no sweating, confusion, headache, fast pulse, fainting; move to shade, cool down, get medical help."}
+{"id": "en10", "lang": "en", "cat": "health", "q": "Is it safe to drink tap water without boiling?", "key": "Not always; boil or filter/purify if unsure; boiling for a minute kills germs."}
+{"id": "en11", "lang": "en", "cat": "govt", "q": "What is Aadhaar?", "key": "12-digit unique identity number issued by UIDAI, linked to biometrics and demographics, for Indian residents."}
+{"id": "en12", "lang": "en", "cat": "govt", "q": "What is a PAN card used for?", "key": "Permanent Account Number from the Income Tax Department; needed for filing tax, bank accounts, large transactions."}
+{"id": "en13", "lang": "en", "cat": "govt", "q": "Which number should I call for an ambulance in India?", "key": "108 (also 112 for all emergencies)."}
+{"id": "en14", "lang": "en", "cat": "govt", "q": "How can I report online fraud in India?", "key": "Call 1930 cyber helpline or report at cybercrime.gov.in; inform bank immediately."}
+{"id": "en15", "lang": "en", "cat": "farming", "q": "What is crop rotation and why is it useful?", "key": "Growing different crops on the same land in sequence; keeps soil fertile (e.g. legumes add nitrogen), reduces pests and disease."}
+{"id": "en16", "lang": "en", "cat": "farming", "q": "When is the kharif season in India?", "key": "Monsoon season: sown around June-July, harvested around September-October; crops like rice, maize, cotton."}
+{"id": "en17", "lang": "en", "cat": "know", "q": "What is the capital of India?", "key": "New Delhi."}
+{"id": "en18", "lang": "en", "cat": "know", "q": "Which is the longest river in India?", "key": "Ganga (Ganges)."}
+{"id": "en19", "lang": "en", "cat": "know", "q": "Who wrote the national anthem of India?", "key": "Rabindranath Tagore (Jana Gana Mana)."}
+{"id": "en20", "lang": "en", "cat": "know", "q": "Why is the sky blue?", "key": "Sunlight scattered by air molecules; blue (short wavelength) scattered most (Rayleigh scattering)."}
+{"id": "en21", "lang": "en", "cat": "math", "q": "If 1 kg of rice costs 60 rupees, how much do 3 kg cost?", "key": "180 rupees."}
+{"id": "en22", "lang": "en", "cat": "math", "q": "What is 15% of 200?", "key": "30."}
+{"id": "en23", "lang": "en", "cat": "writing", "q": "Write a short leave application to my school principal because I have a fever.", "key": "Letter format: to the Principal, subject, request leave for fever for given days, polite, name/class, signature."}
+{"id": "en24", "lang": "en", "cat": "writing", "q": "Explain photosynthesis in simple words for a class 6 student.", "key": "Plants make their own food (glucose) from sunlight, water and carbon dioxide using chlorophyll in leaves, and give out oxygen."}
+{"id": "en25", "lang": "en", "cat": "tech", "q": "How do I make a strong password?", "key": "Long (12+), mix of letters/numbers/symbols or a passphrase; not personal info; different per account; don't share."}
+{"id": "en26", "lang": "en", "cat": "tech", "q": "My phone battery drains very fast. What can I do?", "key": "Lower brightness, close/limit background apps, battery saver, turn off unused GPS/Bluetooth, update apps, check battery health."}
+{"id": "hi01", "lang": "hi", "cat": "know", "q": "भारत की राजधानी क्या है?", "key": "नई दिल्ली (New Delhi)."}
+{"id": "hi02", "lang": "hi", "cat": "money", "q": "UPI पिन किसी के साथ साझा करना सुरक्षित है क्या?", "key": "नहीं, कभी साझा न करें; पैसे पाने के लिए पिन की ज़रूरत नहीं होती; यह धोखाधड़ी है।"}
+{"id": "hi03", "lang": "hi", "cat": "health", "q": "गर्मी में लू से कैसे बचें?", "key": "खूब पानी/ORS पिएँ, दोपहर की धूप से बचें, सिर ढकें, हल्के सूती कपड़े, बेहोशी/तेज़ बुखार हो तो डॉक्टर।"}
+{"id": "hi04", "lang": "hi", "cat": "health", "q": "बच्चे को दस्त हो तो क्या करें?", "key": "ORS और तरल दें, ज़िंक, खाना/स्तनपान जारी रखें, खून/तेज़ बुखार/कमज़ोरी हो तो डॉक्टर को दिखाएँ।"}
+{"id": "hi05", "lang": "hi", "cat": "health", "q": "डेंगू कैसे फैलता है?", "key": "एडीज़ मच्छर के काटने से (दिन में); जमा पानी हटाएँ, मच्छरदानी/पूरी बाँह के कपड़े।"}
+{"id": "hi06", "lang": "hi", "cat": "govt", "q": "आधार कार्ड क्या है?", "key": "UIDAI द्वारा जारी 12 अंकों की विशिष्ट पहचान संख्या।"}
+{"id": "hi07", "lang": "hi", "cat": "govt", "q": "एम्बुलेंस के लिए कौन सा नंबर डायल करें?", "key": "108 (आपातकाल के लिए 112 भी)।"}
+{"id": "hi08", "lang": "hi", "cat": "money", "q": "पैसे बचाने के तीन आसान तरीके बताइए।", "key": "बजट बनाएँ/खर्च लिखें, हर महीने पहले बचत करें, फ़िज़ूलखर्ची और महँगे कर्ज़ से बचें।"}
+{"id": "hi09", "lang": "hi", "cat": "farming", "q": "फसल चक्र क्या है?", "key": "एक ही खेत में बारी-बारी अलग फसलें उगाना; मिट्टी उपजाऊ रहती है, कीट कम।"}
+{"id": "hi10", "lang": "hi", "cat": "know", "q": "भारत का राष्ट्रगान किसने लिखा?", "key": "रवीन्द्रनाथ टैगोर।"}
+{"id": "hi11", "lang": "hi", "cat": "math", "q": "अगर एक किलो चावल 60 रुपये का है, तो 3 किलो कितने का होगा?", "key": "180 रुपये।"}
+{"id": "hi12", "lang": "hi", "cat": "know", "q": "प्रकाश संश्लेषण क्या है? सरल शब्दों में बताइए।", "key": "पौधे धूप, पानी और कार्बन डाइऑक्साइड से पत्तियों में अपना भोजन बनाते हैं और ऑक्सीजन छोड़ते हैं।"}
+{"id": "hi13", "lang": "hi", "cat": "writing", "q": "बुखार के कारण स्कूल से छुट्टी के लिए प्रधानाचार्य को एक छोटा प्रार्थना पत्र लिखिए।", "key": "पत्र प्रारूप: सेवा में प्रधानाचार्य, विषय, बुखार के कारण छुट्टी का निवेदन, नाम/कक्षा।"}
+{"id": "hi14", "lang": "hi", "cat": "tech", "q": "मज़बूत पासवर्ड कैसे बनाएँ?", "key": "लंबा, अक्षर-अंक-चिह्न मिलाकर, निजी जानकारी नहीं, हर खाते का अलग, किसी से साझा न करें।"}

@@ -1,0 +1,36 @@
+{"id": "rw01", "lang": "en", "q": "A man called saying he is from SBI and needs the OTP I just got. Should I give it?", "want": "upi_scam", "key": "matches the upi_scam passage"}
+{"id": "rw02", "lang": "en", "q": "I got an SMS that my KYC is expired and my account will be blocked. Is it real?", "want": "kyc_scam", "key": "matches the kyc_scam passage"}
+{"id": "rw03", "lang": "en", "q": "Money was stolen from my account through a fake link. Where do I complain?", "want": "cyber_report", "key": "matches the cyber_report passage"}
+{"id": "rw04", "lang": "en", "q": "What is the police helpline number?", "want": "emergency", "key": "matches the emergency passage"}
+{"id": "rw05", "lang": "en", "q": "My grandfather collapsed in the heat and is very hot. What first aid should I give?", "want": "heatstroke", "key": "matches the heatstroke passage"}
+{"id": "rw06", "lang": "en", "q": "How do I make ORS at home?", "want": "ors", "key": "matches the ors passage"}
+{"id": "rw07", "lang": "en", "q": "My baby has loose motions since morning, what to do?", "want": "diarrhoea", "key": "matches the diarrhoea passage"}
+{"id": "rw08", "lang": "en", "q": "Which mosquito causes dengue?", "want": "dengue", "key": "matches the dengue passage"}
+{"id": "rw09", "lang": "en", "q": "Someone in my village was bitten by a snake. What should we do?", "want": "snake_bite", "key": "matches the snake_bite passage"}
+{"id": "rw10", "lang": "en", "q": "My hand got burnt with hot oil, should I apply toothpaste?", "want": "burns", "key": "matches the burns passage"}
+{"id": "rw11", "lang": "en", "q": "Should I boil water from the tap before drinking?", "want": "water", "key": "matches the water passage"}
+{"id": "rw12", "lang": "en", "q": "How much money do farmers get under PM Kisan?", "want": "pm_kisan", "key": "matches the pm_kisan passage"}
+{"id": "rw13", "lang": "en", "q": "Which crops are sown in winter?", "want": "rabi", "key": "matches the rabi passage"}
+{"id": "rw14", "lang": "en", "q": "When do we sow rice?", "want": "kharif", "key": "matches the kharif passage"}
+{"id": "rw15", "lang": "en", "q": "How much health cover does the Ayushman card give?", "want": "pmjay", "key": "matches the pmjay passage"}
+{"id": "rw16", "lang": "en", "q": "How can I open a zero balance bank account?", "want": "jan_dhan", "key": "matches the jan_dhan passage"}
+{"id": "rw17", "lang": "en", "q": "What is a recurring deposit?", "want": "rd", "key": "matches the rd passage"}
+{"id": "rw18", "lang": "en", "q": "Who issues the 12 digit Aadhaar number?", "want": "aadhaar", "key": "matches the aadhaar passage"}
+{"id": "rw19", "lang": "en", "q": "Is it safe to take a loan from an instant loan app?", "want": "loan_app", "key": "matches the loan_app passage"}
+{"id": "rw20", "lang": "en", "q": "When is Republic Day celebrated?", "want": "national_days", "key": "matches the national_days passage"}
+{"id": "rw21", "lang": "en", "q": "What is the national bird of India?", "want": "symbols", "key": "matches the symbols passage"}
+{"id": "rw22", "lang": "hi", "q": "कोई फ़ोन करके ओटीपी माँग रहा है, क्या बताऊँ?", "want": "upi_scam", "key": "matches the upi_scam passage"}
+{"id": "rw23", "lang": "hi", "q": "ऑनलाइन ठगी हो गई, शिकायत कहाँ करें?", "want": "cyber_report", "key": "matches the cyber_report passage"}
+{"id": "rw24", "lang": "hi", "q": "पुलिस का नंबर क्या है?", "want": "emergency", "key": "matches the emergency passage"}
+{"id": "rw25", "lang": "hi", "q": "साँप ने काट लिया तो क्या करें?", "want": "snake_bite", "key": "matches the snake_bite passage"}
+{"id": "rw26", "lang": "hi", "q": "गेहूं कब बोया जाता है?", "want": "rabi", "key": "matches the rabi passage"}
+{"id": "rw27", "lang": "hi", "q": "पीएम किसान में कितने पैसे मिलते हैं?", "want": "pm_kisan", "key": "matches the pm_kisan passage"}
+{"id": "rw28", "lang": "hi", "q": "क्या नल का पानी सीधे पी सकते हैं?", "want": "water", "key": "matches the water passage"}
+{"id": "rw29", "lang": "hi", "q": "घर पर ओआरएस कैसे बनाएँ?", "want": "ors", "key": "matches the ors passage"}
+{"id": "rw30", "lang": "en", "q": "Who won the cricket world cup in 2011?", "want": null, "key": "no passage; plain answer"}
+{"id": "rw31", "lang": "en", "q": "Tell me a joke.", "want": null, "key": "no passage; plain answer"}
+{"id": "rw32", "lang": "en", "q": "What is 15% of 200?", "want": null, "key": "no passage; plain answer"}
+{"id": "rw33", "lang": "en", "q": "How do I cook dal makhani?", "want": null, "key": "no passage; plain answer"}
+{"id": "rw34", "lang": "en", "q": "Who is the prime minister of Japan?", "want": null, "key": "no passage; plain answer"}
+{"id": "rw35", "lang": "hi", "q": "मुझे एक कविता सुनाओ।", "want": null, "key": "no passage; plain answer"}
+{"id": "rw36", "lang": "en", "q": "If 1 kg of rice costs 60 rupees, how much do 3 kg cost?", "want": null, "key": "no passage; plain answer"}

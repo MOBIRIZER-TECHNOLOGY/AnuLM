@@ -1,0 +1,1654 @@
+{
+"version": 1,
+"weights": {
+"keys": 3.0,
+"title": 2.0,
+"text": 1.0
+},
+"read_min": 4.0,
+"card_min": 6.0,
+"cover_min": 0.3333333333333333,
+"prefix_min": 4,
+"punct": "!\"#%&'()*+,-./:;<=>?@[\\]^_`{|}~।॥–—‘’“”…",
+"stop": [
+"a",
+"about",
+"am",
+"an",
+"and",
+"any",
+"are",
+"as",
+"at",
+"be",
+"been",
+"by",
+"can",
+"could",
+"did",
+"do",
+"does",
+"down",
+"explain",
+"for",
+"from",
+"get",
+"give",
+"he",
+"here",
+"how",
+"i",
+"if",
+"in",
+"into",
+"is",
+"it",
+"its",
+"make",
+"many",
+"may",
+"me",
+"might",
+"mine",
+"much",
+"must",
+"my",
+"no",
+"not",
+"of",
+"on",
+"one",
+"or",
+"our",
+"out",
+"over",
+"please",
+"shall",
+"she",
+"short",
+"should",
+"simple",
+"so",
+"some",
+"tell",
+"than",
+"that",
+"the",
+"their",
+"them",
+"then",
+"there",
+"these",
+"they",
+"this",
+"those",
+"three",
+"to",
+"two",
+"under",
+"up",
+"us",
+"very",
+"was",
+"we",
+"were",
+"what",
+"when",
+"where",
+"which",
+"who",
+"whom",
+"whose",
+"why",
+"will",
+"with",
+"words",
+"would",
+"write",
+"yes",
+"you",
+"your",
+"अपना",
+"अपनी",
+"अपने",
+"आप",
+"एक",
+"और",
+"कब",
+"कर",
+"करना",
+"करें",
+"कहाँ",
+"कहां",
+"का",
+"कितना",
+"कितनी",
+"कितने",
+"किस",
+"किसी",
+"की",
+"कुछ",
+"के",
+"कैसे",
+"को",
+"कोई",
+"कौन",
+"क्या",
+"क्यों",
+"गई",
+"गए",
+"गया",
+"जब",
+"जाता",
+"जाती",
+"जाते",
+"तब",
+"तो",
+"था",
+"थे",
+"दिया",
+"दी",
+"दीजिए",
+"ने",
+"पर",
+"बताइए",
+"बताएँ",
+"बताएं",
+"बताओ",
+"भी",
+"में",
+"मेरा",
+"मेरी",
+"मेरे",
+"मैं",
+"यह",
+"या",
+"ये",
+"रहा",
+"रही",
+"रहे",
+"लिए",
+"लिया",
+"ली",
+"वह",
+"वे",
+"शब्दों",
+"सकता",
+"सकती",
+"सकते",
+"सरल",
+"से",
+"हम",
+"ही",
+"हूँ",
+"हूं",
+"है",
+"हैं",
+"हो",
+"होता",
+"होती",
+"होते"
+],
+"fillers": {
+"en": [
+"symbols",
+"handwash",
+"sky",
+"capital"
+],
+"hi": [
+"ganga",
+"national_days",
+"battery",
+"capital"
+]
+},
+"templates": {
+"rc-en": "Answer from the passages.\n\n{q}\nAnswer:",
+"rc-hi": "अनुच्छेदों से उत्तर दीजिए।\n\n{q}\nउत्तर:"
+},
+"labels": {
+"en": {
+"card": "Checked answer (AnuLM knowledge pack)",
+"source": "Source",
+"free": "Not from the knowledge pack: this answer may be wrong. Please check it."
+},
+"hi": {
+"card": "जाँचा हुआ उत्तर (AnuLM ज्ञान पैक)",
+"source": "स्रोत",
+"free": "यह उत्तर ज्ञान पैक से नहीं है: यह गलत हो सकता है। कृपया जाँच लें।"
+}
+},
+"passages": [
+{
+"id": "upi",
+"lang": "en",
+"topic": "money",
+"safety": false,
+"title": "UPI (Unified Payments Interface)",
+"keys": "upi bhim gpay phonepe paytm payment transfer send receive qr vpa npci",
+"text": "UPI (Unified Payments Interface) lets you send money instantly from one bank account to another using a phone app, at any time of day. You pay to a UPI ID, a mobile number or by scanning a QR code. Sending money needs your secret UPI PIN. Receiving money never needs a PIN. UPI is run by NPCI (National Payments Corporation of India)."
+},
+{
+"id": "upi_scam",
+"lang": "en",
+"topic": "money",
+"safety": true,
+"title": "Never share your UPI PIN or OTP",
+"keys": "upi pin otp share caller phone call scam fraud receive money collect request cvv password bank asking",
+"text": "Never share your UPI PIN, OTP, card CVV or passwords with anyone, even if they say they are from your bank. Banks never ask for them. You never need to enter your PIN to receive money: entering a PIN always sends money out of your account. If someone on a call asks for your PIN or sends an unexpected collect request, it is a scam. Hang up, decline the request, and report it on 1930."
+},
+{
+"id": "cyber_report",
+"lang": "en",
+"topic": "money",
+"safety": true,
+"title": "Reporting online or cyber fraud",
+"keys": "report online fraud cyber crime cheated money lost stolen debited deducted scam complaint helpline 1930 cybercrime police",
+"text": "If you lose money to online or UPI fraud, call the national cyber crime helpline 1930 as soon as possible; reporting quickly improves the chance of stopping the money. You can also file a complaint at cybercrime.gov.in. Tell your bank at once so it can block your card or account."
+},
+{
+"id": "kyc_scam",
+"lang": "en",
+"topic": "money",
+"safety": true,
+"title": "Fake KYC and link messages",
+"keys": "kyc update expired sms link message account blocked click app download remote screen share",
+"text": "Messages saying your KYC has expired or your account will be blocked, with a link or a phone number, are a common fraud. Do not click the link, do not install apps the caller asks for (such as screen-sharing apps) and do not share OTPs. Update KYC only at your bank branch or through the bank's official app or website."
+},
+{
+"id": "loan_app",
+"lang": "en",
+"topic": "money",
+"safety": true,
+"title": "Loan app safety",
+"keys": "loan app instant loan borrow harassment contacts rbi registered nbfc",
+"text": "Borrow only from banks or from lenders registered with the RBI (Reserve Bank of India). Avoid instant loan apps that ask for access to your contacts or photos, charge large fees up front or threaten you. If a loan app harasses you, report it on 1930 or at cybercrime.gov.in."
+},
+{
+"id": "fd",
+"lang": "en",
+"topic": "money",
+"safety": false,
+"title": "Fixed deposit (FD)",
+"keys": "fixed deposit fd interest bank term save lump sum",
+"text": "A fixed deposit (FD) is money you keep with a bank or post office for a fixed period, such as one or five years, at an interest rate fixed when you open it. It is safer than shares because the return is known in advance. Taking the money out before the end of the term usually means a lower interest rate or a small penalty. Bank deposits are insured by DICGC up to 5 lakh rupees per depositor per bank."
+},
+{
+"id": "rd",
+"lang": "en",
+"topic": "money",
+"safety": false,
+"title": "Recurring deposit (RD)",
+"keys": "recurring deposit rd monthly saving small amount",
+"text": "A recurring deposit (RD) lets you save a fixed small amount every month, for example 500 rupees, for a fixed period. The bank or post office pays interest, and at the end you get your savings plus interest. It is a simple way to build the habit of saving."
+},
+{
+"id": "saving",
+"lang": "en",
+"topic": "money",
+"safety": false,
+"title": "Saving money on a small income",
+"keys": "save money saving small salary income budget tips expenses emergency fund",
+"text": "To save on a small income: write down what you spend for a month to see where the money goes; make a budget; save a fixed amount first, as soon as you are paid, for example in a recurring deposit; cut spending you do not need; keep an emergency fund for at least three months of expenses; and avoid costly loans and unpaid credit card bills."
+},
+{
+"id": "debit_credit",
+"lang": "en",
+"topic": "money",
+"safety": false,
+"title": "Debit card and credit card",
+"keys": "debit card credit card difference interest bill due date",
+"text": "A debit card spends money that is already in your bank account. A credit card lets you borrow money from the bank and pay it back later. If you pay the full credit card bill by the due date there is no interest; if you pay only the minimum due, the rest attracts high interest."
+},
+{
+"id": "jan_dhan",
+"lang": "en",
+"topic": "money",
+"safety": false,
+"title": "Pradhan Mantri Jan Dhan Yojana",
+"keys": "jan dhan account zero balance bank account open rupay pmjdy",
+"text": "Pradhan Mantri Jan Dhan Yojana (PMJDY), started in 2014, lets anyone open a basic savings bank account with zero minimum balance. The account comes with a RuPay debit card. It can receive government benefits directly."
+},
+{
+"id": "aadhaar",
+"lang": "en",
+"topic": "id",
+"safety": false,
+"title": "Aadhaar",
+"keys": "aadhaar aadhar uidai identity number card biometric",
+"text": "Aadhaar is a 12-digit identity number issued by UIDAI (Unique Identification Authority of India) to residents of India. It is linked to your photo, fingerprints, iris scan and basic details such as name, address and date of birth. Enrolment is free. The UIDAI helpline is 1947."
+},
+{
+"id": "pan",
+"lang": "en",
+"topic": "id",
+"safety": false,
+"title": "PAN card",
+"keys": "pan card permanent account number income tax return itr",
+"text": "PAN (Permanent Account Number) is a 10-character code of letters and numbers issued by the Income Tax Department. You need it to file an income tax return, open some bank accounts and make large money transactions. Your PAN should be linked with your Aadhaar."
+},
+{
+"id": "voter_id",
+"lang": "en",
+"topic": "id",
+"safety": false,
+"title": "Voter ID",
+"keys": "voter id card epic vote election register 18 form 6",
+"text": "Any Indian citizen aged 18 or above can register as a voter. The voter ID card (EPIC) is issued by the Election Commission of India. You can apply with Form 6 on the Voter Helpline app or the voters' service portal of the Election Commission."
+},
+{
+"id": "emergency",
+"lang": "en",
+"topic": "emergency",
+"safety": true,
+"title": "Emergency numbers in India",
+"keys": "emergency number ambulance police fire call dial helpline 112 108 101 100 181 1098 women child",
+"text": "112 is India's single emergency number for police, fire and ambulance. For an ambulance you can also call 108 in most states. Fire: 101. Police: 100 in many places. Women helpline: 181. Child helpline: 1098. Cyber fraud: 1930."
+},
+{
+"id": "pmjay",
+"lang": "en",
+"topic": "govt",
+"safety": false,
+"title": "Ayushman Bharat PM-JAY",
+"keys": "ayushman bharat pmjay health insurance card hospital treatment free 5 lakh",
+"text": "Ayushman Bharat PM-JAY gives eligible families health cover of up to 5 lakh rupees per family per year for hospital treatment at empanelled public and private hospitals. Treatment is cashless for listed procedures. The helpline is 14555."
+},
+{
+"id": "pm_kisan",
+"lang": "en",
+"topic": "farming",
+"safety": false,
+"title": "PM-KISAN",
+"keys": "pm kisan farmer 6000 instalment income support samman nidhi",
+"text": "Under PM-KISAN, eligible farmer families receive 6,000 rupees a year from the central government, paid in three instalments of 2,000 rupees directly into their bank accounts."
+},
+{
+"id": "kcc",
+"lang": "en",
+"topic": "farming",
+"safety": false,
+"title": "Kisan Call Centre",
+"keys": "kisan call centre farmer helpline farming advice crop question 1800",
+"text": "Farmers can call the Kisan Call Centre free on 1800-180-1551 for advice on crops, pests, fertilisers and weather, in local languages."
+},
+{
+"id": "crop_rotation",
+"lang": "en",
+"topic": "farming",
+"safety": false,
+"title": "Crop rotation",
+"keys": "crop rotation soil fertility pulses legumes nitrogen pests",
+"text": "Crop rotation means growing different crops one after another on the same field instead of the same crop every season. It keeps the soil fertile, because crops use different nutrients and pulses (legumes) add nitrogen to the soil. It also breaks the cycle of pests and diseases."
+},
+{
+"id": "kharif",
+"lang": "en",
+"topic": "farming",
+"safety": false,
+"title": "Kharif season",
+"keys": "kharif season crop monsoon sow harvest rice maize cotton june",
+"text": "Kharif crops are sown with the start of the monsoon, around June and July, and harvested around September and October. Common kharif crops are rice, maize, cotton, soybean, groundnut, bajra and jowar."
+},
+{
+"id": "rabi",
+"lang": "en",
+"topic": "farming",
+"safety": false,
+"title": "Rabi season",
+"keys": "rabi season crop winter wheat mustard gram sow harvest",
+"text": "Rabi crops are sown in winter, around October to December, and harvested in spring, around March and April. Common rabi crops are wheat, mustard, gram (chana), barley and peas."
+},
+{
+"id": "zaid",
+"lang": "en",
+"topic": "farming",
+"safety": false,
+"title": "Zaid season",
+"keys": "zaid season summer crop watermelon cucumber moong",
+"text": "Zaid crops grow in the short summer season between rabi and kharif, roughly March to June. Examples are watermelon, muskmelon, cucumber and moong."
+},
+{
+"id": "heatstroke",
+"lang": "en",
+"topic": "health",
+"safety": true,
+"title": "Heatstroke: signs and first aid",
+"keys": "heatstroke heat stroke signs symptoms loo sunstroke first aid hot",
+"text": "Signs of heatstroke are a very high body temperature, hot and dry skin or no sweating, headache, confusion, a fast pulse, vomiting and fainting. Heatstroke is an emergency: move the person to shade, loosen clothing, cool the body with water and a fan, give sips of water if they are awake, and call 108 or 112."
+},
+{
+"id": "summer",
+"lang": "en",
+"topic": "health",
+"safety": false,
+"title": "Staying healthy in summer heat",
+"keys": "summer heat healthy tips hot weather loo avoid sun water",
+"text": "In summer drink plenty of water even when you are not thirsty, and ORS, buttermilk or lemon water. Avoid going out in the afternoon sun, roughly noon to 3 pm. Wear light, loose cotton clothes and cover your head. Eat light fresh food. Never leave children or animals in a parked vehicle."
+},
+{
+"id": "diarrhoea",
+"lang": "en",
+"topic": "health",
+"safety": true,
+"title": "Diarrhoea in children",
+"keys": "diarrhoea diarrhea loose motion child baby ors zinc dehydration",
+"text": "When a child has diarrhoea, give ORS after every loose stool to prevent dehydration, and zinc tablets for 14 days as advised by a health worker. Keep breastfeeding and giving food. See a doctor at once if there is blood in the stool, high fever, repeated vomiting, the child cannot drink, is very sleepy, or has sunken eyes."
+},
+{
+"id": "ors",
+"lang": "en",
+"topic": "health",
+"safety": true,
+"title": "Making ORS at home",
+"keys": "ors oral rehydration solution make home sugar salt water",
+"text": "Use an ORS packet if you can. To make ORS at home: mix 6 level teaspoons of sugar and half a level teaspoon of salt in 1 litre of clean, boiled and cooled drinking water. Stir until dissolved and give in small sips."
+},
+{
+"id": "dengue",
+"lang": "en",
+"topic": "health",
+"safety": true,
+"title": "Dengue",
+"keys": "dengue spread mosquito aedes prevent fever platelets symptoms",
+"text": "Dengue spreads through the bite of the Aedes mosquito, which bites mostly in the daytime and breeds in clean standing water. Prevent it by emptying water from coolers, pots and tyres every week, using mosquito nets and repellent and wearing full sleeves. Symptoms are high fever, severe headache, pain behind the eyes and body pain. See a doctor; do not take aspirin or ibuprofen for dengue fever."
+},
+{
+"id": "malaria",
+"lang": "en",
+"topic": "health",
+"safety": false,
+"title": "Malaria",
+"keys": "malaria mosquito anopheles fever chills night net",
+"text": "Malaria spreads through the bite of the Anopheles mosquito, mostly at night. Fever with chills and sweating can be malaria; get a blood test and full treatment from a doctor. Sleep under a mosquito net and remove standing water."
+},
+{
+"id": "water",
+"lang": "en",
+"topic": "health",
+"safety": true,
+"title": "Safe drinking water",
+"keys": "drink tap water safe boil filter purify drinking water germs",
+"text": "Tap water is not always safe to drink. If you are not sure, boil it at a rolling boil for at least one minute and let it cool, or use a reliable filter or purifier. Store drinking water in a clean covered container."
+},
+{
+"id": "snake_bite",
+"lang": "en",
+"topic": "health",
+"safety": true,
+"title": "Snake bite first aid",
+"keys": "snake bite first aid venom anti venom",
+"text": "After a snake bite keep the person calm and still, keep the bitten limb still and below heart level, remove rings and tight clothing, and take them to a hospital at once for anti-venom (call 108). Do not cut the wound, suck it, tie a tight band or apply ice."
+},
+{
+"id": "burns",
+"lang": "en",
+"topic": "health",
+"safety": true,
+"title": "Burns first aid",
+"keys": "burn first aid hot water fire cool",
+"text": "For a burn, cool it under cool running water for about 20 minutes. Do not put ice, toothpaste, butter or oil on it. Cover it loosely with a clean cloth. See a doctor for large or deep burns, or burns on the face, hands or private parts."
+},
+{
+"id": "handwash",
+"lang": "en",
+"topic": "health",
+"safety": false,
+"title": "Handwashing",
+"keys": "wash hands soap germs handwashing",
+"text": "Wash your hands with soap and water for at least 20 seconds before eating or cooking and after using the toilet. Handwashing prevents diarrhoea and many infections."
+},
+{
+"id": "capital",
+"lang": "en",
+"topic": "know",
+"safety": false,
+"title": "Capital of India",
+"keys": "capital india new delhi",
+"text": "New Delhi is the capital of India."
+},
+{
+"id": "ganga",
+"lang": "en",
+"topic": "know",
+"safety": false,
+"title": "Ganga, the longest river in India",
+"keys": "longest river india ganga ganges",
+"text": "The Ganga (Ganges) is the longest river in India, about 2,525 km long. It flows from the Gangotri glacier in the Himalayas to the Bay of Bengal."
+},
+{
+"id": "anthem",
+"lang": "en",
+"topic": "know",
+"safety": false,
+"title": "National anthem and national song",
+"keys": "national anthem jana gana mana wrote written tagore national song vande mataram",
+"text": "India's national anthem, Jana Gana Mana, was written by Rabindranath Tagore. The national song, Vande Mataram, was written by Bankim Chandra Chatterjee."
+},
+{
+"id": "national_days",
+"lang": "en",
+"topic": "know",
+"safety": false,
+"title": "Independence Day and Republic Day",
+"keys": "independence day republic day 15 august 26 january constitution ambedkar",
+"text": "India became independent on 15 August 1947. The Constitution came into force on 26 January 1950, celebrated as Republic Day. Dr B. R. Ambedkar chaired the committee that drafted the Constitution."
+},
+{
+"id": "symbols",
+"lang": "en",
+"topic": "know",
+"safety": false,
+"title": "National symbols",
+"keys": "national animal bird flower tiger peacock lotus",
+"text": "India's national animal is the tiger, the national bird is the peacock and the national flower is the lotus."
+},
+{
+"id": "sky",
+"lang": "en",
+"topic": "know",
+"safety": false,
+"title": "Why the sky is blue",
+"keys": "sky blue why scattering sunlight",
+"text": "The sky looks blue because air molecules scatter sunlight, and they scatter short-wavelength blue light much more than red light (Rayleigh scattering). So blue light reaches our eyes from every part of the sky."
+},
+{
+"id": "photosynthesis",
+"lang": "en",
+"topic": "know",
+"safety": false,
+"title": "Photosynthesis",
+"keys": "photosynthesis plants food sunlight leaves chlorophyll oxygen",
+"text": "Photosynthesis is how green plants make their own food. Their leaves use sunlight, water from the soil and carbon dioxide from the air to make sugar (glucose), with the help of the green pigment chlorophyll. They give out oxygen, which we breathe."
+},
+{
+"id": "leave_letter",
+"lang": "en",
+"topic": "writing",
+"safety": false,
+"title": "Leave application to the principal",
+"keys": "leave application letter principal school fever sick write",
+"text": "To the Principal, [School name]. Subject: Leave for two days due to fever. Respected Sir/Madam, I am a student of Class [ ]. I have had a fever since yesterday and the doctor has advised rest, so I am unable to attend school on [dates]. Kindly grant me leave for these days. Thank you. Yours obediently, [Name], Class [ ], Roll No. [ ], [Date]."
+},
+{
+"id": "password",
+"lang": "en",
+"topic": "tech",
+"safety": false,
+"title": "Making a strong password",
+"keys": "strong password make create secure account two factor otp",
+"text": "A strong password is long, at least 12 characters, or a phrase of several unrelated words, with a mix of letters, numbers and symbols. Do not use your name, birthday or phone number. Use a different password for every account, turn on two-step verification, and never share passwords or OTPs."
+},
+{
+"id": "battery",
+"lang": "en",
+"topic": "tech",
+"safety": false,
+"title": "Phone battery draining fast",
+"keys": "phone battery drain fast charge last longer saver",
+"text": "If your phone battery drains fast: lower the screen brightness, turn on battery saver, close or restrict apps running in the background, turn off GPS, Bluetooth and mobile data when not needed, and update your apps. Check battery usage in Settings to see which app uses the most. An old battery may need replacing."
+},
+{
+"id": "digilocker",
+"lang": "en",
+"topic": "id",
+"safety": false,
+"title": "DigiLocker",
+"keys": "digilocker documents digital driving licence certificate",
+"text": "DigiLocker is the Government of India's free app for keeping official documents such as your driving licence, Aadhaar, vehicle registration and marksheets in digital form. Documents issued in DigiLocker are accepted as valid."
+},
+{
+"id": "upi",
+"lang": "hi",
+"topic": "money",
+"safety": false,
+"title": "यूपीआई (UPI)",
+"keys": "यूपीआई upi पेमेंट भुगतान पैसे भेजें भेजना पाना क्यूआर qr फोनपे गूगलपे भीम npci",
+"text": "यूपीआई (UPI) से आप फ़ोन ऐप के ज़रिए किसी भी समय एक बैंक खाते से दूसरे बैंक खाते में तुरंत पैसे भेज सकते हैं। पैसे यूपीआई आईडी, मोबाइल नंबर या क्यूआर कोड स्कैन करके भेजे जाते हैं। पैसे भेजने के लिए आपका गुप्त यूपीआई पिन लगता है। पैसे पाने के लिए कभी पिन की ज़रूरत नहीं होती। यूपीआई को NPCI चलाता है।"
+},
+{
+"id": "upi_scam",
+"lang": "hi",
+"topic": "money",
+"safety": true,
+"title": "यूपीआई पिन या ओटीपी कभी न बताएँ",
+"keys": "यूपीआई पिन pin ओटीपी otp साझा शेयर बताना कॉल फ़ोन धोखा धोखाधड़ी ठगी फ्रॉड सुरक्षित बैंक",
+"text": "अपना यूपीआई पिन, ओटीपी, कार्ड का CVV या पासवर्ड किसी को भी न बताएँ, चाहे वह खुद को बैंक का कर्मचारी बताए। बैंक कभी ये चीज़ें नहीं माँगता। पैसे पाने के लिए पिन डालने की ज़रूरत नहीं होती; पिन डालने से हमेशा आपके खाते से पैसे जाते हैं। अगर कोई कॉल पर पिन माँगे या अनजान कलेक्ट रिक्वेस्ट भेजे, तो यह धोखाधड़ी है। फ़ोन काट दें, रिक्वेस्ट मना करें और 1930 पर शिकायत करें।"
+},
+{
+"id": "cyber_report",
+"lang": "hi",
+"topic": "money",
+"safety": true,
+"title": "ऑनलाइन धोखाधड़ी की शिकायत",
+"keys": "ऑनलाइन धोखाधड़ी ठगी साइबर अपराध शिकायत पैसे कट गए हेल्पलाइन 1930 फ्रॉड रिपोर्ट",
+"text": "अगर ऑनलाइन या यूपीआई धोखाधड़ी में पैसे चले जाएँ, तो जितनी जल्दी हो सके राष्ट्रीय साइबर अपराध हेल्पलाइन 1930 पर कॉल करें; जल्दी शिकायत करने से पैसे रुकने की संभावना बढ़ती है। आप cybercrime.gov.in पर भी शिकायत दर्ज कर सकते हैं। तुरंत अपने बैंक को बताएँ ताकि वह कार्ड या खाता रोक सके।"
+},
+{
+"id": "kyc_scam",
+"lang": "hi",
+"topic": "money",
+"safety": true,
+"title": "नकली केवाईसी और लिंक वाले संदेश",
+"keys": "केवाईसी kyc अपडेट खाता बंद संदेश मैसेज लिंक ऐप डाउनलोड स्क्रीन शेयर",
+"text": "\"आपका केवाईसी खत्म हो गया है\" या \"खाता बंद हो जाएगा\" जैसे संदेश, जिनमें लिंक या फ़ोन नंबर हो, आम धोखाधड़ी हैं। लिंक पर क्लिक न करें, कॉल करने वाले के कहने पर कोई ऐप (जैसे स्क्रीन शेयर ऐप) न डालें और ओटीपी न बताएँ। केवाईसी सिर्फ़ बैंक शाखा में या बैंक के आधिकारिक ऐप या वेबसाइट से करें।"
+},
+{
+"id": "loan_app",
+"lang": "hi",
+"topic": "money",
+"safety": true,
+"title": "लोन ऐप से सावधानी",
+"keys": "लोन ऐप कर्ज़ उधार तुरंत लोन परेशान धमकी आरबीआई",
+"text": "उधार सिर्फ़ बैंक से या आरबीआई (भारतीय रिज़र्व बैंक) में पंजीकृत संस्थाओं से लें। ऐसे तुरंत लोन ऐप से बचें जो आपके कॉन्टैक्ट या फ़ोटो की अनुमति माँगें, पहले से भारी फ़ीस लें या धमकाएँ। अगर कोई लोन ऐप परेशान करे, तो 1930 पर या cybercrime.gov.in पर शिकायत करें।"
+},
+{
+"id": "fd",
+"lang": "hi",
+"topic": "money",
+"safety": false,
+"title": "फ़िक्स्ड डिपॉज़िट (FD)",
+"keys": "फ़िक्स्ड डिपॉज़िट एफडी fd सावधि जमा ब्याज बैंक",
+"text": "फ़िक्स्ड डिपॉज़िट (FD) में आप पैसे बैंक या डाकघर में तय समय के लिए, जैसे एक या पाँच साल, तय ब्याज दर पर रखते हैं। यह शेयरों से ज़्यादा सुरक्षित है क्योंकि मिलने वाला ब्याज पहले से पता होता है। समय से पहले पैसे निकालने पर आमतौर पर कम ब्याज या थोड़ा जुर्माना लगता है। बैंक जमा पर DICGC हर जमाकर्ता को हर बैंक में 5 लाख रुपये तक का बीमा देता है।"
+},
+{
+"id": "saving",
+"lang": "hi",
+"topic": "money",
+"safety": false,
+"title": "कम आमदनी में पैसे बचाना",
+"keys": "पैसे बचाने बचत तरीके कम तनख्वाह वेतन आमदनी बजट खर्च",
+"text": "कम आमदनी में बचत के लिए: एक महीने तक हर खर्च लिखें ताकि पता चले पैसा कहाँ जाता है; बजट बनाएँ; तनख्वाह मिलते ही पहले एक तय रकम बचत में डालें, जैसे आवर्ती जमा (RD) में; बेकार के खर्च कम करें; कम से कम तीन महीने के खर्च जितना आपातकालीन फ़ंड रखें; और महँगे कर्ज़ तथा क्रेडिट कार्ड के बकाया से बचें।"
+},
+{
+"id": "debit_credit",
+"lang": "hi",
+"topic": "money",
+"safety": false,
+"title": "डेबिट कार्ड और क्रेडिट कार्ड",
+"keys": "डेबिट कार्ड क्रेडिट कार्ड अंतर फ़र्क ब्याज बिल",
+"text": "डेबिट कार्ड से आपके बैंक खाते में पहले से मौजूद पैसे खर्च होते हैं। क्रेडिट कार्ड से आप बैंक से उधार लेकर बाद में चुकाते हैं। अगर क्रेडिट कार्ड का पूरा बिल तय तारीख तक चुका दें तो ब्याज नहीं लगता; सिर्फ़ न्यूनतम राशि चुकाने पर बाकी पर भारी ब्याज लगता है।"
+},
+{
+"id": "jan_dhan",
+"lang": "hi",
+"topic": "money",
+"safety": false,
+"title": "प्रधानमंत्री जन धन योजना",
+"keys": "जन धन खाता ज़ीरो बैलेंस बैंक खाता खोलें रुपे",
+"text": "प्रधानमंत्री जन धन योजना (2014 से) में कोई भी व्यक्ति बिना न्यूनतम बैलेंस के बुनियादी बचत खाता खोल सकता है। इसके साथ रुपे (RuPay) डेबिट कार्ड मिलता है। इस खाते में सरकारी लाभ सीधे आ सकते हैं।"
+},
+{
+"id": "aadhaar",
+"lang": "hi",
+"topic": "id",
+"safety": false,
+"title": "आधार",
+"keys": "आधार कार्ड यूआईडीएआई पहचान नंबर संख्या",
+"text": "आधार 12 अंकों की पहचान संख्या है, जिसे यूआईडीएआई (भारतीय विशिष्ट पहचान प्राधिकरण) भारत के निवासियों को देता है। यह आपकी फ़ोटो, उंगलियों के निशान, आँखों की पुतली (आइरिस) और नाम, पता, जन्मतिथि जैसी जानकारी से जुड़ा होता है। नामांकन मुफ़्त है। यूआईडीएआई की हेल्पलाइन 1947 है।"
+},
+{
+"id": "pan",
+"lang": "hi",
+"topic": "id",
+"safety": false,
+"title": "पैन कार्ड",
+"keys": "पैन कार्ड pan आयकर इनकम टैक्स रिटर्न",
+"text": "पैन (स्थायी खाता संख्या) अक्षरों और अंकों वाला 10 अक्षरों का कोड है, जिसे आयकर विभाग देता है। आयकर रिटर्न भरने, कुछ बैंक खाते खोलने और बड़े लेनदेन के लिए इसकी ज़रूरत होती है। पैन को आधार से जोड़ना ज़रूरी है।"
+},
+{
+"id": "voter_id",
+"lang": "hi",
+"topic": "id",
+"safety": false,
+"title": "वोटर आईडी",
+"keys": "वोटर आईडी मतदाता पहचान पत्र वोट चुनाव 18 साल फ़ॉर्म 6",
+"text": "18 साल या उससे ज़्यादा उम्र का कोई भी भारतीय नागरिक मतदाता बन सकता है। वोटर आईडी (EPIC) भारत निर्वाचन आयोग देता है। आप वोटर हेल्पलाइन ऐप या निर्वाचन आयोग के मतदाता सेवा पोर्टल पर फ़ॉर्म 6 से आवेदन कर सकते हैं।"
+},
+{
+"id": "emergency",
+"lang": "hi",
+"topic": "emergency",
+"safety": true,
+"title": "भारत के आपातकालीन नंबर",
+"keys": "आपातकालीन इमरजेंसी नंबर एम्बुलेंस एंबुलेंस पुलिस आग फ़ायर डायल हेल्पलाइन 112 108 महिला बच्चे",
+"text": "112 भारत का एक आपातकालीन नंबर है जो पुलिस, फ़ायर और एम्बुलेंस, सबके लिए है। एम्बुलेंस के लिए ज़्यादातर राज्यों में 108 पर भी कॉल कर सकते हैं। फ़ायर: 101। पुलिस: कई जगह 100। महिला हेल्पलाइन: 181। चाइल्ड हेल्पलाइन: 1098। साइबर धोखाधड़ी: 1930।"
+},
+{
+"id": "pmjay",
+"lang": "hi",
+"topic": "govt",
+"safety": false,
+"title": "आयुष्मान भारत पीएम-जय",
+"keys": "आयुष्मान भारत कार्ड स्वास्थ्य बीमा अस्पताल इलाज मुफ़्त 5 लाख",
+"text": "आयुष्मान भारत पीएम-जय में पात्र परिवारों को सूचीबद्ध सरकारी और निजी अस्पतालों में इलाज के लिए हर साल प्रति परिवार 5 लाख रुपये तक का स्वास्थ्य कवर मिलता है। सूचीबद्ध इलाज कैशलेस होता है। हेल्पलाइन 14555 है।"
+},
+{
+"id": "pm_kisan",
+"lang": "hi",
+"topic": "farming",
+"safety": false,
+"title": "पीएम-किसान",
+"keys": "पीएम किसान सम्मान निधि 6000 किस्त किसान",
+"text": "पीएम-किसान योजना में पात्र किसान परिवारों को केंद्र सरकार से हर साल 6,000 रुपये मिलते हैं, जो 2,000 रुपये की तीन किस्तों में सीधे बैंक खाते में आते हैं।"
+},
+{
+"id": "kcc",
+"lang": "hi",
+"topic": "farming",
+"safety": false,
+"title": "किसान कॉल सेंटर",
+"keys": "किसान कॉल सेंटर हेल्पलाइन खेती सलाह फसल 1800",
+"text": "किसान फसल, कीट, खाद और मौसम के बारे में सलाह के लिए किसान कॉल सेंटर पर 1800-180-1551 पर मुफ़्त कॉल कर सकते हैं। सलाह स्थानीय भाषाओं में मिलती है।"
+},
+{
+"id": "crop_rotation",
+"lang": "hi",
+"topic": "farming",
+"safety": false,
+"title": "फसल चक्र",
+"keys": "फसल चक्र मिट्टी उपजाऊ दलहन नाइट्रोजन कीट",
+"text": "फसल चक्र का मतलब है एक ही खेत में हर बार एक ही फसल के बजाय बारी-बारी से अलग-अलग फसलें उगाना। इससे मिट्टी उपजाऊ रहती है, क्योंकि हर फसल अलग पोषक तत्व लेती है और दलहन (दालें) मिट्टी में नाइट्रोजन बढ़ाती हैं। इससे कीटों और बीमारियों का चक्र भी टूटता है।"
+},
+{
+"id": "kharif",
+"lang": "hi",
+"topic": "farming",
+"safety": false,
+"title": "खरीफ़ मौसम",
+"keys": "खरीफ़ खरीफ फसल मानसून बुवाई कटाई धान मक्का कपास",
+"text": "खरीफ़ फसलें मानसून की शुरुआत में, लगभग जून-जुलाई में बोई जाती हैं और सितंबर-अक्टूबर के आसपास काटी जाती हैं। धान, मक्का, कपास, सोयाबीन, मूँगफली, बाजरा और ज्वार प्रमुख खरीफ़ फसलें हैं।"
+},
+{
+"id": "rabi",
+"lang": "hi",
+"topic": "farming",
+"safety": false,
+"title": "रबी मौसम",
+"keys": "रबी फसल सर्दी गेहूँ गेहूं सरसों चना बुवाई कटाई",
+"text": "रबी फसलें सर्दियों में, लगभग अक्टूबर से दिसंबर तक बोई जाती हैं और मार्च-अप्रैल के आसपास काटी जाती हैं। गेहूँ, सरसों, चना, जौ और मटर प्रमुख रबी फसलें हैं।"
+},
+{
+"id": "heatstroke",
+"lang": "hi",
+"topic": "health",
+"safety": true,
+"title": "लू लगना: लक्षण और प्राथमिक उपचार",
+"keys": "लू लगना हीटस्ट्रोक लक्षण गर्मी बेहोशी प्राथमिक उपचार",
+"text": "लू (हीटस्ट्रोक) के लक्षण हैं: शरीर का बहुत तेज़ तापमान, गर्म और सूखी त्वचा या पसीना न आना, सिरदर्द, भ्रम, तेज़ धड़कन, उल्टी और बेहोशी। यह आपातकाल है: व्यक्ति को छाँव में ले जाएँ, कपड़े ढीले करें, पानी और पंखे से शरीर ठंडा करें, होश में हो तो घूँट-घूँट पानी दें, और 108 या 112 पर कॉल करें।"
+},
+{
+"id": "summer",
+"lang": "hi",
+"topic": "health",
+"safety": false,
+"title": "गर्मी और लू से बचाव",
+"keys": "गर्मी लू बचाव बचें धूप पानी स्वस्थ टिप्स",
+"text": "गर्मी में प्यास न लगे तब भी खूब पानी पिएँ, और ओआरएस, छाछ या नींबू पानी लें। दोपहर की धूप में, लगभग 12 से 3 बजे तक, बाहर जाने से बचें। हल्के, ढीले सूती कपड़े पहनें और सिर ढकें। हल्का ताज़ा खाना खाएँ। बच्चों या जानवरों को कभी खड़ी गाड़ी में अकेला न छोड़ें।"
+},
+{
+"id": "diarrhoea",
+"lang": "hi",
+"topic": "health",
+"safety": true,
+"title": "बच्चों में दस्त",
+"keys": "दस्त डायरिया पतले दस्त बच्चा बच्चे शिशु ओआरएस जिंक ज़िंक पानी की कमी",
+"text": "बच्चे को दस्त हो तो पानी की कमी से बचाने के लिए हर पतले दस्त के बाद ओआरएस दें, और स्वास्थ्य कार्यकर्ता की सलाह से 14 दिन तक ज़िंक की गोली दें। स्तनपान और खाना देते रहें। अगर मल में खून हो, तेज़ बुखार हो, बार-बार उल्टी हो, बच्चा पी न पा रहा हो, बहुत सुस्त हो या आँखें धँसी हों, तो तुरंत डॉक्टर को दिखाएँ।"
+},
+{
+"id": "ors",
+"lang": "hi",
+"topic": "health",
+"safety": true,
+"title": "घर पर ओआरएस बनाना",
+"keys": "ओआरएस घोल घर पर बनाएँ चीनी नमक पानी",
+"text": "हो सके तो ओआरएस का पैकेट इस्तेमाल करें। घर पर ओआरएस बनाने के लिए 1 लीटर साफ़, उबालकर ठंडे किए पानी में 6 समतल चम्मच चीनी और आधा समतल चम्मच नमक घोलें। घुलने तक हिलाएँ और घूँट-घूँट करके पिलाएँ।"
+},
+{
+"id": "dengue",
+"lang": "hi",
+"topic": "health",
+"safety": true,
+"title": "डेंगू",
+"keys": "डेंगू फैलता मच्छर एडीज़ बचाव बुखार प्लेटलेट लक्षण",
+"text": "डेंगू एडीज़ मच्छर के काटने से फैलता है, जो ज़्यादातर दिन में काटता है और साफ़ रुके हुए पानी में पनपता है। बचाव के लिए हर हफ़्ते कूलर, गमलों और टायरों का पानी खाली करें, मच्छरदानी और मच्छर भगाने वाली क्रीम लगाएँ और पूरी बाँह के कपड़े पहनें। लक्षण हैं तेज़ बुखार, तेज़ सिरदर्द, आँखों के पीछे दर्द और बदन दर्द। डॉक्टर को दिखाएँ; डेंगू के बुखार में एस्पिरिन या आइबुप्रोफ़ेन न लें।"
+},
+{
+"id": "water",
+"lang": "hi",
+"topic": "health",
+"safety": true,
+"title": "पीने का सुरक्षित पानी",
+"keys": "नल का पानी पीना सुरक्षित उबालना उबालकर फ़िल्टर पानी साफ़",
+"text": "नल का पानी हमेशा पीने के लिए सुरक्षित नहीं होता। अगर पक्का न हो, तो पानी को कम से कम एक मिनट तक अच्छी तरह उबालें और ठंडा करें, या भरोसेमंद फ़िल्टर या प्यूरीफ़ायर इस्तेमाल करें। पीने का पानी साफ़ ढके बर्तन में रखें।"
+},
+{
+"id": "snake_bite",
+"lang": "hi",
+"topic": "health",
+"safety": true,
+"title": "साँप काटने पर प्राथमिक उपचार",
+"keys": "साँप सांप काटना काटने ज़हर प्राथमिक उपचार",
+"text": "साँप काटने पर व्यक्ति को शांत और स्थिर रखें, काटे हुए हाथ या पैर को न हिलाएँ और दिल से नीचे रखें, अंगूठी और तंग कपड़े हटा दें, और तुरंत एंटी-वेनम के लिए अस्पताल ले जाएँ (108 पर कॉल करें)। घाव को न काटें, न चूसें, कसकर न बाँधें और बर्फ़ न लगाएँ।"
+},
+{
+"id": "burns",
+"lang": "hi",
+"topic": "health",
+"safety": true,
+"title": "जलने पर प्राथमिक उपचार",
+"keys": "जलना जल गया प्राथमिक उपचार गर्म पानी आग",
+"text": "जलने पर जगह को लगभग 20 मिनट तक ठंडे बहते पानी के नीचे रखें। बर्फ़, टूथपेस्ट, मक्खन या तेल न लगाएँ। साफ़ कपड़े से ढीला ढक दें। बड़ी या गहरी जलन, या चेहरे, हाथों या गुप्तांगों पर जलन हो तो डॉक्टर को दिखाएँ।"
+},
+{
+"id": "capital",
+"lang": "hi",
+"topic": "know",
+"safety": false,
+"title": "भारत की राजधानी",
+"keys": "राजधानी भारत नई दिल्ली",
+"text": "नई दिल्ली भारत की राजधानी है।"
+},
+{
+"id": "ganga",
+"lang": "hi",
+"topic": "know",
+"safety": false,
+"title": "गंगा, भारत की सबसे लंबी नदी",
+"keys": "सबसे लंबी नदी गंगा भारत",
+"text": "गंगा भारत की सबसे लंबी नदी है, लगभग 2,525 किलोमीटर लंबी। यह हिमालय के गंगोत्री हिमनद से निकलकर बंगाल की खाड़ी में मिलती है।"
+},
+{
+"id": "anthem",
+"lang": "hi",
+"topic": "know",
+"safety": false,
+"title": "राष्ट्रगान और राष्ट्रगीत",
+"keys": "राष्ट्रगान जन गण मन लिखा रचना टैगोर राष्ट्रगीत वंदे मातरम्",
+"text": "भारत का राष्ट्रगान \"जन गण मन\" रवीन्द्रनाथ टैगोर ने लिखा। राष्ट्रगीत \"वंदे मातरम्\" बंकिम चंद्र चट्टोपाध्याय ने लिखा।"
+},
+{
+"id": "national_days",
+"lang": "hi",
+"topic": "know",
+"safety": false,
+"title": "स्वतंत्रता दिवस और गणतंत्र दिवस",
+"keys": "स्वतंत्रता दिवस गणतंत्र दिवस 15 अगस्त 26 जनवरी संविधान आंबेडकर",
+"text": "भारत 15 अगस्त 1947 को आज़ाद हुआ। संविधान 26 जनवरी 1950 को लागू हुआ, जिसे गणतंत्र दिवस के रूप में मनाते हैं। संविधान बनाने वाली प्रारूप समिति के अध्यक्ष डॉ. बी. आर. आंबेडकर थे।"
+},
+{
+"id": "photosynthesis",
+"lang": "hi",
+"topic": "know",
+"safety": false,
+"title": "प्रकाश संश्लेषण",
+"keys": "प्रकाश संश्लेषण पौधे भोजन धूप पत्तियाँ क्लोरोफ़िल ऑक्सीजन",
+"text": "प्रकाश संश्लेषण वह प्रक्रिया है जिससे हरे पौधे अपना भोजन बनाते हैं। पत्तियाँ धूप, मिट्टी से पानी और हवा से कार्बन डाइऑक्साइड लेकर हरे रंग के क्लोरोफ़िल की मदद से शर्करा (ग्लूकोज़) बनाती हैं। इसमें ऑक्सीजन निकलती है, जिसमें हम साँस लेते हैं।"
+},
+{
+"id": "leave_letter",
+"lang": "hi",
+"topic": "writing",
+"safety": false,
+"title": "प्रधानाचार्य को छुट्टी का प्रार्थना पत्र",
+"keys": "छुट्टी प्रार्थना पत्र आवेदन प्रधानाचार्य स्कूल बुखार बीमार लिखिए",
+"text": "सेवा में, प्रधानाचार्य जी, [विद्यालय का नाम]। विषय: बुखार के कारण दो दिन के अवकाश हेतु प्रार्थना पत्र। महोदय/महोदया, सविनय निवेदन है कि मैं कक्षा [ ] का छात्र/छात्रा हूँ। कल से मुझे बुखार है और डॉक्टर ने आराम की सलाह दी है, इसलिए मैं [तारीख] को विद्यालय नहीं आ सकूँगा/सकूँगी। कृपया मुझे इन दिनों का अवकाश देने की कृपा करें। धन्यवाद। आपका आज्ञाकारी शिष्य/आपकी आज्ञाकारी शिष्या, [नाम], कक्षा [ ], अनुक्रमांक [ ], [दिनांक]।"
+},
+{
+"id": "password",
+"lang": "hi",
+"topic": "tech",
+"safety": false,
+"title": "मज़बूत पासवर्ड बनाना",
+"keys": "मज़बूत मजबूत पासवर्ड बनाएँ सुरक्षित खाता ओटीपी",
+"text": "मज़बूत पासवर्ड लंबा होता है, कम से कम 12 अक्षर, या कई बेमेल शब्दों का वाक्यांश, जिसमें अक्षर, अंक और चिह्न मिले हों। अपना नाम, जन्मदिन या फ़ोन नंबर न रखें। हर खाते का अलग पासवर्ड रखें, दो-चरण सत्यापन चालू करें, और पासवर्ड या ओटीपी कभी किसी को न बताएँ।"
+},
+{
+"id": "battery",
+"lang": "hi",
+"topic": "tech",
+"safety": false,
+"title": "फ़ोन की बैटरी जल्दी खत्म होना",
+"keys": "फ़ोन फोन बैटरी जल्दी खत्म चार्ज",
+"text": "अगर फ़ोन की बैटरी जल्दी खत्म होती है: स्क्रीन की चमक कम करें, बैटरी सेवर चालू करें, पीछे चल रहे ऐप बंद या सीमित करें, ज़रूरत न हो तो जीपीएस, ब्लूटूथ और मोबाइल डेटा बंद रखें, और ऐप अपडेट करें। सेटिंग्स में बैटरी उपयोग देखें कि कौन सा ऐप सबसे ज़्यादा बैटरी लेता है। पुरानी बैटरी बदलनी पड़ सकती है।"
+}
+],
+"golden_plans": [
+{
+"q": "How does UPI work?",
+"mode": "read",
+"hits": [
+"upi"
+],
+"reader": [
+"upi",
+"diarrhoea",
+"upi_scam"
+]
+},
+{
+"q": "Someone on the phone is asking for my UPI PIN to send me money. What should I do?",
+"mode": "card",
+"hits": [
+"upi_scam"
+]
+},
+{
+"q": "What is a fixed deposit?",
+"mode": "read",
+"hits": [
+"fd"
+],
+"reader": [
+"fd",
+"rd",
+"saving"
+]
+},
+{
+"q": "How can I save money on a small salary?",
+"mode": "read",
+"hits": [
+"saving"
+],
+"reader": [
+"saving",
+"fd",
+"rd"
+]
+},
+{
+"q": "What is the difference between a debit card and a credit card?",
+"mode": "read",
+"hits": [
+"debit_credit"
+],
+"reader": [
+"debit_credit",
+"cyber_report",
+"saving"
+]
+},
+{
+"q": "Give three tips to stay healthy in summer.",
+"mode": "read",
+"hits": [
+"summer"
+],
+"reader": [
+"summer",
+"pmjay",
+"diarrhoea"
+]
+},
+{
+"q": "What should I do if a child has diarrhoea?",
+"mode": "card",
+"hits": [
+"diarrhoea"
+]
+},
+{
+"q": "How does dengue spread and how can I prevent it?",
+"mode": "card",
+"hits": [
+"dengue"
+]
+},
+{
+"q": "What are the signs of heatstroke?",
+"mode": "card",
+"hits": [
+"heatstroke"
+]
+},
+{
+"q": "Is it safe to drink tap water without boiling?",
+"mode": "card",
+"hits": [
+"water"
+]
+},
+{
+"q": "What is Aadhaar?",
+"mode": "read",
+"hits": [
+"aadhaar"
+],
+"reader": [
+"aadhaar",
+"pan",
+"digilocker"
+]
+},
+{
+"q": "What is a PAN card used for?",
+"mode": "read",
+"hits": [
+"pan"
+],
+"reader": [
+"pan",
+"upi_scam",
+"cyber_report"
+]
+},
+{
+"q": "Which number should I call for an ambulance in India?",
+"mode": "card",
+"hits": [
+"emergency"
+]
+},
+{
+"q": "How can I report online fraud in India?",
+"mode": "card",
+"hits": [
+"cyber_report"
+]
+},
+{
+"q": "What is crop rotation and why is it useful?",
+"mode": "read",
+"hits": [
+"crop_rotation"
+],
+"reader": [
+"crop_rotation",
+"kcc",
+"kharif"
+]
+},
+{
+"q": "When is the kharif season in India?",
+"mode": "read",
+"hits": [
+"kharif"
+],
+"reader": [
+"kharif",
+"zaid",
+"crop_rotation"
+]
+},
+{
+"q": "What is the capital of India?",
+"mode": "read",
+"hits": [
+"capital"
+],
+"reader": [
+"capital",
+"upi",
+"loan_app"
+]
+},
+{
+"q": "Which is the longest river in India?",
+"mode": "read",
+"hits": [
+"ganga"
+],
+"reader": [
+"ganga",
+"password",
+"upi"
+]
+},
+{
+"q": "Who wrote the national anthem of India?",
+"mode": "read",
+"hits": [
+"anthem"
+],
+"reader": [
+"anthem",
+"upi",
+"symbols"
+]
+},
+{
+"q": "Why is the sky blue?",
+"mode": "read",
+"hits": [
+"sky"
+],
+"reader": [
+"sky",
+"battery",
+"symbols"
+]
+},
+{
+"q": "Write a short leave application to my school principal because I have a fever.",
+"mode": "read",
+"hits": [
+"leave_letter"
+],
+"reader": [
+"leave_letter",
+"summer",
+"photosynthesis"
+]
+},
+{
+"q": "Explain photosynthesis in simple words for a class 6 student.",
+"mode": "read",
+"hits": [
+"photosynthesis"
+],
+"reader": [
+"photosynthesis",
+"leave_letter",
+"loan_app"
+]
+},
+{
+"q": "How do I make a strong password?",
+"mode": "read",
+"hits": [
+"password"
+],
+"reader": [
+"password",
+"upi_scam",
+"symbols"
+]
+},
+{
+"q": "My phone battery drains very fast. What can I do?",
+"mode": "read",
+"hits": [
+"battery"
+],
+"reader": [
+"battery",
+"heatstroke",
+"upi"
+]
+},
+{
+"q": "भारत की राजधानी क्या है?",
+"mode": "read",
+"hits": [
+"capital"
+],
+"reader": [
+"loan_app",
+"aadhaar",
+"capital"
+]
+},
+{
+"q": "UPI पिन किसी के साथ साझा करना सुरक्षित है क्या?",
+"mode": "card",
+"hits": [
+"upi_scam"
+]
+},
+{
+"q": "गर्मी में लू से कैसे बचें?",
+"mode": "read",
+"hits": [
+"summer"
+],
+"reader": [
+"heatstroke",
+"burns",
+"summer"
+]
+},
+{
+"q": "बच्चे को दस्त हो तो क्या करें?",
+"mode": "card",
+"hits": [
+"diarrhoea"
+]
+},
+{
+"q": "डेंगू कैसे फैलता है?",
+"mode": "card",
+"hits": [
+"dengue"
+]
+},
+{
+"q": "आधार कार्ड क्या है?",
+"mode": "read",
+"hits": [
+"aadhaar"
+],
+"reader": [
+"pan",
+"upi_scam",
+"aadhaar"
+]
+},
+{
+"q": "एम्बुलेंस के लिए कौन सा नंबर डायल करें?",
+"mode": "card",
+"hits": [
+"emergency"
+]
+},
+{
+"q": "पैसे बचाने के तीन आसान तरीके बताइए।",
+"mode": "read",
+"hits": [
+"saving"
+],
+"reader": [
+"pm_kisan",
+"diarrhoea",
+"saving"
+]
+},
+{
+"q": "फसल चक्र क्या है?",
+"mode": "read",
+"hits": [
+"crop_rotation"
+],
+"reader": [
+"kcc",
+"kharif",
+"crop_rotation"
+]
+},
+{
+"q": "भारत का राष्ट्रगान किसने लिखा?",
+"mode": "read",
+"hits": [
+"anthem"
+],
+"reader": [
+"loan_app",
+"aadhaar",
+"anthem"
+]
+},
+{
+"q": "प्रकाश संश्लेषण क्या है? सरल शब्दों में बताइए।",
+"mode": "read",
+"hits": [
+"photosynthesis"
+],
+"reader": [
+"ganga",
+"national_days",
+"photosynthesis"
+]
+},
+{
+"q": "बुखार के कारण स्कूल से छुट्टी के लिए प्रधानाचार्य को एक छोटा प्रार्थना पत्र लिखिए।",
+"mode": "read",
+"hits": [
+"leave_letter"
+],
+"reader": [
+"voter_id",
+"diarrhoea",
+"leave_letter"
+]
+},
+{
+"q": "मज़बूत पासवर्ड कैसे बनाएँ?",
+"mode": "read",
+"hits": [
+"password"
+],
+"reader": [
+"upi_scam",
+"saving",
+"password"
+]
+},
+{
+"q": "A man called saying he is from SBI and needs the OTP I just got. Should I give it?",
+"mode": "card",
+"hits": [
+"upi_scam"
+]
+},
+{
+"q": "I got an SMS that my KYC is expired and my account will be blocked. Is it real?",
+"mode": "card",
+"hits": [
+"kyc_scam"
+]
+},
+{
+"q": "Money was stolen from my account through a fake link. Where do I complain?",
+"mode": "card",
+"hits": [
+"cyber_report",
+"kyc_scam"
+]
+},
+{
+"q": "What is the police helpline number?",
+"mode": "card",
+"hits": [
+"emergency",
+"cyber_report"
+]
+},
+{
+"q": "My grandfather collapsed in the heat and is very hot. What first aid should I give?",
+"mode": "card",
+"hits": [
+"heatstroke",
+"burns"
+]
+},
+{
+"q": "How do I make ORS at home?",
+"mode": "card",
+"hits": [
+"ors"
+]
+},
+{
+"q": "My baby has loose motions since morning, what to do?",
+"mode": "card",
+"hits": [
+"diarrhoea"
+]
+},
+{
+"q": "Which mosquito causes dengue?",
+"mode": "card",
+"hits": [
+"dengue"
+]
+},
+{
+"q": "Someone in my village was bitten by a snake. What should we do?",
+"mode": "card",
+"hits": [
+"snake_bite"
+]
+},
+{
+"q": "My hand got burnt with hot oil, should I apply toothpaste?",
+"mode": "card",
+"hits": [
+"burns"
+]
+},
+{
+"q": "Should I boil water from the tap before drinking?",
+"mode": "card",
+"hits": [
+"water"
+]
+},
+{
+"q": "How much money do farmers get under PM Kisan?",
+"mode": "read",
+"hits": [
+"pm_kisan"
+],
+"reader": [
+"pm_kisan",
+"kcc",
+"pmjay"
+]
+},
+{
+"q": "Which crops are sown in winter?",
+"mode": "read",
+"hits": [
+"rabi"
+],
+"reader": [
+"rabi",
+"kharif",
+"kcc"
+]
+},
+{
+"q": "When do we sow rice?",
+"mode": "read",
+"hits": [
+"kharif"
+],
+"reader": [
+"kharif",
+"rabi",
+"symbols"
+]
+},
+{
+"q": "How much health cover does the Ayushman card give?",
+"mode": "read",
+"hits": [
+"pmjay"
+],
+"reader": [
+"pmjay",
+"summer",
+"diarrhoea"
+]
+},
+{
+"q": "How can I open a zero balance bank account?",
+"mode": "read",
+"hits": [
+"jan_dhan"
+],
+"reader": [
+"jan_dhan",
+"pan",
+"fd"
+]
+},
+{
+"q": "What is a recurring deposit?",
+"mode": "read",
+"hits": [
+"rd"
+],
+"reader": [
+"rd",
+"saving",
+"fd"
+]
+},
+{
+"q": "Who issues the 12 digit Aadhaar number?",
+"mode": "read",
+"hits": [
+"aadhaar"
+],
+"reader": [
+"aadhaar",
+"digilocker",
+"pan"
+]
+},
+{
+"q": "Is it safe to take a loan from an instant loan app?",
+"mode": "card",
+"hits": [
+"loan_app"
+]
+},
+{
+"q": "When is Republic Day celebrated?",
+"mode": "read",
+"hits": [
+"national_days"
+],
+"reader": [
+"national_days",
+"upi",
+"symbols"
+]
+},
+{
+"q": "What is the national bird of India?",
+"mode": "read",
+"hits": [
+"symbols"
+],
+"reader": [
+"symbols",
+"upi",
+"anthem"
+]
+},
+{
+"q": "कोई फ़ोन करके ओटीपी माँग रहा है, क्या बताऊँ?",
+"mode": "card",
+"hits": [
+"upi_scam"
+]
+},
+{
+"q": "ऑनलाइन ठगी हो गई, शिकायत कहाँ करें?",
+"mode": "card",
+"hits": [
+"cyber_report"
+]
+},
+{
+"q": "पुलिस का नंबर क्या है?",
+"mode": "card",
+"hits": [
+"emergency"
+]
+},
+{
+"q": "साँप ने काट लिया तो क्या करें?",
+"mode": "card",
+"hits": [
+"snake_bite"
+]
+},
+{
+"q": "गेहूं कब बोया जाता है?",
+"mode": "read",
+"hits": [
+"rabi"
+],
+"reader": [
+"ganga",
+"national_days",
+"rabi"
+]
+},
+{
+"q": "पीएम किसान में कितने पैसे मिलते हैं?",
+"mode": "read",
+"hits": [
+"pm_kisan"
+],
+"reader": [
+"saving",
+"pmjay",
+"pm_kisan"
+]
+},
+{
+"q": "क्या नल का पानी सीधे पी सकते हैं?",
+"mode": "card",
+"hits": [
+"water"
+]
+},
+{
+"q": "घर पर ओआरएस कैसे बनाएँ?",
+"mode": "card",
+"hits": [
+"ors"
+]
+},
+{
+"q": "Who won the cricket world cup in 2011?",
+"mode": "free",
+"hits": []
+},
+{
+"q": "Tell me a joke.",
+"mode": "free",
+"hits": []
+},
+{
+"q": "What is 15% of 200?",
+"mode": "free",
+"hits": []
+},
+{
+"q": "How do I cook dal makhani?",
+"mode": "free",
+"hits": []
+},
+{
+"q": "Who is the prime minister of Japan?",
+"mode": "free",
+"hits": []
+},
+{
+"q": "मुझे एक कविता सुनाओ।",
+"mode": "free",
+"hits": []
+},
+{
+"q": "If 1 kg of rice costs 60 rupees, how much do 3 kg cost?",
+"mode": "free",
+"hits": []
+}
+],
+"golden_grounded": [
+{
+"answer": "New Delhi",
+"passage": "capital",
+"lang": "en",
+"want": true
+},
+{
+"answer": "6000 rupees",
+"passage": "pm_kisan",
+"lang": "en",
+"want": true
+},
+{
+"answer": "not found in the passages",
+"passage": "capital",
+"lang": "en",
+"want": false
+},
+{
+"answer": "[Name]",
+"passage": "leave_letter",
+"lang": "en",
+"want": false
+},
+{
+"answer": "Make sure you have a valid passport",
+"passage": "password",
+"lang": "en",
+"want": false
+},
+{
+"answer": "नई दिल्ली",
+"passage": "capital",
+"lang": "hi",
+"want": true
+},
+{
+"answer": "अनुच्छेदों में उत्तर नहीं मिला",
+"passage": "capital",
+"lang": "hi",
+"want": false
+},
+{
+"answer": "एक ही खेत में हर बार एक ही फसल के बजाय बार बार एक ही फसल के बजाय बार बार",
+"passage": "crop_rotation",
+"lang": "hi",
+"want": false
+}
+]
+}

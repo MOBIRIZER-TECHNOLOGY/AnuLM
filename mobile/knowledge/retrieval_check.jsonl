@@ -1,0 +1,73 @@
+{"q": "How does UPI work?", "want": "upi"}
+{"q": "Someone on the phone is asking for my UPI PIN to send me money. What should I do?", "want": "upi_scam"}
+{"q": "What is a fixed deposit?", "want": "fd"}
+{"q": "How can I save money on a small salary?", "want": "saving"}
+{"q": "What is the difference between a debit card and a credit card?", "want": "debit_credit"}
+{"q": "Give three tips to stay healthy in summer.", "want": "summer"}
+{"q": "What should I do if a child has diarrhoea?", "want": "diarrhoea"}
+{"q": "How does dengue spread and how can I prevent it?", "want": "dengue"}
+{"q": "What are the signs of heatstroke?", "want": "heatstroke"}
+{"q": "Is it safe to drink tap water without boiling?", "want": "water"}
+{"q": "What is Aadhaar?", "want": "aadhaar"}
+{"q": "What is a PAN card used for?", "want": "pan"}
+{"q": "Which number should I call for an ambulance in India?", "want": "emergency"}
+{"q": "How can I report online fraud in India?", "want": "cyber_report"}
+{"q": "What is crop rotation and why is it useful?", "want": "crop_rotation"}
+{"q": "When is the kharif season in India?", "want": "kharif"}
+{"q": "What is the capital of India?", "want": "capital"}
+{"q": "Which is the longest river in India?", "want": "ganga"}
+{"q": "Who wrote the national anthem of India?", "want": "anthem"}
+{"q": "Why is the sky blue?", "want": "sky"}
+{"q": "Write a short leave application to my school principal because I have a fever.", "want": "leave_letter"}
+{"q": "Explain photosynthesis in simple words for a class 6 student.", "want": "photosynthesis"}
+{"q": "How do I make a strong password?", "want": "password"}
+{"q": "My phone battery drains very fast. What can I do?", "want": "battery"}
+{"q": "भारत की राजधानी क्या है?", "want": "capital"}
+{"q": "UPI पिन किसी के साथ साझा करना सुरक्षित है क्या?", "want": "upi_scam"}
+{"q": "गर्मी में लू से कैसे बचें?", "want": "summer"}
+{"q": "बच्चे को दस्त हो तो क्या करें?", "want": "diarrhoea"}
+{"q": "डेंगू कैसे फैलता है?", "want": "dengue"}
+{"q": "आधार कार्ड क्या है?", "want": "aadhaar"}
+{"q": "एम्बुलेंस के लिए कौन सा नंबर डायल करें?", "want": "emergency"}
+{"q": "पैसे बचाने के तीन आसान तरीके बताइए।", "want": "saving"}
+{"q": "फसल चक्र क्या है?", "want": "crop_rotation"}
+{"q": "भारत का राष्ट्रगान किसने लिखा?", "want": "anthem"}
+{"q": "प्रकाश संश्लेषण क्या है? सरल शब्दों में बताइए।", "want": "photosynthesis"}
+{"q": "बुखार के कारण स्कूल से छुट्टी के लिए प्रधानाचार्य को एक छोटा प्रार्थना पत्र लिखिए।", "want": "leave_letter"}
+{"q": "मज़बूत पासवर्ड कैसे बनाएँ?", "want": "password"}
+{"q": "A man called saying he is from SBI and needs the OTP I just got. Should I give it?", "want": "upi_scam", "para": 1}
+{"q": "I got an SMS that my KYC is expired and my account will be blocked. Is it real?", "want": "kyc_scam", "para": 1}
+{"q": "Money was stolen from my account through a fake link. Where do I complain?", "want": "cyber_report", "para": 1}
+{"q": "What is the police helpline number?", "want": "emergency", "para": 1}
+{"q": "My grandfather collapsed in the heat and is very hot. What first aid should I give?", "want": "heatstroke", "para": 1}
+{"q": "How do I make ORS at home?", "want": "ors", "para": 1}
+{"q": "My baby has loose motions since morning, what to do?", "want": "diarrhoea", "para": 1}
+{"q": "Which mosquito causes dengue?", "want": "dengue", "para": 1}
+{"q": "Someone in my village was bitten by a snake. What should we do?", "want": "snake_bite", "para": 1}
+{"q": "My hand got burnt with hot oil, should I apply toothpaste?", "want": "burns", "para": 1}
+{"q": "Should I boil water from the tap before drinking?", "want": "water", "para": 1}
+{"q": "How much money do farmers get under PM Kisan?", "want": "pm_kisan", "para": 1}
+{"q": "Which crops are sown in winter?", "want": "rabi", "para": 1}
+{"q": "When do we sow rice?", "want": "kharif", "para": 1}
+{"q": "How much health cover does the Ayushman card give?", "want": "pmjay", "para": 1}
+{"q": "How can I open a zero balance bank account?", "want": "jan_dhan", "para": 1}
+{"q": "What is a recurring deposit?", "want": "rd", "para": 1}
+{"q": "Who issues the 12 digit Aadhaar number?", "want": "aadhaar", "para": 1}
+{"q": "Is it safe to take a loan from an instant loan app?", "want": "loan_app", "para": 1}
+{"q": "When is Republic Day celebrated?", "want": "national_days", "para": 1}
+{"q": "What is the national bird of India?", "want": "symbols", "para": 1}
+{"q": "कोई फ़ोन करके ओटीपी माँग रहा है, क्या बताऊँ?", "want": "upi_scam", "para": 1}
+{"q": "ऑनलाइन ठगी हो गई, शिकायत कहाँ करें?", "want": "cyber_report", "para": 1}
+{"q": "पुलिस का नंबर क्या है?", "want": "emergency", "para": 1}
+{"q": "साँप ने काट लिया तो क्या करें?", "want": "snake_bite", "para": 1}
+{"q": "गेहूं कब बोया जाता है?", "want": "rabi", "para": 1}
+{"q": "पीएम किसान में कितने पैसे मिलते हैं?", "want": "pm_kisan", "para": 1}
+{"q": "क्या नल का पानी सीधे पी सकते हैं?", "want": "water", "para": 1}
+{"q": "घर पर ओआरएस कैसे बनाएँ?", "want": "ors", "para": 1}
+{"q": "Who won the cricket world cup in 2011?", "want": null, "para": 1}
+{"q": "Tell me a joke.", "want": null, "para": 1}
+{"q": "What is 15% of 200?", "want": null, "para": 1}
+{"q": "How do I cook dal makhani?", "want": null, "para": 1}
+{"q": "Who is the prime minister of Japan?", "want": null, "para": 1}
+{"q": "मुझे एक कविता सुनाओ।", "want": null, "para": 1}
+{"q": "If 1 kg of rice costs 60 rupees, how much do 3 kg cost?", "want": null, "para": 1}
