@@ -148,6 +148,7 @@ fun AnuApp(vm: ChatViewModel) {
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (val l = vm.load) {
                 is ChatViewModel.Load.Loading -> LoadingView(lang)
+                is ChatViewModel.Load.Unpacking -> LoadingView(lang, l)
                 is ChatViewModel.Load.Missing -> Problem(if (lang == "hi") "मॉडल फ़ाइल नहीं मिली" else "Model file not found",
                     (if (lang == "hi") "फ़ोन में रखी anulm .pte फ़ाइल (और उसकी .json) चुनें। एक बार कॉपी होती है, फिर इंटरनेट की ज़रूरत नहीं।"
                      else "Choose the AnuLM .pte file (and its .json) saved on this phone. It is copied once; no internet is needed.") +
@@ -211,19 +212,25 @@ private fun LangToggle(lang: String, onLang: (String) -> Unit) {
 }
 
 @Composable
-private fun LoadingView(lang: String) {
+private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? = null) {
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally) {
         Logo(72)
         Spacer(Modifier.height(24.dp))
-        Text(if (lang == "hi") "मॉडल लोड हो रहा है" else "Loading the model", style = MaterialTheme.typography.titleLarge)
+        val hi = lang == "hi"
+        Text(if (unpacking != null) (if (hi) "मॉडल तैयार हो रहा है" else "Setting up the model")
+             else (if (hi) "मॉडल लोड हो रहा है" else "Loading the model"), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        Text(if (lang == "hi") "400M पैरामीटर, इसी फ़ोन पर · इंटरनेट की ज़रूरत नहीं"
+        Text(if (unpacking != null) (if (hi) "सिर्फ़ पहली बार · ${unpacking.doneMb}${if (unpacking.totalMb > 0) " / ${unpacking.totalMb}" else ""} MB"
+                                     else "First launch only · ${unpacking.doneMb}${if (unpacking.totalMb > 0) " / ${unpacking.totalMb}" else ""} MB")
+             else if (hi) "400M पैरामीटर, इसी फ़ोन पर · इंटरनेट की ज़रूरत नहीं"
              else "400M parameters, on this phone · no internet needed",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
-        LinearProgressIndicator(Modifier.width(180.dp).clip(RoundedCornerShape(50)))
+        if (unpacking != null && unpacking.totalMb > 0)
+            LinearProgressIndicator({ unpacking.doneMb.toFloat() / unpacking.totalMb }, Modifier.width(180.dp).clip(RoundedCornerShape(50)))
+        else LinearProgressIndicator(Modifier.width(180.dp).clip(RoundedCornerShape(50)))
     }
 }
 

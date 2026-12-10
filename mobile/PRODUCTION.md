@@ -1,5 +1,9 @@
 # AnuLM Android app: production readiness (v0.3.0, 2026-12-10)
 
+**Store build:** `gradlew copyModel :app:bundleRelease` makes `app-release.aab` (437 MB), with the
+model in an install-time asset pack. `gradlew copyModel installBundle` installs it on a phone over
+adb the way Play would (base and splits, plus `model_pack`).
+
 What is in place, how it was checked, and what is still needed before a public release.
 
 ## In place
@@ -21,23 +25,39 @@ What is in place, how it was checked, and what is still needed before a public r
   them.
 
 **Getting the model onto a phone**
-- Without a PC: the "model not found" screen has **Choose model file**. It copies the .pte (and
+- **From the store bundle (the normal way):**
+  - The model ships in the install-time asset pack `model_pack`. Play installs it with the app, with
+    no download code and no INTERNET permission.
+  - ExecuTorch needs a real file path, so on first launch `ModelStore` copies the model into
+    private no-backup storage: "Setting up the model · first launch only".
+  - On the OPPO this took about 4 s, and a fresh install was ready to chat 16 s after the first tap.
+    Later launches skip it, and an app update copies it again.
+  - Cost: the model is stored twice (the pack and the copy), about 1 GB in all.
+- Without a PC or store: the "model not found" screen has **Choose model file**. It copies the .pte (and
   .json) from phone storage, checks the ExecuTorch header, copies to a temporary name and renames,
   so a failed copy leaves nothing half-written.
 - With a PC: `adb push`, as before.
 
 **Build**
 - `versionName 0.3.0` / `versionCode 3`.
+- compileSdk and targetSdk 36, Android Gradle plugin 8.10.1, Kotlin 2.2.21, Compose BOM 2025.10.01,
+  activity 1.11, lifecycle 2.9.4.
+  - The newest AndroidX releases need API 37 and Android Gradle plugin 9.1, a major upgrade left for
+    later.
+  - After the upgrade, all 118 fixed answers on the phone are identical to before, and the agent's
+    234 plans match.
 - Release signing is read from `android/keystore.properties`, which is git-ignored, as are `*.jks`.
   Without that file the release APK is signed with the debug key: fine for testing, not for a store.
 - R8 is off on purpose: ExecuTorch and fbjni look up Java classes by name from native code.
-- Android lint (release): 0 errors, 7 warnings. The warnings are newer library versions, target API
-  35 vs 36, and no x86_64 build for ChromeOS.
+- Android lint (release): 0 errors, 10 warnings. The warnings are the API-37 library versions, a
+  newer Gradle, no x86_64 build for ChromeOS, one note that data-extraction rules start at Android 12,
+  and three style hints.
 
 **Tests**
-- **JVM unit tests** (`gradlew testDebugUnitTest`, `AgentTest`, 5 tests):
-  - the Kotlin planner against 220 golden plans from `agent.py`;
+- **JVM unit tests** (`gradlew testDebugUnitTest`, `AgentTest`, 6 tests):
+  - the Kotlin planner against 234 golden plans from `agent.py`;
   - safety questions are never acted on;
+  - talk of a call or message about an OTP or PIN is never dialled or drafted;
   - phone-number parsing;
   - reminder times (later today, past means tomorrow, "tomorrow" alone means 9:00).
   - The test was shown to fail when a golden plan is changed.
@@ -46,19 +66,21 @@ What is in place, how it was checked, and what is still needed before a public r
   - knowledge-pack plans match the PC;
   - agent plans match the PC.
 - **On-phone checks** (debug build, see the eval docs):
-  - text answers: the 128 eval questions all still take the unchanged answer path (checked with the
-    planner); the last full phone run of them was before the agent was added;
+  - text answers: 128 questions through the app, 118 fixed answers identical to before (the other 10
+    are sampled free answers);
   - speech WER en 13.5% / hi 44.5%;
   - photos;
-  - agent plans 220/220 with the phone's own model.
+  - agent plans 234/234 with the phone's own model;
+  - the store bundle: a fresh install, first-launch setup, a question, a command, and a check that
+    the release build ignores the developer modes.
 
 ## Still needed before a public release
 
 1. **A release keystore**, kept safe: losing it means no updates.
-2. **Delivering the model** (497 MB, well over Google Play's base download limit). Options:
-   - Play Asset Delivery with an install-time asset pack, which needs no INTERNET permission in the
-     app;
-   - keep "Choose model file" for sideloading.
+2. **Play Console checks of the bundle.** The asset pack is built and works when installed with
+   bundletool, but Play's own size and pre-launch checks have not run on it. Worth considering later:
+   a fast-follow pack would avoid storing the model twice, but it needs the Play asset-delivery
+   library.
 3. **A privacy policy** for the store listing. It is short, because nothing is collected or sent.
    The Data safety form should still declare microphone and on-device notes.
 4. **Hand testing on more phones**, at least one 4–6 GB RAM device. Still untested by a person:
@@ -71,6 +93,6 @@ What is in place, how it was checked, and what is still needed before a public r
    - Hindi speech (44.5% WER), so transcripts are shown for checking;
    - photo answers (1/12 on image questions), marked experimental.
    Both need model work, not app work.
-7. **Library updates** (Compose BOM, activity, lifecycle) and target API 36, each followed by a full
-   test run.
+7. **AndroidX releases that need API 37 / Android Gradle plugin 9.1**, when you choose to make that
+   jump.
 8. **iOS:** not started (needs a Mac).

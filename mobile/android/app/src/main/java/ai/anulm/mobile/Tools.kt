@@ -138,7 +138,7 @@ object Tools {
         val text = (s.args["text"] as String).ifEmpty { if (h) "याद दिलाना" else "Reminder" }
         val at = reminderMillis(t)
         val item = Reminders.add(ctx, text, at)
-        val whenText = SimpleDateFormat("EEE d MMM, h:mm a", if (h) Locale("hi", "IN") else Locale("en", "IN")).format(Date(at))
+        val whenText = SimpleDateFormat("EEE d MMM, h:mm a", if (h) Locale.forLanguageTag("hi-IN") else Locale.forLanguageTag("en-IN")).format(Date(at))
         return Result(true, (if (h) "याद दिलाऊँगा: $whenText (10 मिनट तक बाद में भी आ सकता है)"
                              else "I'll remind you: $whenText (may arrive up to 10 minutes late)"), item.id.toString())
     }
@@ -161,7 +161,7 @@ object Tools {
                 Result(true, describe(s, lang))
             }
             "datetime" -> {
-                val loc = if (h) Locale("hi", "IN") else Locale("en", "IN")
+                val loc = if (h) Locale.forLanguageTag("hi-IN") else Locale.forLanguageTag("en-IN")
                 val t = SimpleDateFormat(if (h) "h:mm a, EEEE, d MMMM yyyy" else "h:mm a, EEEE d MMMM yyyy", loc).format(Date())
                 Result(true, t, t)
             }

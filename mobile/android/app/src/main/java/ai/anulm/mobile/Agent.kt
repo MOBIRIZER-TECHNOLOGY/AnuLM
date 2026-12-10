@@ -74,6 +74,8 @@ class Agent(private val intent: (String) -> String,
             "social_" to "facebook|twitter|instagram|whatsapp|post", "email_query" to "e-?mail|inbox|ईमेल",
             "news_" to "news|headline|खबर|समाचार", "qa_stock" to "stock|share price|sensex|nifty|शेयर",
         ).map { it.first to Regex(it.second) }
+        /** A call or message about an OTP, PIN, password, CVV or KYC is answered (safety card), never dialled or drafted. */
+        private val SENSITIVE = Regex("""\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी""")
         private val ALWAYS_ASKED = setOf("datetime", "calculator", "show_notes")
 
         val HELPLINES = linkedMapOf("police" to "112", "पुलिस" to "112", "ambulance" to "108", "एम्बुलेंस" to "108",
@@ -81,6 +83,7 @@ class Agent(private val intent: (String) -> String,
             "women" to "181", "महिला" to "181", "child" to "1098", "emergency" to "112", "आपातकाल" to "112")
 
         private const val NUM = """(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}"""
+        private const val LEAD = """^\s*(?:(?:please|pls|hey anulm|anulm|can you|could you|will you)[\s,]+)*"""
         private const val TOLL = """1800[\s-]?\d{3}[\s-]?\d{4}"""     // toll-free helplines
         private val WORD_NUM = linkedMapOf("one" to 1.0, "two" to 2.0, "three" to 3.0, "four" to 4.0, "five" to 5.0,
             "six" to 6.0, "seven" to 7.0, "eight" to 8.0, "nine" to 9.0, "ten" to 10.0, "eleven" to 11.0, "twelve" to 12.0,
@@ -95,8 +98,9 @@ class Agent(private val intent: (String) -> String,
             "set_timer" to rx("""\btimer\b|टाइमर|countdown"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)"""),
             "set_reminder" to rx("""\bremind\b|reminder|याद\s*दिला"""),
-            "send_sms" to rx("""\b(text|sms|message|msg)\b.*$NUM|$NUM.*\b(text|sms|message)\b|मैसेज|संदेश|एसएमएस"""),
-            "call" to rx("""\b(call|dial)\b\s+($NUM|$TOLL|the\s+\w+|\w+)|\b(phone|ring)\s+($NUM|the\s+(police|ambulance|fire))|$NUM.*(कॉल|फोन)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"""),
+            // English call/SMS rules match a command only, verb first: "someone on a call is asking…" is not one.
+            "send_sms" to rx("""$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"""),
+            "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"""),
             "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो"""),
             "show_notes" to rx("""\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)"""),
             "flashlight" to rx("""\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"""),
@@ -246,6 +250,7 @@ class Agent(private val intent: (String) -> String,
         if (tool != null && tool !in ALWAYS_ASKED && QUESTION.containsMatchIn(fold(q)) &&
             (kbMode?.invoke(q) in setOf("read", "card") || missing(tool, argsFor(tool, q)).isNotEmpty()))
             return Step("answer", q, "question")
+        if ((tool == "call" || tool == "send_sms") && SENSITIVE.containsMatchIn(fold(q))) return Step("answer", q, "safety")
         if (kbMode != null && (tool == null || QUESTION.containsMatchIn(fold(q))) && kbMode.invoke(q) == "card")
             return Step("answer", q, "safety card")
         var label: String? = null

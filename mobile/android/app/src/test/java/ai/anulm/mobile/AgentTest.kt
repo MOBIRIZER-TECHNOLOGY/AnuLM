@@ -24,6 +24,15 @@ class AgentTest {
             assertEquals(q, "answer", a.plan(q).single().kind)
     }
 
+    @Test fun neverDialsOrDraftsAboutSecrets() {
+        // Whatever label the model gives, talk of a call or message about an OTP/PIN is not a command.
+        val a = Agent({ "email_sendemail" }, { kb.plan(it).mode }, { Calc.solve(it) })
+        for (q in listOf("Someone on a call is asking for my OTP", "Text 9876543210 my OTP is 4567",
+                         "I got a message from 9876543210 asking for my PIN", "कोई कॉल पर मेरा ओटीपी माँग रहा है",
+                         "9876543210 से कॉल आया था"))
+            assertTrue(q, a.plan(q).none { it.tool == "call" || it.tool == "send_sms" })
+    }
+
     @Test fun handOffIntentsNeverPlaceACall() {
         val s = Agent.Step("tool", "call 9876543210", "rule", "call", mapOf("number" to "9876543210"))
         assertTrue(Tools.HANDOFF.contains("call") && Tools.HANDOFF.contains("send_sms"))

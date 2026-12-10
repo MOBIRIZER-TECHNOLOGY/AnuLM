@@ -35,6 +35,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     sealed interface Load {
         data object Loading : Load
+        /** First launch from a store install: copying the model out of the bundle (MB done, MB total or -1). */
+        data class Unpacking(val doneMb: Long, val totalMb: Long) : Load
         data class Ready(val loadMs: Long, val mb: Long, val passages: Int) : Load
         data class Missing(val path: String) : Load
         data class Failed(val error: String) : Load
@@ -108,8 +110,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadModel() = withContext(worker) {
         val ctx = getApplication<Application>()
         try {
-            val f = File(ctx.getExternalFilesDir(null), "anulm.pte")
-            if (!f.exists()) { set { load = Load.Missing(f.absolutePath) }; return@withContext }
+            var found = ModelStore.find(ctx)
+            if (found == null && ModelStore.packed(ctx)) {
+                var shown = -1L
+                found = ModelStore.unpack(ctx) { done, total ->
+                    val mb = done / 1_000_000                    // decimal MB, as About shows the size
+                    if (mb / 16 != shown / 16) { shown = mb; viewModelScope.launch(Dispatchers.Main) {
+                        load = Load.Unpacking(mb, if (total > 0) total / 1_000_000 else -1) } }
+                }
+                set { load = Load.Loading }
+            }
+            if (found == null) { set { load = Load.Missing(ModelStore.external(ctx).absolutePath) }; return@withContext }
+            val f: File = found
             val tok = BpeTokenizer(ctx.assets.open("tokenizer.json").bufferedReader().readText())
             val kb = Knowledge(ctx.assets.open("knowledge.json").bufferedReader().readText())
             var templates = mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:")

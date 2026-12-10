@@ -10,7 +10,8 @@ import java.util.concurrent.Executors
 
 /**
  * AnuLM on the phone, fully offline: the chat screen (Ui.kt) over [ChatViewModel].
- * The model file (anulm.pte) is not in the APK; it is pushed with adb to this app's
+ * The model file (anulm.pte) is not in the APK: a store bundle carries it in an asset pack that
+ * ModelStore unpacks on first launch; a developer pushes it with adb to this app's
  * external files folder. Developer modes (bench, dump, script) are in [DevTools].
  */
 class MainActivity : ComponentActivity() {

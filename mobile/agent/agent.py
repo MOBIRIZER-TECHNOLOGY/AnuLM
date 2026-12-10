@@ -65,6 +65,7 @@ HELPLINES = {"police": "112", "पुलिस": "112", "ambulance": "108", "ए
              "child": "1098", "emergency": "112", "आपातकाल": "112"}
 
 NUM = r"(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}"
+LEAD = r"^\s*(?:(?:please|pls|hey anulm|anulm|can you|could you|will you)[\s,]+)*"   # start of a command
 TOLL = r"1800[\s-]?\d{3}[\s-]?\d{4}"       # toll-free helplines: 1800-180-1551
 WORD_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
             "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30,
@@ -76,8 +77,10 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     ("set_timer", r"\btimer\b|टाइमर|countdown"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)"),
     ("set_reminder", r"\bremind\b|reminder|याद\s*दिला"),
-    ("send_sms", r"\b(text|sms|message|msg)\b.*" + NUM + r"|" + NUM + r".*\b(text|sms|message)\b|मैसेज|संदेश|एसएमएस"),
-    ("call", r"\b(call|dial)\b\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|\w+)|\b(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire))|" + NUM + r".*(कॉल|फोन)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"),
+    # English call/SMS rules match a command only: the verb first ("Call…", "Please text…"), so
+    # "someone on a call is asking…" or "I got a message from 98…" is not one.
+    ("send_sms", LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"),
+    ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"),
     ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो"),
     ("show_notes", r"\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)"),
     ("flashlight", r"\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"),
@@ -101,6 +104,9 @@ OFFLINE_NO = [  # (label prefix, words that confirm it)
 ]
 QUESTION = re.compile(r"\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए")
 ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या")
+# A call or message about an OTP, PIN, password, CVV or KYC is answered with the safety card, never
+# dialled or drafted: that is how these scams work.
+SENSITIVE = re.compile(r"\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी")
 ALWAYS_ASKED = ("datetime", "calculator", "show_notes")   # tools a question is the natural way to ask for
 SPLIT = re.compile(r"\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+", re.I)
 REFER = re.compile(r"\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा", re.I)
@@ -296,6 +302,8 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
     if tool and tool not in ALWAYS_ASKED and QUESTION.search(fold(q)):
         if (kb_plan and (kb_plan(q) or {}).get("mode") in ("read", "card")) or missing(tool, args_for(tool, q)):
             return {"kind": "answer", "why": "question", "q": q}
+    if tool in ("call", "send_sms") and SENSITIVE.search(fold(q)):
+        return {"kind": "answer", "why": "safety", "q": q}
     # Safety first: a question the pack answers with a checked card ("someone wants my OTP on a
     # call, what should I do?") is answered, never turned into an action. A plain command that
     # mentions a safety topic ("call the ambulance", "remind me to take medicine") still acts.
@@ -401,7 +409,7 @@ def main():
     intent, _ = pc_intent()
     pack = K.Pack.load()
     kb = pack.plan
-    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl"]
+    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl"]
     rows = [json.loads(l) for f in sets for l in open(HERE / f, encoding="utf-8")]
     ok = 0
     out = []

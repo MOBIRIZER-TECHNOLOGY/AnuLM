@@ -48,7 +48,12 @@ argument. `agent/agent.py` is the reference, `Agent.kt` its port:
     python mobile/agent/agent.py                       # plans 220 golden messages, writes the app's golden file
     cd mobile/android && gradlew testDebugUnitTest     # Agent.kt against them (no phone needed)
 
-Production readiness, and what is still needed before a store release: `PRODUCTION.md`.
+Production readiness, and what is still needed before a store release: `PRODUCTION.md`. The store
+bundle carries the model in an install-time asset pack:
+
+    cd mobile/android
+    gradlew copyModel :app:bundleRelease     # app-release.aab with the model (from mobile/out/anulm_omni_mm.pte)
+    gradlew copyModel installBundle          # install it on a phone over adb, as Play would
 
 Smart App Control now blocks every `flatc.exe` here too, so `export_omni.py` writes FlatBuffers
 with `fbs_py.py` (pure Python). Phone checks: `-e asr <list>` and `-e look <list>` (DevTools).

@@ -12,6 +12,9 @@ never asks the model to make up an argument.
 1. **Split** "X and Y" into parts when every part is a command ("set an alarm for 6 and remind me at
    9 pm…"). A later part that says "it" ("and add it to my notes") gets the earlier part's result.
 2. **Rules** catch explicit commands: timer, alarm, reminder, SMS, call, note, torch, volume, time.
+   English call and SMS rules match only a command that starts with the verb ("Call…", "Please
+   text…"), so "someone on a call is asking…" or "I got a message from 98…" is not one. A call or
+   message that mentions an OTP, PIN, password, CVV or KYC is always answered with the safety card.
 3. **Safety first.** A question that the knowledge pack answers with a checked safety card ("someone
    wants my OTP on a call, what should I do?") is answered, never acted on. A question that a rule
    happened to match ("Call 1800-180-1551 for what?") is answered too.
@@ -51,6 +54,7 @@ Three test sets, each in English and Hindi:
 | `agent/commands.jsonl` | 50 | Commands written while building the rules | 50/50 |
 | `agent/heldout.jsonl` | 42 | Commands written afterwards, before any further tuning | 40/42 first run; 42/42 after fixes |
 | `agent/questions.jsonl` | 128 | The app's eval questions: each must still be answered (7 are sums: calculator) | 113/128 first run; 128/128 after fixes |
+| `agent/safety.jsonl` | 14 | Talk about calls and messages that must not become one ("someone on a call is asking for my OTP"), plus polite commands that must | 14/14 |
 
 - **The first held-out run** found three misses: "Put sugar and tea on the list", "save it as a
   note", and missing arguments for "half an hour", "call 1930" and "SMS 98…: text".
@@ -60,14 +64,17 @@ Three test sets, each in English and Hindi:
     and the Aadhaar question became "can't do this offline".
   - "Why is the sky blue?" got `weather_query`.
   All were fixed, and the 128 questions are now golden rows, so a regression fails the unit test.
+- **The safety set** came from a miss found by hand on the phone. "Someone on a call is asking for my
+  OTP", with no question mark, became a call card (nothing was dialled). The rules were tightened,
+  and the case and 13 like it are golden rows.
 - **The model alone**, top label mapped to a tool with no rules, gets 43/50 on the first set. The
   rules matter.
 
-**On the phone** (OPPO CPH2681, int8 model), all 220 golden messages were planned with the phone's
+**On the phone** (OPPO CPH2681, int8 model), all 234 golden messages were planned with the phone's
 own model labels:
 
-- **Plans:** 220/220 match the PC.
-- **Labels:** the model was asked about 99 parts. On 11 the phone chose a different but neighbouring
+- **Plans:** 234/234 match the PC.
+- **Labels:** the model was asked about 102 parts. On 12 the phone chose a different but neighbouring
   label from the PC (for example `qa_factoid` vs `qa_definition`), close calls under int8 rounding.
   No plan changed, because the plan depends only on which family the label is in.
 - **Speed:** a label takes 0.29 s median (p90 0.39 s); rule-only plans take about 1 ms.
@@ -98,7 +105,7 @@ own model labels:
 
 ## Re-running
 
-    python mobile/agent/agent.py               # PC: plans all three sets, writes the app's golden file
+    python mobile/agent/agent.py               # PC: plans all four sets, writes the app's golden file
     gradlew testDebugUnitTest                  # JVM: Agent.kt against the golden plans (AgentTest)
     adb shell am start -n ai.anulm.mobile/.MainActivity --ez agent true   # phone, debug build
     adb pull /sdcard/Android/data/ai.anulm.mobile/files/agent.out.jsonl

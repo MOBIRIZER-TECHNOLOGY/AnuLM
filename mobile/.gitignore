@@ -6,6 +6,7 @@ eval/out/*.log
 eval/out/*.err
 # Android: per-machine SDK path, Gradle cache, build output
 android/local.properties
+android/model_pack/src/main/assets/
 android/keystore.properties
 *.jks
 *.keystore
