@@ -108,7 +108,54 @@ object DevTools {
         }
         val (ok, total, fail) = a.kb.selfTest()
         sb.append("Knowledge pack: $ok/$total plans match the PC" + (if (fail.isNotEmpty()) " (first miss: $fail)" else ""))
-        return (pass == cases.length() && ok == total) to sb.toString()
+        val ag = AgentCheck.run(ctx.assets.open("agent_golden.jsonl").bufferedReader().readText(),
+            { a.kb.plan(it).mode }, { Calc.solve(it) })
+        sb.append("\nAgent: ${ag.ok}/${ag.total} command plans match the PC" +
+            (if (ag.misses.isNotEmpty()) " (first miss: ${ag.misses[0].lineSequence().first()})" else ""))
+        return (pass == cases.length() && ok == total && ag.ok == ag.total) to sb.toString()
+    }
+
+    /** The app's own reminder path (used when no calendar app exists): schedules one a minute
+     *  ahead, reports what AlarmManager holds for this app, then cancels it. Debug builds only. */
+    fun reminderCheck(ctx: Context) {
+        val it = Reminders.add(ctx, "AnuLM reminder check", System.currentTimeMillis() + 60_000L)
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+        Log.i(TAG, "REMINDER added id=${it.id} stored=${Reminders.all(ctx).size} next=${am.nextAlarmClock}")
+        Thread.sleep(3000)
+        Reminders.cancel(ctx, it.id)
+        Log.i(TAG, "REMINDER cancelled stored=${Reminders.all(ctx).count { r -> r.id == it.id }}")
+    }
+
+    /** The golden commands planned with the phone's own model labels (Assistant.intent); writes
+     *  files/agent.out.jsonl: per command the labels the phone chose, the plan, and whether it
+     *  matches agent.py's plan on the PC. */
+    fun runAgent(ctx: Context, a: Assistant) {
+        val dir = ctx.getExternalFilesDir(null)!!
+        val outF = File(dir, "agent.out.jsonl")
+        outF.writeText("")
+        val rows = ctx.assets.open("agent_golden.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
+        Log.i(TAG, "AGENT START ${rows.size}")
+        var same = 0
+        for (r in rows) {
+            val labels = JSONObject()
+            var ms = 0L
+            val agent = Agent({ q -> val t0 = System.nanoTime(); val l = a.intent(q); ms += (System.nanoTime() - t0) / 1_000_000; labels.put(q, l); l },
+                { a.kb.plan(it).mode }, { Calc.solve(it) })
+            val t0 = System.nanoTime()
+            val o = JSONObject().put("id", r.getString("id")).put("q", r.getString("q"))
+            try {
+                val steps = agent.plan(r.getString("q"))
+                val got = steps.map { AgentCheck.stepKey(AgentCheck.toJson(it)) }
+                val want = r.getJSONArray("plan").let { p -> (0 until p.length()).map { AgentCheck.stepKey(p.getJSONObject(it)) } }
+                val ok = got == want
+                if (ok) same++
+                o.put("same", ok).put("intents", labels).put("pc_intents", r.optJSONObject("intents") ?: JSONObject())
+                    .put("plan", org.json.JSONArray(steps.map { AgentCheck.toJson(it) }))
+                    .put("intent_ms", ms).put("ms", (System.nanoTime() - t0) / 1_000_000)
+            } catch (e: Throwable) { o.put("error", e.toString()) }
+            outF.appendText(o.toString() + "\n")
+        }
+        Log.i(TAG, "AGENT DONE same $same/${rows.size}")
     }
 
     /** Every {"id","wav"} line of files/<name> through [Assistant.hear]; writes files/<name>.out.jsonl.

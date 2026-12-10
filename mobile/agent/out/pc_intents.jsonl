@@ -1,0 +1,50 @@
+{"id": "c01", "q": "Set an alarm for 6 am tomorrow", "tool": "set_alarm", "top": [["alarm_set", 1.0], ["iot_hue_lightup", 0.0], ["alarm_query", 0.0]], "model_tool": "set_alarm"}
+{"id": "c02", "q": "Wake me up at 5:30", "tool": "set_alarm", "top": [["general_quirky", 0.391], ["alarm_set", 0.241], ["iot_hue_lightup", 0.239]], "model_tool": "answer"}
+{"id": "c03", "q": "सुबह 7 बजे का अलार्म लगा दो", "tool": "set_alarm", "top": [["alarm_set", 1.0], ["iot_hue_lightoff", 0.0], ["alarm_remove", 0.0]], "model_tool": "set_alarm"}
+{"id": "c04", "q": "मुझे 6 बजे उठा देना", "tool": "set_alarm", "top": [["alarm_set", 0.999], ["calendar_set", 0.001], ["iot_hue_lightoff", 0.0]], "model_tool": "set_alarm"}
+{"id": "c05", "q": "Set a timer for 10 minutes", "tool": "set_timer", "top": [["iot_hue_lightup", 0.338], ["audio_volume_mute", 0.309], ["alarm_set", 0.166]], "model_tool": "flashlight"}
+{"id": "c06", "q": "5 मिनट का टाइमर लगाओ", "tool": "set_timer", "top": [["calendar_set", 0.311], ["play_audiobook", 0.194], ["play_music", 0.183]], "model_tool": "set_reminder"}
+{"id": "c07", "q": "Remind me to pay the electricity bill at 5 pm", "tool": "set_reminder", "top": [["calendar_set", 0.945], ["calendar_remove", 0.038], ["iot_hue_lightoff", 0.006]], "model_tool": "set_reminder"}
+{"id": "c08", "q": "Remind me tomorrow to call the doctor", "tool": "set_reminder", "top": [["calendar_set", 0.748], ["calendar_remove", 0.194], ["calendar_query", 0.057]], "model_tool": "set_reminder"}
+{"id": "c09", "q": "कल शाम 4 बजे बैंक जाने की याद दिलाना", "tool": "set_reminder", "top": [["calendar_set", 1.0], ["alarm_set", 0.0], ["general_quirky", 0.0]], "model_tool": "set_reminder"}
+{"id": "c10", "q": "मुझे दवा लेने की याद दिलाना रात 9 बजे", "tool": "set_reminder", "top": [["calendar_set", 0.947], ["alarm_set", 0.053], ["general_quirky", 0.0]], "model_tool": "set_reminder"}
+{"id": "c11", "q": "Call 9876543210", "tool": "call", "top": [["email_querycontact", 0.795], ["social_post", 0.141], ["transport_taxi", 0.022]], "model_tool": "call"}
+{"id": "c12", "q": "Call the ambulance", "tool": "call", "top": [["transport_traffic", 0.962], ["transport_taxi", 0.019], ["transport_query", 0.016]], "model_tool": "none"}
+{"id": "c13", "q": "9876543210 पर कॉल करो", "tool": "call", "top": [["email_querycontact", 0.947], ["email_sendemail", 0.025], ["general_quirky", 0.012]], "model_tool": "call"}
+{"id": "c14", "q": "पुलिस को फ़ोन लगाओ", "tool": "call", "top": [["email_querycontact", 0.972], ["general_quirky", 0.007], ["email_sendemail", 0.005]], "model_tool": "call"}
+{"id": "c15", "q": "Send a message to 9876543210 saying I will be late", "tool": "send_sms", "top": [["email_sendemail", 0.998], ["general_quirky", 0.001], ["email_querycontact", 0.001]], "model_tool": "send_sms"}
+{"id": "c16", "q": "Text 9812345678 that the meeting is at 4", "tool": "send_sms", "top": [["email_querycontact", 0.879], ["calendar_set", 0.103], ["calendar_query", 0.009]], "model_tool": "call"}
+{"id": "c17", "q": "9876543210 को मैसेज भेजो कि मैं घर पहुँच गया", "tool": "send_sms", "top": [["email_sendemail", 0.99], ["email_querycontact", 0.01], ["general_quirky", 0.0]], "model_tool": "send_sms"}
+{"id": "c18", "q": "Turn on the flashlight", "tool": "flashlight", "top": [["iot_hue_lightoff", 0.658], ["iot_hue_lighton", 0.294], ["iot_hue_lightup", 0.041]], "model_tool": "flashlight"}
+{"id": "c19", "q": "Switch off the torch", "tool": "flashlight", "top": [["iot_hue_lightoff", 0.796], ["iot_hue_lightdim", 0.097], ["iot_hue_lighton", 0.063]], "model_tool": "flashlight"}
+{"id": "c20", "q": "टॉर्च जला दो", "tool": "flashlight", "top": [["iot_hue_lightoff", 0.649], ["iot_hue_lightdim", 0.244], ["iot_hue_lightup", 0.082]], "model_tool": "flashlight"}
+{"id": "c21", "q": "Turn the volume up", "tool": "volume", "top": [["audio_volume_up", 0.95], ["iot_hue_lightoff", 0.024], ["audio_volume_mute", 0.012]], "model_tool": "volume"}
+{"id": "c22", "q": "Mute the phone", "tool": "volume", "top": [["audio_volume_mute", 0.968], ["iot_hue_lightup", 0.01], ["iot_wemo_on", 0.005]], "model_tool": "volume"}
+{"id": "c23", "q": "आवाज़ कम करो", "tool": "volume", "top": [["audio_volume_down", 0.987], ["audio_volume_mute", 0.007], ["audio_volume_up", 0.003]], "model_tool": "volume"}
+{"id": "c24", "q": "What time is it?", "tool": "datetime", "top": [["datetime_query", 1.0], ["qa_factoid", 0.0], ["datetime_convert", 0.0]], "model_tool": "datetime"}
+{"id": "c25", "q": "What is today's date?", "tool": "datetime", "top": [["datetime_query", 1.0], ["calendar_query", 0.0], ["qa_factoid", 0.0]], "model_tool": "datetime"}
+{"id": "c26", "q": "अभी कितने बजे हैं?", "tool": "datetime", "top": [["datetime_query", 1.0], ["datetime_convert", 0.0], ["calendar_query", 0.0]], "model_tool": "datetime"}
+{"id": "c27", "q": "आज कौन सा दिन है?", "tool": "datetime", "top": [["datetime_query", 1.0], ["qa_factoid", 0.0], ["general_quirky", 0.0]], "model_tool": "datetime"}
+{"id": "c28", "q": "What is 15% of 2400?", "tool": "calculator", "top": [["qa_maths", 0.848], ["qa_factoid", 0.118], ["qa_stock", 0.014]], "model_tool": "calculator"}
+{"id": "c29", "q": "How much is 125 times 8?", "tool": "calculator", "top": [["qa_maths", 0.643], ["qa_factoid", 0.268], ["qa_stock", 0.033]], "model_tool": "calculator"}
+{"id": "c30", "q": "250 का 18% कितना होता है?", "tool": "calculator", "top": [["qa_maths", 0.862], ["qa_stock", 0.133], ["qa_currency", 0.002]], "model_tool": "calculator"}
+{"id": "c31", "q": "Add milk and eggs to my shopping list", "tool": "add_note", "top": [["lists_createoradd", 0.937], ["lists_query", 0.063], ["iot_coffee", 0.0]], "model_tool": "add_note"}
+{"id": "c32", "q": "Make a note: gas cylinder booking number 7718", "tool": "add_note", "top": [["transport_taxi", 0.991], ["transport_query", 0.009], ["email_querycontact", 0.0]], "model_tool": "none"}
+{"id": "c33", "q": "मेरी लिस्ट में आटा और दाल जोड़ो", "tool": "add_note", "top": [["lists_createoradd", 1.0], ["cooking_recipe", 0.0], ["iot_coffee", 0.0]], "model_tool": "add_note"}
+{"id": "c34", "q": "What is on my shopping list?", "tool": "show_notes", "top": [["lists_query", 0.996], ["recommendation_locations", 0.002], ["lists_createoradd", 0.001]], "model_tool": "show_notes"}
+{"id": "c35", "q": "मेरी लिस्ट दिखाओ", "tool": "show_notes", "top": [["lists_query", 0.999], ["lists_createoradd", 0.001], ["qa_maths", 0.0]], "model_tool": "show_notes"}
+{"id": "c36", "q": "Someone is asking for my OTP on a call, what should I do?", "tool": "answer", "top": [["social_post", 0.439], ["email_query", 0.423], ["general_quirky", 0.082]], "model_tool": "send_sms"}
+{"id": "c37", "q": "What is the capital of India?", "tool": "answer", "top": [["qa_factoid", 0.999], ["general_quirky", 0.001], ["news_query", 0.001]], "model_tool": "answer"}
+{"id": "c38", "q": "How do I apply for a PAN card?", "tool": "answer", "top": [["qa_factoid", 0.527], ["general_quirky", 0.252], ["transport_taxi", 0.118]], "model_tool": "answer"}
+{"id": "c39", "q": "बच्चे को दस्त हो तो क्या करें?", "tool": "answer", "top": [["general_quirky", 0.994], ["qa_definition", 0.002], ["qa_factoid", 0.002]], "model_tool": "answer"}
+{"id": "c40", "q": "यूपीआई कैसे काम करता है?", "tool": "answer", "top": [["general_quirky", 0.469], ["qa_maths", 0.402], ["qa_definition", 0.066]], "model_tool": "answer"}
+{"id": "c41", "q": "Write a short poem about the rain", "tool": "answer", "top": [["general_quirky", 0.964], ["qa_factoid", 0.025], ["qa_definition", 0.008]], "model_tool": "answer"}
+{"id": "c42", "q": "Tell me a joke", "tool": "answer", "top": [["general_joke", 0.995], ["general_quirky", 0.004], ["qa_definition", 0.001]], "model_tool": "answer"}
+{"id": "c43", "q": "Book me a taxi to the station", "tool": "none", "top": [["transport_taxi", 1.0], ["recommendation_locations", 0.0], ["general_quirky", 0.0]], "model_tool": "none"}
+{"id": "c44", "q": "What's the weather today?", "tool": "none", "top": [["weather_query", 1.0], ["general_quirky", 0.0], ["recommendation_events", 0.0]], "model_tool": "none"}
+{"id": "c45", "q": "Play some music", "tool": "none", "top": [["play_music", 0.987], ["music_likeness", 0.012], ["music_query", 0.0]], "model_tool": "none"}
+{"id": "c46", "q": "Order a pizza", "tool": "none", "top": [["takeaway_order", 0.723], ["takeaway_query", 0.277], ["general_quirky", 0.0]], "model_tool": "none"}
+{"id": "c47", "q": "मौसम कैसा है आज?", "tool": "none", "top": [["weather_query", 1.0], ["general_quirky", 0.0], ["qa_factoid", 0.0]], "model_tool": "none"}
+{"id": "c48", "q": "गाना चलाओ", "tool": "none", "top": [["play_music", 0.999], ["play_audiobook", 0.001], ["play_podcasts", 0.0]], "model_tool": "none"}
+{"id": "c49", "q": "Set an alarm for 6 and remind me to take medicine at 9 pm", "tool": "set_alarm+set_reminder", "top": [["alarm_set", 1.0], ["iot_hue_lightoff", 0.0], ["iot_hue_lightup", 0.0]], "model_tool": "set_alarm"}
+{"id": "c50", "q": "What is 20% of 1500 and add it to my notes", "tool": "calculator+add_note", "top": [["qa_maths", 0.98], ["general_quirky", 0.009], ["qa_stock", 0.003]], "model_tool": "calculator"}

@@ -6,6 +6,9 @@ eval/out/*.log
 eval/out/*.err
 # Android: per-machine SDK path, Gradle cache, build output
 android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
 android/.gradle/
 android/**/build/
 # Speech/vision working files: Whisper states, pixel arrays, phone dumps, the screenshot scratch.

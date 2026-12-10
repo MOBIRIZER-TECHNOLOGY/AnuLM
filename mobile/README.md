@@ -39,6 +39,17 @@ text-only file:
     adb push mobile/out/anulm_omni_mm.pte /sdcard/Android/data/ai.anulm.mobile/files/anulm.pte
     adb push mobile/out/anulm_omni_mm.json /sdcard/Android/data/ai.anulm.mobile/files/anulm.json
 
+**Agent and tool calling** (see `eval/AGENT.md`): a command ("set an alarm for 6 and remind me at
+9 pm to take medicine", "9876543210 को मैसेज भेजो कि…") becomes action cards. Calls, SMS, alarms and
+reminders open the phone's own screen for the person to finish; torch, volume, time, notes and
+sums run at once. The model picks the intent from its 60 trained labels; rules supply every
+argument. `agent/agent.py` is the reference, `Agent.kt` its port:
+
+    python mobile/agent/agent.py                       # plans 220 golden messages, writes the app's golden file
+    cd mobile/android && gradlew testDebugUnitTest     # Agent.kt against them (no phone needed)
+
+Production readiness, and what is still needed before a store release: `PRODUCTION.md`.
+
 Smart App Control now blocks every `flatc.exe` here too, so `export_omni.py` writes FlatBuffers
 with `fbs_py.py` (pure Python). Phone checks: `-e asr <list>` and `-e look <list>` (DevTools).
 

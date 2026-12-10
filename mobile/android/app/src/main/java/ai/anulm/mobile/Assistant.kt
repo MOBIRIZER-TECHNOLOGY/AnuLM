@@ -9,7 +9,7 @@ package ai.anulm.mobile
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
 class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>) {
-    enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK }
+    enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK, ACT }
 
     data class Answer(
         val kind: Kind,
@@ -25,6 +25,15 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     )
 
     fun langOf(q: String) = kb.langOf(q)
+
+    // ---------------------------------------------------------------- the agent (Agent.kt)
+    private val labelSeqs by lazy { Agent.LABELS.map { engine.tok.encode(" $it") + engine.tok.eosId } }
+
+    /** The model's intent label for a command: its trained MASSIVE prompt, decoding held to label names. */
+    fun intent(q: String): String =
+        Agent.LABELS[engine.chooseSequence(engine.tok.encode(Agent.INTENT_PROMPT.replace("{m}", q.trim())), labelSeqs)]
+
+    val agent = Agent(::intent, { kb.plan(it).mode }, { Calc.solve(it) })
 
     data class Seen(val text: String, val prepMs: Long, val encMs: Long, val decMs: Long, val tokens: Int)
 

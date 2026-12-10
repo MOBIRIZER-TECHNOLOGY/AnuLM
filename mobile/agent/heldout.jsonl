@@ -1,0 +1,42 @@
+{"id":"h01","q":"Please set an alarm at 4:45 am","tool":"set_alarm"}
+{"id":"h02","q":"Alarm for 7 tomorrow morning","tool":"set_alarm"}
+{"id":"h03","q":"कल सुबह 5 बजे जगा देना","tool":"set_alarm"}
+{"id":"h04","q":"Start a 3 minute timer for the eggs","tool":"set_timer"}
+{"id":"h05","q":"आधे घंटे का टाइमर","tool":"set_timer"}
+{"id":"h06","q":"Remind me at 8 pm to lock the shop","tool":"set_reminder"}
+{"id":"h07","q":"Set a reminder for my mother's birthday tomorrow","tool":"set_reminder"}
+{"id":"h08","q":"शाम 6 बजे गाय को चारा देने की याद दिलाना","tool":"set_reminder"}
+{"id":"h09","q":"Dial 9123456780","tool":"call"}
+{"id":"h10","q":"Please call the police","tool":"call"}
+{"id":"h11","q":"एम्बुलेंस को कॉल करो","tool":"call"}
+{"id":"h12","q":"Call 1930 to report fraud","tool":"call"}
+{"id":"h13","q":"SMS 9988776655: reached the station","tool":"send_sms"}
+{"id":"h14","q":"Message 9090909090 that payment is done","tool":"send_sms"}
+{"id":"h15","q":"9811122233 को संदेश भेजो कि कल छुट्टी है","tool":"send_sms"}
+{"id":"h16","q":"Torch on please","tool":"flashlight"}
+{"id":"h17","q":"टॉर्च बंद करो","tool":"flashlight"}
+{"id":"h18","q":"Increase the volume","tool":"volume"}
+{"id":"h19","q":"वॉल्यूम बढ़ाओ","tool":"volume"}
+{"id":"h20","q":"Tell me the time","tool":"datetime"}
+{"id":"h21","q":"आज की तारीख क्या है?","tool":"datetime"}
+{"id":"h22","q":"What is 4500 divided by 12?","tool":"calculator"}
+{"id":"h23","q":"350 + 275 + 90","tool":"calculator"}
+{"id":"h24","q":"12% GST on 850 rupees kitna hoga","tool":"calculator"}
+{"id":"h25","q":"Note down: Aadhaar appointment on Monday","tool":"add_note"}
+{"id":"h26","q":"Put sugar and tea on the list","tool":"add_note"}
+{"id":"h27","q":"यह लिख लो: बिजली बिल 1240 रुपये","tool":"add_note"}
+{"id":"h28","q":"Read my notes","tool":"show_notes"}
+{"id":"h29","q":"मेरे नोट्स दिखाओ","tool":"show_notes"}
+{"id":"h30","q":"A caller says my KYC will expire, should I share my PIN?","tool":"answer"}
+{"id":"h31","q":"How do I check my PM-Kisan status?","tool":"answer"}
+{"id":"h32","q":"What should I do if someone faints?","tool":"answer"}
+{"id":"h33","q":"Who wrote the national anthem?","tool":"answer"}
+{"id":"h34","q":"डेंगू से कैसे बचें?","tool":"answer"}
+{"id":"h35","q":"What does a farmer need for a Kisan Credit Card?","tool":"answer"}
+{"id":"h36","q":"Should I call the number in an SMS that says my account is blocked?","tool":"answer"}
+{"id":"h37","q":"Play the radio","tool":"unsupported"}
+{"id":"h38","q":"Will it rain tomorrow?","tool":"unsupported"}
+{"id":"h39","q":"Book a train ticket to Delhi","tool":"unsupported"}
+{"id":"h40","q":"Set an alarm for 5 am and turn on the torch","tool":"set_alarm+flashlight"}
+{"id":"h41","q":"Calculate 18% of 3200 and save it as a note","tool":"calculator+add_note"}
+{"id":"h42","q":"Remind me to buy salt and sugar at 6 pm","tool":"set_reminder"}

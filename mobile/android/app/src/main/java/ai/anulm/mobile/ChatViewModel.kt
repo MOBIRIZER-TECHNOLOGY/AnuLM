@@ -27,7 +27,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val image: android.graphics.Bitmap? = null,   // a photo the user asked about
         val streaming: Boolean = false,
         val ms: Long = 0,
+        val actions: List<Action> = emptyList(),   // the agent's steps, when the message was a command
     )
+
+    /** One agent step in a message: ready (waits for a tap), done, failed or skipped. */
+    data class Action(val step: Agent.Step, val state: String, val result: String = "", val value: String? = null)
 
     sealed interface Load {
         data object Loading : Load
@@ -48,6 +52,58 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     val messages = mutableStateListOf<Msg>()
 
     init { viewModelScope.launch { loadModel() } }
+
+    /** Progress text while model files are copied in from the phone's storage; null when idle. */
+    var importing by mutableStateOf<String?>(null); private set
+
+    /**
+     * Installs the model from files the person picked (the .pte, and optionally its .json), for a
+     * phone with no PC at hand. Copies to a temporary name and renames, so a cancelled or failed
+     * copy never leaves a half model behind; checks the ExecuTorch header before keeping it.
+     */
+    fun importModel(uris: List<android.net.Uri>) {
+        if (uris.isEmpty() || importing != null) return
+        val ctx = getApplication<Application>()
+        importing = "…"
+        viewModelScope.launch {
+            val err = withContext(worker) {
+                try {
+                    val dir = ctx.getExternalFilesDir(null)!!
+                    var gotPte = false
+                    for (u in uris) {
+                        val name = ctx.contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: u.lastPathSegment ?: ""
+                        val target = when {
+                            name.endsWith(".pte", true) -> "anulm.pte"
+                            name.endsWith(".json", true) -> "anulm.json"
+                            else -> return@withContext "Not a model file: $name (choose the .pte and its .json)"
+                        }
+                        val tmp = File(dir, "$target.part")
+                        var n = 0L
+                        ctx.contentResolver.openInputStream(u)!!.use { inp -> tmp.outputStream().use { out ->
+                            val buf = ByteArray(1 shl 20)
+                            while (true) {
+                                val k = inp.read(buf); if (k < 0) break
+                                out.write(buf, 0, k); n += k
+                                if (n % (32L shl 20) < k) set { importing = "$name · ${n shr 20} MB" }
+                            }
+                        } }
+                        if (target == "anulm.pte") {
+                            val head = tmp.inputStream().use { val b = ByteArray(8); it.read(b); String(b, 4, 2, Charsets.US_ASCII) }
+                            if (head != "ET") { tmp.delete(); return@withContext "$name is not an ExecuTorch model" }
+                            gotPte = true
+                        }
+                        File(dir, target).delete()
+                        if (!tmp.renameTo(File(dir, target))) return@withContext "Could not save $name"
+                    }
+                    if (!gotPte && !File(dir, "anulm.pte").exists()) "Choose the .pte model file" else null
+                } catch (e: Throwable) { e.toString() }
+            }
+            importing = null
+            if (err != null) load = Load.Failed(err)
+            else { assistant?.engine?.close(); assistant = null; load = Load.Loading; loadModel() }
+        }
+    }
 
     private suspend fun loadModel() = withContext(worker) {
         val ctx = getApplication<Application>()
@@ -89,6 +145,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         messages.add(Msg(id, user = false, text = "", pending = true))
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
+            // A command becomes actions; a question (or a plan that is one answer) goes to answer().
+            val steps = try { withContext(worker) { a.agent.plan(q) } } catch (e: Throwable) { null }
+            // One sum alone stays an answer: answer() shows it on the calculator card, as before.
+            val plain = steps != null && steps.size == 1 && (steps[0].kind == "answer" || steps[0].tool == "calculator")
+            if (steps != null && !plain) {
+                val lang = a.langOf(q)
+                val acts = runLocalSteps(steps, lang)
+                val ans = Assistant.Answer(Assistant.Kind.ACT, lang, acts.joinToString("\n") { Tools.describe(it.step, lang) })
+                update(id) { it.copy(text = ans.text, answer = ans, actions = acts, pending = false, ms = System.currentTimeMillis() - t0) }
+                busy = false
+                return@launch
+            }
             val res = try {
                 withContext(worker) {
                     a.answer(q, onPartial = { partial ->
@@ -109,6 +177,42 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stop() = stopFlag.set(true)
+
+    // ---------------------------------------------------------------- agent actions
+    /** Local steps run at once, in order; a step that "uses" another gets its value (a sum, a time). */
+    private fun runLocalSteps(steps: List<Agent.Step>, lang: String): List<Action> {
+        val ctx = getApplication<Application>()
+        val out = ArrayList<Action>()
+        for (s in steps) {
+            val input = s.uses?.let { out.getOrNull(it)?.value }
+            out += when {
+                s.kind == "unsupported" -> Action(s, "unsupported")
+                s.kind == "answer" -> Action(s, "skipped")
+                s.tool in Tools.HANDOFF -> Action(s, "ready")
+                else -> Tools.runLocal(ctx, s, lang, input).let { Action(s, if (it.ok) "done" else "failed", it.text, it.value) }
+            }
+        }
+        return out
+    }
+
+    /** The person tapped a hand-off card: open the phone's own screen for it. */
+    fun openAction(msgId: Long, i: Int, ctx: android.content.Context) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val act = m.actions.getOrNull(i) ?: return
+        val r = Tools.open(ctx, act.step, m.answer?.lang ?: lang)
+        update(msgId) { msg -> msg.copy(actions = msg.actions.toMutableList().also { it[i] = act.copy(state = if (r.ok) "done" else "failed", result = r.text, value = r.value) }) }
+    }
+
+    /** Undo a saved note, or cancel a reminder the app is keeping. */
+    fun undo(msgId: Long, i: Int) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val act = m.actions.getOrNull(i) ?: return
+        val v = act.value ?: return
+        val hi = (m.answer?.lang ?: lang) == "hi"
+        val msg = if (act.step.tool == "set_reminder") { Reminders.cancel(getApplication(), v.toInt()); if (hi) "याद दिलाना रद्द" else "Reminder cancelled" }
+                  else { Notes(getApplication()).removeLast(v); if (hi) "नोट हटा दिया" else "Note removed" }
+        update(msgId) { x -> x.copy(actions = x.actions.toMutableList().also { it[i] = act.copy(state = "undone", result = msg) }) }
+    }
 
     // ---------------------------------------------------------------- voice and photos
     private val recorder = Recorder()
@@ -190,6 +294,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val a = assistant ?: return@launch
         busy = true
         withContext(worker) { DevTools.runAsr(getApplication(), a, name) }
+        busy = false
+    }
+
+    fun runAgent() = viewModelScope.launch {
+        while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
+        val a = assistant ?: return@launch
+        busy = true
+        withContext(worker) { DevTools.runAgent(getApplication(), a) }
         busy = false
     }
 

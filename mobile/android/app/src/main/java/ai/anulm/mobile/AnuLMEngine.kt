@@ -177,6 +177,31 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
 
     /** Feed [gold] after [prompt] one token at a time (teacher forcing) and return the
      *  model's own top choice before each gold token, plus decode tokens/second. */
+    /**
+     * Picks one of [seqs] (token sequences, each ending in EOS) by greedy decoding restricted to
+     * tokens that continue some sequence: the model writes a label and cannot write anything else.
+     * Once one sequence is left the rest is forced, so the model is not run for it. Same rule as
+     * agent.py's LabelTrie (ties go to the lowest token id, like torch.argmax).
+     */
+    fun chooseSequence(prompt: IntArray, seqs: List<IntArray>): Int {
+        var logits = FloatArray(0)
+        var p = 0
+        while (p < prompt.size) { val e = minOf(p + maxChunk, prompt.size); logits = step(prompt, p, e, p); p = e }
+        val out = ArrayList<Int>()
+        var pos = prompt.size
+        while (true) {
+            val alive = seqs.indices.filter { i -> seqs[i].size > out.size && (out.indices).all { seqs[i][it] == out[it] } }
+            if (alive.size == 1) return alive[0]
+            val ok = alive.map { seqs[it][out.size] }.distinct().sorted()
+            var best = ok[0]
+            for (t in ok) if (logits[t] > logits[best]) best = t
+            out.add(best)
+            if (best == tok.eosId) return alive.first { seqs[it].size == out.size }
+            logits = step(intArrayOf(best), 0, 1, pos)
+            pos++
+        }
+    }
+
     fun argmaxUnderTeacher(prompt: IntArray, gold: List<Int>): Pair<List<Int>, Double> {
         var logits = FloatArray(0)
         var p = 0

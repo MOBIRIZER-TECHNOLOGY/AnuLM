@@ -1,0 +1,50 @@
+{"id":"c01","q":"Set an alarm for 6 am tomorrow","tool":"set_alarm"}
+{"id":"c02","q":"Wake me up at 5:30","tool":"set_alarm"}
+{"id":"c03","q":"सुबह 7 बजे का अलार्म लगा दो","tool":"set_alarm"}
+{"id":"c04","q":"मुझे 6 बजे उठा देना","tool":"set_alarm"}
+{"id":"c05","q":"Set a timer for 10 minutes","tool":"set_timer"}
+{"id":"c06","q":"5 मिनट का टाइमर लगाओ","tool":"set_timer"}
+{"id":"c07","q":"Remind me to pay the electricity bill at 5 pm","tool":"set_reminder"}
+{"id":"c08","q":"Remind me tomorrow to call the doctor","tool":"set_reminder"}
+{"id":"c09","q":"कल शाम 4 बजे बैंक जाने की याद दिलाना","tool":"set_reminder"}
+{"id":"c10","q":"मुझे दवा लेने की याद दिलाना रात 9 बजे","tool":"set_reminder"}
+{"id":"c11","q":"Call 9876543210","tool":"call"}
+{"id":"c12","q":"Call the ambulance","tool":"call"}
+{"id":"c13","q":"9876543210 पर कॉल करो","tool":"call"}
+{"id":"c14","q":"पुलिस को फ़ोन लगाओ","tool":"call"}
+{"id":"c15","q":"Send a message to 9876543210 saying I will be late","tool":"send_sms"}
+{"id":"c16","q":"Text 9812345678 that the meeting is at 4","tool":"send_sms"}
+{"id":"c17","q":"9876543210 को मैसेज भेजो कि मैं घर पहुँच गया","tool":"send_sms"}
+{"id":"c18","q":"Turn on the flashlight","tool":"flashlight"}
+{"id":"c19","q":"Switch off the torch","tool":"flashlight"}
+{"id":"c20","q":"टॉर्च जला दो","tool":"flashlight"}
+{"id":"c21","q":"Turn the volume up","tool":"volume"}
+{"id":"c22","q":"Mute the phone","tool":"volume"}
+{"id":"c23","q":"आवाज़ कम करो","tool":"volume"}
+{"id":"c24","q":"What time is it?","tool":"datetime"}
+{"id":"c25","q":"What is today's date?","tool":"datetime"}
+{"id":"c26","q":"अभी कितने बजे हैं?","tool":"datetime"}
+{"id":"c27","q":"आज कौन सा दिन है?","tool":"datetime"}
+{"id":"c28","q":"What is 15% of 2400?","tool":"calculator"}
+{"id":"c29","q":"How much is 125 times 8?","tool":"calculator"}
+{"id":"c30","q":"250 का 18% कितना होता है?","tool":"calculator"}
+{"id":"c31","q":"Add milk and eggs to my shopping list","tool":"add_note"}
+{"id":"c32","q":"Make a note: gas cylinder booking number 7718","tool":"add_note"}
+{"id":"c33","q":"मेरी लिस्ट में आटा और दाल जोड़ो","tool":"add_note"}
+{"id":"c34","q":"What is on my shopping list?","tool":"show_notes"}
+{"id":"c35","q":"मेरी लिस्ट दिखाओ","tool":"show_notes"}
+{"id":"c36","q":"Someone is asking for my OTP on a call, what should I do?","tool":"answer"}
+{"id":"c37","q":"What is the capital of India?","tool":"answer"}
+{"id":"c38","q":"How do I apply for a PAN card?","tool":"answer"}
+{"id":"c39","q":"बच्चे को दस्त हो तो क्या करें?","tool":"answer"}
+{"id":"c40","q":"यूपीआई कैसे काम करता है?","tool":"answer"}
+{"id":"c41","q":"Write a short poem about the rain","tool":"answer"}
+{"id":"c42","q":"Tell me a joke","tool":"answer"}
+{"id":"c43","q":"Book me a taxi to the station","tool":"unsupported"}
+{"id":"c44","q":"What's the weather today?","tool":"unsupported"}
+{"id":"c45","q":"Play some music","tool":"unsupported"}
+{"id":"c46","q":"Order a pizza","tool":"unsupported"}
+{"id":"c47","q":"मौसम कैसा है आज?","tool":"unsupported"}
+{"id":"c48","q":"गाना चलाओ","tool":"unsupported"}
+{"id":"c49","q":"Set an alarm for 6 and remind me to take medicine at 9 pm","tool":"set_alarm+set_reminder"}
+{"id":"c50","q":"What is 20% of 1500 and add it to my notes","tool":"calculator+add_note"}

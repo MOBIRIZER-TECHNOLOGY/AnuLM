@@ -1,0 +1,285 @@
+package ai.anulm.mobile
+
+/**
+ * The phone agent's planner: a message -> a list of steps (a tool call, an answer, or "can't do that
+ * offline"). A port of mobile/agent/agent.py, the reference: the unit test (AgentTest) and the
+ * on-device check (DevTools.runAgent) replay its golden plans, assets/agent_golden.jsonl.
+ *
+ * Nothing here acts. Tools.kt runs a step; anything that reaches another person or changes the
+ * phone's schedule (call, SMS, alarm, timer, reminder) opens Android's own screen for the person to
+ * finish, so the model can never place a call or send a message by itself.
+ *
+ * A step's tool comes from, in order: explicit rules; a safety card (a question the knowledge pack
+ * answers with checked text is answered, never acted on); exact arithmetic; the model's intent label
+ * (one of its 60 trained MASSIVE labels, written by constrained decoding). Arguments (times, numbers,
+ * message text) always come from rules: the model was never trained to write them.
+ */
+class Agent(private val intent: (String) -> String,
+            private val kbMode: ((String) -> String)? = null,
+            private val calc: ((String) -> String?)? = null) {
+
+    data class Time(val h: Int? = null, val m: Int = 0, val day: Int = 0)
+
+    data class Step(
+        val kind: String,                       // tool | answer | unsupported
+        val q: String,
+        val why: String,                        // rule | model | calculator | safety card
+        val tool: String? = null,
+        val args: Map<String, Any?> = emptyMap(),
+        val label: String? = null,
+        val missing: List<String> = emptyList(),
+        val uses: Int? = null,                  // takes the result of step [uses] ("add it to my notes")
+    )
+
+    companion object {
+        val TOOLS: Map<String, List<String>> = linkedMapOf(
+            "set_alarm" to listOf("time"), "set_timer" to listOf("seconds"), "set_reminder" to listOf("text", "when"),
+            "call" to listOf("number"), "send_sms" to listOf("number", "text"), "flashlight" to listOf("on"),
+            "volume" to listOf("direction"), "datetime" to emptyList(), "calculator" to listOf("expr"),
+            "add_note" to listOf("text"), "show_notes" to emptyList())
+
+        /** The 60 labels the model learned (MASSIVE, via omni_data.py), in training order. */
+        val LABELS = listOf("alarm_query", "alarm_remove", "alarm_set", "audio_volume_down", "audio_volume_mute",
+            "audio_volume_other", "audio_volume_up", "calendar_query", "calendar_remove", "calendar_set",
+            "cooking_query", "cooking_recipe", "datetime_convert", "datetime_query", "email_addcontact",
+            "email_query", "email_querycontact", "email_sendemail", "general_greet", "general_joke",
+            "general_quirky", "iot_cleaning", "iot_coffee", "iot_hue_lightchange", "iot_hue_lightdim",
+            "iot_hue_lightoff", "iot_hue_lighton", "iot_hue_lightup", "iot_wemo_off", "iot_wemo_on",
+            "lists_createoradd", "lists_query", "lists_remove", "music_dislikeness", "music_likeness",
+            "music_query", "music_settings", "news_query", "play_audiobook", "play_game", "play_music",
+            "play_podcasts", "play_radio", "qa_currency", "qa_definition", "qa_factoid", "qa_maths", "qa_stock",
+            "recommendation_events", "recommendation_locations", "recommendation_movies", "social_post",
+            "social_query", "takeaway_order", "takeaway_query", "transport_query", "transport_taxi",
+            "transport_ticket", "transport_traffic", "weather_query")
+        const val INTENT_PROMPT = "प्रश्न: यह किस काम का आदेश है? {m}\nउत्तर:"
+
+        private val LABEL_TOOL = mapOf(
+            "alarm_set" to "set_alarm", "alarm_query" to "set_alarm", "calendar_set" to "set_reminder",
+            "datetime_query" to "datetime", "qa_maths" to "calculator", "lists_createoradd" to "add_note",
+            "lists_query" to "show_notes", "audio_volume_up" to "volume", "audio_volume_down" to "volume",
+            "audio_volume_mute" to "volume", "audio_volume_other" to "volume", "iot_hue_lighton" to "flashlight",
+            "iot_hue_lightoff" to "flashlight", "iot_hue_lightup" to "flashlight", "iot_hue_lightdim" to "flashlight",
+            "iot_hue_lightchange" to "flashlight", "iot_wemo_on" to "flashlight", "iot_wemo_off" to "flashlight",
+            "email_sendemail" to "send_sms", "social_post" to "send_sms", "email_querycontact" to "call",
+            "email_addcontact" to "call")
+        /** A label for something needing the internet or another app counts only when the message
+         *  names that thing ("Why is the sky blue?" gets weather_query); see agent.py OFFLINE_NO. */
+        private val OFFLINE_NO = listOf(
+            "weather_" to "weather|rain|forecast|temperature|humid|मौसम|बारिश|तापमान",
+            "play_" to """\bplay\b|music|song|radio|podcast|audiobook|गाना|गाने|रेडियो|बजाओ|चलाओ""",
+            "music_" to "music|song|गाना|गाने",
+            "takeaway_" to "order|deliver|pizza|food|swiggy|zomato|ऑर्डर|मंगा",
+            "transport_" to "taxi|cab|uber|ola|ticket|book|train|bus|flight|traffic|टैक्सी|टिकट|बुक|ट्रेन|बस",
+            "iot_coffee" to "coffee|कॉफी", "iot_cleaning" to "vacuum|clean|सफाई",
+            "social_" to "facebook|twitter|instagram|whatsapp|post", "email_query" to "e-?mail|inbox|ईमेल",
+            "news_" to "news|headline|खबर|समाचार", "qa_stock" to "stock|share price|sensex|nifty|शेयर",
+        ).map { it.first to Regex(it.second) }
+        private val ALWAYS_ASKED = setOf("datetime", "calculator", "show_notes")
+
+        val HELPLINES = linkedMapOf("police" to "112", "पुलिस" to "112", "ambulance" to "108", "एम्बुलेंस" to "108",
+            "एंबुलेंस" to "108", "fire" to "101", "दमकल" to "101", "cyber" to "1930", "साइबर" to "1930",
+            "women" to "181", "महिला" to "181", "child" to "1098", "emergency" to "112", "आपातकाल" to "112")
+
+        private const val NUM = """(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}"""
+        private const val TOLL = """1800[\s-]?\d{3}[\s-]?\d{4}"""     // toll-free helplines
+        private val WORD_NUM = linkedMapOf("one" to 1.0, "two" to 2.0, "three" to 3.0, "four" to 4.0, "five" to 5.0,
+            "six" to 6.0, "seven" to 7.0, "eight" to 8.0, "nine" to 9.0, "ten" to 10.0, "eleven" to 11.0, "twelve" to 12.0,
+            "fifteen" to 15.0, "twenty" to 20.0, "thirty" to 30.0, "half" to 0.5, "एक" to 1.0, "दो" to 2.0, "तीन" to 3.0,
+            "चार" to 4.0, "पांच" to 5.0, "पाँच" to 5.0, "छह" to 6.0, "सात" to 7.0, "आठ" to 8.0, "नौ" to 9.0, "दस" to 10.0,
+            "आधा" to 0.5)
+
+        private fun rx(p: String) = Regex(p)
+        private fun rxi(p: String) = Regex(p, RegexOption.IGNORE_CASE)
+
+        private val RULES = listOf(
+            "set_timer" to rx("""\btimer\b|टाइमर|countdown"""),
+            "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)"""),
+            "set_reminder" to rx("""\bremind\b|reminder|याद\s*दिला"""),
+            "send_sms" to rx("""\b(text|sms|message|msg)\b.*$NUM|$NUM.*\b(text|sms|message)\b|मैसेज|संदेश|एसएमएस"""),
+            "call" to rx("""\b(call|dial)\b\s+($NUM|$TOLL|the\s+\w+|\w+)|\b(phone|ring)\s+($NUM|the\s+(police|ambulance|fire))|$NUM.*(कॉल|फोन)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"""),
+            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो"""),
+            "show_notes" to rx("""\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)"""),
+            "flashlight" to rx("""\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"""),
+            "volume" to rx("""\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट"""),
+            "datetime" to rx("""what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या"""),
+        )
+        private val QUESTION = rx("""\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए""")
+        private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
+        private val SPLIT = rxi("""\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+""")
+        private val REFER = rxi("""\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा""")
+        private val TOMORROW = rx("""\btomorrow\b|कल""")
+
+        fun normDigits(s: String): String = buildString { for (c in s) append(if (c in '०'..'९') '0' + (c - '०') else c) }
+        fun fold(s: String): String = normDigits(s.lowercase()).replace("़", "")
+
+        fun findNumber(q: String): String? {
+            Regex(NUM).find(normDigits(q))?.let { return it.value.filter(Char::isDigit).takeLast(10) }
+            Regex(TOLL).find(normDigits(q))?.let { return it.value.filter(Char::isDigit) }
+            val short = HELPLINES.values.toSet().sortedByDescending { it.length }.joinToString("|")
+            Regex("""(?<!\d)($short)(?!\d)""").find(normDigits(q))?.let { return it.groupValues[1] }
+            val low = q.lowercase()
+            for ((k, v) in HELPLINES) {
+                val p = if (k.all { it.code < 128 }) """\b${Regex.escape(k)}\b""" else Regex.escape(k)
+                if (Regex(p).containsMatchIn(low)) return v
+            }
+            return null
+        }
+
+        private val T1 = rx("""\b(\d{1,2})(?::|\.)(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?""")
+        private val T2 = rx("""\b(\d{1,2})()\s*(am|pm|a\.m\.|p\.m\.|o'?clock|बजे)""")
+        private val T3 = rx("""(?:at|by|for|पर|को)\s+(\d{1,2})()(?!\d)(?!\s*(?:minute|min|hour|second|मिनट|घंटे|सेकंड|%|rupee|रुपये))""")
+
+        /** '6 am', '5:30', '7 pm', 'सुबह 7 बजे', 'शाम 4 बजे', 'रात 9 बजे' -> hour, minute, day offset. */
+        fun findTime(q: String): Time? {
+            val s = normDigits(q.lowercase())
+            val day = if (TOMORROW.containsMatchIn(s)) 1 else 0
+            val m = T1.find(s) ?: T2.find(s) ?: T3.find(s) ?: return null
+            val g = m.groupValues
+            var h = g[1].toInt()
+            val mi = g.getOrNull(2)?.takeIf { it.isNotEmpty() }?.toInt() ?: 0
+            val ap = (g.getOrNull(3) ?: "").replace(".", "")
+            if (h > 23 || mi > 59) return null
+            if (ap == "pm" && h < 12) h += 12
+            if (ap == "am" && h == 12) h = 0
+            if (ap.isEmpty() || ap in listOf("बजे", "oclock", "o'clock")) {
+                if (Regex("""शाम|रात|evening|night|tonight|दोपहर|afternoon""").containsMatchIn(s) && h < 12) {
+                    val night = Regex("""रात|night""").containsMatchIn(s)
+                    if (!(night && h >= 10)) h += 12
+                    if (night && h == 12) h = 0
+                }
+            }
+            return Time(h, mi, day)
+        }
+
+        fun findSeconds(q: String): Int? {
+            val s = normDigits(q.lowercase())
+            if (Regex("""half an? hour|आधे?\s*घंटे""").containsMatchIn(s)) return 1800
+            var total = 0.0
+            val p = Regex("""(\d+(?:\.\d+)?|${WORD_NUM.keys.joinToString("|")})\s*(hours?|hrs?|घंटे|घंटा|minutes?|mins?|मिनट|seconds?|secs?|सेकंड)""")
+            for (m in p.findAll(s)) {
+                val n = m.groupValues[1]; val unit = m.groupValues[2]
+                val v = if (n[0].isDigit()) n.toDouble() else WORD_NUM.getValue(n)
+                total += v * (if (unit[0] in "hघ") 3600 else if (unit[0] in "mम") 60 else 1)
+            }
+            return total.toInt().takeIf { it != 0 }
+        }
+
+        private fun after(q: String, words: String): String {
+            val m = rxi(words).find(q) ?: return ""
+            return q.substring(m.range.last + 1).trim(' ', ':', ',', '.', '-', '"', '\'')
+        }
+
+        fun messageText(q: String): String {
+            var t = after(q, """\b(saying|that says|that|telling)\b|\s+कि\s+""")
+            if (t.isEmpty()) t = Regex("""$NUM\s*:\s*(.+)$""").find(normDigits(q))?.groupValues?.get(1)?.trim() ?: ""
+            return t
+        }
+
+        fun reminderText(q: String): String {
+            var t = after(q, """\bremind me (to|about|that)\b|\bremind me\b|reminder (to|for)\b""")
+            if (t.isEmpty()) {
+                val m = Regex("""(.+?)\s*(?:की|का|के)\s*याद\s*दिला""").find(q)
+                t = m?.groupValues?.get(1) ?: after(q, """याद\s*दिला[\p{L}\p{M}]*\s*(कि)?""")
+            }
+            t = rxi("""\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b""").replace(t, "")
+            t = Regex("""(कल|आज|सुबह|शाम|रात|दोपहर|मुझे)\s*""").replace(t, "")
+            t = Regex("""\d{1,2}\s*बजे""").replace(normDigits(t), "")
+            t = Regex("""\s+""").replace(t, " ").trim(' ', ',', '.')
+            return rxi("""^(to|about|that)\s+""").replace(t, "")
+        }
+
+        fun noteText(q: String): String {
+            var t = after(q, """\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?""")
+            t = rxi("""\s*\b(to|in|on|as)\s+(my\s+|the\s+|a\s+)?(shopping\s+)?(list|notes?)\b.*$""").replace(t, "")
+            if (Regex("""(लिस्ट|सूची|नोट)\s*में""").containsMatchIn(q)) {
+                Regex("""(?:लिस्ट|सूची|नोट)\s*में\s*(.+?)\s*(जोड़ो|डालो|लिखो|जोड़ दो)?$""").find(q)?.let { t = it.groupValues[1] }
+            }
+            return t.trim(' ', ',', '.')
+        }
+
+        /** '125 times 8' -> '125 * 8', so Calc.solve can read spoken arithmetic. */
+        fun wordsToOps(q: String): String {
+            var s = normDigits(q)
+            for ((pat, op) in listOf("""\b(times|into|multiplied by)\b|गुणा|गुणे""" to "*", """\bdivided by\b|भाग""" to "/",
+                                     """\bplus\b|जमा""" to "+", """\bminus\b|घटा""" to "-"))
+                s = rxi("""(?<=\d)\s*(?:$pat)\s*(?=\d)""").replace(s, " $op ")
+            return s
+        }
+
+        fun argsFor(tool: String, q: String): Map<String, Any?> {
+            val low = q.lowercase()
+            return when (tool) {
+                "set_alarm" -> mapOf("time" to findTime(q))
+                "set_timer" -> mapOf("seconds" to findSeconds(q))
+                "set_reminder" -> mapOf("text" to reminderText(q),
+                    "when" to (findTime(q) ?: if (TOMORROW.containsMatchIn(fold(q))) Time(null, 0, 1) else null))
+                "call" -> mapOf("number" to findNumber(q))
+                "send_sms" -> mapOf("number" to findNumber(q), "text" to messageText(q))
+                "flashlight" -> mapOf("on" to !Regex("""\boff\b|बंद|बुझा""").containsMatchIn(low))
+                "volume" -> mapOf("direction" to when {
+                    Regex("""\bmute\b|silent|म्यूट|बंद""").containsMatchIn(low) -> "mute"
+                    Regex("""\b(down|lower|decrease|reduce)\b|कम|धीमी|धीरे""").containsMatchIn(low) -> "down"
+                    else -> "up" })
+                "calculator" -> mapOf("expr" to wordsToOps(q))
+                "add_note" -> mapOf("text" to noteText(q))
+                else -> emptyMap()
+            }
+        }
+
+        fun ruleTool(q: String): String? { val f = fold(q); return RULES.firstOrNull { it.second.containsMatchIn(f) }?.first }
+
+        fun labelTool(label: String, q: String = ""): String = when {
+            label in LABEL_TOOL -> LABEL_TOOL.getValue(label)
+            OFFLINE_NO.any { (prefix, words) -> label.startsWith(prefix) && words.containsMatchIn(fold(q)) } -> "unsupported"
+            else -> "answer"
+        }
+
+        fun missing(tool: String, args: Map<String, Any?>): List<String> =
+            TOOLS.getValue(tool).filter { (args[it] == null || args[it] == "") && it != "on" && it != "when" }
+    }
+
+    fun planOne(q: String): Step {
+        var tool = ruleTool(q)
+        var why = "rule"
+        // A question a rule happened to match ("Call 1800-180-1551 for what?") is answered when the
+        // pack knows about it or the command's details are missing.
+        if (tool != null && tool !in ALWAYS_ASKED && QUESTION.containsMatchIn(fold(q)) &&
+            (kbMode?.invoke(q) in setOf("read", "card") || missing(tool, argsFor(tool, q)).isNotEmpty()))
+            return Step("answer", q, "question")
+        if (kbMode != null && (tool == null || QUESTION.containsMatchIn(fold(q))) && kbMode.invoke(q) == "card")
+            return Step("answer", q, "safety card")
+        var label: String? = null
+        if (tool == null) {
+            if (calc?.invoke(wordsToOps(q)) != null) { tool = "calculator"; why = "calculator" }
+            else {
+                label = intent(q); tool = labelTool(label, q); why = "model"
+                // The model's tool guess stands only for a command: a question, or one missing its details, is answered.
+                if (tool in TOOLS && tool !in ALWAYS_ASKED && (ASKS.containsMatchIn(fold(q)) || missing(tool, argsFor(tool, q)).isNotEmpty()))
+                    tool = "answer"
+            }
+        }
+        if (why == "model" && tool in TOOLS && kbMode?.invoke(q) == "read") tool = "answer"
+        if (tool == "answer") return Step("answer", q, why, label = label)
+        if (tool == "unsupported") return Step("unsupported", q, why, label = label)
+        val args = argsFor(tool!!, q)
+        return Step("tool", q, why, tool, args, label, missing(tool, args))
+    }
+
+    fun plan(q: String): List<Step> {
+        val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
+        if (parts.size > 1) {
+            val steps = parts.map { planOne(it) }.toMutableList()
+            val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) }
+            val allNotes = steps.all { it.kind == "tool" && it.tool == "add_note" }
+            if (allCommands && steps.any { it.kind == "tool" } && !allNotes) {
+                for (i in 1 until steps.size) if (REFER.containsMatchIn(steps[i].q)) {
+                    val s = steps[i]
+                    steps[i] = if (s.tool == "add_note") s.copy(uses = i - 1, args = s.args + ("text" to ""), missing = emptyList())
+                               else s.copy(uses = i - 1)
+                }
+                return steps
+            }
+        }
+        return listOf(planOne(q))
+    }
+}

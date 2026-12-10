@@ -43,6 +43,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.ListAlt
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -145,9 +148,11 @@ fun AnuApp(vm: ChatViewModel) {
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (val l = vm.load) {
                 is ChatViewModel.Load.Loading -> LoadingView(lang)
-                is ChatViewModel.Load.Missing -> Problem("Model file not found",
-                    "Push it from the PC:\nadb push anulm_fast_mixed.pte ${l.path}\nthen reopen the app.")
-                is ChatViewModel.Load.Failed -> Problem("Could not load the model", l.error)
+                is ChatViewModel.Load.Missing -> Problem(if (lang == "hi") "मॉडल फ़ाइल नहीं मिली" else "Model file not found",
+                    (if (lang == "hi") "फ़ोन में रखी anulm .pte फ़ाइल (और उसकी .json) चुनें। एक बार कॉपी होती है, फिर इंटरनेट की ज़रूरत नहीं।"
+                     else "Choose the AnuLM .pte file (and its .json) saved on this phone. It is copied once; no internet is needed.") +
+                    "\n\nDevelopers: adb push anulm_omni_mm.pte ${l.path}", vm)
+                is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm)
                 is ChatViewModel.Load.Ready ->
                     if (vm.messages.isEmpty()) Welcome(lang, onAsk = { vm.ask(it) }) else Chat(vm, lang)
             }
@@ -223,13 +228,25 @@ private fun LoadingView(lang: String) {
 }
 
 @Composable
-private fun Problem(title: String, body: String) {
+private fun Problem(title: String, body: String, vm: ChatViewModel) {
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.importModel(it) }
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center) {
         Icon(Icons.Rounded.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(40.dp))
         Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         Text(body, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(20.dp))
+        val busy = vm.importing
+        if (busy != null) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            Text(busy, style = MaterialTheme.typography.bodySmall)
+        } else Button(onClick = { pick.launch(arrayOf("*/*")) }) {
+            Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Choose model file")
+        }
     }
 }
 
@@ -303,7 +320,7 @@ private fun Chat(vm: ChatViewModel, lang: String) {
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items(vm.messages, key = { it.id }) { m ->
-            if (m.user) UserBubble(m.text.ifEmpty { if (m.image != null) S.photoQ.of(lang) else "" }, m.image) else AnswerView(m, lang)
+            if (m.user) UserBubble(m.text.ifEmpty { if (m.image != null) S.photoQ.of(lang) else "" }, m.image) else AnswerView(m, lang, vm)
         }
     }
 }
@@ -327,7 +344,7 @@ private fun UserBubble(text: String, image: android.graphics.Bitmap? = null) {
 }
 
 @Composable
-private fun AnswerView(m: ChatViewModel.Msg, uiLang: String) {
+private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) {
     val a = m.answer
     val lang = a?.lang ?: uiLang
     AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 6 }) {
@@ -340,6 +357,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String) {
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang))
+                a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
             }
             if (a != null) Meta(a, m.ms, lang)
@@ -438,6 +456,86 @@ private fun CalcCard(a: Assistant.Answer, lang: String) {
     }
 }
 
+private fun toolIcon(tool: String?) = when (tool) {
+    "set_alarm" -> Icons.Rounded.Alarm; "set_timer" -> Icons.Rounded.Timer; "set_reminder" -> Icons.Rounded.Event
+    "call" -> Icons.Rounded.Call; "send_sms" -> Icons.Rounded.Sms; "flashlight" -> Icons.Rounded.FlashlightOn
+    "volume" -> Icons.AutoMirrored.Rounded.VolumeUp; "datetime" -> Icons.Rounded.Schedule; "calculator" -> Icons.Rounded.Calculate
+    "add_note" -> Icons.Rounded.EditNote; "show_notes" -> Icons.AutoMirrored.Rounded.ListAlt; else -> Icons.Rounded.CloudOff
+}
+
+/** The agent's steps. Hand-off steps wait for a tap that opens the phone's own screen (the person
+ *  finishes there); local steps have already run and show their result. */
+@Composable
+private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
+    val c = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
+    val hi = lang == "hi"
+    // A reminder the app keeps itself is a notification: ask for that permission (Android 13+)
+    // when the person taps, then set it either way (without it the reminder is kept but silent).
+    var pendingTap by remember { mutableStateOf(-1) }
+    val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (pendingTap >= 0) vm.openAction(m.id, pendingTap, ctx); pendingTap = -1
+    }
+    val tap = { i: Int ->
+        if (m.actions[i].step.tool == "set_reminder" && Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            pendingTap = i; notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else vm.openAction(m.id, i, ctx)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        m.actions.forEachIndexed { i, act ->
+            val s = act.step
+            val bg = when (act.state) { "unsupported" -> c.surfaceContainerLowest; "failed" -> c.errorContainer; else -> c.secondaryContainer }
+            val fg = if (act.state == "failed") c.onErrorContainer else c.onSecondaryContainer
+            Surface(shape = RoundedCornerShape(20.dp), color = bg, contentColor = fg, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(toolIcon(s.tool), null, Modifier.size(22.dp), tint = fg)
+                        Spacer(Modifier.width(10.dp))
+                        Text(when (act.state) {
+                                "unsupported" -> if (hi) "यह ऑफ़लाइन नहीं हो सकता" else "Can't do this offline"
+                                "skipped" -> if (hi) "इसे अलग से पूछें" else "Ask this on its own"
+                                else -> Tools.describe(s, lang)
+                            }, style = MaterialTheme.typography.titleMedium, color = fg, modifier = Modifier.weight(1f))
+                        when (act.state) {
+                            "done" -> Icon(Icons.Rounded.CheckCircle, "Done", Modifier.size(20.dp), tint = c.primary)
+                            "failed" -> Icon(Icons.Rounded.ErrorOutline, "Failed", Modifier.size(20.dp), tint = fg)
+                        }
+                    }
+                    val body = when (act.state) {
+                        "unsupported" -> if (hi) "\"${s.q}\" के लिए इंटरनेट या किसी दूसरे ऐप की ज़रूरत है। AnuLM पूरी तरह ऑफ़लाइन चलता है।"
+                                         else "\"${s.q}\" needs the internet or another app. AnuLM works fully offline."
+                        "skipped" -> s.q
+                        else -> act.result.takeIf { it.isNotEmpty() && it != Tools.describe(s, lang) } ?: ""
+                    }
+                    if (body.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(body, style = MaterialTheme.typography.bodyLarge, color = fg)
+                    }
+                    if (s.missing.isNotEmpty() && act.state == "ready") {
+                        Spacer(Modifier.height(6.dp))
+                        Text(if (hi) "कुछ जानकारी नहीं मिली — खुलने वाली स्क्रीन पर भरें" else "Some details were not clear — fill them in on the next screen",
+                            style = MaterialTheme.typography.bodySmall, color = fg)
+                    }
+                    if (act.state == "ready") {
+                        Spacer(Modifier.height(10.dp))
+                        FilledTonalButton(onClick = { tap(i) }) {
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(Tools.button(s, lang))
+                        }
+                    }
+                    if (act.state == "done" && act.value != null && (s.tool == "add_note" || s.tool == "set_reminder")) {
+                        TextButton(onClick = { vm.undo(m.id, i) }, contentPadding = PaddingValues(0.dp)) {
+                            Text(if (s.tool == "set_reminder") (if (hi) "रद्द करें" else "Cancel reminder") else (if (hi) "वापस लें" else "Undo"))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun NoteCard(text: String) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
@@ -512,6 +610,7 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String) {
         Assistant.Kind.CARD -> if (lang == "hi") "जाँचा हुआ पाठ · तुरंत" else "checked text · instant"
         Assistant.Kind.CALC -> if (lang == "hi") "कैलकुलेटर · तुरंत" else "calculator · instant"
         Assistant.Kind.NOTE -> ""
+        Assistant.Kind.ACT -> (if (lang == "hi") "फ़ोन पर काम · %.1f s" else "phone action · %.1f s").format(ms / 1000.0)
         Assistant.Kind.LOOK -> (if (lang == "hi") "फ़ोटो · %.1f s" else "photo · %.1f s").format(ms / 1000.0)
         else -> a.stats?.let { "%.1f tok/s · %.1f s".format(it.tokPerSec, ms / 1000.0) } ?: ""
     }
