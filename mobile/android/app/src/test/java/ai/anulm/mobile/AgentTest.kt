@@ -24,13 +24,28 @@ class AgentTest {
             assertEquals(q, "answer", a.plan(q).single().kind)
     }
 
+    @Test fun spokenNumbersBecomeDigits() {
+        val cases = mapOf(
+            "Set an alarm for six thirty tomorrow morning" to "Set an alarm for 6:30 tomorrow morning",
+            "Remind me at eight p m to lock the shop" to "Remind me at 8 pm to lock the shop",
+            "call nine eight seven six five four three two one zero" to "call 9876543210",
+            "call double nine eight seven six five four three two one" to "call 9987654321",
+            "What is fifteen percent of two thousand four hundred" to "What is 15  % of 2400",
+            "wake me at seven forty five" to "wake me at 7:45",
+            "मुझे साढ़े छह बजे उठा दो" to "मुझे 6:30 बजे उठा दो",
+            "नौ आठ सात छह पांच चार तीन दो एक शून्य पर कॉल करो" to "9876543210 पर कॉल करो",
+            "Which one is safer?" to "Which 1 is safer?",
+            "call 9876543210" to "call 9876543210")
+        for ((q, want) in cases) assertEquals(q, want, Spoken.spoken(q))
+    }
+
     @Test fun neverDialsOrDraftsAboutSecrets() {
         // Whatever label the model gives, talk of a call or message about an OTP/PIN is not a command.
         val a = Agent({ "email_sendemail" }, { kb.plan(it).mode }, { Calc.solve(it) })
-        for (q in listOf("Someone on a call is asking for my OTP", "Text 9876543210 my OTP is 4567",
+        for (q in listOf("Someone on a call is asking for my OTP", "Text 9876543210 my OTP is 4567", "Email the bank my OTP",
                          "I got a message from 9876543210 asking for my PIN", "कोई कॉल पर मेरा ओटीपी माँग रहा है",
                          "9876543210 से कॉल आया था"))
-            assertTrue(q, a.plan(q).none { it.tool == "call" || it.tool == "send_sms" })
+            assertTrue(q, a.plan(q).none { it.tool == "call" || it.tool == "send_sms" || it.tool == "send_email" })
     }
 
     @Test fun handOffIntentsNeverPlaceACall() {

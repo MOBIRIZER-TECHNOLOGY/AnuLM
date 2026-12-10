@@ -367,7 +367,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
             }
-            if (a != null) Meta(a, m.ms, lang)
+            if (a != null) Meta(a, m.ms, lang, speaking = vm.speaker.speaking == m.id, onSpeak = { vm.speak(m) })
         }
     }
 }
@@ -465,7 +465,7 @@ private fun CalcCard(a: Assistant.Answer, lang: String) {
 
 private fun toolIcon(tool: String?) = when (tool) {
     "set_alarm" -> Icons.Rounded.Alarm; "set_timer" -> Icons.Rounded.Timer; "set_reminder" -> Icons.Rounded.Event
-    "call" -> Icons.Rounded.Call; "send_sms" -> Icons.Rounded.Sms; "flashlight" -> Icons.Rounded.FlashlightOn
+    "call" -> Icons.Rounded.Call; "send_sms" -> Icons.Rounded.Sms; "send_email" -> Icons.Rounded.Email; "flashlight" -> Icons.Rounded.FlashlightOn
     "volume" -> Icons.AutoMirrored.Rounded.VolumeUp; "datetime" -> Icons.Rounded.Schedule; "calculator" -> Icons.Rounded.Calculate
     "add_note" -> Icons.Rounded.EditNote; "show_notes" -> Icons.AutoMirrored.Rounded.ListAlt; else -> Icons.Rounded.CloudOff
 }
@@ -604,7 +604,7 @@ private fun CallChips(text: String, lang: String, bg: Color, fg: Color) {
 }
 
 @Composable
-private fun Meta(a: Assistant.Answer, ms: Long, lang: String) {
+private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean = false, onSpeak: () -> Unit = {}) {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     val share = when (a.kind) {
@@ -625,6 +625,11 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String) {
         Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(13.dp), tint = c.outline)
         Spacer(Modifier.width(4.dp))
         Text(info, style = Caption, color = c.outline, modifier = Modifier.weight(1f))
+        IconButton(onClick = onSpeak, modifier = Modifier.size(36.dp)) {
+            Icon(if (speaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                 if (speaking) (if (lang == "hi") "रोकें" else "Stop reading") else (if (lang == "hi") "सुनें" else "Read aloud"),
+                 Modifier.size(17.dp), tint = if (speaking) c.primary else c.outline)
+        }
         IconButton(onClick = {
             (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("AnuLM", share))
         }, modifier = Modifier.size(36.dp)) { Icon(Icons.Rounded.ContentCopy, "Copy", Modifier.size(17.dp), tint = c.outline) }

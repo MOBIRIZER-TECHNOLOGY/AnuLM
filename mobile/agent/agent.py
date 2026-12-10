@@ -37,6 +37,7 @@ TOOLS = {
     "set_reminder": {"args": ["text", "when"], "confirm": True, "desc": "Add a calendar reminder"},
     "call":         {"args": ["number"], "confirm": True, "desc": "Open the dialler with a number"},
     "send_sms":     {"args": ["number", "text"], "confirm": True, "desc": "Open SMS with a drafted message"},
+    "send_email":   {"args": ["to", "subject", "text"], "confirm": True, "desc": "Open the mail app with a draft"},
     "flashlight":   {"args": ["on"], "confirm": False, "desc": "Turn the torch on or off"},
     "volume":       {"args": ["direction"], "confirm": False, "desc": "Volume up, down or mute"},
     "datetime":     {"args": [], "confirm": False, "desc": "Tell the time and date"},
@@ -72,14 +73,170 @@ WORD_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "sev
             "half": 0.5, "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "सात": 7,
             "आठ": 8, "नौ": 9, "दस": 10, "आधा": 0.5}
 
+# ------------------------------------------------------------------ spoken numbers
+# Speech comes out as words: "six thirty", "nine eight seven six…", "fifteen percent of two thousand
+# four hundred", "साढ़े छह". spoken() turns them into digits for the argument finders below; the text
+# a person reads back (a message, a note) is still taken from their own words.
+EN_UNITS = {"zero": 0, "oh": 0, "o": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+            "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
+            "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19}
+EN_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fourty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+           "eighty": 80, "ninety": 90}
+EN_SCALE = {"hundred": 100, "thousand": 1000, "lakh": 100000, "lakhs": 100000, "lac": 100000,
+            "crore": 10000000, "crores": 10000000}
+HI_NUM = {"शून्य": 0, "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "छे": 6,
+          "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12, "पंद्रह": 15, "बीस": 20,
+          "पच्चीस": 25, "तीस": 30, "चालीस": 40, "पैंतालीस": 45, "पचास": 50, "सौ": 100, "हजार": 1000,
+          "हज़ार": 1000, "लाख": 100000}
+REPEAT = {"double": 2, "triple": 3}
+HI_FRAC = {"साढ़े": (0, 30), "साढे": (0, 30), "सवा": (0, 15), "पौने": (-1, 45)}
+
+
+def _digit(w: str) -> str | None:
+    """One spoken or written digit, for phone numbers read out digit by digit."""
+    if len(w) == 1 and w.isdigit():
+        return w
+    v = EN_UNITS.get(w, HI_NUM.get(w))
+    return str(v) if v is not None and v < 10 else None
+
+
+def _value(ws: list[str]) -> int | None:
+    """'two thousand four hundred' -> 2400, 'forty five' -> 45; None if not one number."""
+    total, cur, last = 0, 0, None
+    for w in ws:
+        if w == "and":
+            continue
+        if w.isdigit():
+            if last is not None:
+                return None
+            cur, last = int(w), "n"
+        elif w in EN_UNITS and w not in ("o", "oh") or w in HI_NUM and HI_NUM[w] < 100:
+            v = EN_UNITS.get(w, HI_NUM.get(w))
+            if last in ("u", "n") or (last == "t" and (v >= 10 or cur % 10)):
+                return None
+            cur, last = cur + v, "u"
+        elif w in EN_TENS:
+            if last in ("u", "t", "n"):
+                return None
+            cur, last = cur + EN_TENS[w], "t"
+        elif w in EN_SCALE or w in ("सौ", "हजार", "हज़ार", "लाख"):
+            k = EN_SCALE.get(w) or HI_NUM[w]
+            cur = (cur or 1) * k
+            if k >= 1000:
+                total, cur = total + cur, 0
+            last = "s"
+        else:
+            return None
+    return total + cur
+
+
+def _is_num_word(w: str) -> bool:
+    return (w.isdigit() and len(w) <= 4) or w in EN_UNITS or w in EN_TENS or w in EN_SCALE or w in HI_NUM \
+        or w in REPEAT or w == "and"
+
+
+def _run(ws: list[str]) -> list[str]:
+    """A run of number words -> what to write instead."""
+    while ws and ws[-1] == "and":
+        ws = ws[:-1]
+    if ws == ["दो"]:                          # "लगा दो": the verb "give", not two
+        return ws
+    # Read out digit by digit ("nine eight seven…", "double five"): three or more digits.
+    digits, ok, i = "", True, 0
+    while i < len(ws):
+        w = ws[i]
+        if w in REPEAT and i + 1 < len(ws) and _digit(ws[i + 1]) is not None:
+            digits += _digit(ws[i + 1]) * REPEAT[w]
+            i += 2
+            continue
+        d = _digit(w)
+        if d is None:
+            ok = False
+            break
+        digits += d
+        i += 1
+    if ok and len(digits) >= 3 and len(ws) >= 3:
+        return [digits]
+    ws = [w for w in ws if w not in ("o", "oh", "double", "triple")] or ws
+    if all(w.isdigit() for w in ws):
+        return ws
+    # A clock time: "six thirty", "seven forty five", "eleven fifteen".
+    for cut in range(1, len(ws)):
+        h, m = _value(ws[:cut]), _value(ws[cut:])
+        if h is not None and m is not None and 1 <= h <= 12 and 10 <= m <= 59 and not ws[cut].isdigit() \
+                and ws[cut] not in EN_SCALE and len(ws[:cut]) == 1:
+            return [f"{h}:{m:02d}"]
+    v = _value(ws)
+    if v is not None:
+        return [str(v)]
+    out = []                                  # not one number: each word on its own
+    for w in ws:
+        v = _value([w])
+        out.append(str(v) if v is not None and w != "and" else w)
+    return out
+
+
+def spoken(q: str) -> str:
+    """Number words in a message -> digits, for times, durations, phone numbers and sums."""
+    s = norm_digits(q)
+    s = re.sub(r"\b(?:per\s*cent|percent)\b|प्रतिशत|परसेंट", " %", s, flags=re.I)
+    s = re.sub(r"\bo\s*'?\s*clock\b", "o'clock", s, flags=re.I)
+    s = re.sub(r"\bto morrow\b", "tomorrow", s, flags=re.I)
+    s = re.sub(r"\b([ap])\s?\.?\s?m\b\.?", lambda m: m.group(1).lower() + "m", s, flags=re.I)
+    s = re.sub(r"(?<=\w)-(?=\w)", " ", s)
+    for w, (dh, mi) in HI_FRAC.items():         # साढ़े छह -> 6:30, पौने आठ -> 7:45
+        s = re.sub(w + r"\s+(\d{1,2}|" + "|".join(k for k, v in HI_NUM.items() if 1 <= v <= 12) + r")(?!\d)",
+                   lambda m: f"{(int(m.group(1)) if m.group(1).isdigit() else HI_NUM[m.group(1)]) + dh}:{mi:02d}", s)
+    s = re.sub(r"डेढ़|डेढ", "1:30", s)
+    s = re.sub(r"ढाई", "2:30", s)
+    toks = re.findall(r"\S+|\s+", s)
+    out, run = [], []                          # run: (index in out of first word, words)
+
+    def flush():
+        nonlocal run
+        if run:
+            words = [t.lower().strip(".,!?") for t in run if not t.isspace()]
+            if any(not w.isdigit() for w in words if w != "and") or len([w for w in words if w != "and"]) >= 3:
+                rep_ = _run(words)
+            else:
+                rep_ = None
+            if rep_ is None:
+                out.extend(run)
+            else:
+                trail = run[-1][len(run[-1].rstrip(".,!?")):] if not run[-1].isspace() else ""
+                lead_space = []
+                while run and run[-1].isspace():
+                    lead_space.insert(0, run.pop())
+                out.append(" ".join(rep_) + trail)
+                out.extend(lead_space)
+            run = []
+    for t in toks:
+        w = t.lower().strip(".,!?")
+        if t.isspace():
+            if run:
+                run.append(t)
+            else:
+                out.append(t)
+        elif w and _is_num_word(w) and not (w == "and" and not run) and not (w in ("o", "oh") and not run):
+            run.append(t)
+            if t != t.rstrip(".,!?") and w not in REPEAT:   # punctuation ends a run
+                flush()
+        else:
+            flush()
+            out.append(t)
+    flush()
+    return "".join(out)
+
+
 RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to misread.
     # Matched against `fold(q)`: lower case, Devanagari digits as 0-9, the nukta dropped (फ़ोन = फोन).
     ("set_timer", r"\btimer\b|टाइमर|countdown"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)"),
-    ("set_reminder", r"\bremind\b|reminder|याद\s*दिला"),
+    ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला"),
+    ("send_email", LEAD + r"((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)"),
     # English call/SMS rules match a command only: the verb first ("Call…", "Please text…"), so
     # "someone on a call is asking…" or "I got a message from 98…" is not one.
-    ("send_sms", LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"),
+    ("send_sms", LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + LEAD + r"send\s+(an?\s+)?(text|sms|message|msg)\s+to\b|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"),
     ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"),
     ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो"),
     ("show_notes", r"\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)"),
@@ -191,7 +348,7 @@ def message_text(q: str) -> str:
 
 
 def reminder_text(q: str) -> str:
-    t = after(q, r"\bremind me (to|about|that)\b|\bremind me\b|reminder (to|for)\b")
+    t = after(q, r"\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b")
     if not t:   # Hindi: "<what> की याद दिलाना" / "याद दिलाना कि <what>"
         m = re.search(r"(.+?)\s*(?:की|का|के)\s*याद\s*दिला", q)
         t = m.group(1) if m else after(q, r"याद\s*दिला\w*\s*(कि)?")
@@ -243,19 +400,34 @@ def calc(q: str) -> str | None:
     return None
 
 
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+
+
+def email_subject(q: str) -> str:
+    m = re.search(r"\b(?:about|regarding|re:|asking for|for)\s+(.+?)(?:\s+(?:saying|that says|telling)\b.*)?$", q, re.I) \
+        or re.search(r"(.+?)\s+(?:के बारे में|के लिए)", q)
+    t = re.sub(r"^.*\s(?:को)\s+", "", m.group(1)) if m else ""
+    t = EMAIL.sub("", t)
+    return re.sub(r"\s+", " ", re.sub(r"^(?:my\s+)?(?:to|the)\s+\w+\s+", "", t)).strip(" ,.")[:80]
+
+
 def args_for(tool: str, q: str) -> dict:
     low = q.lower()
+    qs = spoken(q)               # numbers from speech as digits
     if tool == "set_alarm":
-        return {"time": find_time(q)}
+        return {"time": find_time(qs)}
     if tool == "set_timer":
-        return {"seconds": find_seconds(q)}
+        return {"seconds": find_seconds(qs)}
     if tool == "set_reminder":
-        when = find_time(q) or ({"day": 1} if re.search(r"\btomorrow\b|कल", fold(q)) else None)
-        return {"text": reminder_text(q), "when": when}
+        when = find_time(qs) or ({"day": 1} if re.search(r"\btomorrow\b|कल", fold(q)) else None)
+        return {"text": reminder_text(qs), "when": when}
     if tool == "call":
-        return {"number": find_number(q)}
+        return {"number": find_number(qs)}
     if tool == "send_sms":
-        return {"number": find_number(q), "text": message_text(q)}
+        return {"number": find_number(qs), "text": message_text(q)}
+    if tool == "send_email":
+        m = EMAIL.search(q)
+        return {"to": m.group(0) if m else "", "subject": email_subject(q), "text": message_text(q)}
     if tool == "flashlight":
         off = re.search(r"\boff\b|बंद|बुझा", low)
         return {"on": not off}
@@ -264,19 +436,21 @@ def args_for(tool: str, q: str) -> dict:
             "down" if re.search(r"\b(down|lower|decrease|reduce)\b|कम|धीमी|धीरे", low) else "up"
         return {"direction": d}
     if tool == "calculator":
-        return {"expr": words_to_ops(q)}
+        return {"expr": words_to_ops(qs)}
     if tool == "add_note":
         return {"text": note_text(q)}
     return {}
 
 
 def missing(tool: str, args: dict) -> list[str]:
+    if tool == "send_email":      # the mail app asks for anything left out
+        return []
     return [a for a in TOOLS[tool]["args"] if args.get(a) in (None, "") and a not in ("on", "when")]
 
 
 # ------------------------------------------------------------------ planning
 def rule_tool(q: str) -> str | None:
-    f = fold(q)
+    f = fold(spoken(q))           # "text nine eight seven…" is a number too
     for tool, pat in RULES:
         if re.search(pat, f):
             return tool
@@ -284,9 +458,13 @@ def rule_tool(q: str) -> str | None:
 
 
 def label_tool(label: str, q: str = "") -> str:
+    if label == "email_sendemail" and re.search(r"e-?mail|\bmail\b|ईमेल|मेल", fold(q)):
+        return "send_email"
     if label in LABEL_TOOL:
         return LABEL_TOOL[label]
     for prefix, words in OFFLINE_NO:
+        if prefix == "email_query" and QUESTION.search(fold(q)):   # "How do I write a formal email?"
+            continue
         if label.startswith(prefix) and re.search(words, fold(q)):
             return "unsupported"
     return "answer"
@@ -302,7 +480,7 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
     if tool and tool not in ALWAYS_ASKED and QUESTION.search(fold(q)):
         if (kb_plan and (kb_plan(q) or {}).get("mode") in ("read", "card")) or missing(tool, args_for(tool, q)):
             return {"kind": "answer", "why": "question", "q": q}
-    if tool in ("call", "send_sms") and SENSITIVE.search(fold(q)):
+    if tool in ("call", "send_sms", "send_email") and SENSITIVE.search(fold(q)):
         return {"kind": "answer", "why": "safety", "q": q}
     # Safety first: a question the pack answers with a checked card ("someone wants my OTP on a
     # call, what should I do?") is answered, never turned into an action. A plain command that
@@ -313,7 +491,7 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
             return {"kind": "answer", "why": "safety card", "q": q}
     label = None
     if tool is None:
-        if calc is not None and calc(words_to_ops(q)) is not None:
+        if calc is not None and calc(words_to_ops(spoken(q))) is not None:
             tool, why = "calculator", "calculator"
         else:
             label = intent(q)
@@ -409,7 +587,7 @@ def main():
     intent, _ = pc_intent()
     pack = K.Pack.load()
     kb = pack.plan
-    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl"]
+    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl"]
     rows = [json.loads(l) for f in sets for l in open(HERE / f, encoding="utf-8")]
     ok = 0
     out = []
@@ -423,6 +601,9 @@ def main():
         r = {**r, "intents": seen}
         got = "+".join(s.get("tool") or s["kind"] for s in steps)
         hit = got == r["tool"]
+        if hit and r.get("args"):                     # expected arguments, where the set gives them
+            a = steps[0].get("args", {})
+            hit = all(a.get(k) == v for k, v in r["args"].items())
         ok += hit
         out.append({**r, "plan": steps})
         print(f"{'OK ' if hit else 'XX '}{r['id']} {r['q'][:50]:50} -> {got}  " +

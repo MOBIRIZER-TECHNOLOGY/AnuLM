@@ -43,6 +43,26 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val worker = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+
+    /** Answers read aloud: by the speaker button, and on their own after a spoken question. */
+    val speaker = Speaker(app) { l -> voiceNote = noVoice(l) }
+    private var voiceTurn = false
+
+    private fun noVoice(l: String) =
+        if (l == "hi") "इस फ़ोन पर हिंदी आवाज़ डाउनलोड नहीं है: सेटिंग्स › टेक्स्ट-टू-स्पीच › हिंदी आवाज़ इंस्टॉल करें"
+        else "No offline voice for this language: install one in Settings › Text-to-speech"
+
+    fun speak(m: Msg) {
+        val a = m.answer ?: return
+        if (speaker.speaking == m.id) speaker.stop()
+        else if (!speaker.speak(m.id, a.text, a.lang)) voiceNote = noVoice(a.lang)
+    }
+
+    /** After a question asked by voice, the answer is read out too. */
+    private fun speakIfVoice(id: Long, spoken: Boolean) {
+        if (!spoken) return
+        messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let { speaker.speak(id, it.text, it.lang) } }
+    }
     private val stopFlag = AtomicBoolean(false)
     private var nextId = 0L
 
@@ -152,6 +172,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (q.isEmpty() || busy) return
         busy = true
         stopFlag.set(false)
+        speaker.stop()
+        val byVoice = voiceTurn
+        voiceTurn = false
         messages.add(Msg(nextId++, user = true, text = q))
         val id = nextId++
         messages.add(Msg(id, user = false, text = "", pending = true))
@@ -167,6 +190,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val ans = Assistant.Answer(Assistant.Kind.ACT, lang, acts.joinToString("\n") { Tools.describe(it.step, lang) })
                 update(id) { it.copy(text = ans.text, answer = ans, actions = acts, pending = false, ms = System.currentTimeMillis() - t0) }
                 busy = false
+                speakIfVoice(id, byVoice)
                 return@launch
             }
             val res = try {
@@ -185,6 +209,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val ms = System.currentTimeMillis() - t0
             update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms) }
             busy = false
+            if (!res.stopped) speakIfVoice(id, byVoice)
         }
     }
 
@@ -251,7 +276,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val h = try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
             if (h == null || h.text.isBlank()) voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again"
-            else heard = (nextId++ to h.text)
+            else { heard = (nextId++ to h.text); voiceTurn = true }
         }
     }
 
@@ -326,6 +351,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        speaker.shutdown()
         assistant?.engine?.close()
         worker.close()
     }

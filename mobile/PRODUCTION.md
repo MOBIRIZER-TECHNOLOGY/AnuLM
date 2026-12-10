@@ -38,6 +38,18 @@ What is in place, how it was checked, and what is still needed before a public r
   so a failed copy leaves nothing half-written.
 - With a PC: `adb push`, as before.
 
+**Answers read aloud** (`Speaker.kt`)
+- A speaker button sits on every answer. After a question asked by voice, the answer is read on its
+  own.
+- Only voices installed on the phone are used, and network synthesis is turned off. Google's engine
+  otherwise picks a "server" Hindi voice when the Hindi voice data is not downloaded, which would send
+  the answer to the internet.
+- With no offline voice, the app says how to install one (Settings › Text-to-speech).
+- On the OPPO, English reads with an embedded voice. The Hindi voice was not downloaded, so Hindi
+  showed the install note.
+- Not tested: automatic reading after a real spoken question, because adb cannot speak into the
+  microphone.
+
 **Build**
 - `versionName 0.3.0` / `versionCode 3`.
 - compileSdk and targetSdk 36, Android Gradle plugin 8.10.1, Kotlin 2.2.21, Compose BOM 2025.10.01,
@@ -45,19 +57,20 @@ What is in place, how it was checked, and what is still needed before a public r
   - The newest AndroidX releases need API 37 and Android Gradle plugin 9.1, a major upgrade left for
     later.
   - After the upgrade, all 118 fixed answers on the phone are identical to before, and the agent's
-    234 plans match.
+    plans all match.
 - Release signing is read from `android/keystore.properties`, which is git-ignored, as are `*.jks`.
   Without that file the release APK is signed with the debug key: fine for testing, not for a store.
 - R8 is off on purpose: ExecuTorch and fbjni look up Java classes by name from native code.
-- Android lint (release): 0 errors, 10 warnings. The warnings are the API-37 library versions, a
+- Android lint (release): 0 errors, 11 warnings. The warnings are the API-37 library versions, a
   newer Gradle, no x86_64 build for ChromeOS, one note that data-extraction rules start at Android 12,
-  and three style hints.
+  and four style hints.
 
 **Tests**
-- **JVM unit tests** (`gradlew testDebugUnitTest`, `AgentTest`, 6 tests):
-  - the Kotlin planner against 234 golden plans from `agent.py`;
+- **JVM unit tests** (`gradlew testDebugUnitTest`, `AgentTest`, 7 tests):
+  - the Kotlin planner against 263 golden plans from `agent.py`;
+  - spoken numbers to digits (English and Hindi);
   - safety questions are never acted on;
-  - talk of a call or message about an OTP or PIN is never dialled or drafted;
+  - talk of a call, message or email about an OTP or PIN is never dialled or drafted;
   - phone-number parsing;
   - reminder times (later today, past means tomorrow, "tomorrow" alone means 9:00).
   - The test was shown to fail when a golden plan is changed.
@@ -70,7 +83,9 @@ What is in place, how it was checked, and what is still needed before a public r
     are sampled free answers);
   - speech WER en 13.5% / hi 44.5%;
   - photos;
-  - agent plans 234/234 with the phone's own model;
+  - agent plans 263/263 with the phone's own model, and 14/14 spoken English commands through the
+    phone's speech model;
+  - answers read aloud: English with an offline voice;
   - the store bundle: a fresh install, first-launch setup, a question, a command, and a check that
     the release build ignores the developer modes.
 

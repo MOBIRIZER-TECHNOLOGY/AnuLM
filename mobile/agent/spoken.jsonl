@@ -1,0 +1,29 @@
+{"id":"v01","q":"Set an alarm for six thirty tomorrow morning","tool":"set_alarm","args":{"time":{"h":6,"m":30,"day":1}}}
+{"id":"v02","q":"set an alarm for six thirty to morrow morning","tool":"set_alarm","args":{"time":{"h":6,"m":30,"day":1}}}
+{"id":"v03","q":"Wake me at seven forty five","tool":"set_alarm","args":{"time":{"h":7,"m":45,"day":0}}}
+{"id":"v04","q":"Set a timer for twenty five minutes","tool":"set_timer","args":{"seconds":1500}}
+{"id":"v05","q":"set a timer for one hour and thirty minutes","tool":"set_timer","args":{"seconds":5400}}
+{"id":"v06","q":"Remind me at eight p m to lock the shop","tool":"set_reminder","args":{"text":"lock the shop","when":{"h":20,"m":0,"day":0}}}
+{"id":"v07","q":"reminding me at eight pm to lock the shop","tool":"set_reminder","args":{"text":"lock the shop","when":{"h":20,"m":0,"day":0}}}
+{"id":"v08","q":"Call nine eight seven six five four three two one zero","tool":"call","args":{"number":"9876543210"}}
+{"id":"v09","q":"call double nine eight seven six five four three two one","tool":"call","args":{"number":"9987654321"}}
+{"id":"v10","q":"send a message to nine eight seven six five four three two one zero saying I will be late","tool":"send_sms","args":{"number":"9876543210","text":"I will be late"}}
+{"id":"v11","q":"What is fifteen percent of two thousand four hundred","tool":"calculator","args":{"expr":"What is 15  % of 2400"}}
+{"id":"v12","q":"what is twelve times eight","tool":"calculator"}
+{"id":"v13","q":"मुझे साढ़े छह बजे उठा दो","tool":"set_alarm","args":{"time":{"h":6,"m":30,"day":0}}}
+{"id":"v14","q":"कल सुबह पौने आठ बजे का अलार्म लगा दो","tool":"set_alarm","args":{"time":{"h":7,"m":45,"day":1}}}
+{"id":"v15","q":"दस मिनट का टाइमर लगाओ","tool":"set_timer","args":{"seconds":600}}
+{"id":"v16","q":"नौ आठ सात छह पांच चार तीन दो एक शून्य पर कॉल करो","tool":"call","args":{"number":"9876543210"}}
+{"id":"v17","q":"call nine eight seven six five four one 0","tool":"call","args":{"number":null}}
+{"id":"v18","q":"Add five apples and two bananas to my shopping list","tool":"add_note","args":{"text":"five apples and two bananas"}}
+{"id":"e01","q":"Email rahul.verma@gmail.com saying the meeting is moved to Monday","tool":"send_email","args":{"to":"rahul.verma@gmail.com","text":"the meeting is moved to Monday"}}
+{"id":"e02","q":"Write an email to my manager asking for leave on Monday","tool":"send_email","args":{"to":"","subject":"leave on Monday"}}
+{"id":"e03","q":"Send a mail to hr@company.in about my salary slip","tool":"send_email","args":{"to":"hr@company.in","subject":"my salary slip"}}
+{"id":"e04","q":"Please email priya@example.com that I will join at 10","tool":"send_email","args":{"to":"priya@example.com","text":"I will join at 10"}}
+{"id":"e05","q":"मकान मालिक को किराए के बारे में ईमेल लिखो","tool":"send_email","args":{"subject":"किराए"}}
+{"id":"e06","q":"Email the bank my OTP","tool":"answer"}
+{"id":"e07","q":"How do I write a formal email?","tool":"answer"}
+{"id":"e08","q":"I got an email from the bank about KYC","tool":"answer"}
+{"id":"e09","q":"Check my email","tool":"unsupported"}
+{"id":"v19","q":"send a message to nine eight seven six five four one 0 saying i will be late","tool":"send_sms","args":{"number":null,"text":"i will be late"}}
+{"id":"v20","q":"Send a message to mom saying I reached","tool":"send_sms","args":{"number":null,"text":"I reached"}}

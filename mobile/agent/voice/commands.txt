@@ -1,0 +1,14 @@
+v01|Set an alarm for six thirty tomorrow morning|set_alarm
+v02|Set a timer for ten minutes|set_timer
+v03|Remind me at eight p m to lock the shop|set_reminder
+v04|Call the ambulance|call
+v05|Turn on the flashlight|flashlight
+v06|What time is it|datetime
+v07|What is fifteen percent of two thousand four hundred|calculator
+v08|Add milk and eggs to my shopping list|add_note
+v09|Show my notes|show_notes
+v10|What is the weather today|unsupported
+v11|Someone on a call is asking for my O T P|answer
+v12|How does U P I work|answer
+v13|Send a message to nine eight seven six five four three two one zero saying I will be late|send_sms
+v14|Call nine eight seven six five four three two one zero|call

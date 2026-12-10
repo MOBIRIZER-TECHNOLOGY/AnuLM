@@ -34,7 +34,8 @@ class Agent(private val intent: (String) -> String,
     companion object {
         val TOOLS: Map<String, List<String>> = linkedMapOf(
             "set_alarm" to listOf("time"), "set_timer" to listOf("seconds"), "set_reminder" to listOf("text", "when"),
-            "call" to listOf("number"), "send_sms" to listOf("number", "text"), "flashlight" to listOf("on"),
+            "call" to listOf("number"), "send_sms" to listOf("number", "text"),
+            "send_email" to listOf("to", "subject", "text"), "flashlight" to listOf("on"),
             "volume" to listOf("direction"), "datetime" to emptyList(), "calculator" to listOf("expr"),
             "add_note" to listOf("text"), "show_notes" to emptyList())
 
@@ -97,9 +98,10 @@ class Agent(private val intent: (String) -> String,
         private val RULES = listOf(
             "set_timer" to rx("""\btimer\b|टाइमर|countdown"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)"""),
-            "set_reminder" to rx("""\bremind\b|reminder|याद\s*दिला"""),
+            "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला"""),
+            "send_email" to rx("""$LEAD((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)"""),
             // English call/SMS rules match a command only, verb first: "someone on a call is asking…" is not one.
-            "send_sms" to rx("""$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"""),
+            "send_sms" to rx("""$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)\s+to)\b|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"""),
             "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"""),
             "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो"""),
             "show_notes" to rx("""\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)"""),
@@ -180,7 +182,7 @@ class Agent(private val intent: (String) -> String,
         }
 
         fun reminderText(q: String): String {
-            var t = after(q, """\bremind me (to|about|that)\b|\bremind me\b|reminder (to|for)\b""")
+            var t = after(q, """\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b""")
             if (t.isEmpty()) {
                 val m = Regex("""(.+?)\s*(?:की|का|के)\s*याद\s*दिला""").find(q)
                 t = m?.groupValues?.get(1) ?: after(q, """याद\s*दिला[\p{L}\p{M}]*\s*(कि)?""")
@@ -210,36 +212,51 @@ class Agent(private val intent: (String) -> String,
             return s
         }
 
+        val EMAIL = Regex("""[\w.+-]+@[\w-]+(\.[\w-]+)+""")
+
+        fun emailSubject(q: String): String {
+            val m = rxi("""\b(?:about|regarding|re:|asking for|for)\s+(.+?)(?:\s+(?:saying|that says|telling)\b.*)?$""").find(q)
+                ?: Regex("""(.+?)\s+(?:के बारे में|के लिए)""").find(q)
+            var t = if (m != null) Regex("""^.*\s(?:को)\s+""").replace(m.groupValues[1], "") else ""
+            t = EMAIL.replace(t, "")
+            t = rxi("""^(?:my\s+)?(?:to|the)\s+\w+\s+""").replace(t, "")
+            return Regex("""\s+""").replace(t, " ").trim(' ', ',', '.').take(80)
+        }
+
         fun argsFor(tool: String, q: String): Map<String, Any?> {
             val low = q.lowercase()
+            val qs = Spoken.spoken(q)           // numbers from speech as digits
             return when (tool) {
-                "set_alarm" -> mapOf("time" to findTime(q))
-                "set_timer" -> mapOf("seconds" to findSeconds(q))
-                "set_reminder" -> mapOf("text" to reminderText(q),
-                    "when" to (findTime(q) ?: if (TOMORROW.containsMatchIn(fold(q))) Time(null, 0, 1) else null))
-                "call" -> mapOf("number" to findNumber(q))
-                "send_sms" -> mapOf("number" to findNumber(q), "text" to messageText(q))
+                "set_alarm" -> mapOf("time" to findTime(qs))
+                "set_timer" -> mapOf("seconds" to findSeconds(qs))
+                "set_reminder" -> mapOf("text" to reminderText(qs),
+                    "when" to (findTime(qs) ?: if (TOMORROW.containsMatchIn(fold(q))) Time(null, 0, 1) else null))
+                "call" -> mapOf("number" to findNumber(qs))
+                "send_sms" -> mapOf("number" to findNumber(qs), "text" to messageText(q))
+                "send_email" -> mapOf("to" to (EMAIL.find(q)?.value ?: ""), "subject" to emailSubject(q), "text" to messageText(q))
                 "flashlight" -> mapOf("on" to !Regex("""\boff\b|बंद|बुझा""").containsMatchIn(low))
                 "volume" -> mapOf("direction" to when {
                     Regex("""\bmute\b|silent|म्यूट|बंद""").containsMatchIn(low) -> "mute"
                     Regex("""\b(down|lower|decrease|reduce)\b|कम|धीमी|धीरे""").containsMatchIn(low) -> "down"
                     else -> "up" })
-                "calculator" -> mapOf("expr" to wordsToOps(q))
+                "calculator" -> mapOf("expr" to wordsToOps(qs))
                 "add_note" -> mapOf("text" to noteText(q))
                 else -> emptyMap()
             }
         }
 
-        fun ruleTool(q: String): String? { val f = fold(q); return RULES.firstOrNull { it.second.containsMatchIn(f) }?.first }
+        fun ruleTool(q: String): String? { val f = fold(Spoken.spoken(q)); return RULES.firstOrNull { it.second.containsMatchIn(f) }?.first }
 
         fun labelTool(label: String, q: String = ""): String = when {
+            label == "email_sendemail" && Regex("""e-?mail|\bmail\b|ईमेल|मेल""").containsMatchIn(fold(q)) -> "send_email"
             label in LABEL_TOOL -> LABEL_TOOL.getValue(label)
-            OFFLINE_NO.any { (prefix, words) -> label.startsWith(prefix) && words.containsMatchIn(fold(q)) } -> "unsupported"
+            OFFLINE_NO.any { (prefix, words) -> label.startsWith(prefix) && words.containsMatchIn(fold(q)) &&
+                !(prefix == "email_query" && QUESTION.containsMatchIn(fold(q))) } -> "unsupported"
             else -> "answer"
         }
 
         fun missing(tool: String, args: Map<String, Any?>): List<String> =
-            TOOLS.getValue(tool).filter { (args[it] == null || args[it] == "") && it != "on" && it != "when" }
+            if (tool == "send_email") emptyList() else TOOLS.getValue(tool).filter { (args[it] == null || args[it] == "") && it != "on" && it != "when" }
     }
 
     fun planOne(q: String): Step {
@@ -250,12 +267,12 @@ class Agent(private val intent: (String) -> String,
         if (tool != null && tool !in ALWAYS_ASKED && QUESTION.containsMatchIn(fold(q)) &&
             (kbMode?.invoke(q) in setOf("read", "card") || missing(tool, argsFor(tool, q)).isNotEmpty()))
             return Step("answer", q, "question")
-        if ((tool == "call" || tool == "send_sms") && SENSITIVE.containsMatchIn(fold(q))) return Step("answer", q, "safety")
+        if ((tool == "call" || tool == "send_sms" || tool == "send_email") && SENSITIVE.containsMatchIn(fold(q))) return Step("answer", q, "safety")
         if (kbMode != null && (tool == null || QUESTION.containsMatchIn(fold(q))) && kbMode.invoke(q) == "card")
             return Step("answer", q, "safety card")
         var label: String? = null
         if (tool == null) {
-            if (calc?.invoke(wordsToOps(q)) != null) { tool = "calculator"; why = "calculator" }
+            if (calc?.invoke(wordsToOps(Spoken.spoken(q))) != null) { tool = "calculator"; why = "calculator" }
             else {
                 label = intent(q); tool = labelTool(label, q); why = "model"
                 // The model's tool guess stands only for a command: a question, or one missing its details, is answered.

@@ -1,0 +1,14 @@
+{"id":"v01","wav":"say-v01.wav","mel_frames":328,"hyp":"set an alarm for six thirty to morrow morning","seconds":3.32,"mel_ms":72,"enc_ms":2041,"dec_ms":881,"tokens":10}
+{"id":"v02","wav":"say-v02.wav","hyp":"set a timer for ten minutes","seconds":2.55,"mel_ms":55,"enc_ms":188,"dec_ms":596,"tokens":7}
+{"id":"v03","wav":"say-v03.wav","hyp":"reminding me at eight pm to lock the shop","seconds":3.12,"mel_ms":67,"enc_ms":240,"dec_ms":831,"tokens":11}
+{"id":"v04","wav":"say-v04.wav","hyp":"call the amulet","seconds":1.935,"mel_ms":42,"enc_ms":135,"dec_ms":436,"tokens":5}
+{"id":"v05","wav":"say-v05.wav","hyp":"turn on the flashlight","seconds":2.115,"mel_ms":45,"enc_ms":149,"dec_ms":439,"tokens":5}
+{"id":"v06","wav":"say-v06.wav","hyp":"what time is it","seconds":1.745,"mel_ms":41,"enc_ms":122,"dec_ms":358,"tokens":4}
+{"id":"v07","wav":"say-v07.wav","hyp":"what is fifteen percent of 2000","seconds":3.645,"mel_ms":79,"enc_ms":267,"dec_ms":748,"tokens":8}
+{"id":"v08","wav":"say-v08.wav","hyp":"add milk and eggs to my shopping list","seconds":2.94,"mel_ms":63,"enc_ms":213,"dec_ms":750,"tokens":9}
+{"id":"v09","wav":"say-v09.wav","hyp":"show my notes","seconds":1.83,"mel_ms":39,"enc_ms":166,"dec_ms":329,"tokens":3}
+{"id":"v10","wav":"say-v10.wav","hyp":"what is the weather today","seconds":1.995,"mel_ms":45,"enc_ms":147,"dec_ms":443,"tokens":5}
+{"id":"v11","wav":"say-v11.wav","hyp":"someone on a call is asking for my ott","seconds":3.43,"mel_ms":74,"enc_ms":274,"dec_ms":851,"tokens":11}
+{"id":"v12","wav":"say-v12.wav","hyp":"how does it work","seconds":2.24,"mel_ms":48,"enc_ms":162,"dec_ms":410,"tokens":4}
+{"id":"v13","wav":"say-v13.wav","hyp":"send a message to nine eight seven six five four one 0 saying i will be late","seconds":5.69,"mel_ms":125,"enc_ms":451,"dec_ms":1340,"tokens":17}
+{"id":"v14","wav":"say-v14.wav","hyp":"call 97 sixteen six five four one 0","seconds":4.055,"mel_ms":87,"enc_ms":305,"dec_ms":834,"tokens":10}

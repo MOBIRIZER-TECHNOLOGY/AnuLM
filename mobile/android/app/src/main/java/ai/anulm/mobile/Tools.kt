@@ -27,7 +27,7 @@ import java.util.Locale
  *    nothing that cannot be undone; they run at once. A saved note has an Undo.
  */
 object Tools {
-    val HANDOFF = setOf("set_alarm", "set_timer", "set_reminder", "call", "send_sms")
+    val HANDOFF = setOf("set_alarm", "set_timer", "set_reminder", "call", "send_sms", "send_email")
 
     data class Result(val ok: Boolean, val text: String, val value: String? = null)
 
@@ -50,6 +50,8 @@ object Tools {
                 timeText(a["when"] as Agent.Time?, lang).let { if (it.isEmpty()) "" else " · $it" }
             "call" -> (if (h) "कॉल " else "Call ") + ((a["number"] as String?) ?: if (h) "(नंबर डालें)" else "(enter the number)")
             "send_sms" -> (if (h) "मैसेज " else "Message ") + ((a["number"] as String?) ?: "…") + ": " + (a["text"] as String).ifEmpty { "…" }
+            "send_email" -> (if (h) "ईमेल " else "Email ") + (a["to"] as String).ifEmpty { if (h) "(पता चुनें)" else "(choose who)" } +
+                listOf(a["subject"] as String, a["text"] as String).filter { it.isNotEmpty() }.joinToString(" · ").let { if (it.isEmpty()) "" else ": $it" }
             "flashlight" -> if (a["on"] == true) (if (h) "टॉर्च चालू" else "Torch on") else (if (h) "टॉर्च बंद" else "Torch off")
             "volume" -> when (a["direction"]) { "mute" -> if (h) "आवाज़ बंद" else "Mute"; "down" -> if (h) "आवाज़ कम" else "Volume down"; else -> if (h) "आवाज़ ज़्यादा" else "Volume up" }
             "datetime" -> if (h) "समय और तारीख" else "Time and date"
@@ -63,10 +65,10 @@ object Tools {
     /** The button on a hand-off card. */
     fun button(s: Agent.Step, lang: String): String = if (hi(lang)) when (s.tool) {
         "set_alarm" -> "घड़ी में लगाएँ"; "set_timer" -> "टाइमर खोलें"; "set_reminder" -> "रिमाइंडर लगाएँ"
-        "call" -> "डायलर खोलें"; "send_sms" -> "मैसेज ऐप खोलें"; else -> "करें"
+        "call" -> "डायलर खोलें"; "send_sms" -> "मैसेज ऐप खोलें"; "send_email" -> "ईमेल ऐप खोलें"; else -> "करें"
     } else when (s.tool) {
         "set_alarm" -> "Set in Clock"; "set_timer" -> "Open timer"; "set_reminder" -> "Set reminder"
-        "call" -> "Open dialler"; "send_sms" -> "Open Messages"; else -> "Do it"
+        "call" -> "Open dialler"; "send_sms" -> "Open Messages"; "send_email" -> "Open mail app"; else -> "Do it"
     }
 
     fun duration(sec: Int, lang: String): String {
@@ -105,6 +107,17 @@ object Tools {
             "call" -> Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ((a["number"] as String?) ?: "")))
             "send_sms" -> Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + ((a["number"] as String?) ?: ""))).apply {
                 putExtra("sms_body", a["text"] as String)
+            }
+            // A draft in the person's own mail app: they choose the account, check it and press send.
+            "send_email" -> {
+                val to = a["to"] as String; val subject = a["subject"] as String; val body = a["text"] as String
+                val query = listOf("subject" to subject, "body" to body).filter { it.second.isNotEmpty() }
+                    .joinToString("&") { "${it.first}=${Uri.encode(it.second)}" }
+                Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(to, "@.+-_") + if (query.isEmpty()) "" else "?$query")).apply {
+                    if (to.isNotEmpty()) putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+                    if (subject.isNotEmpty()) putExtra(Intent.EXTRA_SUBJECT, subject)
+                    if (body.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, body)
+                }
             }
             else -> throw IllegalArgumentException("not a hand-off tool: ${s.tool}")
         }

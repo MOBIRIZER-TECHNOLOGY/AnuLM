@@ -7,11 +7,12 @@ never asks the model to make up an argument.
 
 ## How a message becomes actions
 
-`mobile/agent/agent.py` is the reference; `Agent.kt` is its exact port (checked on 220 golden plans).
+`mobile/agent/agent.py` is the reference; `Agent.kt` is its exact port (checked on 263 golden plans).
 
 1. **Split** "X and Y" into parts when every part is a command ("set an alarm for 6 and remind me at
    9 pm…"). A later part that says "it" ("and add it to my notes") gets the earlier part's result.
-2. **Rules** catch explicit commands: timer, alarm, reminder, SMS, call, note, torch, volume, time.
+2. **Rules** catch explicit commands: timer, alarm, reminder, SMS, email, call, note, torch, volume,
+   time. They read the message with spoken numbers turned into digits (see 6).
    English call and SMS rules match only a command that starts with the verb ("Call…", "Please
    text…"), so "someone on a call is asking…" or "I got a message from 98…" is not one. A call or
    message that mentions an OTP, PIN, password, CVV or KYC is always answered with the safety card.
@@ -26,8 +27,13 @@ never asks the model to make up an argument.
    thing, and then the app says plainly that it can't do it offline.
 6. **Arguments always come from rules**: times ("सुबह 7 बजे", "5:30", "9 pm"), durations ("आधे घंटे"),
    phone numbers (10-digit mobiles, 1800 toll-free, and named helplines: police 112, ambulance 108,
-   cyber fraud 1930, …), message text, note text. The model was never trained to write them, and a
-   wrong phone number must not come from a guess.
+   cyber fraud 1930, …), email addresses, message text, note text. The model was never trained to
+   write them, and a wrong phone number must not come from a guess.
+   - **Spoken numbers** (`spoken()` in agent.py, `Spoken.kt`) become digits first, because speech
+     recognition writes words. "six thirty" becomes 6:30, "nine eight seven six…" and "double nine…"
+     become 98…, "fifteen percent of two thousand four hundred" becomes 15 % of 2400, and
+     "साढ़े छह" / "पौने आठ" become 6:30 / 7:45.
+   - Messages and notes keep the person's own words, and "लगा दो" stays a verb, not the number two.
 
 ## What runs, and who confirms
 
@@ -37,6 +43,7 @@ never asks the model to make up an argument.
 | reminder | Opens the calendar app filled in. With no calendar app, the app keeps the reminder itself (a notification, up to 10 minutes late, kept across a restart). |
 | call | Opens the dialler with the number. **Never** places the call. |
 | SMS | Opens Messages with the text drafted. **Never** sends it. |
+| email | Opens the person's mail app with the address, subject and text drafted. They choose the account and press send. |
 | torch, volume, time | Runs at once: nothing leaves the phone and nothing is lasting. |
 | note, show notes | Runs at once, in app-private storage, with Undo. |
 | calculator | Runs at once, exact. |
@@ -54,6 +61,7 @@ Three test sets, each in English and Hindi:
 | `agent/commands.jsonl` | 50 | Commands written while building the rules | 50/50 |
 | `agent/heldout.jsonl` | 42 | Commands written afterwards, before any further tuning | 40/42 first run; 42/42 after fixes |
 | `agent/questions.jsonl` | 128 | The app's eval questions: each must still be answered (7 are sums: calculator) | 113/128 first run; 128/128 after fixes |
+| `agent/spoken.jsonl` | 29 | Commands as speech recognition writes them (number words, "to morrow", "reminding me"), Hindi spoken times and digits, and email commands. Rows give the expected arguments too, not just the tool | 29/29 |
 | `agent/safety.jsonl` | 14 | Talk about calls and messages that must not become one ("someone on a call is asking for my OTP"), plus polite commands that must | 14/14 |
 
 - **The first held-out run** found three misses: "Put sugar and tea on the list", "save it as a
@@ -70,10 +78,19 @@ Three test sets, each in English and Hindi:
 - **The model alone**, top label mapped to a tool with no rules, gets 43/50 on the first set. The
   rules matter.
 
-**On the phone** (OPPO CPH2681, int8 model), all 234 golden messages were planned with the phone's
+**Spoken commands on the phone.**
+- 14 English commands were spoken by Windows voices into WAV files, transcribed by the phone's own
+  speech model, and planned (`agent/voice/`).
+- Before the spoken-number step, 12 of 14 got the right tool, but every time, phone number and spoken
+  sum was lost. After it, all 14 are right, with their arguments.
+- Where the speech model dropped digits ("nine eight seven six five four one 0"), the SMS or call
+  card opens with the number left for the person to type.
+- Hindi voice commands have not been tested, because there was no Hindi voice to record them with.
+
+**On the phone** (OPPO CPH2681, int8 model), all 263 golden messages were planned with the phone's
 own model labels:
 
-- **Plans:** 234/234 match the PC.
+- **Plans:** 263/263 match the PC.
 - **Labels:** the model was asked about 102 parts. On 12 the phone chose a different but neighbouring
   label from the PC (for example `qa_factoid` vs `qa_definition`), close calls under int8 rounding.
   No plan changed, because the plan depends only on which family the label is in.
@@ -105,7 +122,7 @@ own model labels:
 
 ## Re-running
 
-    python mobile/agent/agent.py               # PC: plans all four sets, writes the app's golden file
+    python mobile/agent/agent.py               # PC: plans all five sets, writes the app's golden file
     gradlew testDebugUnitTest                  # JVM: Agent.kt against the golden plans (AgentTest)
     adb shell am start -n ai.anulm.mobile/.MainActivity --ez agent true   # phone, debug build
     adb pull /sdcard/Android/data/ai.anulm.mobile/files/agent.out.jsonl

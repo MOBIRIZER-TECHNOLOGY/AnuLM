@@ -1,0 +1,62 @@
+[
+ {
+  "kind": "translate",
+  "q": "Translate into Hindi: Where is the nearest hospital?",
+  "a": "The nearest अस्पताल is in the hospital of the hospital in Mumbai, India."
+ },
+ {
+  "kind": "translate",
+  "q": "Translate into Hindi: Please send me the report by Friday.",
+  "a": "Sure, here is the report:\n\n```python\nimport os\nimport re\n\ndef convert_to_roman(roman):\n    roman = reversed(range(roman, 6))\n    return roman\n\ndef convert_to_roman(romans):\n    reversed_roman = rever(romans, 6)\n    return reversed_roman\n\nprint(convert_to_romatization('Hel"
+ },
+ {
+  "kind": "translate",
+  "q": "इसका अंग्रेज़ी में अनुवाद करो: मैं कल दिल्ली जा रहा हूँ।",
+  "a": "मैं कल राजधानी जा रहा हूँ और यहाँ पर एक होटल है। मैं एक दिन में एक बार दिल्ली जा सकता हूँ और एक दिन मैं यहाँ पर कुछ भी कर सकता हूँ।"
+ },
+ {
+  "kind": "translate",
+  "q": "हिंदी में अनुवाद करें: The train is late by two hours.",
+  "a": "हिंदी में translation करें: the train is early by two hours"
+ },
+ {
+  "kind": "email",
+  "q": "Write a short email to my manager asking for leave on Monday.",
+  "a": "Hi [Hiram],\n\nI hope this email finds you well. I am writing to inform you that I have left my position and I am ready to leave. I am happy to help you with any questions or concerns you may have.\n\nI am writing this email to inform you, as I am a manager of my company. I am excited to hear that you have left your position and that I am ready."
+ },
+ {
+  "kind": "email",
+  "q": "मेरे मकान मालिक को किराया देर से देने के लिए एक छोटा ईमेल लिखो।",
+  "a": "email_sendemail"
+ },
+ {
+  "kind": "reply",
+  "q": "Write a polite reply to: 'Can we meet tomorrow at 5?' Say yes.",
+  "a": "Sure! Here's a political response to the question:\n\n\"What are you doing today? I am here to help you with any questions you may have.\""
+ },
+ {
+  "kind": "summary",
+  "q": "Summarise in one line: Your electricity bill of Rs 1,240 is due on 15 December. Pay by UPI or at the counter to avoid a late fee of Rs 50.",
+  "a": "Your electricity cost is Rs 1200."
+ },
+ {
+  "kind": "json",
+  "q": "Return JSON for the function call set_alarm(time) for: wake me at 6:30 tomorrow",
+  "a": "Sure, here's an example of a function call for the alarm function:\n\n```python\nimport time\n\ndef alarm(time):\n    # Get the current time\n    time = time.time()\n    # Get a list of all the time elements\n    time_list = [i for i in time if i in datetime_convert(time[i])]\n    # Get an alarm for the current date\n    alarm = alarm("
+ },
+ {
+  "kind": "json",
+  "q": "You can call tools: set_timer(seconds), call(number). User: set a timer for 10 minutes. Tool call:",
+  "a": "You can set a timeer for a 10 minute time frame."
+ },
+ {
+  "kind": "sms",
+  "q": "माँ को मैसेज लिखो कि मैं रात 9 बजे तक घर पहुँच जाऊँगा।",
+  "a": "मैसेज़ लिखो: मैं रात 8 बजे तक सो करूँगा"
+ },
+ {
+  "kind": "code",
+  "q": "Write a Python function that returns the sum of a list.",
+  "a": "Sure, here's a Python implementation of the function:\n\n```python\ndef sum_list(lst):\n    return sum(lst)\n\nlst = [1, 2, 3, 4, 5]\nprint(sum_list)  # Output: 15\n```"
+ }
+]

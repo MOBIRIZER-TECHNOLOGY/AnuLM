@@ -1,0 +1,85 @@
+package ai.anulm.mobile
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.util.Locale
+
+/**
+ * Reads answers aloud with the phone's own text-to-speech engine (Google's, or the maker's). Only
+ * voices installed on the phone are used: an engine may otherwise choose a "server" voice, which
+ * sends the text to the internet (Google's does for Hindi when the Hindi voice is not downloaded).
+ * Hindi answers use a hi-IN voice and English ones en-IN, then any English voice.
+ */
+class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
+    private val main = Handler(Looper.getMainLooper())
+    @Volatile private var ready = false
+    @Volatile private var speakingLang = "en"
+    /** The message being read now, for the stop button. */
+    var speaking by mutableStateOf<Long?>(null); private set
+    var available by mutableStateOf(true); private set
+
+    private val tts: TextToSpeech = TextToSpeech(ctx.applicationContext) { status ->
+        ready = status == TextToSpeech.SUCCESS
+        main.post { available = ready }
+    }.also { t ->
+        t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String) {}
+            override fun onDone(id: String) { main.post { if (speaking?.toString() == id) speaking = null } }
+            // A voice listed as on the phone whose data was never downloaded fails here (Google's
+            // Hindi voices do): the person is told how to add it, nothing goes to the network.
+            @Suppress("OVERRIDE_DEPRECATION") override fun onError(id: String) { onError(id, TextToSpeech.ERROR) }
+            override fun onError(id: String, code: Int) { val l = speakingLang; onDone(id); main.post { onFail(l) } }
+            override fun onStop(id: String, interrupted: Boolean) { onDone(id) }
+        })
+    }
+
+    /** An installed, offline voice for the language, best match first; null if the phone has none. */
+    fun voiceFor(lang: String): Voice? {
+        val offline = (try { tts.voices } catch (e: Throwable) { null } ?: return null).filter { v ->
+            !v.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in v.features
+        }
+        val wanted = if (lang == "hi") listOf("hi-IN", "hi") else listOf("en-IN", "en-GB", "en-US", "en")
+        for (tag in wanted) {
+            val want = Locale.forLanguageTag(tag)
+            offline.filter { v -> v.locale.language == want.language && (want.country.isEmpty() || v.locale.country == want.country) }
+                .minByOrNull { it.latency }?.let { return it }
+        }
+        return null
+    }
+
+    /** Plain words: no markdown marks, links or code fences, which voices read out as symbols. */
+    fun clean(text: String): String = text
+        .replace(Regex("```[\\s\\S]*?```"), " ")
+        .replace(Regex("https?://\\S+"), " ")
+        .replace(Regex("[*_#`>|]+"), " ")
+        .replace(Regex("\\s+"), " ").trim()
+
+    /** Reads [text] for message [id]; false when there is no voice for the language. */
+    fun speak(id: Long, text: String, lang: String): Boolean {
+        if (!ready) return false
+        val voice = voiceFor(lang) ?: return false
+        tts.voice = voice
+        val say = clean(text).take(TextToSpeech.getMaxSpeechInputLength() - 1)
+        if (say.isEmpty()) return false
+        speaking = id
+        speakingLang = lang
+        @Suppress("DEPRECATION")   // older engines read these; newer ones go by the voice chosen above
+        val params = android.os.Bundle().apply {    // never the network voice, even as a fallback
+            putString(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS, "false")
+            putString(TextToSpeech.Engine.KEY_FEATURE_EMBEDDED_SYNTHESIS, "true")
+        }
+        tts.speak(say, TextToSpeech.QUEUE_FLUSH, params, id.toString())
+        return true
+    }
+
+    fun stop() { tts.stop(); speaking = null }
+
+    fun shutdown() { tts.stop(); tts.shutdown() }
+}

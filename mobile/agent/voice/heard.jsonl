@@ -1,0 +1,14 @@
+{"id": "v01", "q": "set an alarm for six thirty to morrow morning", "tool": "set_alarm"}
+{"id": "v02", "q": "set a timer for ten minutes", "tool": "set_timer"}
+{"id": "v03", "q": "reminding me at eight pm to lock the shop", "tool": "set_reminder"}
+{"id": "v04", "q": "call the amulet", "tool": "call"}
+{"id": "v05", "q": "turn on the flashlight", "tool": "flashlight"}
+{"id": "v06", "q": "what time is it", "tool": "datetime"}
+{"id": "v07", "q": "what is fifteen percent of 2000", "tool": "calculator"}
+{"id": "v08", "q": "add milk and eggs to my shopping list", "tool": "add_note"}
+{"id": "v09", "q": "show my notes", "tool": "show_notes"}
+{"id": "v10", "q": "what is the weather today", "tool": "unsupported"}
+{"id": "v11", "q": "someone on a call is asking for my ott", "tool": "answer"}
+{"id": "v12", "q": "how does it work", "tool": "answer"}
+{"id": "v13", "q": "send a message to nine eight seven six five four one 0 saying i will be late", "tool": "send_sms"}
+{"id": "v14", "q": "call 97 sixteen six five four one 0", "tool": "call"}
