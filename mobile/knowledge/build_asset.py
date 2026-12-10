@@ -44,9 +44,14 @@ def main():
         g = {"q": q, "mode": pl["mode"], "hits": [p["id"] for _, p in pl["hits"]] if pl["mode"] != "free" else []}
         if pl["mode"] == "read":
             g["reader"] = [p["id"] for p in K.reader_passages(pack, pl)]
+            g["reader_alt"] = [p["id"] for p in K.reader_passages(pack, pl, alt=True)]
         golden.append(g)
     gcases = [{"answer": a, "passage": pid, "lang": lang, "want": want}
               for a, pid, lang, want in GROUNDED_CASES]
+    agree_cases = [("6000 rupees", "6000", True), ("the peacock", "the tiger", False),
+                   ("Rabindranath Tagore", "Rabindranath tagore", True), ("", "New Delhi", False)]
+    for a, b, want in agree_cases:
+        assert K.agree(a, b) == want, (a, b)
     for c in gcases:
         got = K.grounded(c["answer"], by[(c["lang"], c["passage"])])
         assert got == c["want"], c
@@ -54,9 +59,11 @@ def main():
         "version": 1,
         "weights": {"keys": K.W_KEYS, "title": K.W_TITLE, "text": K.W_TEXT},
         "read_min": K.READ_MIN, "card_min": K.CARD_MIN, "cover_min": K.COVER_MIN,
+        "strong_score": K.STRONG_SCORE, "creative": sorted(K.CREATIVE),
         "prefix_min": K.PREFIX_MIN, "punct": "".join(sorted(K.PUNCT)),
         "stop": sorted(K.STOP), "fillers": K.FILLERS, "templates": TEMPLATES, "labels": LABELS,
         "passages": passages, "golden_plans": golden, "golden_grounded": gcases,
+        "golden_agree": [{"a": a, "b": b, "want": w} for a, b, w in agree_cases],
     }
     OUT.write_text(json.dumps(asset, ensure_ascii=False, indent=0), encoding="utf-8")
     modes = {m: sum(g["mode"] == m for g in golden) for m in ("card", "read", "free")}

@@ -1,0 +1,139 @@
+package ai.anulm.mobile
+
+import android.content.Context
+import android.util.Log
+import org.json.JSONArray
+import org.json.JSONObject
+import org.pytorch.executorch.EValue
+import org.pytorch.executorch.Module
+import org.pytorch.executorch.Tensor
+import java.io.File
+
+/**
+ * Developer entry points, started with adb (results go to logcat tag AnuLMBench):
+ *
+ *   am start -n ai.anulm.mobile/.MainActivity -e bench a.pte,b.pte --ei threads 4
+ *   am start -n ai.anulm.mobile/.MainActivity --ez dump true [-e file x.pte]
+ *   am start -n ai.anulm.mobile/.MainActivity -e script questions.jsonl
+ *
+ * `script` answers every {"id","q"} line of files/<name> through [Assistant] (the same path
+ * as the chat screen) and writes files/<name>.out.jsonl; mobile/eval/phone_run.py drives it.
+ */
+object DevTools {
+    const val TAG = "AnuLMBench"
+
+    private fun load(path: String, threads: Int = 0): Module =
+        (if (threads > 0) Module.load(path, Module.LOAD_MODE_MMAP, threads) else Module.load(path, Module.LOAD_MODE_MMAP))
+            .also { it.loadMethod("forward") }
+
+    private fun run(m: Module, ids: LongArray, pos: Long): FloatArray = m.forward(
+        EValue.from(Tensor.fromBlob(ids, longArrayOf(1, ids.size.toLong()))),
+        EValue.from(Tensor.fromBlob(longArrayOf(pos), longArrayOf(1))))[0].toTensor().dataAsFloatArray
+
+    fun benchmark(ctx: Context, files: String, threads: Int): String {
+        val dir = ctx.getExternalFilesDir(null)!!
+        val sb = StringBuilder()
+        for (name in files.split(",")) {
+            try {
+                val m = load(File(dir, name).absolutePath, threads)
+                val t0 = System.nanoTime()
+                run(m, LongArray(64) { 300L + it }, 0)
+                val prefill = (System.nanoTime() - t0) / 1e6
+                for (i in 0 until 4) run(m, longArrayOf(400L), 64L + i)
+                val t1 = System.nanoTime()
+                val n = 32
+                for (i in 0 until n) run(m, longArrayOf(400L + i), 68L + i)
+                val ms = (System.nanoTime() - t1) / 1e6 / n
+                m.destroy()
+                val line = "%s threads=%d prefill64=%.0fms decode=%.1fms/tok (%.1f tok/s)".format(name, threads, prefill, ms, 1000 / ms)
+                Log.i(TAG, line); sb.append(line).append('\n')
+            } catch (e: Throwable) {
+                Log.e(TAG, "$name failed: $e"); sb.append("$name failed: $e\n")
+            }
+        }
+        Log.i(TAG, "DONE")
+        return sb.toString()
+    }
+
+    /** Teacher-forces each golden answer and writes the phone's top-8 logits per step
+     *  (mobile/compare_dump.py tells rounding from a real bug). */
+    fun dumpLogits(ctx: Context, file: String) {
+        val dir = ctx.getExternalFilesDir(null)!!
+        val m = load(File(dir, file).absolutePath, 4)
+        val cases = JSONArray(ctx.assets.open("golden.json").bufferedReader().readText())
+        val out = JSONArray()
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val p = case.getJSONArray("prompt_ids").let { a -> LongArray(a.length()) { a.getLong(it) } }
+            val g = case.getJSONArray("greedy_ids").let { a -> LongArray(a.length()) { a.getLong(it) } }
+            val steps = JSONArray()
+            var logits = run(m, p, 0)
+            for (i in g.indices) {
+                val top = logits.indices.sortedByDescending { logits[it] }.take(8)
+                steps.put(JSONObject().put("top", JSONArray(top)).put("val", JSONArray(top.map { logits[it].toDouble() }))
+                    .put("gold", logits[g[i].toInt()].toDouble()))
+                logits = run(m, longArrayOf(g[i]), (p.size + i).toLong())
+            }
+            out.put(steps)
+        }
+        File(dir, "$file.dump.json").writeText(out.toString())
+        m.destroy()
+        Log.i(TAG, "DUMP DONE")
+    }
+
+    /** The phone must pick the PC's next word wherever the PC's top-2 margin >= NEAR_TIE
+     *  (int8 kernels round differently, so near-ties may flip), and every knowledge plan must
+     *  match knowledge.py. Returns (all passed, report). */
+    private const val NEAR_TIE = 0.5
+    fun selfTest(ctx: Context, a: Assistant): Pair<Boolean, String> {
+        val sb = StringBuilder()
+        var pass = 0
+        val cases = JSONArray(ctx.assets.open("golden.json").bufferedReader().readText())
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val want = c.getJSONArray("prompt_ids").let { x -> IntArray(x.length()) { x.getInt(it) } }
+            val got = a.engine.tok.encode(c.getString("prompt"))
+            val tokOk = want.contentEquals(got)
+            val gold = c.getJSONArray("greedy_ids").let { x -> List(x.length()) { x.getInt(it) } }
+            val margins = c.optJSONArray("margins")
+            val (picks, tps) = a.engine.argmaxUnderTeacher(got, gold)
+            var same = 0; var bad = 0
+            for (j in gold.indices) {
+                if (picks[j] == gold[j]) same++
+                else if (margins == null || margins.getDouble(j) >= NEAR_TIE) bad++
+            }
+            if (tokOk && bad == 0) pass++
+            sb.append("Model check ${i + 1}: tokenizer ${if (tokOk) "OK" else "DIFFERS"}, same next word $same/${gold.size}" +
+                (if (bad > 0) ", $bad clear disagreements" else "") + " · %.1f tok/s\n".format(tps))
+        }
+        val (ok, total, fail) = a.kb.selfTest()
+        sb.append("Knowledge pack: $ok/$total plans match the PC" + (if (fail.isNotEmpty()) " (first miss: $fail)" else ""))
+        return (pass == cases.length() && ok == total) to sb.toString()
+    }
+
+    fun runScript(ctx: Context, a: Assistant, name: String) {
+        val dir = ctx.getExternalFilesDir(null)!!
+        val outF = File(dir, "$name.out.jsonl")
+        outF.writeText("")
+        val lines = File(dir, name).readLines().filter { it.isNotBlank() }
+        Log.i(TAG, "SCRIPT START ${lines.size}")
+        val rt = Runtime.getRuntime()
+        for ((i, line) in lines.withIndex()) {
+            val r = JSONObject(line)
+            val q = r.getString("q")
+            val t0 = System.nanoTime()
+            val res = try { a.answer(q) } catch (e: Throwable) {
+                r.put("error", e.toString()); outF.appendText(r.toString() + "\n"); continue
+            }
+            val ms = (System.nanoTime() - t0) / 1_000_000
+            r.put("mode", res.kind.name.lowercase()).put("answer", res.text).put("model_answer", res.modelText)
+                .put("grounded", res.grounded).put("check_answer", res.checkText).put("passages", JSONArray((res.cards.ifEmpty { listOfNotNull(res.source) }).map { it.id }))
+                .put("ms", ms).put("tok_s", res.stats?.tokPerSec ?: 0.0).put("gen_tokens", res.stats?.genTokens ?: 0)
+                .put("prompt_tokens", res.stats?.promptTokens ?: 0)
+                .put("heap_mb", (rt.totalMemory() - rt.freeMemory()) / 1_000_000)
+            outF.appendText(r.toString() + "\n")
+            Log.i(TAG, "SCRIPT ${i + 1}/${lines.size} ${r.optString("id")} ${res.kind} ${ms}ms")
+        }
+        Log.i(TAG, "SCRIPT DONE")
+    }
+}

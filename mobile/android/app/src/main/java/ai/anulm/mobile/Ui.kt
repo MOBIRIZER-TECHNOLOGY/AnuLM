@@ -1,0 +1,585 @@
+package ai.anulm.mobile
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// ------------------------------------------------------------------ words on screen
+private data class L(val en: String, val hi: String) { fun of(lang: String) = if (lang == "hi") hi else en }
+
+private object S {
+    val tagline = L("Offline · India-first", "ऑफ़लाइन · भारत के लिए")
+    val hello = L("Namaste", "नमस्ते")
+    val intro = L(
+        "Ask about money safety, health, farming and government services. Everything runs on this phone: no internet, and nothing you type leaves the device.",
+        "पैसे की सुरक्षा, स्वास्थ्य, खेती और सरकारी सेवाओं के बारे में पूछें। सब कुछ इसी फ़ोन पर चलता है: इंटरनेट नहीं चाहिए, और आपकी कोई बात फ़ोन से बाहर नहीं जाती।")
+    val offline = L("100% offline", "पूरी तरह ऑफ़लाइन")
+    val bilingual = L("English + हिंदी", "हिंदी + English")
+    val checked = L("Checked answers", "जाँचे हुए उत्तर")
+    val tryAsking = L("Try asking", "पूछकर देखें")
+    val hint = L("Ask in English or हिंदी…", "हिंदी या English में पूछें…")
+    val verified = L("Checked safety answer", "जाँचा हुआ सुरक्षा उत्तर")
+    val fromPack = L("From the AnuLM knowledge pack", "AnuLM ज्ञान पैक से")
+    val answer = L("Answer", "उत्तर")
+    val source = L("Source", "स्रोत")
+    val unchecked = L("The model's own answer. It is not from the knowledge pack and may be wrong: please check it.",
+        "यह मॉडल का अपना उत्तर है, ज्ञान पैक से नहीं। यह गलत हो सकता है: कृपया जाँच लें।")
+    val thinking = L("Thinking on this phone…", "इसी फ़ोन पर सोच रहा है…")
+    val call = L("Call", "कॉल")
+    val stopped = L("Stopped", "रोका गया")
+    val calc = L("Calculated exactly", "सटीक गणना")
+}
+
+private data class Cat(val icon: ImageVector, val title: L, val qs: List<L>)
+
+private val CATS = listOf(
+    Cat(Icons.Rounded.Shield, L("Money & UPI safety", "पैसा और UPI सुरक्षा"), listOf(
+        L("Someone on a call is asking for my OTP. What should I do?", "कोई फ़ोन करके ओटीपी माँग रहा है, क्या करूँ?"),
+        L("How does UPI work?", "यूपीआई कैसे काम करता है?"),
+        L("Where do I report online fraud?", "ऑनलाइन ठगी की शिकायत कहाँ करें?"))),
+    Cat(Icons.Rounded.LocalHospital, L("Health & first aid", "स्वास्थ्य और प्राथमिक उपचार"), listOf(
+        L("What should I do if a child has diarrhoea?", "बच्चे को दस्त हो तो क्या करें?"),
+        L("What are the signs of heatstroke?", "लू लगने के लक्षण क्या हैं?"),
+        L("How do I make ORS at home?", "घर पर ओआरएस कैसे बनाएँ?"))),
+    Cat(Icons.Rounded.Agriculture, L("Farming", "खेती"), listOf(
+        L("Which crops are sown in winter?", "गेहूं कब बोया जाता है?"),
+        L("How much money do farmers get under PM-KISAN?", "पीएम किसान में कितने पैसे मिलते हैं?"),
+        L("What is crop rotation?", "फसल चक्र क्या है?"))),
+    Cat(Icons.Rounded.AccountBalance, L("Government & IDs", "सरकारी सेवाएँ और पहचान"), listOf(
+        L("What is Aadhaar?", "आधार कार्ड क्या है?"),
+        L("What is a PAN card used for?", "पैन कार्ड किस काम आता है?"),
+        L("How much health cover does the Ayushman card give?", "आयुष्मान भारत कार्ड से कितने का इलाज मिलता है?"))),
+    Cat(Icons.Rounded.Emergency, L("Emergency", "आपातकाल"), listOf(
+        L("Which number should I call for an ambulance?", "एम्बुलेंस के लिए कौन सा नंबर डायल करें?"),
+        L("Someone was bitten by a snake. What should we do?", "साँप ने काट लिया तो क्या करें?"))),
+)
+
+/** Every sample question on the welcome screen, so the test runner can check each one. */
+val SAMPLE_QUESTIONS: List<String> get() = CATS.flatMap { c -> c.qs.flatMap { listOf(it.en, it.hi) } }
+
+private val HELPLINES = listOf("1800-180-1551", "14555", "1930", "1947", "1098", "112", "108", "181", "101", "100")
+private fun helplines(text: String): List<String> =
+    HELPLINES.filter { Regex("(?<![\\d-])" + Regex.escape(it) + "(?![\\d-])").containsMatchIn(text) }.take(3)
+
+// ------------------------------------------------------------------ screen
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AnuApp(vm: ChatViewModel) {
+    var showAbout by remember { mutableStateOf(false) }
+    val lang = vm.lang
+    Scaffold(
+        topBar = { TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it }, onInfo = { showAbout = true },
+            onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy) },
+        bottomBar = {
+            if (vm.load is ChatViewModel.Load.Ready)
+                InputBar(lang, vm.busy, onSend = { vm.ask(it) }, onStop = { vm.stop() })
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { pad ->
+        Box(Modifier.padding(pad).fillMaxSize()) {
+            when (val l = vm.load) {
+                is ChatViewModel.Load.Loading -> LoadingView(lang)
+                is ChatViewModel.Load.Missing -> Problem("Model file not found",
+                    "Push it from the PC:\nadb push anulm_fast_mixed.pte ${l.path}\nthen reopen the app.")
+                is ChatViewModel.Load.Failed -> Problem("Could not load the model", l.error)
+                is ChatViewModel.Load.Ready ->
+                    if (vm.messages.isEmpty()) Welcome(lang, onAsk = { vm.ask(it) }) else Chat(vm, lang)
+            }
+        }
+    }
+    if (showAbout) About(vm, onDismiss = { showAbout = false })
+}
+
+@Composable
+private fun Logo(size: Int = 38) {
+    Box(
+        Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.32).dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF26337A), Color(0xFFD9730D)))),
+        contentAlignment = Alignment.Center,
+    ) { Text("अ", color = Color.White, fontSize = (size * 0.5).sp, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInfo: () -> Unit,
+                   onClear: () -> Unit, canClear: Boolean) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Logo()
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("AnuLM", style = MaterialTheme.typography.titleLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).clip(CircleShape)
+                        .background(if (ready) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline))
+                    Spacer(Modifier.width(6.dp))
+                    Text(S.tagline.of(lang), style = Caption, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            LangToggle(lang, onLang)
+            if (canClear) IconButton(onClick = onClear, modifier = Modifier.size(40.dp)) { Icon(Icons.Rounded.AddComment, "New chat") }
+            IconButton(onClick = onInfo, modifier = Modifier.size(40.dp)) { Icon(Icons.Rounded.Info, "About") }
+        }
+    }
+}
+
+@Composable
+private fun LangToggle(lang: String, onLang: (String) -> Unit) {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(3.dp)) {
+        for ((code, label) in listOf("en" to "EN", "hi" to "हिं")) {
+            val on = code == lang
+            Box(Modifier.clip(RoundedCornerShape(50))
+                .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
+                .clickable { onLang(code) }.padding(horizontal = 10.dp, vertical = 5.dp)) {
+                Text(label, style = MaterialTheme.typography.labelLarge,
+                    color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingView(lang: String) {
+    Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Logo(72)
+        Spacer(Modifier.height(24.dp))
+        Text(if (lang == "hi") "मॉडल लोड हो रहा है" else "Loading the model", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Text(if (lang == "hi") "400M पैरामीटर, इसी फ़ोन पर · इंटरनेट की ज़रूरत नहीं"
+             else "400M parameters, on this phone · no internet needed",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center)
+        Spacer(Modifier.height(24.dp))
+        LinearProgressIndicator(Modifier.width(180.dp).clip(RoundedCornerShape(50)))
+    }
+}
+
+@Composable
+private fun Problem(title: String, body: String) {
+    Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center) {
+        Icon(Icons.Rounded.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(40.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+// ------------------------------------------------------------------ welcome
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Welcome(lang: String, onAsk: (String) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp)) {
+        item {
+            Text("${S.hello.of(lang)} 🙏", style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(S.intro.of(lang), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(16.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(Icons.Rounded.WifiOff, S.offline.of(lang))
+                Pill(Icons.Rounded.Translate, S.bilingual.of(lang))
+                Pill(Icons.Rounded.VerifiedUser, S.checked.of(lang))
+            }
+            Spacer(Modifier.height(24.dp))
+            Text(S.tryAsking.of(lang).uppercase(), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+            Spacer(Modifier.height(8.dp))
+        }
+        items(CATS) { c -> CategoryCard(c, lang, onAsk); Spacer(Modifier.height(12.dp)) }
+    }
+}
+
+@Composable
+private fun Pill(icon: ImageVector, text: String) {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer)
+        .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        Spacer(Modifier.width(5.dp))
+        Text(text, style = Caption, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun CategoryCard(c: Cat, lang: String, onAsk: (String) -> Unit) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))) {
+        Column(Modifier.padding(vertical = 6.dp)) {
+            Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center) {
+                    Icon(c.icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(c.title.of(lang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
+            for (q in c.qs) {
+                Row(Modifier.fillMaxWidth().clickable { onAsk(q.of(lang)) }.padding(horizontal = 16.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(q.of(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ chat
+@Composable
+private fun Chat(vm: ChatViewModel, lang: String) {
+    val state = rememberLazyListState()
+    val last = vm.messages.lastOrNull()
+    LaunchedEffect(vm.messages.size, last?.text?.length, last?.answer) {
+        if (vm.messages.isNotEmpty()) state.animateScrollToItem(vm.messages.size - 1)
+    }
+    LazyColumn(state = state, modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(vm.messages, key = { it.id }) { m ->
+            if (m.user) UserBubble(m.text) else AnswerView(m, lang)
+        }
+    }
+}
+
+@Composable
+private fun UserBubble(text: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp),
+            modifier = Modifier.widthIn(max = 320.dp)) {
+            Text(text, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp))
+        }
+    }
+}
+
+@Composable
+private fun AnswerView(m: ChatViewModel.Msg, uiLang: String) {
+    val a = m.answer
+    val lang = a?.lang ?: uiLang
+    AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 6 }) {
+        Column(Modifier.fillMaxWidth().animateContentSize()) {
+            when {
+                m.pending -> Thinking(lang)
+                a == null -> FreeCard(m.text, lang, streaming = true, stopped = false)
+                a.kind == Assistant.Kind.CARD -> SafetyCard(a, lang)
+                a.kind == Assistant.Kind.READ -> ReadCard(a, lang)
+                a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
+                a.kind == Assistant.Kind.NOTE -> NoteCard(a.text)
+                else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
+            }
+            if (a != null) Meta(a, m.ms, lang)
+        }
+    }
+}
+
+@Composable
+private fun Thinking(lang: String) {
+    val t = rememberInfiniteTransition(label = "dots")
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (i in 0 until 3) {
+                val alpha by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(500, delayMillis = i * 160), RepeatMode.Reverse), label = "d$i")
+                Box(Modifier.padding(end = 5.dp).size(8.dp).alpha(alpha).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(S.thinking.of(lang), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun CardHeader(icon: ImageVector, text: String, tint: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(18.dp), tint = tint)
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
+    }
+}
+
+@Composable
+private fun SafetyCard(a: Assistant.Answer, lang: String) {
+    val c = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(20.dp), color = c.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            CardHeader(Icons.Rounded.VerifiedUser, S.verified.of(lang), c.onTertiaryContainer)
+            Spacer(Modifier.height(10.dp))
+            for ((i, p) in a.cards.withIndex()) {
+                if (i > 0) HorizontalDivider(Modifier.padding(vertical = 12.dp), color = c.onTertiaryContainer.copy(alpha = 0.15f))
+                Text(p.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onTertiaryContainer)
+                Spacer(Modifier.height(4.dp))
+                Text(p.text, style = MaterialTheme.typography.bodyLarge, color = c.onTertiaryContainer)
+            }
+            CallChips(a.text, lang, c.tertiary, c.onTertiary)
+        }
+    }
+}
+
+@Composable
+private fun ReadCard(a: Assistant.Answer, lang: String) {
+    val c = MaterialTheme.colorScheme
+    val src = a.source ?: return
+    var open by remember { mutableStateOf(!a.grounded) }
+    Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
+        .border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
+        Column(Modifier.padding(16.dp)) {
+            if (a.grounded) {
+                Text(S.answer.of(lang).uppercase(), style = MaterialTheme.typography.labelSmall, color = c.primary, letterSpacing = 1.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(a.text.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(12.dp))
+            }
+            Surface(shape = RoundedCornerShape(14.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()
+                .clickable(enabled = a.grounded) { open = !open }) {
+                Column(Modifier.padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(16.dp), tint = c.tertiary)
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text((if (a.grounded) S.source else S.fromPack).of(lang), style = Caption, color = c.tertiary, fontWeight = FontWeight.SemiBold)
+                            Text(src.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (a.grounded) Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant)
+                    }
+                    AnimatedVisibility(open) {
+                        Text(marked(src.text, a.text), style = MaterialTheme.typography.bodyMedium, color = c.onSurface,
+                            modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
+            CallChips(src.text, lang, c.primary, c.onPrimary)
+        }
+    }
+}
+
+@Composable
+private fun CalcCard(a: Assistant.Answer, lang: String) {
+    val c = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(20.dp), color = c.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            CardHeader(Icons.Rounded.Calculate, S.calc.of(lang), c.onPrimaryContainer)
+            Spacer(Modifier.height(8.dp))
+            Text(a.text, style = MaterialTheme.typography.headlineMedium, color = c.onPrimaryContainer)
+        }
+    }
+}
+
+@Composable
+private fun NoteCard(text: String) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
+    }
+}
+
+/** The passage with the short answer marked, so a reader sees where it came from. */
+@Composable
+private fun marked(text: String, answer: String) = buildAnnotatedString {
+    val at = if (answer.isBlank()) -1 else text.indexOf(answer, ignoreCase = true)
+    if (at < 0) { append(text); return@buildAnnotatedString }
+    append(text.substring(0, at))
+    withStyle(SpanStyle(background = MaterialTheme.colorScheme.secondaryContainer,
+        color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)) {
+        append(text.substring(at, at + answer.length))
+    }
+    append(text.substring(at + answer.length))
+}
+
+@Composable
+private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Boolean) {
+    val c = MaterialTheme.colorScheme
+    val ex = LocalExtra.current
+    Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
+        .border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
+        Column(Modifier.padding(16.dp)) {
+            Text(text + if (streaming) " ▍" else "", style = MaterialTheme.typography.bodyLarge)
+            if (!streaming) {
+                if (stopped) Text(S.stopped.of(lang), style = Caption, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.clip(RoundedCornerShape(12.dp)).background(ex.caution).padding(10.dp)) {
+                    Icon(Icons.Rounded.WarningAmber, null, Modifier.size(18.dp), tint = ex.onCaution)
+                    Spacer(Modifier.width(8.dp))
+                    Text(S.unchecked.of(lang), style = MaterialTheme.typography.bodySmall, color = ex.onCaution)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CallChips(text: String, lang: String, bg: Color, fg: Color) {
+    val nums = helplines(text)
+    if (nums.isEmpty()) return
+    val ctx = LocalContext.current
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (n in nums) {
+            Row(Modifier.clip(RoundedCornerShape(50)).background(bg)
+                .clickable { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n.replace("-", "")))) }
+                .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Call, null, Modifier.size(15.dp), tint = fg)
+                Spacer(Modifier.width(6.dp))
+                Text("${S.call.of(lang)} $n", style = MaterialTheme.typography.labelLarge, color = fg)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Meta(a: Assistant.Answer, ms: Long, lang: String) {
+    val ctx = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    val share = when (a.kind) {
+        Assistant.Kind.CARD -> a.text
+        Assistant.Kind.READ -> listOf(a.text, a.source?.let { "${S.source.of(lang)}: ${it.title}. ${it.text}" } ?: "")
+            .filter { it.isNotBlank() }.joinToString("\n\n")
+        else -> a.text
+    } + "\n\n— AnuLM (offline)"
+    val info = when (a.kind) {
+        Assistant.Kind.CARD -> if (lang == "hi") "जाँचा हुआ पाठ · तुरंत" else "checked text · instant"
+        Assistant.Kind.CALC -> if (lang == "hi") "कैलकुलेटर · तुरंत" else "calculator · instant"
+        Assistant.Kind.NOTE -> ""
+        else -> a.stats?.let { "%.1f tok/s · %.1f s".format(it.tokPerSec, ms / 1000.0) } ?: ""
+    }
+    Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(13.dp), tint = c.outline)
+        Spacer(Modifier.width(4.dp))
+        Text(info, style = Caption, color = c.outline, modifier = Modifier.weight(1f))
+        IconButton(onClick = {
+            (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("AnuLM", share))
+        }, modifier = Modifier.size(36.dp)) { Icon(Icons.Rounded.ContentCopy, "Copy", Modifier.size(17.dp), tint = c.outline) }
+        IconButton(onClick = {
+            ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, share), null))
+        }, modifier = Modifier.size(36.dp)) { Icon(Icons.Rounded.Share, "Share", Modifier.size(17.dp), tint = c.outline) }
+    }
+}
+
+// ------------------------------------------------------------------ input
+@Composable
+private fun InputBar(lang: String, busy: Boolean, onSend: (String) -> Unit, onStop: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val c = MaterialTheme.colorScheme
+    val send = { if (text.isNotBlank() && !busy) { onSend(text); text = "" } }
+    Surface(color = c.background) {
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.Bottom) {
+            TextField(
+                value = text, onValueChange = { text = it },
+                placeholder = { Text(S.hint.of(lang)) },
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                shape = RoundedCornerShape(26.dp), maxLines = 5,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { send() }),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = c.surfaceContainerHigh, unfocusedContainerColor = c.surfaceContainerHigh,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
+            )
+            Spacer(Modifier.width(8.dp))
+            if (busy) {
+                FilledIconButton(onClick = onStop, modifier = Modifier.size(52.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.secondary)) {
+                    Icon(Icons.Rounded.Stop, "Stop")
+                }
+            } else {
+                FilledIconButton(onClick = send, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.AutoMirrored.Rounded.Send, "Send")
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ about
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun About(vm: ChatViewModel, onDismiss: () -> Unit) {
+    val ready = vm.load as? ChatViewModel.Load.Ready
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Logo(48); Spacer(Modifier.width(14.dp))
+                Column {
+                    Text("AnuLM-Omni-400M", style = MaterialTheme.typography.titleLarge)
+                    Text("India-first, open, on-device", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Fact(Icons.Rounded.Memory, "Runs on this phone's CPU", "ExecuTorch + XNNPACK · 4-bit experts, 8-bit elsewhere" +
+                (ready?.let { " · ${it.mb} MB, loaded in %.1f s".format(it.loadMs / 1000.0) } ?: ""))
+            Fact(Icons.Rounded.WifiOff, "No internet, ever", "The app has no internet permission. Nothing you type leaves the phone.")
+            Fact(Icons.Rounded.VerifiedUser, "Checked knowledge pack",
+                "${ready?.passages ?: 0} hand-written passages in English and Hindi. Safety topics (PIN/OTP, emergencies, first aid) show checked text; other answers show their source.")
+            Fact(Icons.Rounded.WarningAmber, "Limits", "Answers outside the pack come from a small model and can be wrong. Not for medical, legal or financial decisions.")
+            Spacer(Modifier.height(16.dp))
+            OutlinedButton(onClick = { vm.runSelfTest() }, enabled = !vm.busy && ready != null, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Checklist, null); Spacer(Modifier.width(8.dp)); Text("Run on-device self-test")
+            }
+            vm.selfTest?.let {
+                Spacer(Modifier.height(12.dp))
+                Text(it, style = MaterialTheme.typography.bodySmall,
+                    color = if (it.startsWith("All")) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Fact(icon: ImageVector, title: String, body: String) {
+    Row(Modifier.padding(vertical = 8.dp)) {
+        Icon(icon, null, Modifier.size(22.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

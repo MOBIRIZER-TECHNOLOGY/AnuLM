@@ -11,7 +11,8 @@ pack for everyday Indian questions. iOS comes later (it needs a Mac).
 | `check_pte.py --golden`, `compare_dump.py` | golden answers for the phone self-test; compares phone vs PC logits |
 | `knowledge/` | the knowledge pack: passages, `knowledge.py` (reference), `build_asset.py` (makes the app asset) |
 | `eval/` | 40 everyday-India questions, generation script, hand-graded `RESULTS.md` |
-| `android/` | the app (Kotlin, no UI framework): tokenizer, engine, knowledge pack, self-test |
+| `android/` | the app (Kotlin, Jetpack Compose + Material 3): tokenizer, engine, `Assistant` (answer logic), knowledge pack, self-test |
+| `eval/phone_run.py` | runs whole question sets on the phone through the app's own answer path |
 
 ## Build and run
 
@@ -26,11 +27,12 @@ put ExecuTorch 1.6's `executorch/data/bin` on PATH.
     adb push mobile/out/anulm_fast_mixed.pte /sdcard/Android/data/ai.anulm.mobile/files/anulm.pte
     adb push mobile/out/anulm_fast_mixed.json /sdcard/Android/data/ai.anulm.mobile/files/anulm.json
 
-On this PC Gradle needs this, or it fails with a loopback error:
+On this PC Gradle needs this, or it fails with a loopback error. Also, don't set
+`MSYS_NO_PATHCONV=1` in the same Git Bash shell: the build then silently does nothing.
 
     JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<dir> -Djava.io.tmpdir=<dir>
 
-**TEST** in the app runs both checks: the model (teacher-forced against the PC's golden
+**About -> Run on-device self-test** runs both checks: the model (teacher-forced against the PC's golden
 answers) and the knowledge pack (every plan must match `knowledge.py`).
 
 ## Numbers (OPPO CPH2681, Dimensity 6300, 4 threads, screen on)

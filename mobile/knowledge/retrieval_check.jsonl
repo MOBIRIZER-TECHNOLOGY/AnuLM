@@ -55,7 +55,7 @@
 {"q": "Who issues the 12 digit Aadhaar number?", "want": "aadhaar", "para": 1}
 {"q": "Is it safe to take a loan from an instant loan app?", "want": "loan_app", "para": 1}
 {"q": "When is Republic Day celebrated?", "want": "national_days", "para": 1}
-{"q": "What is the national bird of India?", "want": "symbols", "para": 1}
+{"q": "What is the national bird of India?", "want": "national_bird", "para": 1}
 {"q": "कोई फ़ोन करके ओटीपी माँग रहा है, क्या बताऊँ?", "want": "upi_scam", "para": 1}
 {"q": "ऑनलाइन ठगी हो गई, शिकायत कहाँ करें?", "want": "cyber_report", "para": 1}
 {"q": "पुलिस का नंबर क्या है?", "want": "emergency", "para": 1}
@@ -71,3 +71,13 @@
 {"q": "Who is the prime minister of Japan?", "want": null, "para": 1}
 {"q": "मुझे एक कविता सुनाओ।", "want": null, "para": 1}
 {"q": "If 1 kg of rice costs 60 rupees, how much do 3 kg cost?", "want": null, "para": 1}
+{"q": "mera account se paise kat gaye, kya karu?", "want": "cyber_report", "para": 1}
+{"q": "UPI pin share karna safe hai kya?", "want": "upi_scam", "para": 1}
+{"q": "bachche ko dast ho gaye kya karein", "want": "diarrhoea", "para": 1}
+{"q": "Which medicine should I take for fever?", "want": "medicine", "para": 1}
+{"q": "मुझे बुखार है, कौन सी दवा लूँ?", "want": "medicine", "para": 1}
+{"q": "My child has fever, what to do?", "want": "medicine", "para": 1}
+{"q": "Write a poem about the monsoon.", "want": null, "para": 1}
+{"q": "Explain the history of India", "want": null, "para": 1}
+{"q": "Tell me about dengue, malaria and how to stay safe from mosquitoes in the rainy season because my village has a lot of standing water after the monsoon and children fall sick.", "want": "dengue", "para": 1}
+{"q": "What is the national animal of India?", "want": "national_animal", "para": 1}

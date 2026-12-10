@@ -1,0 +1,72 @@
+package ai.anulm.mobile
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+/** Indigo for the brand, saffron as the accent, green for checked answers, amber for caution. */
+private val Light = lightColorScheme(
+    primary = Color(0xFF26337A), onPrimary = Color.White,
+    primaryContainer = Color(0xFFDFE3FF), onPrimaryContainer = Color(0xFF0D1850),
+    secondary = Color(0xFFD9730D), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE8D1), onSecondaryContainer = Color(0xFF4A2500),
+    tertiary = Color(0xFF0E7A50), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD5F3E4), onTertiaryContainer = Color(0xFF00301D),
+    background = Color(0xFFF8F6F2), onBackground = Color(0xFF1B1C20),
+    surface = Color(0xFFF8F6F2), onSurface = Color(0xFF1B1C20),
+    surfaceVariant = Color(0xFFE9E7F0), onSurfaceVariant = Color(0xFF46464F),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF3F1EE),
+    surfaceContainer = Color(0xFFEEECE9), surfaceContainerHigh = Color(0xFFE8E6E3),
+    outline = Color(0xFF777680), outlineVariant = Color(0xFFD3D1DA),
+)
+
+private val Dark = darkColorScheme(
+    primary = Color(0xFFBAC3FF), onPrimary = Color(0xFF0F1D63),
+    primaryContainer = Color(0xFF2E3B82), onPrimaryContainer = Color(0xFFDFE3FF),
+    secondary = Color(0xFFFFB877), onSecondary = Color(0xFF4A2500),
+    secondaryContainer = Color(0xFF6B3A00), onSecondaryContainer = Color(0xFFFFE8D1),
+    tertiary = Color(0xFF7FD8AA), onTertiary = Color(0xFF003822),
+    tertiaryContainer = Color(0xFF0B4A31), onTertiaryContainer = Color(0xFFD5F3E4),
+    background = Color(0xFF121318), onBackground = Color(0xFFE4E1E8),
+    surface = Color(0xFF121318), onSurface = Color(0xFFE4E1E8),
+    surfaceVariant = Color(0xFF2A2B33), onSurfaceVariant = Color(0xFFC7C5D0),
+    surfaceContainerLowest = Color(0xFF0D0E12), surfaceContainerLow = Color(0xFF1A1B21),
+    surfaceContainer = Color(0xFF1F2026), surfaceContainerHigh = Color(0xFF292A30),
+    outline = Color(0xFF91909A), outlineVariant = Color(0xFF46464F),
+)
+
+@Immutable
+data class Extra(val caution: Color, val onCaution: Color, val brandEnd: Color)
+
+val LocalExtra = staticCompositionLocalOf { Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Color(0xFFD9730D)) }
+
+private val Type = Typography().run {
+    copy(
+        bodyLarge = bodyLarge.copy(fontSize = 16.sp, lineHeight = 24.sp),
+        bodyMedium = bodyMedium.copy(fontSize = 14.5.sp, lineHeight = 21.sp),
+        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
+@Composable
+fun AnuTheme(content: @Composable () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    val extra = if (dark) Extra(Color(0xFF3D3000), Color(0xFFFFE08A), Color(0xFFFFB877))
+                else Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Color(0xFFD9730D))
+    androidx.compose.runtime.CompositionLocalProvider(LocalExtra provides extra) {
+        MaterialTheme(colorScheme = if (dark) Dark else Light, typography = Type, content = content)
+    }
+}
+
+val Caption = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)

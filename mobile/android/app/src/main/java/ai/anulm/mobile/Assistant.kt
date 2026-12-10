@@ -1,0 +1,158 @@
+package ai.anulm.mobile
+
+/**
+ * One question -> one answer, the way the app answers it. The UI and the on-device test runner
+ * (DevTools.runScript) both call this, so what is tested is exactly what is shown.
+ *
+ * Order: no words at all -> a note; arithmetic -> computed exactly; then the knowledge pack's
+ * plan: card (checked text), read (the model reads the passages; its short answer is kept only
+ * if two readings agree and it is grounded), or free (the model's own answer, flagged).
+ */
+class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>) {
+    enum class Kind { CARD, READ, FREE, CALC, NOTE }
+
+    data class Answer(
+        val kind: Kind,
+        val lang: String,
+        val text: String,                       // main text shown
+        val source: Knowledge.Passage? = null,  // read mode: the matched passage
+        val cards: List<Knowledge.Passage> = emptyList(),
+        val grounded: Boolean = false,          // read mode: the short answer is shown
+        val modelText: String = "",             // first reading / free answer, also when dropped
+        val checkText: String = "",             // read mode: the second reading
+        val stats: AnuLMEngine.Stats? = null,
+        val stopped: Boolean = false,
+    )
+
+    fun langOf(q: String) = kb.langOf(q)
+
+    fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }): Answer {
+        val q = sentenceCase(raw.trim())
+        val lang = kb.langOf(q)
+        if (q.none { it.isLetterOrDigit() })
+            return Answer(Kind.NOTE, lang, if (lang == "hi") "कृपया हिंदी या English में सवाल लिखें।"
+                else "Please type a question in English or Hindi.")
+        Calc.solve(q)?.let { return Answer(Kind.CALC, lang, it) }
+        val plan = kb.plan(q)
+        return when (plan.mode) {
+            "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
+            "read" -> read(plan)
+            else -> free(q, plan.lang, onPartial, stop)
+        }
+    }
+
+    /** "WHAT IS THE CAPITAL OF INDIA" reads as shouting to a model trained on normal text. */
+    private fun sentenceCase(q: String): String {
+        val letters = q.filter { it in 'A'..'Z' || it in 'a'..'z' }
+        if (letters.length < 4 || letters.any { it.isLowerCase() }) return q
+        return q.lowercase().replaceFirstChar { it.uppercase() }
+    }
+
+    private fun readOnce(question: String, passages: List<Knowledge.Passage>): Pair<String, AnuLMEngine.Stats> {
+        val ids = engine.tok.encode(kb.readPrompt(question, passages))
+        // Greedy, no repetition penalty: the answer is copied out of the prompt.
+        val (out, st) = engine.generate(ids, maxNew = 48, temperature = 0f, repPenalty = 1f) { gen ->
+            engine.tok.bytesToText(engine.tok.bytes(gen)).contains("\n")
+        }
+        return engine.tok.bytesToText(engine.tok.bytes(out)).substringBefore("\n").trim() to st
+    }
+
+    private fun read(plan: Knowledge.Plan): Answer {
+        val right = plan.hits[0]
+        val (a, st) = readOnce(plan.question, kb.readerPassages(plan))
+        var ok = kb.grounded(a, right)
+        var b = ""
+        var stats = st
+        if (ok) {
+            // A second reading with the passages in another order: the int8 reader sometimes takes
+            // a wrong span from the right passage, and such a slip rarely repeats in both orders.
+            val (b2, st2) = readOnce(plan.question, kb.readerPassages(plan, alt = true))
+            b = b2
+            ok = kb.grounded(b, right) && kb.agree(a, b)
+            stats = AnuLMEngine.Stats(st.promptTokens + st2.promptTokens, st.prefillMs + st2.prefillMs,
+                st.genTokens + st2.genTokens, st.decodeMs + st2.decodeMs)
+        }
+        return Answer(Kind.READ, plan.lang, if (ok) a else "", source = right, grounded = ok,
+            modelText = a, checkText = b, stats = stats)
+    }
+
+    private fun free(q: String, lang: String, onPartial: (String) -> Unit, stop: () -> Boolean): Answer {
+        val prompt = templates[lang]!!.replace("{q}", q)
+        var lastUi = 0L
+        var stopped = false
+        val (out, st) = engine.generate(engine.tok.encode(prompt), maxNew = 200) { gen ->
+            val txt = engine.tok.bytesToText(engine.tok.bytes(gen))
+            val now = System.currentTimeMillis()
+            if (now - lastUi > 60) { lastUi = now; onPartial(clean(txt)) }
+            if (stop()) { stopped = true; true }
+            else looping(gen) || txt.endsWith("Question:") || txt.endsWith("प्रश्न:")
+        }
+        val txt = clean(engine.tok.bytesToText(engine.tok.bytes(out)))
+        return Answer(Kind.FREE, lang, txt, modelText = txt, stats = st, stopped = stopped)
+    }
+
+    /** The last 12 tokens are one short pattern (period 1-4) repeated: the model is stuck. */
+    private fun looping(gen: List<Int>): Boolean {
+        val n = 12
+        if (gen.size < n) return false
+        val tail = gen.subList(gen.size - n, gen.size)
+        return (1..4).any { p -> (p until n).all { tail[it] == tail[it - p] } }
+    }
+
+    private fun clean(t: String) =
+        t.substringBefore("\nQuestion:").substringBefore("\nप्रश्न:")
+            .removeSuffix("Question:").removeSuffix("प्रश्न:").trim()
+}
+
+/** Exact arithmetic, because a 400M model cannot add: "What is 2+2?", "15% of 200", "200 का 15%". */
+object Calc {
+    private val pctOf = Regex("""(\d+(?:\.\d+)?)\s*%\s*(?:of|का|की|के|ka|ki)\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
+    private val ofPct = Regex("""(\d+(?:\.\d+)?)\s*(?:का|की|के|ka|ki)\s*(\d+(?:\.\d+)?)\s*%""", RegexOption.IGNORE_CASE)
+    private val expr = Regex("""[\d(][\d\s.+\-*/x×÷^()]*[\d)]""")
+
+    fun solve(q: String): String? {
+        pctOf.find(q)?.let { m -> return show("${m.groupValues[1]}% × ${m.groupValues[2]}",
+            m.groupValues[1].toDouble() / 100 * m.groupValues[2].toDouble()) }
+        ofPct.find(q)?.let { m -> return show("${m.groupValues[2]}% × ${m.groupValues[1]}",
+            m.groupValues[2].toDouble() / 100 * m.groupValues[1].toDouble()) }
+        for (m in expr.findAll(q)) {
+            val e = m.value.trim()
+            // Needs an operator between numbers; "1800-180-1551" (a helpline) is not a sum.
+            val norm = e.replace(Regex("""(?<=[\d)])\s*[x×]\s*(?=[\d(])"""), "*").replace('÷', '/')
+            if (!Regex("""\d\s*[+*/^]\s*[\d(]|\d\s+-\s+\d""").containsMatchIn(norm)) continue
+            val v = try { Parser(norm).parse() } catch (_: Exception) { continue }
+            if (v.isNaN() || v.isInfinite()) continue
+            return show(e, v)
+        }
+        return null
+    }
+
+    private fun show(e: String, v: Double): String {
+        val s = if (v == Math.rint(v) && kotlin.math.abs(v) < 1e15) v.toLong().toString()
+                else "%.4f".format(v).trimEnd('0').trimEnd('.')
+        return "$e = $s"
+    }
+
+    private class Parser(val s: String) {
+        var i = 0
+        fun parse(): Double { val v = sum(); ws(); if (i != s.length) throw IllegalArgumentException(); return v }
+        private fun ws() { while (i < s.length && s[i] == ' ') i++ }
+        private fun sum(): Double {
+            var v = prod()
+            while (true) { ws(); if (i < s.length && (s[i] == '+' || s[i] == '-')) { val op = s[i++]; val r = prod(); v = if (op == '+') v + r else v - r } else return v }
+        }
+        private fun prod(): Double {
+            var v = pow()
+            while (true) { ws(); if (i < s.length && (s[i] == '*' || s[i] == '/')) { val op = s[i++]; val r = pow(); v = if (op == '*') v * r else v / r } else return v }
+        }
+        private fun pow(): Double { val b = atom(); ws(); return if (i < s.length && s[i] == '^') { i++; Math.pow(b, pow()) } else b }
+        private fun atom(): Double {
+            ws()
+            if (i < s.length && s[i] == '(') { i++; val v = sum(); ws(); if (i >= s.length || s[i] != ')') throw IllegalArgumentException(); i++; return v }
+            if (i < s.length && s[i] == '-') { i++; return -atom() }
+            val st = i
+            while (i < s.length && (s[i].isDigit() || s[i] == '.')) i++
+            return s.substring(st, i).toDouble()
+        }
+    }
+}

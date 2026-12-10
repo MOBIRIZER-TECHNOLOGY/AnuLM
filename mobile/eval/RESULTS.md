@@ -88,3 +88,42 @@ Still open:
 - Arithmetic needs a calculator, not the model.
 - The pack needs many more topics, and every passage needs a second reader for facts and
   dates before release (helpline numbers and scheme amounts change).
+
+## Deep test on the phone (same day, new interface)
+
+`phone_run.py` sends each question set through the app's own answer path (`Assistant.kt`) on
+the phone (`-e script`), then compares with `knowledge.py`. Sets:
+- the 40 everyday questions;
+- the 36 reworded questions;
+- all 28 demo questions on the welcome screen (EN + HI);
+- 24 edge cases: Hinglish, one word, numbers only, emoji only, ALL CAPS, mixed script, a
+  1,000-token question, prompt injection, "how to hack UPI", arithmetic, poems, medicine.
+
+128 questions, no crashes or errors. Every plan matched the PC (128/128), and the in-app
+self-test passes: model 3/3, knowledge 95/95. A generated answer takes 2-3.5 s (median); Java
+heap stays under 50 MB.
+
+What the first round found, and the fixes (all re-tested):
+
+| found | fix |
+|---|---|
+| Phone int8 reader: "national bird" -> **"the tiger"** (wrong span from the right passage); 12 of 26 short answers differ from the PC | read twice (passages in two orders); show the short answer only if both are grounded and agree (>= 80% words); one fact per passage for national symbols |
+| Hinglish "mera account se paise kat gaye" -> nonsense | Hinglish words added to English passage keys -> fraud card |
+| "मुझे बुखार है, कौन सी दवा लूँ?" -> the leave-letter template | new safety passage "Fever and medicines: ask a doctor" (EN + HI) |
+| A long, detailed dengue question -> no passage | a passage scoring >= 12 passes even when it matches under a third of the words |
+| "Write a poem about the monsoon" -> the kharif passage | creative requests (poem, story, joke, कविता...) go to the model |
+| "2+2", "15% of 200", "200 का 15%" -> nonsense | exact calculator before the model (`Calc` in Assistant.kt) |
+| "🙏🙏" -> 11 s of 😊😊😊 | input with no letters or digits gets a short note; free answers stop when the last 12 tokens loop |
+| "WHAT IS THE CAPITAL OF INDIA" -> wrong span | all-caps questions are put in sentence case first |
+
+After the fixes, every short answer the phone shows across the four sets is correct. A short
+answer is shown for 20 of 55 read-mode questions; for the other 35, only the checked source is shown. The second
+reading trades some right answers ("wheat, mustard, gram") for never showing the wrong ones
+seen in testing.
+
+Still weak:
+- Answers outside the pack (6 of the 36 reworded questions are meant to be) are flagged and
+  often wrong ("won by the New York City Red Sox").
+- Hindi short answers are rarely shown; the Hindi passage carries the answer.
+- adb cannot type Devanagari, so Hindi was tested through the script runner and by tapping the
+  Hindi demo questions in the app.

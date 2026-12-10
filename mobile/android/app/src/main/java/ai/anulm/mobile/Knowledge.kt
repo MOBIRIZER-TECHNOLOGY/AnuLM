@@ -26,6 +26,8 @@ class Knowledge(json: String) {
     private val readMin = cfg.getDouble("read_min")
     private val cardMin = cfg.getDouble("card_min")
     private val coverMin = cfg.getDouble("cover_min")
+    private val strongScore = cfg.getDouble("strong_score")
+    private val creative = cfg.getJSONArray("creative").let { a -> (0 until a.length()).map { a.getString(it) }.toHashSet() }
     private val prefixMin = cfg.getInt("prefix_min")
     private val punct = cfg.getString("punct").toSet()
     private val stop = cfg.getJSONArray("stop").let { a -> (0 until a.length()).map { a.getString(it) }.toHashSet() }
@@ -84,7 +86,7 @@ class Knowledge(json: String) {
                         else if (match(q, p.textT)) wText else 0.0
                 if (w > 0) { s += w * idf(lang, q); hit++; strong = strong || w >= wTitle }
             }
-            if (strong && hit >= coverMin * qs.size - 1e-9) scored.add(s to p)
+            if (strong && (hit >= coverMin * qs.size - 1e-9 || s >= strongScore)) scored.add(s to p)
         }
         return scored.sortedByDescending { it.first }.take(k)
     }
@@ -99,8 +101,9 @@ class Knowledge(json: String) {
     }
 
     fun plan(question: String): Plan {
-        val hits = search(question, 2)
         val lang = langOf(question)
+        if (split(question).any { norm(it) in creative }) return Plan("free", lang, emptyList(), question)
+        val hits = search(question, 2)
         if (hits.isEmpty() || hits[0].first < readMin) return Plan("free", lang, emptyList(), question)
         if (hits[0].second.safety && hits[0].first >= cardMin) {
             val cards = hits.filter { it.second.safety && it.first >= 0.6 * hits[0].first }.map { it.second }
@@ -110,7 +113,7 @@ class Knowledge(json: String) {
     }
 
     /** Three passages: the model was trained on three when the answer is there (two when not). */
-    fun readerPassages(plan: Plan): List<Passage> {
+    fun readerPassages(plan: Plan, alt: Boolean = false): List<Passage> {
         val right = plan.hits[0]
         val rest = searchAll(plan.question).filter { it !== right }.take(2).toMutableList()
         val f = fillers.getJSONArray(plan.lang)
@@ -120,7 +123,17 @@ class Knowledge(json: String) {
             if (id != right.id && rest.none { it.id == id })
                 rest.add(passages.first { it.lang == plan.lang && it.id == id })
         }
+        if (alt) return rest.take(1) + listOf(right) + rest.drop(1)
         return if (plan.lang == "en") listOf(right) + rest else rest + listOf(right)
+    }
+
+    /** Two readings agree when the shorter one's words are mostly inside the longer one. */
+    fun agree(a: String, b: String): Boolean {
+        fun ws(t: String) = split(t.replace("-", " ")).map { norm(it) }.filter { it.isNotEmpty() }
+        val wa = ws(a); val wb = ws(b)
+        if (wa.isEmpty() || wb.isEmpty()) return false
+        val (short, long) = if (wa.size <= wb.size) wa to wb.toSet() else wb to wa.toSet()
+        return short.count { it in long } >= 0.8 * short.size
     }
 
     fun readPrompt(question: String, ps: List<Passage>): String {
@@ -155,7 +168,8 @@ class Knowledge(json: String) {
             var good = pl.mode == c.getString("mode") && pl.hits.map { it.id } == want
             if (good && pl.mode == "read") {
                 val wr = c.getJSONArray("reader").let { a -> (0 until a.length()).map { a.getString(it) } }
-                good = readerPassages(pl).map { it.id } == wr
+                val wa = c.getJSONArray("reader_alt").let { a -> (0 until a.length()).map { a.getString(it) } }
+                good = readerPassages(pl).map { it.id } == wr && readerPassages(pl, alt = true).map { it.id } == wa
             }
             total++; if (good) ok++ else if (fail.isEmpty()) fail = "${c.getString("q")} -> ${pl.mode} ${pl.hits.map { it.id }}"
         }
@@ -166,6 +180,13 @@ class Knowledge(json: String) {
             total++
             if (grounded(c.getString("answer"), p) == c.getBoolean("want")) ok++
             else if (fail.isEmpty()) fail = "grounded(${c.getString("answer")})"
+        }
+        val ga = cfg.getJSONArray("golden_agree")
+        for (i in 0 until ga.length()) {
+            val c = ga.getJSONObject(i)
+            total++
+            if (agree(c.getString("a"), c.getString("b")) == c.getBoolean("want")) ok++
+            else if (fail.isEmpty()) fail = "agree(${c.getString("a")}, ${c.getString("b")})"
         }
         return Triple(ok, total, fail)
     }

@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 W_KEYS, W_TITLE, W_TEXT = 3.0, 2.0, 1.0
 READ_MIN = 4.0          # best score below this -> free mode
 CARD_MIN = 6.0          # a safety passage needs at least this for card mode
+STRONG_SCORE = 12.0    # ...unless the passage scores this much: long, detailed questions
 COVER_MIN = 1 / 3      # a passage must match a third of the question's terms, one of them
                        # in its keys or title ("cook dal makhani" ~ "cooking" is not enough)
 PREFIX_MIN = 4          # shared-prefix match for inflections (mosquito/mosquitoes, फैलता/फैलती)
@@ -45,11 +46,16 @@ no yes what which who whom whose why how when where can could should would will 
 might must i me my mine we our you your he she it its they them their this that these those
 there here if then than so as about into over under up down out very much many some any
 tell please explain give write short simple words me us much make get one two three
+india indian
 क्या है हैं था थे हो होता होती होते का की के को में से पर और या भी तो ही यह वह ये वे कैसे
 कौन कब कहाँ कहां क्यों कितना कितने कितनी किस किसी कोई कुछ एक मैं मेरा मेरे मेरी हम आप
 अपना अपने अपनी बताइए बताएँ बताओ बताएं लिए करें करना कर दीजिए सरल शब्दों
 ने लिया ली गया गई गए दिया दी जाता जाती जाते सकते सकती सकता रहा रही रहे हूँ हूं था जब तब
-""".split())
+मुझे मुझको मैंने भारत भारतीय""".split())
+
+# Creative requests go to the model, not to a passage that shares a word ("a poem about the monsoon").
+CREATIVE = set("""poem poems poetry story stories song songs joke jokes kavita kahani geet
+कविता कहानी गीत चुटकुला चुटकुले शायरी""".split())
 
 
 def norm(word: str) -> str:
@@ -126,7 +132,7 @@ class Pack:
                     s += w * self.idf(lang, q)
                     hit += 1
                     strong = strong or w >= W_TITLE
-            if strong and hit >= COVER_MIN * len(qs) - 1e-9:
+            if strong and (hit >= COVER_MIN * len(qs) - 1e-9 or s >= STRONG_SCORE):
                 scored.append((s, p))
         scored.sort(key=lambda x: -x[0])
         return scored[:k]
@@ -146,8 +152,10 @@ class Pack:
         return scored
 
     def plan(self, question: str) -> dict:
-        hits = self.search(question, 2)
         lang = lang_of(question)
+        if any(norm(w) in CREATIVE for w in question.split()):
+            return {"mode": "free", "lang": lang, "hits": [], "question": question}
+        hits = self.search(question, 2)
         if not hits or hits[0][0] < READ_MIN:
             return {"mode": "free", "lang": lang, "hits": hits, "question": question}
         best = hits[0][1]
@@ -158,14 +166,17 @@ class Pack:
         return {"mode": "read", "lang": lang, "hits": hits[:1], "question": question}
 
 
-FILLERS = {"en": ["symbols", "handwash", "sky", "capital"],
+FILLERS = {"en": ["national_flower", "handwash", "sky", "capital"],
            "hi": ["ganga", "national_days", "battery", "capital"]}
 
 
-def reader_passages(pack: "Pack", plan: dict) -> list[dict]:
+def reader_passages(pack: "Pack", plan: dict, alt: bool = False) -> list[dict]:
     """Three passages for the reader: the match, then the next search hits, then fixed
     off-topic fillers. The match goes first in English and last in Hindi (each placement
-    gave the most right answers in a 9-question probe; a small sample)."""
+    gave the most right answers in a 9-question probe; a small sample). `alt` puts the match
+    in the middle: the app reads twice and keeps the short answer only if both readings agree,
+    because the phone's int8 reader sometimes picks a wrong span from the right passage
+    ("national bird" -> "the tiger", from "national animal is the tiger")."""
     lang, right = plan["lang"], plan["hits"][0][1]
     rest = [p for _, p in pack.search_all(plan["question"]) if p is not right][:2]
     byid = {p["id"]: p for p in pack.passages if p["lang"] == lang}
@@ -174,7 +185,19 @@ def reader_passages(pack: "Pack", plan: dict) -> list[dict]:
             break
         if f != right["id"] and all(f != p["id"] for p in rest):
             rest.append(byid[f])
+    if alt:
+        return rest[:1] + [right] + rest[1:]
     return [right] + rest if lang == "en" else rest + [right]
+
+
+def agree(a: str, b: str) -> bool:
+    """Two readings agree when the shorter one's words are mostly inside the longer one."""
+    wa = [norm(w) for w in a.replace("-", " ").split() if norm(w)]
+    wb = [norm(w) for w in b.replace("-", " ").split() if norm(w)]
+    if not wa or not wb:
+        return False
+    short, long_ = (wa, set(wb)) if len(wa) <= len(wb) else (wb, set(wa))
+    return sum(w in long_ for w in short) >= 0.8 * len(short)
 
 
 def grounded(answer: str, passage: dict) -> bool:
