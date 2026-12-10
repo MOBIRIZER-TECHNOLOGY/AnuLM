@@ -1,0 +1,22 @@
+{"id": "look-caption-01", "question": "", "answers": null, "hyp": "A medium view of a gray concrete floor with a large water bottle on the left side and a small white concrete floor. The floor is made up of a thin metal frame that has a thin layer of"}
+{"id": "look-caption-02", "question": "", "answers": null, "hyp": "A close-up view of a black glass bottle with a dark brown metal surface that is made up of a thin layer of white metal and a thin layer of black metal. The bottle has a small black"}
+{"id": "look-caption-03", "question": "", "answers": null, "hyp": "A view of a white and black cloudy sky in the middle of the image, with a cloudy background. The sky is in blue and white color."}
+{"id": "look-caption-04", "question": "", "answers": null, "hyp": "A road, in the background there are trees, poles and a pole."}
+{"id": "look-caption-05", "question": "", "answers": null, "hyp": "An outdoor view of a large number of cars parked in the front. The cars, which are in white and black color, are parked on the ground, and the cars are parked."}
+{"id": "look-caption-06", "question": "", "answers": null, "hyp": "A horse on the ground."}
+{"id": "look-caption-07", "question": "", "answers": null, "hyp": "A close-up view of a black and white shot of a gray ball that is facing the left side of a square. The ball has a dark brown top with a light brown bottom, and a black"}
+{"id": "look-caption-08", "question": "", "answers": null, "hyp": "A view of a road, in the center there is a wall. In the background there are some lights, and in the background there are some trees."}
+{"id": "look-caption-09", "question": "", "answers": null, "hyp": "A waterfall in the middle of this image. The waterfall is in white color."}
+{"id": "look-caption-10", "question": "", "answers": null, "hyp": "A close-up view of a black and white painting of an animal. The painting is a black and white picture."}
+{"id": "look-vqa-01", "question": "what is the text to the right of fox?", "answers": ["hd"], "hyp": "ny"}
+{"id": "look-vqa-02", "question": "what city is in big blue letters on the front passenger door?", "answers": ["rio"], "hyp": "mexico"}
+{"id": "look-vqa-03", "question": "what mexican restaurant is being advertised?", "answers": ["taco bell", "taco bell "], "hyp": "baca"}
+{"id": "look-vqa-04", "question": "what type of magazine is this?", "answers": ["art", "art magazines ", "art magazzine"], "hyp": "pirate"}
+{"id": "look-vqa-05", "question": "what is the number of the player in the middle?", "answers": ["3", "33", "35"], "hyp": "5"}
+{"id": "look-vqa-06", "question": "what brand is this watch?", "answers": ["roi", "rolex", "rolex "], "hyp": "rolex"}
+{"id": "look-vqa-07", "question": "what is the name of the bar?", "answers": ["moo bar", "moon", "moon bar"], "hyp": "the bar"}
+{"id": "look-vqa-08", "question": "what does the top sign say?", "answers": ["new", "the top sign says new"], "hyp": "stop"}
+{"id": "look-vqa-09", "question": "what player number is the runner sliding under?", "answers": ["13"], "hyp": "8"}
+{"id": "look-vqa-10", "question": "how many ml is the ketchup?", "answers": ["355", "355ml"], "hyp": "5"}
+{"id": "look-vqa-11", "question": "who is the author of this book?", "answers": ["kimberely kay hoang", "kimberly kay hoang", "kimberly kay hoant"], "hyp": "john greer"}
+{"id": "look-vqa-12", "question": "what brand of rum is on display?", "answers": ["brucal", "brugal", "brugal "], "hyp": "pale"}

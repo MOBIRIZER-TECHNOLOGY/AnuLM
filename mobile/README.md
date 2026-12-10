@@ -27,6 +27,21 @@ put ExecuTorch 1.6's `executorch/data/bin` on PATH.
     adb push mobile/out/anulm_fast_mixed.pte /sdcard/Android/data/ai.anulm.mobile/files/anulm.pte
     adb push mobile/out/anulm_fast_mixed.json /sdcard/Android/data/ai.anulm.mobile/files/anulm.json
 
+**Text + speech + images in one file** (see `eval/MULTIMODAL.md`): `speech/export_omni.py`
+writes a four-method program (token_embedding, text_decoder, audio_encoder, image_encoder),
+497 MB. The app detects it and shows the mic and photo buttons. Push it in place of the
+text-only file:
+
+    python mobile/speech/ref_states.py              # Python with faster-whisper: reference mel/states
+    python mobile/vision/prep_images.py             # Python with PIL: reference pixels
+    python mobile/speech/export_omni.py --eval      # quantized eager modules: WER, captions
+    python mobile/speech/export_omni.py --out mobile/out/anulm_omni_mm.pte
+    adb push mobile/out/anulm_omni_mm.pte /sdcard/Android/data/ai.anulm.mobile/files/anulm.pte
+    adb push mobile/out/anulm_omni_mm.json /sdcard/Android/data/ai.anulm.mobile/files/anulm.json
+
+Smart App Control now blocks every `flatc.exe` here too, so `export_omni.py` writes FlatBuffers
+with `fbs_py.py` (pure Python). Phone checks: `-e asr <list>` and `-e look <list>` (DevTools).
+
 On this PC Gradle needs this, or it fails with a loopback error. Also, don't set
 `MSYS_NO_PATHCONV=1` in the same Git Bash shell: the build then silently does nothing.
 

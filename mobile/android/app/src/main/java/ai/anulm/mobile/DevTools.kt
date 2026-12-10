@@ -111,6 +111,67 @@ object DevTools {
         return (pass == cases.length() && ok == total) to sb.toString()
     }
 
+    /** Every {"id","wav"} line of files/<name> through [Assistant.hear]; writes files/<name>.out.jsonl.
+     *  The first clip's log-mel is also written to files/<id>.mel.f32 to compare with the PC. */
+    fun runAsr(ctx: Context, a: Assistant, name: String) {
+        val dir = ctx.getExternalFilesDir(null)!!
+        val outF = File(dir, "$name.out.jsonl")
+        outF.writeText("")
+        val lines = File(dir, name).readLines().filter { it.isNotBlank() }
+        Log.i(TAG, "ASR START ${lines.size}")
+        for ((i, line) in lines.withIndex()) {
+            val r = JSONObject(line)
+            try {
+                val audio = Mel.readWav(File(dir, r.getString("wav")))
+                if (i == 0) {
+                    val (mel, frames) = Mel.logMel(audio)
+                    val bb = java.nio.ByteBuffer.allocate(mel.size * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    bb.asFloatBuffer().put(mel)
+                    File(dir, r.getString("id") + ".mel.f32").writeBytes(bb.array())
+                    r.put("mel_frames", frames)
+                }
+                val h = a.hear(audio)
+                r.put("hyp", h.text).put("seconds", h.seconds).put("mel_ms", h.melMs).put("enc_ms", h.encMs)
+                    .put("dec_ms", h.decMs).put("tokens", h.tokens)
+            } catch (e: Throwable) {
+                r.put("error", e.toString())
+            }
+            outF.appendText(r.toString() + "\n")
+            Log.i(TAG, "ASR ${i + 1}/${lines.size} ${r.optString("id")}")
+        }
+        Log.i(TAG, "ASR DONE")
+    }
+
+    /** Every {"id","image","q"} line of files/<name> through [Assistant.look]; writes
+     *  files/<name>.out.jsonl, and the first image's pixels to files/<id>.pix.f32. */
+    fun runLook(ctx: Context, a: Assistant, name: String) {
+        val dir = ctx.getExternalFilesDir(null)!!
+        val outF = File(dir, "$name.out.jsonl")
+        outF.writeText("")
+        val lines = File(dir, name).readLines().filter { it.isNotBlank() }
+        Log.i(TAG, "LOOK START ${lines.size}")
+        for ((i, line) in lines.withIndex()) {
+            val r = JSONObject(line)
+            try {
+                val bmp = Vision.load(File(dir, r.getString("image")))
+                if (i == 0) {
+                    val px = Vision.pixels(bmp)
+                    val bb = java.nio.ByteBuffer.allocate(px.size * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    bb.asFloatBuffer().put(px)
+                    File(dir, r.getString("id") + ".pix.f32").writeBytes(bb.array())
+                }
+                val s = a.look(bmp, r.optString("q"))
+                r.put("hyp", s.text).put("prep_ms", s.prepMs).put("enc_ms", s.encMs).put("dec_ms", s.decMs)
+                    .put("tokens", s.tokens)
+            } catch (e: Throwable) {
+                r.put("error", e.toString())
+            }
+            outF.appendText(r.toString() + "\n")
+            Log.i(TAG, "LOOK ${i + 1}/${lines.size} ${r.optString("id")}")
+        }
+        Log.i(TAG, "LOOK DONE")
+    }
+
     fun runScript(ctx: Context, a: Assistant, name: String) {
         val dir = ctx.getExternalFilesDir(null)!!
         val outF = File(dir, "$name.out.jsonl")

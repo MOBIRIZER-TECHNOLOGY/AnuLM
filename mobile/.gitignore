@@ -8,3 +8,12 @@ eval/out/*.err
 android/local.properties
 android/.gradle/
 android/**/build/
+# Speech/vision working files: Whisper states, pixel arrays, phone dumps, the screenshot scratch.
+# Kept: the transcripts and answers each run produced (*.jsonl), which RESULTS cite.
+speech/out/*
+!speech/out/*.jsonl
+!speech/out/phone/
+speech/out/phone/*
+!speech/out/phone/*.out.jsonl
+vision/out/*
+!vision/out/*.jsonl

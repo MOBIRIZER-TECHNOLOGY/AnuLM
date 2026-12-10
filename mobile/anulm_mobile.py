@@ -183,11 +183,17 @@ class Block(nn.Module):
 class MobileAnuLM(nn.Module):
     """forward(tokens (1, S) int64, input_pos (1,) int64) -> logits (1, vocab)
     for the LAST of the S tokens. input_pos is where tokens[0] sits; the
-    caller feeds the prompt (in one or several chunks) then one token at a time."""
+    caller feeds the prompt (in one or several chunks) then one token at a time.
 
-    def __init__(self, cfg, vocab: int, max_len: int, fast: bool = False):
+    With embeds_in=True the first input is embeddings (1, S, hidden) instead: the
+    caller looks up token rows itself (the app keeps the int8 table), and audio or
+    image positions arrive the same way, so text, speech and images share one
+    decoder and one KV cache."""
+
+    def __init__(self, cfg, vocab: int, max_len: int, fast: bool = False, embeds_in: bool = False):
         super().__init__()
         self.cfg, self.vocab, self.max_len, self.fast = cfg, vocab, max_len, fast
+        self.embeds_in = embeds_in
         if fast:
             import et_llama_ops
             et_llama_ops.register()
@@ -206,7 +212,7 @@ class MobileAnuLM(nn.Module):
     def forward(self, tokens, input_pos):
         S = tokens.shape[1]
         pos = input_pos + torch.arange(S, dtype=torch.long)                    # (S,)
-        x = self.embed_tokens(tokens)
+        x = tokens if self.embeds_in else self.embed_tokens(tokens)
         cos = self.cos_t.index_select(0, pos).view(1, 1, S, -1)
         sin = self.sin_t.index_select(0, pos).view(1, 1, S, -1)
         kpos = torch.arange(self.max_len, dtype=torch.long).view(1, -1)        # (1, T)
@@ -234,11 +240,12 @@ class MobileAnuLM(nn.Module):
                 l.attn.v_cache.zero_()
 
     @classmethod
-    def from_anulm_state(cls, cfg, sd: dict, vocab: int, max_len: int = 1024, fast: bool = False) -> "MobileAnuLM":
+    def from_anulm_state(cls, cfg, sd: dict, vocab: int, max_len: int = 1024, fast: bool = False,
+                         embeds_in: bool = False) -> "MobileAnuLM":
         """Build from an anulm.model.AnuLM state dict (training .pt or export_hf folder)."""
         assert cfg.attn == "gqa" and not cfg.yarn and cfg.num_shared_experts == 0 and cfg.n_group == 1
         assert not cfg.merge_tree and not cfg.tie_word_embeddings
-        m = cls(cfg, vocab, max_len, fast)
+        m = cls(cfg, vocab, max_len, fast, embeds_in)
         new = {}
         for k, v in sd.items():
             v = v.float()

@@ -4,7 +4,19 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
@@ -77,6 +89,11 @@ private object S {
     val call = L("Call", "कॉल")
     val stopped = L("Stopped", "रोका गया")
     val calc = L("Calculated exactly", "सटीक गणना")
+    val listening = L("Listening… tap ■ when done", "सुन रहा है… पूरा होने पर ■ दबाएँ")
+    val hearing = L("Writing down what you said…", "आपकी बात लिख रहा है…")
+    val photoNote = L("Reading photos is experimental: the model often gets them wrong.",
+        "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
+    val photoQ = L("Describe this photo", "इस फ़ोटो के बारे में बताएँ")
 }
 
 private data class Cat(val icon: ImageVector, val title: L, val qs: List<L>)
@@ -121,7 +138,7 @@ fun AnuApp(vm: ChatViewModel) {
             onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy) },
         bottomBar = {
             if (vm.load is ChatViewModel.Load.Ready)
-                InputBar(lang, vm.busy, onSend = { vm.ask(it) }, onStop = { vm.stop() })
+                InputBar(lang, vm, onSend = { vm.ask(it) }, onStop = { vm.stop() })
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { pad ->
@@ -286,18 +303,25 @@ private fun Chat(vm: ChatViewModel, lang: String) {
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items(vm.messages, key = { it.id }) { m ->
-            if (m.user) UserBubble(m.text) else AnswerView(m, lang)
+            if (m.user) UserBubble(m.text.ifEmpty { if (m.image != null) S.photoQ.of(lang) else "" }, m.image) else AnswerView(m, lang)
         }
     }
 }
 
 @Composable
-private fun UserBubble(text: String) {
+private fun UserBubble(text: String, image: android.graphics.Bitmap? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp),
             modifier = Modifier.widthIn(max = 320.dp)) {
-            Text(text, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp))
+            Column {
+                if (image != null) {
+                    val bmp = remember(image) { image.asImageBitmap() }
+                    Image(bmp, null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.padding(4.dp).size(220.dp).clip(RoundedCornerShape(17.dp)))
+                }
+                Text(text, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp))
+            }
         }
     }
 }
@@ -315,6 +339,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String) {
                 a.kind == Assistant.Kind.READ -> ReadCard(a, lang)
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text)
+                a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang))
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
             }
             if (a != null) Meta(a, m.ms, lang)
@@ -434,7 +459,7 @@ private fun marked(text: String, answer: String) = buildAnnotatedString {
 }
 
 @Composable
-private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Boolean) {
+private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Boolean, note: String = S.unchecked.of(lang)) {
     val c = MaterialTheme.colorScheme
     val ex = LocalExtra.current
     Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
@@ -447,7 +472,7 @@ private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Bo
                 Row(Modifier.clip(RoundedCornerShape(12.dp)).background(ex.caution).padding(10.dp)) {
                     Icon(Icons.Rounded.WarningAmber, null, Modifier.size(18.dp), tint = ex.onCaution)
                     Spacer(Modifier.width(8.dp))
-                    Text(S.unchecked.of(lang), style = MaterialTheme.typography.bodySmall, color = ex.onCaution)
+                    Text(note, style = MaterialTheme.typography.bodySmall, color = ex.onCaution)
                 }
             }
         }
@@ -487,6 +512,7 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String) {
         Assistant.Kind.CARD -> if (lang == "hi") "जाँचा हुआ पाठ · तुरंत" else "checked text · instant"
         Assistant.Kind.CALC -> if (lang == "hi") "कैलकुलेटर · तुरंत" else "calculator · instant"
         Assistant.Kind.NOTE -> ""
+        Assistant.Kind.LOOK -> (if (lang == "hi") "फ़ोटो · %.1f s" else "photo · %.1f s").format(ms / 1000.0)
         else -> a.stats?.let { "%.1f tok/s · %.1f s".format(it.tokPerSec, ms / 1000.0) } ?: ""
     }
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -504,16 +530,43 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String) {
 
 // ------------------------------------------------------------------ input
 @Composable
-private fun InputBar(lang: String, busy: Boolean, onSend: (String) -> Unit, onStop: () -> Unit) {
+private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, onStop: () -> Unit) {
+    val busy = vm.busy
     var text by rememberSaveable { mutableStateOf("") }
     val c = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
     val send = { if (text.isNotBlank() && !busy) { onSend(text); text = "" } }
+    val media = vm.assistant?.engine?.multimodal == true
+    // A transcript lands in the box to be checked (and edited) before it is sent.
+    LaunchedEffect(vm.heard) { vm.heard?.let { text = it.second } }
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) vm.startListening() else vm.voiceNote = if (lang == "hi") "माइक की अनुमति नहीं मिली" else "Microphone permission not given"
+    }
+    val mic = {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+            vm.startListening() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        if (uri != null) {
+            val bmp = if (Build.VERSION.SDK_INT >= 28)
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, _, _ ->
+                    d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+            else @Suppress("DEPRECATION") MediaStore.Images.Media.getBitmap(ctx.contentResolver, uri)
+            vm.look(bmp, text); text = ""
+        }
+    }
     Surface(color = c.background) {
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 10.dp),
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
+        vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(start = 24.dp, top = 6.dp)) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.Bottom) {
             TextField(
-                value = text, onValueChange = { text = it },
-                placeholder = { Text(S.hint.of(lang)) },
+                value = text, onValueChange = { text = it; vm.voiceNote = null },
+                placeholder = { Text(when { vm.listening -> S.listening.of(lang); vm.hearing -> S.hearing.of(lang); else -> S.hint.of(lang) }) },
+                leadingIcon = if (media) ({
+                    IconButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        enabled = !busy && !vm.listening) { Icon(Icons.Rounded.AddPhotoAlternate, "Photo") }
+                }) else null,
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                 shape = RoundedCornerShape(26.dp), maxLines = 5,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -523,16 +576,23 @@ private fun InputBar(lang: String, busy: Boolean, onSend: (String) -> Unit, onSt
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
             )
             Spacer(Modifier.width(8.dp))
-            if (busy) {
-                FilledIconButton(onClick = onStop, modifier = Modifier.size(52.dp),
+            when {
+                vm.listening -> FilledIconButton(onClick = { vm.stopListening() }, modifier = Modifier.size(52.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.error)) {
+                    Icon(Icons.Rounded.Stop, "Stop listening")
+                }
+                busy -> FilledIconButton(onClick = onStop, modifier = Modifier.size(52.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.secondary)) {
                     Icon(Icons.Rounded.Stop, "Stop")
                 }
-            } else {
-                FilledIconButton(onClick = send, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp)) {
+                text.isBlank() && media -> FilledIconButton(onClick = mic, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Rounded.Mic, "Speak")
+                }
+                else -> FilledIconButton(onClick = send, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp)) {
                     Icon(Icons.AutoMirrored.Rounded.Send, "Send")
                 }
             }
+        }
         }
     }
 }

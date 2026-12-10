@@ -9,7 +9,7 @@ package ai.anulm.mobile
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
 class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>) {
-    enum class Kind { CARD, READ, FREE, CALC, NOTE }
+    enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK }
 
     data class Answer(
         val kind: Kind,
@@ -25,6 +25,45 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     )
 
     fun langOf(q: String) = kb.langOf(q)
+
+    data class Seen(val text: String, val prepMs: Long, val encMs: Long, val decMs: Long, val tokens: Int)
+
+    /** An image -> a caption, or with [question] a short answer, as vision_encoder.caption does it:
+     *  <|image|> patches <|/image|> [" Question: ... Answer:"], greedy, repetition penalty 1.2. */
+    fun look(image: android.graphics.Bitmap, question: String = ""): Seen {
+        val t0 = System.nanoTime()
+        val px = Vision.pixels(image)
+        val t1 = System.nanoTime()
+        var (prefix, n) = engine.imagePrefix(px)
+        val q = question.trim()
+        if (q.isNotEmpty()) {
+            val ids = engine.tok.encode(" Question: $q Answer:")
+            prefix = prefix + engine.embed(ids); n += ids.size
+        }
+        val t2 = System.nanoTime()
+        val ids = engine.greedyFromEmbeds(prefix, n, if (q.isEmpty()) 40 else 16, 0, 1.2f)
+        val t3 = System.nanoTime()
+        val text = engine.tok.bytesToText(engine.tok.bytes(ids)).substringBefore("\n").trim()
+        return Seen(text, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (t3 - t2) / 1_000_000, ids.size)
+    }
+
+    data class Heard(val text: String, val seconds: Float, val melMs: Long, val encMs: Long, val decMs: Long,
+                     val tokens: Int)
+
+    /** 16 kHz speech -> transcript, through the model's own ear (Whisper-small encoder + projector)
+     *  and the same decoder that answers. At most 30 s is heard. */
+    fun hear(audio: FloatArray): Heard {
+        val t0 = System.nanoTime()
+        val (mel, frames) = Mel.logMel(audio)
+        val t1 = System.nanoTime()
+        if (frames < 8) return Heard("", audio.size / 16000f, (t1 - t0) / 1_000_000, 0, 0, 0)
+        val (prefix, n) = engine.audioPrefix(mel, frames)
+        val t2 = System.nanoTime()
+        val ids = engine.transcribe(prefix, n)
+        val t3 = System.nanoTime()
+        val text = engine.tok.bytesToText(engine.tok.bytes(ids)).substringBefore("\n").trim()
+        return Heard(text, audio.size / 16000f, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (t3 - t2) / 1_000_000, ids.size)
+    }
 
     fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }): Answer {
         val q = sentenceCase(raw.trim())

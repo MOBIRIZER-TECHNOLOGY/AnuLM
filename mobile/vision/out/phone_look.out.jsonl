@@ -1,0 +1,22 @@
+{"id":"look-caption-01","image":"look-caption-01.jpg","q":"","hyp":"A medium view of a gray concrete floor with a large metal door that is placed on the left side of the image. The door has a small wooden frame that is made up of a thin plastic sheet.","prep_ms":64,"enc_ms":1402,"dec_ms":2406,"tokens":40}
+{"id":"look-caption-02","image":"look-caption-02.jpg","q":"","hyp":"A close-up view of a black glass bottle with a dark brown colored top and bottom. The bottle is placed on the ground, and the top portion of the bottle is covered with a thin layer","prep_ms":64,"enc_ms":308,"dec_ms":2400,"tokens":40}
+{"id":"look-caption-03","image":"look-caption-03.jpg","q":"","hyp":"A view of a white, black and blue cloudy sky with a cloudy cloud. The sky is in the middle of the image, with a large cloud of water on the left side of the","prep_ms":69,"enc_ms":274,"dec_ms":2371,"tokens":40}
+{"id":"look-caption-04","image":"look-caption-04.jpg","q":"","hyp":"A road, in the background there are trees, poles and a pole.","prep_ms":63,"enc_ms":278,"dec_ms":1194,"tokens":17}
+{"id":"look-caption-05","image":"look-caption-05.jpg","q":"","hyp":"An outdoor medium view of a large white car with a black and white frame on the left side of the frame. The car is parked in front of a gray metal fence that has a white","prep_ms":66,"enc_ms":308,"dec_ms":2366,"tokens":40}
+{"id":"look-caption-06","image":"look-caption-06.jpg","q":"","hyp":"A horse on the ground.","prep_ms":58,"enc_ms":282,"dec_ms":648,"tokens":6}
+{"id":"look-caption-07","image":"look-caption-07.jpg","q":"","hyp":"A close-up view of a black and white shot of a gray ball that is facing the left side of a square. The ball has a dark brown top with a light brown bottom, and a black","prep_ms":55,"enc_ms":281,"dec_ms":2363,"tokens":40}
+{"id":"look-caption-08","image":"look-caption-08.jpg","q":"","hyp":"A view of a building with a large window. The building is in white color.","prep_ms":59,"enc_ms":272,"dec_ms":1198,"tokens":17}
+{"id":"look-caption-09","image":"look-caption-09.jpg","q":"","hyp":"A waterfall in the middle of this image. The waterfall is in white color.","prep_ms":56,"enc_ms":276,"dec_ms":1191,"tokens":17}
+{"id":"look-caption-10","image":"look-caption-10.jpg","q":"","hyp":"A painting on the wall. In this painting, we can see a bird and a wall.","prep_ms":56,"enc_ms":273,"dec_ms":1330,"tokens":19}
+{"id":"look-vqa-01","image":"look-vqa-01.jpg","q":"what is the text to the right of fox?","hyp":"nerd","prep_ms":55,"enc_ms":287,"dec_ms":604,"tokens":3}
+{"id":"look-vqa-02","image":"look-vqa-02.jpg","q":"what city is in big blue letters on the front passenger door?","hyp":"mexico","prep_ms":55,"enc_ms":283,"dec_ms":638,"tokens":3}
+{"id":"look-vqa-03","image":"look-vqa-03.jpg","q":"what mexican restaurant is being advertised?","hyp":"baca","prep_ms":56,"enc_ms":285,"dec_ms":589,"tokens":3}
+{"id":"look-vqa-04","image":"look-vqa-04.jpg","q":"what type of magazine is this?","hyp":"gastro","prep_ms":62,"enc_ms":281,"dec_ms":559,"tokens":3}
+{"id":"look-vqa-05","image":"look-vqa-05.jpg","q":"what is the number of the player in the middle?","hyp":"5","prep_ms":55,"enc_ms":278,"dec_ms":487,"tokens":1}
+{"id":"look-vqa-06","image":"look-vqa-06.jpg","q":"what brand is this watch?","hyp":"rolex","prep_ms":56,"enc_ms":284,"dec_ms":521,"tokens":2}
+{"id":"look-vqa-07","image":"look-vqa-07.jpg","q":"what is the name of the bar?","hyp":"the bar","prep_ms":67,"enc_ms":281,"dec_ms":535,"tokens":2}
+{"id":"look-vqa-08","image":"look-vqa-08.jpg","q":"what does the top sign say?","hyp":"stop","prep_ms":53,"enc_ms":285,"dec_ms":459,"tokens":1}
+{"id":"look-vqa-09","image":"look-vqa-09.jpg","q":"what player number is the runner sliding under?","hyp":"8","prep_ms":57,"enc_ms":284,"dec_ms":479,"tokens":1}
+{"id":"look-vqa-10","image":"look-vqa-10.jpg","q":"how many ml is the ketchup?","hyp":"5","prep_ms":59,"enc_ms":284,"dec_ms":488,"tokens":1}
+{"id":"look-vqa-11","image":"look-vqa-11.jpg","q":"who is the author of this book?","hyp":"john greer","prep_ms":53,"enc_ms":286,"dec_ms":698,"tokens":5}
+{"id":"look-vqa-12","image":"look-vqa-12.jpg","q":"what brand of rum is on display?","hyp":"pale","prep_ms":57,"enc_ms":280,"dec_ms":537,"tokens":2}

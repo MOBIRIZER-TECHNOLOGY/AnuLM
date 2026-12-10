@@ -22,12 +22,20 @@ class MainActivity : ComponentActivity() {
         // Android throttles a screen-off app to a third of its speed; keep the screen on while open.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val bench = intent.getStringExtra("bench")
+        // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
+        // flag above holds and the phone does not throttle or freeze the run.
+        if (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") ||
+            intent.hasExtra("look") || intent.hasExtra("show")) {
+            if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        }
         when {
             bench != null -> Executors.newSingleThreadExecutor().execute {
                 DevTools.benchmark(this, bench, intent.getIntExtra("threads", 0)) }
             intent.hasExtra("dump") -> Executors.newSingleThreadExecutor().execute {
                 DevTools.dumpLogits(this, intent.getStringExtra("file") ?: "anulm.pte") }
             intent.hasExtra("script") && savedInstanceState == null -> vm.runScript(intent.getStringExtra("script")!!)
+            intent.hasExtra("asr") && savedInstanceState == null -> vm.runAsr(intent.getStringExtra("asr")!!)
+            intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
         }
         setContent { AnuTheme { AnuApp(vm) } }
     }

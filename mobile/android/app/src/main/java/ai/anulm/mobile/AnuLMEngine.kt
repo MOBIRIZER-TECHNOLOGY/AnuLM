@@ -18,16 +18,97 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
                   private val maxLen: Int = 1024, private val maxChunk: Int = 128) {
     private val module: Module = Module.load(ptePath, Module.LOAD_MODE_MMAP)
 
-    init { module.loadMethod("forward") }
+    /** The speech build (mobile/speech/export_omni.py) has three methods instead of forward:
+     *  token_embedding, text_decoder (embeddings in) and audio_encoder. Text then goes through
+     *  token_embedding + text_decoder, so it answers exactly as before. */
+    val multimodal: Boolean = module.getMethods().contains("text_decoder")
+    private var audioLoaded = false
+
+    init {
+        if (multimodal) { module.loadMethod("token_embedding"); module.loadMethod("text_decoder") }
+        else module.loadMethod("forward")
+    }
+
+    private fun posT(pos: Int) = EValue.from(Tensor.fromBlob(longArrayOf(pos.toLong()), longArrayOf(1)))
 
     private fun step(ids: IntArray, from: Int, to: Int, pos: Int): FloatArray {
         val n = to - from
         val t = LongArray(n) { ids[from + it].toLong() }
-        val out = module.forward(
-            EValue.from(Tensor.fromBlob(t, longArrayOf(1, n.toLong()))),
-            EValue.from(Tensor.fromBlob(longArrayOf(pos.toLong()), longArrayOf(1))))
+        if (multimodal) {
+            val e = module.execute("token_embedding", EValue.from(Tensor.fromBlob(t, longArrayOf(1, n.toLong()))))
+            return stepEmbeds(e[0].toTensor().dataAsFloatArray, n, pos)
+        }
+        val out = module.forward(EValue.from(Tensor.fromBlob(t, longArrayOf(1, n.toLong()))), posT(pos))
         return out[0].toTensor().dataAsFloatArray
     }
+
+    private fun stepEmbeds(e: FloatArray, n: Int, pos: Int): FloatArray =
+        module.execute("text_decoder", EValue.from(Tensor.fromBlob(e, longArrayOf(1, n.toLong(), HIDDEN.toLong()))),
+            posT(pos))[0].toTensor().dataAsFloatArray
+
+    /** log-mel (80 x frames, frames a multiple of 8, row-major) -> the decoder prefix
+     *  <|speech|> + projected audio + <|text|>, as (positions, 1024) row-major. */
+    fun audioPrefix(mel: FloatArray, frames: Int): Pair<FloatArray, Int> {
+        check(multimodal) { "this model file has no audio encoder" }
+        if (!audioLoaded) { module.loadMethod("audio_encoder"); audioLoaded = true }
+        val t = module.execute("audio_encoder",
+            // (1, 80, frames/8, 8): the same memory as (1, 80, frames); see export_omni.AudioFront.
+            EValue.from(Tensor.fromBlob(mel, longArrayOf(1, Mel.N_MELS.toLong(), frames / 8L, 8L))))[0].toTensor()
+        return t.dataAsFloatArray to t.shape()[1].toInt()
+    }
+
+    private var imageLoaded = false
+
+    /** (3, 224, 224) pixels in [-1, 1] -> <|image|> + 49 patch vectors + <|/image|>, (51, 1024). */
+    fun imagePrefix(pixels: FloatArray): Pair<FloatArray, Int> {
+        check(multimodal) { "this model file has no image encoder" }
+        if (!imageLoaded) { module.loadMethod("image_encoder"); imageLoaded = true }
+        val t = module.execute("image_encoder",
+            EValue.from(Tensor.fromBlob(pixels, longArrayOf(1, 3, Vision.SIDE.toLong(), Vision.SIDE.toLong()))))[0].toTensor()
+        return t.dataAsFloatArray to t.shape()[1].toInt()
+    }
+
+    /** Token ids -> their embeddings, (n, 1024), to follow an image or audio prefix. */
+    fun embed(ids: IntArray): FloatArray {
+        val t = LongArray(ids.size) { ids[it].toLong() }
+        return module.execute("token_embedding", EValue.from(Tensor.fromBlob(t, longArrayOf(1, t.size.toLong()))))[0]
+            .toTensor().dataAsFloatArray
+    }
+
+    /** Greedy transcript after an audio prefix, as speech_encoder.transcribe does it:
+     *  no repeated trigram, stop at EOS, at most [maxNew] tokens. */
+    fun transcribe(prefix: FloatArray, n: Int, maxNew: Int = 64, noRepeat: Int = 3): List<Int> =
+        greedyFromEmbeds(prefix, n, maxNew, noRepeat, 1f)
+
+    /** Greedy decoding after an embeddings prefix (model.decode_from_embeds): [noRepeat] > 0 blocks
+     *  repeated n-grams (speech), [rep] != 1 is the CTRL penalty over emitted tokens (images). */
+    fun greedyFromEmbeds(prefix: FloatArray, n: Int, maxNew: Int, noRepeat: Int, rep: Float): List<Int> {
+        var logits = FloatArray(0)
+        var p = 0
+        while (p < n) {
+            val e = minOf(p + maxChunk, n)
+            logits = stepEmbeds(prefix.copyOfRange(p * HIDDEN, e * HIDDEN), e - p, p)
+            p = e
+        }
+        val out = ArrayList<Int>()
+        while (out.size < maxNew && p < maxLen) {
+            val l = logits.copyOf()
+            if (rep != 1f) for (i in out.toSet()) l[i] = if (l[i] > 0) l[i] / rep else l[i] * rep
+            if (noRepeat > 0 && out.size >= noRepeat - 1) {
+                val tail = out.subList(out.size - (noRepeat - 1), out.size)
+                for (j in 0..out.size - noRepeat) if (out.subList(j, j + noRepeat - 1) == tail) l[out[j + noRepeat - 1]] = Float.NEGATIVE_INFINITY
+            }
+            var b = 0
+            for (i in 1 until l.size) if (l[i] > l[b]) b = i
+            if (b == tok.eosId) break
+            out.add(b)
+            logits = step(intArrayOf(b), 0, 1, p)
+            p++
+        }
+        return out
+    }
+
+    companion object { const val HIDDEN = 1024 }
 
     data class Stats(val promptTokens: Int, val prefillMs: Long, val genTokens: Int, val decodeMs: Long) {
         val tokPerSec get() = if (decodeMs > 0) genTokens * 1000.0 / decodeMs else 0.0
