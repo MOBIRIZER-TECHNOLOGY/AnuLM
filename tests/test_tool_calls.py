@@ -83,3 +83,23 @@ def test_model_unsupported_says_so():
 
 def test_model_tool_not_offered_is_not_called():
     assert T.model_plan("ring maa", ["set_alarm"], fixed('call {"contact": "maa"}'))["answer"]
+
+
+def test_count_down_is_a_timer():
+    assert call("Count down 20 minutes")["tool_calls"] == [{"name": "set_timer", "arguments": {"seconds": 1200}}]
+    assert call("can you count down 45 seconds")["tool_calls"][0]["arguments"] == {"seconds": 45}
+
+
+def test_hinglish_commands():
+    assert call("98765 43210 pe call lagao")["tool_calls"] == [{"name": "call", "arguments": {"number": "9876543210"}}]
+    r = call("shaam 7 baje dawai lena yaad dilana")["tool_calls"][0]
+    assert r["name"] == "set_reminder" and r["arguments"]["text"] == "dawai lena" and r["arguments"]["hour"] == 19
+    assert call("98765 43210 pe msg karo ghar pahunch gaya")["tool_calls"][0]["arguments"] == \
+        {"number": "9876543210", "text": "ghar pahunch gaya"}
+    assert call("torch band kar do")["tool_calls"][0]["arguments"] == {"on": False}
+    assert call("awaaz kam karo")["tool_calls"][0]["arguments"] == {"direction": "down"}
+    assert call("abhi kitne baje hain")["tool_calls"][0]["name"] == "datetime"
+
+
+def test_a_reported_call_is_not_dialled():
+    assert "tool_calls" not in call("98765 43210 se call aaya tha")

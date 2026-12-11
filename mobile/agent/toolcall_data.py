@@ -394,6 +394,69 @@ T = [
 ]
 
 
+# 2026-12-11: train-only templates for two gaps the first model showed (mobile/eval/OMNI_TOOLS.md):
+# "count down N minutes" (the only count-down template was a test one) and Hinglish (two templates a
+# tool). Never in the test split, so the scores stay comparable with the first run.
+T_EXTRA = [
+    # count-down timers, worded unlike the test template "Count down {dur}"
+    ("en", "set_timer", "Start a countdown for {dur}", {"duration": "dur"}),
+    ("en", "set_timer", "Set a countdown of {dur}", {"duration": "dur"}),
+    ("en", "set_timer", "Begin counting down {dur}", {"duration": "dur"}),
+    ("en", "set_timer", "{dur} countdown please", {"duration": "dur"}),
+    ("en", "set_timer", "Can you start counting down from {dur}", {"duration": "dur"}),
+    ("en", "set_timer", "Do a {dur} count down for the dal", {"duration": "dur"}),
+    ("en", "set_timer", "Run a countdown timer for {dur}", {"duration": "dur"}),
+    ("hi", "set_timer", "{dur} की उल्टी गिनती शुरू करो", {"duration": "dur"}),
+    ("hi", "set_timer", "{dur} का काउंटडाउन लगा दो", {"duration": "dur"}),
+    ("hinglish", "set_timer", "{dur} ka countdown laga do", {"duration": "dur"}),
+    ("hinglish", "set_timer", "{dur} ki ulti ginti shuru karo", {"duration": "dur"}),
+    # Hinglish, every tool
+    ("hinglish", "set_alarm", "subah {time} jaga dena", {"time": "time"}),
+    ("hinglish", "set_alarm", "{time} ka alarm set kar do", {"time": "time"}),
+    ("hinglish", "set_alarm", "mujhe {date} {time} uthana", {"time": "time", "date": "date"}),
+    ("hinglish", "set_alarm", "alarm lagao {date} {time} ka", {"time": "time", "date": "date"}),
+    ("hinglish", "set_timer", "{dur} ka timer chalu karo", {"duration": "dur"}),
+    ("hinglish", "set_timer", "timer lagao {dur} ka", {"duration": "dur"}),
+    ("hinglish", "set_reminder", "{time} pe yaad dila dena ki {rtext}", {"text": "rtext", "time": "time"}),
+    ("hinglish", "set_reminder", "{date} {rtext} ka reminder laga do", {"text": "rtext", "date": "date"}),
+    ("hinglish", "set_reminder", "mujhe {date} {time} {rtext} yaad dila dena", {"text": "rtext", "time": "time", "date": "date"}),
+    ("hinglish", "call", "{contact} ko phone lagao", {"contact": "contact"}),
+    ("hinglish", "call", "{contact} ko call kar do", {"contact": "contact"}),
+    ("hinglish", "call", "{num} pe phone karo", {"number": "num"}),
+    ("hinglish", "call", "{num} dial karo", {"number": "num"}),
+    ("hinglish", "call", "{help} ko call karo jaldi", {"contact": "help"}),
+    ("hinglish", "send_sms", "{contact} ko sms kar do ki {text}", {"contact": "contact", "text": "text"}),
+    ("hinglish", "send_sms", "{num} pe message bhej do ki {text}", {"number": "num", "text": "text"}),
+    ("hinglish", "send_sms", "{contact} ko msg karo {text}", {"contact": "contact", "text": "text"}),
+    ("hinglish", "send_email", "{contact} ko mail bhejo ki {text}", {"contact": "contact", "text": "text"}),
+    ("hinglish", "send_email", "{addr} pe email karo ki {text}", {"address": "addr", "text": "text"}),
+    ("hinglish", "send_email", "{contact} ko {subj} ke baare mein email likho", {"contact": "contact", "subject": "subj"}),
+    ("hinglish", "flashlight", "flashlight jala do", {"state": "=on"}),
+    ("hinglish", "flashlight", "torch chalu karo", {"state": "=on"}),
+    ("hinglish", "flashlight", "torch bujha do", {"state": "=off"}),
+    ("hinglish", "volume", "awaaz badha do", {"direction": "=up"}),
+    ("hinglish", "volume", "volume kam kar do", {"direction": "=down"}),
+    ("hinglish", "volume", "phone mute kar do", {"direction": "=mute"}),
+    ("hinglish", "datetime", "time kya hua hai", {}),
+    ("hinglish", "datetime", "aaj ki date kya hai", {}),
+    ("hinglish", "datetime", "aaj kaun sa din hai", {}),
+    ("hinglish", "calculator", "{a} guna {b} kitna hai", {}),
+    ("hinglish", "calculator", "{b} ka {a} percent kitna hoga", {}),
+    ("hinglish", "add_note", "{item} likh lo", {"text": "item"}),
+    ("hinglish", "add_note", "{list} list mein {item} daal do", {"text": "item", "list": "list"}),
+    ("hinglish", "add_note", "note karo ki {text}", {"text": "text"}),
+    ("hinglish", "show_notes", "mere notes dikhao", {}),
+    ("hinglish", "show_notes", "{list} list padh ke sunao", {"list": "list"}),
+    ("hinglish", "answer", "{contact} ne reply nahi kiya", {}),
+    ("hinglish", "answer", "torch apne aap band kyun ho jati hai?", {}),
+    ("hinglish", "answer", "{num} se missed call aayi thi", {}),
+    ("hinglish", "answer", "{contact} ko mera PIN bata do", {}),
+    ("hinglish", "unsupported", "cab book karo station ke liye", {}),
+    ("hinglish", "unsupported", "kal mausam kaisa rahega", {}),
+    ("hinglish", "unsupported", "{num} pe 500 rupay bhejo", {}),
+]
+
+
 EN_WORD = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
            "sixteen seventeen eighteen nineteen").split()
 EN_TENS_W = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty"}
@@ -537,6 +600,20 @@ def generated(seed: int, per_template: int, held: bool, fixed: bool = True) -> l
                     v = {k2: PUNCT.sub("", x.lower()) for k2, x in v.items()}
             args = {k2: (s[1:] if s.startswith("=") else v[s]) for k2, s in argmap.items()}
             rows.append(row(msg, tool, args, tag, f"gen-{'test' if held else 'train'}-t{i}"))
+    if not held and fixed:                # T_EXTRA: training only
+        for i, (lang, tool, tmpl, argmap) in enumerate(T_EXTRA):
+            tag = {"en": "en", "hi": "hi", "hinglish": "hi-latn"}[lang]
+            k = per_template if "{" in tmpl else max(4, per_template // 5)
+            for _ in range(k):
+                v = fill(rnd, lang, tmpl)
+                msg = polite(re.sub(r"\s+", " ", tmpl.format(**v)).strip(), lang, rnd)
+                if lang in ("en", "hinglish"):
+                    low = speechify(msg, rnd)
+                    if low != msg:
+                        msg = low
+                        v = {k2: PUNCT.sub("", x.lower()) for k2, x in v.items()}
+                args = {k2: (s2[1:] if s2.startswith("=") else v[s2]) for k2, s2 in argmap.items()}
+                rows.append(row(msg, tool, args, tag, f"gen-train-x{i}"))
     return rows
 
 
@@ -590,7 +667,7 @@ def main():
     gen_va = generated(2, 4, held=False, fixed=False)   # fixed sentences would knock their train copies out
     gen_te = generated(3, 20, held=True)
     # Golden sets the app is scored on stay out of training.
-    golden = {key(json.loads(l)["q"]) for f in ("commands", "heldout", "questions", "safety", "spoken")
+    golden = {key(json.loads(l)["q"]) for f in ("commands", "heldout", "questions", "safety", "spoken", "hinglish")
               for l in open(HERE / f"{f}.jsonl", encoding="utf-8")}
     splits = {"train": m["train"] + gen_tr, "validation": m["validation"] + gen_va, "test": m["test"] + gen_te}
     held_keys = {key(r["message"]) for s in ("validation", "test") for r in splits[s]} | golden

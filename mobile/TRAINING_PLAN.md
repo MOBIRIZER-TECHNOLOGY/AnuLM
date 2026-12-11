@@ -142,3 +142,5 @@ Sources for licences:
 - [IndicTrans2 paper](https://arxiv.org/abs/2305.16307)
 - [glaive-function-calling-v2 licence commit](https://huggingface.co/datasets/glaiveai/glaive-function-calling-v2/commit/e7f4b64)
 - [xLAM 60k](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k) (gated; its licence was not confirmed).
+
+2026-12-11 (later): a round-2 tool model (count-down and Hinglish data) improved the model alone but failed the chat and VQA gates. The gaps were closed with planner rules instead (see eval/OMNI_TOOLS.md).

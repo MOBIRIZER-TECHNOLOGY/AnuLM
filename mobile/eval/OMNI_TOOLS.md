@@ -90,3 +90,35 @@ Constrained decoding:
 - **Normalised arguments** (the research's recommendation): emit `hour: 6` rather than the span "six thirty". This would need new data; spans plus the existing parsers work today.
 - **"No tool" safety:** the research suggests 10–50% irrelevance rows. We have answer/unsupported rows, but no adversarial ones such as scam SMS text in the message. Build the 50-case injection set.
 - **Custom tools in the API:** the model knows only the 12 phone tools. An app-defined tool needs function-name masking in training (Hammer's trick).
+
+## 2026-12-11 follow-up: count-down timers and Hinglish
+
+**Fix: rules** (`mobile/agent/agent.py` and its port `Agent.kt`, same patterns). Rules run before the model on the phone and in the API, so no new model is needed.
+- `count down` (two words) is a timer.
+- Hinglish forms of every tool: "… pe call lagao", "… ko call karo", "… yaad dilana", "… ko message bhejo ki …", "… ko email karo ki …", "list mein … add karo", "note kar lo", "notes dikhao", "torch band", "awaaz kam", "kitne baje hain".
+- Message, reminder and note text are now extracted from Hinglish sentences.
+- A reported call ("98765 43210 se call aaya tha", "I got a message from …") is never acted on.
+- New golden set `mobile/agent/hinglish.jsonl` (22 rows): golden plans 303/303, and none of the 281 older plans changed. App unit tests 11/11; API tests (`tests/test_tool_calls.py`) 17/17.
+
+**Test set, 600 rows, constrained decoding, round-1 model**
+
+| | rules before | rules now | rules then model, before | rules then model, now |
+|---|---|---|---|---|
+| all | 44.5 | 50.8 | 84.0 | **90.3** |
+| Hinglish | 56.5 | 100 | 56.5 | **100** |
+| set_timer | – | – | – | **100** |
+
+**On the phone** (same `.pte`, new app build): plans 302/303. The one mismatch is c50, the same known case as before. On the 65 commands no rule used to catch (`model_tools.jsonl`), 47/65 now pick the right tool, up from 41 by the same scoring. All 5 count-down commands set timers, and "7078951346 pe call lagao na" dials.
+
+**Round-2 model: not kept.** `experiments/run_omni_tools2.sh` trained 600 more steps on the rebuilt data, which added train-only count-down and Hinglish templates (the test split is unchanged).
+- The model alone improved: tool 80.8 → 86.5, exact 61.2 → 68.5, Hinglish tool 56.5 → 71.7, call 23.4 → 68.1.
+- With the new rules in front of it, the full system does not improve: rules then model scores 89.8 against round 1's 90.3.
+- It fails two release gates: chat 3.314 (gate ≤ 3.30) and VQA 9.6 (gate ≥ 10). Gates are in `logs/omni_tools2/gates/GATES.md`.
+- The phone keeps `ckpt_omni_tools.pt`.
+
+**Still open (model side):**
+- "can you phone Shreya now": "can you" reads as a question, so the app answers instead of calling.
+- "create a list".
+- SMS-by-name phrasing ("tell X by sms").
+- Hindi percent questions phrased without a calculator word.
+- "is it afternoon yet".

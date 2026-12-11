@@ -261,20 +261,20 @@ def spoken(q: str) -> str:
 
 RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to misread.
     # Matched against `fold(q)`: lower case, Devanagari digits as 0-9, the nukta dropped (फ़ोन = फोन).
-    ("set_timer", r"\btimer\b|टाइमर|countdown"),
-    ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)"),
-    ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला"),
-    ("send_email", LEAD + r"((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)"),
+    ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b"),
+    ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"),
+    ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"),
+    ("send_email", LEAD + r"((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"),
     # English call/SMS rules match a command only: the verb first ("Call…", "Please text…"), so
     # "someone on a call is asking…" or "I got a message from 98…" is not one.
-    ("send_sms", LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + LEAD + r"send\s+(an?\s+)?(text|sms|message|msg)\s+to\b|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"),
-    ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"),
-    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो"),
-    ("show_notes", r"\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)"),
+    ("send_sms", LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + LEAD + r"send\s+(an?\s+)?(text|sms|message|msg)\s+to\b|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"),
+    ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"),
+    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b"),
+    ("show_notes", r"\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"),
     ("flashlight", r"\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"),
-    ("volume", r"\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट"),
+    ("volume", r"\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"),
     ("datetime", r"what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)"
-                 r"|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या"),
+                 r"|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din"),
 ]
 # A label for something that needs the internet or another app (weather, taxi, music) is believed
 # only when the message names that thing; then it is said plainly, even when the knowledge pack has
@@ -295,7 +295,8 @@ ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could
 # A call or message about an OTP, PIN, password, CVV or KYC is answered with the safety card, never
 # dialled or drafted: that is how these scams work.
 SENSITIVE = re.compile(r"\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी")
-ALWAYS_ASKED = ("datetime", "calculator", "show_notes")   # tools a question is the natural way to ask for
+ALWAYS_ASKED = ("datetime", "calculator", "show_notes")
+REPORTED = re.compile(r"\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए")   # "… se call aaya tha": something that happened   # tools a question is the natural way to ask for
 SPLIT = re.compile(r"\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+", re.I)
 REFER = re.compile(r"\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा", re.I)
 
@@ -388,10 +389,12 @@ def after(q: str, words: str) -> str:
 
 
 def message_text(q: str) -> str:
-    t = after(q, r"\b(saying|that says|that|telling)\b|\s+कि\s+")
+    t = after(q, r"\b(saying|that says|that|telling)\b|\s+(कि|ki)\s+")
     if not t:                                   # "SMS 98...: reached the station"
         m = re.search(NUM + r"\s*:\s*(.+)$", norm_digits(q))
         t = m.group(1).strip() if m else ""
+    if not t:                                   # Hinglish: "98... pe msg karo ghar pahunch gaya"
+        t = after(q, r"\b(?:msg|message|sms)\s+(?:bhejo|bhej do|karo|kar do)\b")
     return t
 
 
@@ -400,6 +403,12 @@ def reminder_text(q: str) -> str:
     if not t:   # Hindi: "<what> की याद दिलाना" / "याद दिलाना कि <what>"
         m = re.search(r"(.+?)\s*(?:की|का|के)\s*याद\s*दिला", q)
         t = m.group(1) if m else after(q, r"याद\s*दिला\w*\s*(कि)?")
+    if not t:   # Hinglish: "<what> yaad dilana", "<what> ka reminder do", "yaad dila dena ki <what>"
+        t = after(q, r"\byaad\s*dila\w*(\s+dena)?\s+ki\b")
+        if not t:
+            m = re.search(r"(.+?)\s*(?:\b(?:ka|ki|ke)\s+)?(?:\breminder\b|\byaad\s*dila)", q, re.I)
+            t = m.group(1) if m else ""
+        t = re.sub(r"\b(aaj|kal|parso|subah|dopahar|shaam|sham|raat|mujhe|please|zara|abhi)\b|\b\w+var\s+ko\b|\d{1,2}([:.]\d{2})?\s*baje\b", "", t, flags=re.I)
     t = re.sub(r"\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b", "", t, flags=re.I)
     t = re.sub(r"\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b", "", t, flags=re.I)
     t = re.sub(r"\d+\s*(?:मिनट|घंटे)\s*(?:बाद|में)", "", t)
@@ -410,12 +419,15 @@ def reminder_text(q: str) -> str:
 
 
 def note_text(q: str) -> str:
-    t = after(q, r"\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?")
+    t = after(q, r"\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?")
     t = re.sub(r"\s*\b(to|in|on|as)\s+(my\s+|the\s+|a\s+)?(shopping\s+)?(list|notes?)\b.*$", "", t, flags=re.I)
     if re.search(r"(लिस्ट|सूची|नोट)\s*में", q):     # "मेरी लिस्ट में आटा और दाल जोड़ो"
         m = re.search(r"(?:लिस्ट|सूची|नोट)\s*में\s*(.+?)\s*(जोड़ो|डालो|लिखो|जोड़ दो)?$", q)
         if m:
             t = m.group(1)
+    m = re.search(r"\blist\s+(?:mein|me)\s+(.+?)\s+(?:add|daal|dal|likh)\w*(?:\s+(?:karo|kar do|do|lo|dena))?$", q, re.I)
+    if m:                                        # Hinglish: "shopping list mein doodh add karo"
+        t = m.group(1)
     return t.strip(" ,.")
 
 
@@ -469,7 +481,7 @@ def args_for(tool: str, q: str) -> dict:
     if tool == "set_timer":
         return {"seconds": find_seconds(qs)}
     if tool == "set_reminder":
-        when = find_time(qs) or ({"day": 1} if re.search(r"\btomorrow\b|कल", fold(q)) else None)
+        when = find_time(qs) or ({"day": 1} if re.search(r"\btomorrow\b|कल|\bkal\b", fold(q)) else None)
         return {"text": reminder_text(qs), "when": when}
     if tool == "call":
         return {"number": find_number(qs)}
@@ -479,11 +491,11 @@ def args_for(tool: str, q: str) -> dict:
         m = EMAIL.search(q)
         return {"to": m.group(0) if m else "", "subject": email_subject(q), "text": message_text(q)}
     if tool == "flashlight":
-        off = re.search(r"\boff\b|बंद|बुझा", low)
+        off = re.search(r"\boff\b|बंद|बुझा|\bband\b|\bbujha", low)
         return {"on": not off}
     if tool == "volume":
-        d = "mute" if re.search(r"\bmute\b|silent|म्यूट|बंद", low) else \
-            "down" if re.search(r"\b(down|lower|decrease|reduce)\b|कम|धीमी|धीरे", low) else "up"
+        d = "mute" if re.search(r"\bmute\b|silent|म्यूट|बंद|\bband\b", low) else \
+            "down" if re.search(r"\b(down|lower|decrease|reduce|kam|dheemi|dheere|dhire)\b|कम|धीमी|धीरे", low) else "up"
         return {"direction": d}
     if tool == "calculator":
         return {"expr": words_to_ops(qs)}
@@ -549,6 +561,9 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
             # The model's tool guess stands only for a command: a question ("How do I make a
             # strong password?" -> email_querycontact) or one missing its details is answered.
             if tool in TOOLS and tool not in ALWAYS_ASKED and (ASKS.search(fold(q)) or missing(tool, args_for(tool, q))):
+                tool = "answer"
+            # "98... se call aaya tha", "I got a message from…": a report, not a command.
+            if tool in ("call", "send_sms", "send_email") and REPORTED.search(fold(q)):
                 tool = "answer"
     # The model's tool guess yields to the knowledge pack: "How do I apply for a PAN card?" is a
     # question the pack answers, whatever label it gets.
@@ -637,7 +652,7 @@ def main():
     intent, _ = pc_intent()
     pack = K.Pack.load()
     kb = pack.plan
-    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl"]
+    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl", "hinglish.jsonl"]
     rows = [json.loads(l) for f in sets for l in open(HERE / f, encoding="utf-8")]
     ok = 0
     out = []

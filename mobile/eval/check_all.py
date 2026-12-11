@@ -120,7 +120,7 @@ def pull_jsonl(name: str) -> list[dict]:
 def suite_plans(a):
     if not ET_PY.exists():
         return Result("plans", "SKIP", f"no Python with the model's PyTorch at {ET_PY} (set ANULM_ET_PY)")
-    sets = ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl"]
+    sets = ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl", "hinglish.jsonl"]
     code, out = run([str(ET_PY), "-X", "utf8", str(MOBILE / "agent/agent.py"), *sets], timeout=3600,
                     env={"PYTHONIOENCODING": "utf-8"})
     m = re.search(r"plans with the right tools: (\d+)/(\d+)", out)

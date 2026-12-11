@@ -81,6 +81,8 @@ class Agent(private val intent: (String) -> String,
         /** A call or message about an OTP, PIN, password, CVV or KYC is answered (safety card), never dialled or drafted. */
         private val SENSITIVE = Regex("""\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी""")
         private val ALWAYS_ASKED = setOf("datetime", "calculator", "show_notes")
+        /** "… se call aaya tha": something that happened, never acted on. */
+        val REPORTED = rx("""\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए""")
 
         val HELPLINES = linkedMapOf("police" to "112", "पुलिस" to "112", "ambulance" to "108", "एम्बुलेंस" to "108",
             "एंबुलेंस" to "108", "fire" to "101", "दमकल" to "101", "cyber" to "1930", "साइबर" to "1930",
@@ -99,18 +101,18 @@ class Agent(private val intent: (String) -> String,
         private fun rxi(p: String) = Regex(p, RegexOption.IGNORE_CASE)
 
         private val RULES = listOf(
-            "set_timer" to rx("""\btimer\b|टाइमर|countdown"""),
-            "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)"""),
-            "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला"""),
-            "send_email" to rx("""$LEAD((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)"""),
+            "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b"""),
+            "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"""),
+            "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"""),
+            "send_email" to rx("""$LEAD((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"""),
             // English call/SMS rules match a command only, verb first: "someone on a call is asking…" is not one.
-            "send_sms" to rx("""$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)\s+to)\b|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)"""),
-            "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)"""),
-            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो"""),
-            "show_notes" to rx("""\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)"""),
+            "send_sms" to rx("""$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)\s+to)\b|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"""),
+            "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"""),
+            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b"""),
+            "show_notes" to rx("""\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"""),
             "flashlight" to rx("""\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"""),
-            "volume" to rx("""\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट"""),
-            "datetime" to rx("""what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या"""),
+            "volume" to rx("""\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"""),
+            "datetime" to rx("""what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din"""),
         )
         private val QUESTION = rx("""\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए""")
         private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
@@ -188,8 +190,10 @@ class Agent(private val intent: (String) -> String,
         }
 
         fun messageText(q: String): String {
-            var t = after(q, """\b(saying|that says|that|telling)\b|\s+कि\s+""")
+            var t = after(q, """\b(saying|that says|that|telling)\b|\s+(कि|ki)\s+""")
             if (t.isEmpty()) t = Regex("""$NUM\s*:\s*(.+)$""").find(normDigits(q))?.groupValues?.get(1)?.trim() ?: ""
+            // Hinglish: "98... pe msg karo ghar pahunch gaya"
+            if (t.isEmpty()) t = after(q, """\b(?:msg|message|sms)\s+(?:bhejo|bhej do|karo|kar do)\b""")
             return t
         }
 
@@ -198,6 +202,11 @@ class Agent(private val intent: (String) -> String,
             if (t.isEmpty()) {
                 val m = Regex("""(.+?)\s*(?:की|का|के)\s*याद\s*दिला""").find(q)
                 t = m?.groupValues?.get(1) ?: after(q, """याद\s*दिला[\p{L}\p{M}]*\s*(कि)?""")
+            }
+            if (t.isEmpty()) {   // Hinglish: "<what> yaad dilana", "<what> ka reminder do", "yaad dila dena ki <what>"
+                t = after(q, """\byaad\s*dila\w*(\s+dena)?\s+ki\b""")
+                if (t.isEmpty()) t = rxi("""(.+?)\s*(?:\b(?:ka|ki|ke)\s+)?(?:\breminder\b|\byaad\s*dila)""").find(q)?.groupValues?.get(1) ?: ""
+                t = rxi("""\b(aaj|kal|parso|subah|dopahar|shaam|sham|raat|mujhe|please|zara|abhi)\b|\b\w+var\s+ko\b|\d{1,2}([:.]\d{2})?\s*baje\b""").replace(t, "")
             }
             t = rxi("""\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b""").replace(t, "")
             t = rxi("""\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b""").replace(t, "")
@@ -209,11 +218,13 @@ class Agent(private val intent: (String) -> String,
         }
 
         fun noteText(q: String): String {
-            var t = after(q, """\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?""")
+            var t = after(q, """\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?""")
             t = rxi("""\s*\b(to|in|on|as)\s+(my\s+|the\s+|a\s+)?(shopping\s+)?(list|notes?)\b.*$""").replace(t, "")
             if (Regex("""(लिस्ट|सूची|नोट)\s*में""").containsMatchIn(q)) {
                 Regex("""(?:लिस्ट|सूची|नोट)\s*में\s*(.+?)\s*(जोड़ो|डालो|लिखो|जोड़ दो)?$""").find(q)?.let { t = it.groupValues[1] }
             }
+            // Hinglish: "shopping list mein doodh add karo"
+            rxi("""\blist\s+(?:mein|me)\s+(.+?)\s+(?:add|daal|dal|likh)\w*(?:\s+(?:karo|kar do|do|lo|dena))?$""").find(q)?.let { t = it.groupValues[1] }
             return t.trim(' ', ',', '.')
         }
 
@@ -248,10 +259,10 @@ class Agent(private val intent: (String) -> String,
                 "call" -> mapOf("number" to findNumber(qs))
                 "send_sms" -> mapOf("number" to findNumber(qs), "text" to messageText(q))
                 "send_email" -> mapOf("to" to (EMAIL.find(q)?.value ?: ""), "subject" to emailSubject(q), "text" to messageText(q))
-                "flashlight" -> mapOf("on" to !Regex("""\boff\b|बंद|बुझा""").containsMatchIn(low))
+                "flashlight" -> mapOf("on" to !Regex("""\boff\b|बंद|बुझा|\bband\b|\bbujha""").containsMatchIn(low))
                 "volume" -> mapOf("direction" to when {
-                    Regex("""\bmute\b|silent|म्यूट|बंद""").containsMatchIn(low) -> "mute"
-                    Regex("""\b(down|lower|decrease|reduce)\b|कम|धीमी|धीरे""").containsMatchIn(low) -> "down"
+                    Regex("""\bmute\b|silent|म्यूट|बंद|\bband\b""").containsMatchIn(low) -> "mute"
+                    Regex("""\b(down|lower|decrease|reduce|kam|dheemi|dheere|dhire)\b|कम|धीमी|धीरे""").containsMatchIn(low) -> "down"
                     else -> "up" })
                 "calculator" -> mapOf("expr" to wordsToOps(qs))
                 "add_note" -> mapOf("text" to noteText(q))
@@ -312,6 +323,8 @@ class Agent(private val intent: (String) -> String,
                 // The model's tool guess stands only for a command: a question, or one missing its details, is answered.
                 if (tool in TOOLS && tool !in ALWAYS_ASKED && (ASKS.containsMatchIn(fold(q)) || missing(tool, argsFor(tool, q)).isNotEmpty()))
                     tool = "answer"
+                // "98... se call aaya tha", "I got a message from…": a report, not a command.
+                if ((tool == "call" || tool == "send_sms" || tool == "send_email") && REPORTED.containsMatchIn(fold(q))) tool = "answer"
             }
         }
         if (why == "model" && tool in TOOLS && kbMode?.invoke(q) == "read") tool = "answer"

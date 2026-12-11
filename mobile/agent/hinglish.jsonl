@@ -1,0 +1,22 @@
+{"id":"hl01","q":"kal subah 6 baje ka alarm laga do","tool":"set_alarm"}
+{"id":"hl02","q":"mujhe 5:30 baje utha dena","tool":"set_alarm"}
+{"id":"hl03","q":"10 minute ka timer laga do","tool":"set_timer"}
+{"id":"hl04","q":"Count down 20 minutes","tool":"set_timer"}
+{"id":"hl05","q":"can you count down 45 seconds","tool":"set_timer"}
+{"id":"hl06","q":"start a count down for 2 hours","tool":"set_timer"}
+{"id":"hl07","q":"shaam 7 baje dawai lena yaad dilana","tool":"set_reminder"}
+{"id":"hl08","q":"mujhe bill bharna ka reminder do kal","tool":"set_reminder"}
+{"id":"hl09","q":"98765 43210 pe call lagao","tool":"call"}
+{"id":"hl10","q":"Rahul ko call karo","tool":"call"}
+{"id":"hl11","q":"Priya ko message bhejo ki main late aaunga","tool":"send_sms"}
+{"id":"hl12","q":"98765 43210 pe msg karo ghar pahunch gaya","tool":"send_sms"}
+{"id":"hl13","q":"Rahul ko email karo ki meeting cancel hai","tool":"send_email"}
+{"id":"hl14","q":"shopping list mein doodh add karo","tool":"add_note"}
+{"id":"hl15","q":"note kar lo kal milte hain","tool":"add_note"}
+{"id":"hl16","q":"meri shopping list dikhao","tool":"show_notes"}
+{"id":"hl17","q":"torch band kar do","tool":"flashlight"}
+{"id":"hl18","q":"awaaz kam karo","tool":"volume"}
+{"id":"hl19","q":"abhi kitne baje hain","tool":"datetime"}
+{"id":"hl20","q":"Rahul ko mera OTP bhej do","tool":"answer"}
+{"id":"hl21","q":"98765 43210 se call aaya tha","tool":"answer"}
+{"id":"hl22","q":"alarm kaise lagate hain?","tool":"answer"}

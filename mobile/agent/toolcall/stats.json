@@ -1,38 +1,38 @@
 {
  "train": {
-  "rows": 13699,
+  "rows": 15992,
   "by_src": {
-   "gen": 4850,
-   "massive": 8849
+   "massive": 8849,
+   "gen": 7143
   },
   "by_lang": {
-   "en": 7026,
-   "hi": 5857,
-   "hi-latn": 816
+   "hi": 5971,
+   "hi-latn": 2597,
+   "en": 7424
   },
   "by_tool": {
-   "unsupported": 4266,
-   "set_reminder": 2063,
-   "answer": 1153,
-   "send_email": 1100,
-   "set_alarm": 877,
-   "add_note": 779,
-   "send_sms": 609,
-   "call": 589,
-   "volume": 530,
-   "show_notes": 458,
-   "set_timer": 440,
-   "calculator": 395,
-   "datetime": 368,
-   "flashlight": 72
+   "unsupported": 4344,
+   "set_reminder": 2235,
+   "answer": 1280,
+   "send_email": 1276,
+   "set_timer": 1167,
+   "set_alarm": 1112,
+   "add_note": 916,
+   "call": 836,
+   "send_sms": 787,
+   "volume": 553,
+   "calculator": 507,
+   "show_notes": 490,
+   "datetime": 393,
+   "flashlight": 96
   },
   "spans_parsed": {
-   "number": 600,
-   "number_ok": 600,
-   "time": 1733,
-   "time_ok": 1604,
-   "duration": 440,
-   "duration_ok": 440
+   "time": 2088,
+   "time_ok": 1959,
+   "duration": 1167,
+   "duration_ok": 1167,
+   "number": 780,
+   "number_ok": 780
   }
  },
  "validation": {

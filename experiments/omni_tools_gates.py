@@ -1,5 +1,6 @@
 """The release gates of experiments/omni_one.py, on ckpt_omni_tools.pt, next to the released model's numbers."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -8,9 +9,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
 import omni_one as O  # noqa: E402
 
-O.LOGS = ROOT / "logs" / "omni_tools" / "gates"
+CKPT = os.environ.get("ANULM_GATES_CKPT", "ckpt_omni_tools.pt")
+O.LOGS = ROOT / "logs" / os.environ.get("ANULM_GATES_DIR", "omni_tools") / "gates"
 O.LOGS.mkdir(parents=True, exist_ok=True)
-res = O.evaluate("ckpt_omni_tools.pt")
+res = O.evaluate(CKPT)
 hi = [res.get(k) for k in ("wer_hi_fleurs", "wer_hi_kathbath", "wer_hi_mucs")]
 if all(v is not None for v in hi):
     res["wer_hi_mean"] = round(sum(hi) / 3, 1)
