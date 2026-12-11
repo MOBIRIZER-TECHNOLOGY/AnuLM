@@ -85,8 +85,10 @@ private object S {
     val checked = L("Checked answers", "जाँचे हुए उत्तर")
     val tryAsking = L("Try asking", "पूछकर देखें")
     val hint = L("Ask, or \"alarm at 6\"…", "पूछें, या \"6 baje alarm\"…")
-    val verified = L("Checked safety answer", "जाँचा हुआ सुरक्षा उत्तर")
-    val fromPack = L("From the AnuLM knowledge pack", "AnuLM ज्ञान पैक से")
+    val verified = L("Checked answer", "जाँचा हुआ उत्तर")
+    val fromPack = L("From the knowledge pack", "ज्ञान पैक से")
+    val modelGuess = L("Model's guess", "मॉडल का अनुमान")
+    val photoGuess = L("Photo · experimental", "फ़ोटो · प्रयोग")
     val answer = L("Answer", "उत्तर")
     val source = L("Source", "स्रोत")
     val unchecked = L("The model's own answer. It is not from the knowledge pack and may be wrong: please check it.",
@@ -449,7 +451,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a.kind == Assistant.Kind.READ -> ReadCard(a, lang)
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text)
-                a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang))
+                a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
             }
@@ -482,21 +484,59 @@ private fun CardHeader(icon: ImageVector, text: String, tint: Color) {
     }
 }
 
+/** How far to trust an answer, shown the same way on every answer card. */
+private enum class Trust { CHECKED, PACK, CALC, MODEL, PHOTO }
+
+@Composable
+private fun TrustBadge(t: Trust, lang: String) {
+    val c = MaterialTheme.colorScheme
+    val ex = LocalExtra.current
+    val (icon, label) = when (t) {
+        Trust.CHECKED -> Icons.Rounded.VerifiedUser to S.verified
+        Trust.PACK -> Icons.AutoMirrored.Rounded.MenuBook to S.fromPack
+        Trust.CALC -> Icons.Rounded.Calculate to S.calc
+        Trust.MODEL -> Icons.Rounded.AutoAwesome to S.modelGuess
+        Trust.PHOTO -> Icons.Rounded.PhotoCamera to S.photoGuess
+    }
+    val (bg, fg) = when (t) {
+        Trust.CHECKED -> c.tertiaryContainer to c.onTertiaryContainer
+        Trust.PACK -> c.primaryContainer to c.onPrimaryContainer
+        Trust.CALC -> c.secondaryContainer to c.onSecondaryContainer
+        Trust.MODEL, Trust.PHOTO -> ex.caution to ex.onCaution
+    }
+    Row(Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(15.dp), tint = fg)
+        Spacer(Modifier.width(6.dp))
+        Text(label.of(lang), style = MaterialTheme.typography.labelMedium, color = fg)
+    }
+}
+
+/** One shell for every answer: the same card, with the trust badge on top. */
+@Composable
+private fun AnswerShell(t: Trust, lang: String, content: @Composable ColumnScope.() -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
+        .border(1.dp, if (t == Trust.CHECKED) c.tertiary.copy(alpha = 0.6f) else c.outlineVariant, RoundedCornerShape(20.dp))) {
+        Column(Modifier.padding(16.dp)) {
+            TrustBadge(t, lang)
+            Spacer(Modifier.height(10.dp))
+            content()
+        }
+    }
+}
+
 @Composable
 private fun SafetyCard(a: Assistant.Answer, lang: String) {
     val c = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(20.dp), color = c.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            CardHeader(Icons.Rounded.VerifiedUser, S.verified.of(lang), c.onTertiaryContainer)
-            Spacer(Modifier.height(10.dp))
-            for ((i, p) in a.cards.withIndex()) {
-                if (i > 0) HorizontalDivider(Modifier.padding(vertical = 12.dp), color = c.onTertiaryContainer.copy(alpha = 0.15f))
-                Text(p.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onTertiaryContainer)
-                Spacer(Modifier.height(4.dp))
-                Text(p.text, style = MaterialTheme.typography.bodyLarge, color = c.onTertiaryContainer)
-            }
-            CallChips(a.text, lang, c.tertiary, c.onTertiary)
+    AnswerShell(Trust.CHECKED, lang) {
+        for ((i, p) in a.cards.withIndex()) {
+            if (i > 0) HorizontalDivider(Modifier.padding(vertical = 12.dp), color = c.outlineVariant)
+            Text(p.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(p.text, style = MaterialTheme.typography.bodyLarge)
         }
+        CallChips(a.text, lang, c.tertiary, c.onTertiary)
     }
 }
 
@@ -505,47 +545,37 @@ private fun ReadCard(a: Assistant.Answer, lang: String) {
     val c = MaterialTheme.colorScheme
     val src = a.source ?: return
     var open by remember { mutableStateOf(!a.grounded) }
-    Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
-        .border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
-        Column(Modifier.padding(16.dp)) {
-            if (a.grounded) {
-                Text(labelCase(S.answer.of(lang)), style = MaterialTheme.typography.labelSmall, color = c.primary, letterSpacing = labelSpacing)
-                Spacer(Modifier.height(4.dp))
-                Text(a.text.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(12.dp))
-            }
-            Surface(shape = RoundedCornerShape(14.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()
-                .clickable(enabled = a.grounded) { open = !open }) {
-                Column(Modifier.padding(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(16.dp), tint = c.tertiary)
-                        Spacer(Modifier.width(8.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text((if (a.grounded) S.source else S.fromPack).of(lang), style = Caption, color = c.tertiary, fontWeight = FontWeight.SemiBold)
-                            Text(src.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        }
-                        if (a.grounded) Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant)
+    AnswerShell(Trust.PACK, lang) {
+        if (a.grounded) {
+            Text(a.text.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(12.dp))
+        }
+        Surface(shape = RoundedCornerShape(14.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()
+            .clickable(enabled = a.grounded) { open = !open }) {
+            Column(Modifier.padding(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(16.dp), tint = c.tertiary)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(S.source.of(lang), style = Caption, color = c.tertiary, fontWeight = FontWeight.SemiBold)
+                        Text(src.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     }
-                    AnimatedVisibility(open) {
-                        Text(marked(src.text, a.text), style = MaterialTheme.typography.bodyMedium, color = c.onSurface,
-                            modifier = Modifier.padding(top = 8.dp))
-                    }
+                    if (a.grounded) Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant)
+                }
+                AnimatedVisibility(open) {
+                    Text(marked(src.text, a.text), style = MaterialTheme.typography.bodyMedium, color = c.onSurface,
+                        modifier = Modifier.padding(top = 8.dp))
                 }
             }
-            CallChips(src.text, lang, c.primary, c.onPrimary)
         }
+        CallChips(src.text, lang, c.primary, c.onPrimary)
     }
 }
 
 @Composable
 private fun CalcCard(a: Assistant.Answer, lang: String) {
-    val c = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(20.dp), color = c.primaryContainer, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            CardHeader(Icons.Rounded.Calculate, S.calc.of(lang), c.onPrimaryContainer)
-            Spacer(Modifier.height(8.dp))
-            Text(a.text, style = MaterialTheme.typography.headlineMedium, color = c.onPrimaryContainer)
-        }
+    AnswerShell(Trust.CALC, lang) {
+        Text(a.text, style = MaterialTheme.typography.headlineMedium)
     }
 }
 
@@ -702,22 +732,15 @@ private fun marked(text: String, answer: String) = buildAnnotatedString {
 }
 
 @Composable
-private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Boolean, note: String = S.unchecked.of(lang)) {
+private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Boolean, note: String = S.unchecked.of(lang),
+                     trust: Trust = Trust.MODEL) {
     val c = MaterialTheme.colorScheme
-    val ex = LocalExtra.current
-    Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
-        .border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
-        Column(Modifier.padding(16.dp)) {
-            Text(text + if (streaming) " ▍" else "", style = MaterialTheme.typography.bodyLarge)
-            if (!streaming) {
-                if (stopped) Text(S.stopped.of(lang), style = Caption, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.clip(RoundedCornerShape(12.dp)).background(ex.caution).padding(10.dp)) {
-                    Icon(Icons.Rounded.WarningAmber, null, Modifier.size(18.dp), tint = ex.onCaution)
-                    Spacer(Modifier.width(8.dp))
-                    Text(note, style = MaterialTheme.typography.bodySmall, color = ex.onCaution)
-                }
-            }
+    AnswerShell(trust, lang) {
+        Text(text + if (streaming) " ▍" else "", style = MaterialTheme.typography.bodyLarge)
+        if (!streaming) {
+            if (stopped) Text(S.stopped.of(lang), style = Caption, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            Spacer(Modifier.height(10.dp))
+            Text(note, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
     }
 }

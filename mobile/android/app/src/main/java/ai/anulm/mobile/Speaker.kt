@@ -61,6 +61,21 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         .replace(Regex("[*_#`>|]+"), " ")
         .replace(Regex("\\s+"), " ").trim()
 
+    companion object {
+        /** A spoken answer to a spoken question: its first two sentences, at most ~220 characters,
+         *  cut at a sentence end (। . ! ?). Listening is harder than reading; the screen has the rest. */
+        fun brief(text: String): String {
+            val parts = Regex("""(?<=[।.!?])\s+""").split(text.trim()).filter { it.isNotBlank() }
+            val out = StringBuilder()
+            for (p in parts) {
+                if (out.isNotEmpty() && (out.length + p.length > 220 || out.count { it in "।.!?" } >= 2)) break
+                if (out.isNotEmpty()) out.append(' ')
+                out.append(p)
+            }
+            return out.toString().ifEmpty { text }
+        }
+    }
+
     /** Reads [text] for message [id]; false when there is no voice for the language. */
     fun speak(id: Long, text: String, lang: String): Boolean {
         if (!ready) return false

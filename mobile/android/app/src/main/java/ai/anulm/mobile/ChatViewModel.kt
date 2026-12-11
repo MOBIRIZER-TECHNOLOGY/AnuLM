@@ -64,7 +64,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** After a question asked by voice, the answer is read out too. */
     private fun speakIfVoice(id: Long, spoken: Boolean) {
         if (!spoken) return
-        messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let { speaker.speak(id, it.text, it.lang) } }
+        // Short sentences when listening: a free, read or photo answer is cut to its first two
+        // sentences; a checked safety card and phone actions are read whole.
+        messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let {
+            val say = if (it.kind == Assistant.Kind.CARD || it.kind == Assistant.Kind.ACT) it.text else Speaker.brief(it.text)
+            speaker.speak(id, say, it.lang)
+        } }
     }
     private val stopFlag = AtomicBoolean(false)
     private var nextId = 0L
