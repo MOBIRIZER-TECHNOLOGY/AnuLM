@@ -341,16 +341,23 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var heard by mutableStateOf<Pair<Long, String>?>(null); private set
     var hearing by mutableStateOf(false); private set
     var voiceNote by mutableStateOf<String?>(null)
+    /** Microphone loudness, 0..1, while listening: the wave in the input bar. */
+    var level by mutableStateOf(0f); private set
 
     fun startListening() {
         if (busy || listening || assistant?.engine?.multimodal != true) return
-        try { recorder.start(); listening = true; voiceNote = null } catch (e: Throwable) { voiceNote = e.message }
+        // Stops by itself after a pause (the person can still tap ■ sooner).
+        try {
+            recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
+                            onEnd = { viewModelScope.launch(Dispatchers.Main) { stopListening() } })
+            listening = true; voiceNote = null
+        } catch (e: Throwable) { voiceNote = e.message }
     }
 
     /** Stops the microphone and puts the transcript in the input box, for the user to check and send. */
     fun stopListening() {
         if (!listening) return
-        listening = false
+        listening = false; level = 0f
         val audio = recorder.stop()
         val a = assistant ?: return
         if (audio.size < Mel.RATE / 2) { voiceNote = if (lang == "hi") "बहुत छोटा — बटन दबाकर बोलें" else "Too short — hold on and speak"; return }

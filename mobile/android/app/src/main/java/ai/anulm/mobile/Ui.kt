@@ -84,7 +84,7 @@ private object S {
     val bilingual = L("English + हिंदी", "हिंदी + English")
     val checked = L("Checked answers", "जाँचे हुए उत्तर")
     val tryAsking = L("Try asking", "पूछकर देखें")
-    val hint = L("Ask in English or हिंदी…", "हिंदी या English में पूछें…")
+    val hint = L("Ask anything, or \"alarm at 6 tomorrow\"…", "कुछ भी पूछें, या \"kal 6 baje alarm\"…")
     val verified = L("Checked safety answer", "जाँचा हुआ सुरक्षा उत्तर")
     val fromPack = L("From the AnuLM knowledge pack", "AnuLM ज्ञान पैक से")
     val answer = L("Answer", "उत्तर")
@@ -95,7 +95,7 @@ private object S {
     val call = L("Call", "कॉल")
     val stopped = L("Stopped", "रोका गया")
     val calc = L("Calculated exactly", "सटीक गणना")
-    val listening = L("Listening… tap ■ when done", "सुन रहा है… पूरा होने पर ■ दबाएँ")
+    val listening = L("Listening… stops when you pause", "सुन रहा है… रुकते ही बंद हो जाएगा")
     val hearing = L("Writing down what you said…", "आपकी बात लिख रहा है…")
     val photoNote = L("Reading photos is experimental: the model often gets them wrong.",
         "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
@@ -275,11 +275,39 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
+        // First launch takes a while: use it to say what the app is (one card every 5 s).
+        if (unpacking != null) {
+            var k by remember { mutableStateOf(0) }
+            LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(5000); k = (k + 1) % ONBOARD.size } }
+            val (icon, slide) = ONBOARD[k]
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.fillMaxWidth().animateContentSize()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Spacer(Modifier.width(14.dp))
+                    Text(slide.of(lang), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+            }
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (i in ONBOARD.indices) Box(Modifier.size(7.dp).clip(CircleShape)
+                    .background(if (i == k) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
+            }
+            Spacer(Modifier.height(24.dp))
+        }
         if (unpacking != null && unpacking.totalMb > 0)
             LinearProgressIndicator({ unpacking.doneMb.toFloat() / unpacking.totalMb }, Modifier.width(180.dp).clip(RoundedCornerShape(50)))
         else LinearProgressIndicator(Modifier.width(180.dp).clip(RoundedCornerShape(50)))
     }
 }
+
+private val ONBOARD = listOf(
+    Icons.Rounded.Lightbulb to L("AnuLM answers questions on money safety, health, farming and government services, and does phone tasks: alarms, reminders, messages.",
+        "AnuLM पैसे की सुरक्षा, सेहत, खेती और सरकारी सेवाओं के सवालों के जवाब देता है, और फ़ोन के काम करता है: अलार्म, याद दिलाना, मैसेज।"),
+    Icons.Rounded.Lock to L("Your data stays on this phone. The app has no internet permission at all.",
+        "आपका डेटा इसी फ़ोन पर रहता है। ऐप के पास इंटरनेट की अनुमति ही नहीं है।"),
+    Icons.Rounded.Mic to L("Tap the microphone and speak in Hindi or English. It asks for the microphone only when you first tap it.",
+        "माइक दबाकर हिंदी या English में बोलें। माइक की अनुमति सिर्फ़ पहली बार दबाने पर माँगी जाएगी।"),
+)
 
 @Composable
 private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String) {
@@ -764,7 +792,8 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(start = 24.dp, top = 6.dp)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.Bottom) {
-            TextField(
+            if (vm.listening) VoiceWave(vm.level, S.listening.of(lang), Modifier.weight(1f).heightIn(min = 52.dp))
+            else TextField(
                 value = text, onValueChange = { text = it; vm.voiceNote = null },
                 placeholder = { Text(when { vm.listening -> S.listening.of(lang); vm.hearing -> S.hearing.of(lang); else -> S.hint.of(lang) }) },
                 leadingIcon = if (media) ({
@@ -798,6 +827,23 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
             }
         }
         }
+    }
+}
+
+/** While listening: a pill with bars that follow the voice, in place of the text box. */
+@Composable
+private fun VoiceWave(level: Float, label: String, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    val hist = remember { mutableStateListOf<Float>() }
+    LaunchedEffect(level) { hist.add(level); while (hist.size > 24) hist.removeAt(0) }
+    Row(modifier.clip(RoundedCornerShape(26.dp)).background(c.surfaceContainerHigh).padding(horizontal = 16.dp)
+        .semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(32.dp).weight(1f), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            for (v in hist) Box(Modifier.width(4.dp).fillMaxHeight(0.15f + 0.85f * v).clip(RoundedCornerShape(2.dp)).background(c.primary))
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(label, style = Caption, color = c.onSurfaceVariant, maxLines = 2, modifier = Modifier.widthIn(max = 150.dp))
     }
 }
 
