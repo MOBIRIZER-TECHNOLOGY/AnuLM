@@ -16,3 +16,8 @@
 {"id":"pg16","q":"2400 का 18 प्रतिशत कितना है","tool":"calculator"}
 {"id":"pg17","q":"what is 18 percent of 2400","tool":"calculator"}
 {"id":"pg18","q":"Call me back","tool":"answer"}
+{"id": "gp19", "q": "Write a short leave email to my manager", "tool": "send_email", "args": {"subject": "Leave", "contact": "my manager"}}
+{"id": "gp20", "q": "कृपया राम द्वारा भेजे गए ईमेल में कहें कि मुझे पैसे चाहिए अब यह जरूरी है", "tool": "send_email", "args": {"contact": "राम", "text": "मुझे पैसे चाहिए अब यह जरूरी है"}}
+{"id": "gp21", "q": "if a pencil cost four dollars and a book ten dollars cost how much i should pay if i buy two pencil and three book", "tool": "calculator", "args": {"expr": "2 * 4 + 3 * 10"}}
+{"id": "gp22", "q": "A notebook costs 45 rupees and a pen 10 rupees. How much will I pay if I buy 3 notebooks and 2 pens?", "tool": "calculator", "args": {"expr": "3 * 45 + 2 * 10"}}
+{"id": "gp23", "q": "Draft a thank you email to Priya", "tool": "send_email", "args": {"contact": "Priya"}}

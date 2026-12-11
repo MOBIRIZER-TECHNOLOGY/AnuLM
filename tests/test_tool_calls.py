@@ -113,3 +113,13 @@ def test_remaining_phone_gaps():
     assert call("what's the sum of the two numbers four and six")["tool_calls"][0]["arguments"] == {"expression": "4 + 6"}
     assert call("is it afternoon yet")["tool_calls"][0]["name"] == "datetime"
     assert "tool_calls" not in call("Phone is ringing")
+
+
+def test_email_drafts_and_word_problems():
+    assert call("Write a short leave email to my manager")["tool_calls"][0]["arguments"] == \
+        {"contact": "my manager", "subject": "Leave"}
+    got = call("कृपया राम द्वारा भेजे गए ईमेल में कहें कि मुझे पैसे चाहिए अब यह जरूरी है")["tool_calls"][0]
+    assert got["name"] == "send_email" and got["arguments"]["contact"] == "राम"
+    assert call("if a pencil cost four dollars and a book ten dollars cost how much i should pay if i buy two pencil "
+                "and three book")["tool_calls"][0]["arguments"] == {"expression": "2 * 4 + 3 * 10"}
+    assert call("What is 20% of 1500 and add it to my notes")["tool_calls"][1]["name"] == "add_note"

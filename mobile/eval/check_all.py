@@ -10,6 +10,7 @@ Suites:
   unit       PC   the app's JVM unit tests (gradle testDebugUnitTest)
   agent      phone the app's planner with the phone's own model replays the golden plans
   answers    phone the smoke questions (smoke.jsonl): expected answer kind, words and time
+  model_tools phone the 65 commands no rule caught on 2026-12-10 (model_tools.jsonl): the right tool
   speech     phone the 50 demo clips (English and Hindi word error rate), plus silence and hiss
   photos     phone the 22 demo photos and a 50 MP photo: no errors, time
   api        PC   (with --api) health, models, chat, and tool calling if the server offers it
@@ -293,9 +294,33 @@ def suite_api(a):
     return Result("api", "PASS" if not fails else "FAIL", f"{4 - fails}/4 API checks (health, models, chat, tool call)", details)
 
 
+def suite_model_tools(a):
+    """The 65 commands no rule caught on 2026-12-10 (model_tools.jsonl), through the app's own path:
+    a plan card counts its tools, a CALC answer counts as calculator, any other answer as answer."""
+    rows = [json.loads(l) for l in open(HERE / "model_tools.jsonl", encoding="utf-8")]
+    f = OUT / "mt_in.jsonl"
+    f.write_text("".join(json.dumps({"id": r["id"], "q": r["q"]}, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    push(f, "model_tools.jsonl")
+    phone_run(["--es", "script", "model_tools.jsonl"], "SCRIPT DONE", 1800)
+    got = {r["id"]: r for r in pull_jsonl("model_tools.jsonl.out.jsonl")}
+    ok, details, ms = 0, [], []
+    for r in rows:
+        g = got.get(r["id"], {})
+        kind = "+".join(g.get("tools") or []) if g.get("mode") == "act" else \
+            "calculator" if g.get("mode") == "calc" else ("error" if "error" in g or not g else "answer")
+        ms.append(g.get("ms", 0))
+        hit = kind == r["gold"]
+        ok += hit
+        if not hit:
+            details.append(f"XX {r['id']} {r['q'][:50]:50} -> {kind}, want {r['gold']}")
+    ms.sort()
+    return Result("model_tools", "PASS" if ok >= len(rows) - 2 else "FAIL",
+                  f"{ok}/{len(rows)} right tool; median {ms[len(ms) // 2]} ms, max {ms[-1]} ms", details)
+
+
 SUITES = {"plans": suite_plans, "unit": suite_unit, "agent": suite_agent, "answers": suite_answers,
-          "speech": suite_speech, "photos": suite_photos, "api": suite_api}
-PHONE = {"agent", "answers", "speech", "photos"}
+          "model_tools": suite_model_tools, "speech": suite_speech, "photos": suite_photos, "api": suite_api}
+PHONE = {"agent", "answers", "model_tools", "speech", "photos"}
 
 
 def main():

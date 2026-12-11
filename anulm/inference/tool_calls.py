@@ -94,7 +94,7 @@ def to_arguments(tool: str, a: dict) -> dict:
     if tool == "calculator":
         return {"expression": math_part(a.get("expr", ""))}
     keep = {"set_timer": ["seconds"], "call": ["number", "contact"], "send_sms": ["number", "contact", "text"],
-            "send_email": ["to", "subject", "text"], "flashlight": ["on"], "volume": ["direction"],
+            "send_email": ["to", "contact", "subject", "text"], "flashlight": ["on"], "volume": ["direction"],
             "add_note": ["text"]}.get(tool, [])
     return {k: a[k] for k in keep if a.get(k) not in (None, "")}
 
@@ -243,6 +243,8 @@ def model_plan(message: str, offered: list[str], generate) -> dict:
     if got is None or got[0] == "answer":
         return {"answer": True, "model": out}
     name, spans = got
+    if name == "unsupported" and not P.model_unsupported_stands(message):
+        return {"answer": True, "model": out}         # "where is New Zealand on a map": a question
     if name == "unsupported":
         return {"content": ("I can't do that on this phone without the internet.",
                             "यह काम मैं इंटरनेट के बिना इस फ़ोन पर नहीं कर सकता।")[is_hindi(message)], "model": out}

@@ -264,12 +264,12 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"),
     ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"),
-    ("send_email", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b|" + LEAD + r"((send|write|draft|compose)\s+(an?\s+)?((reply|replay|new|quick|short|follow-?up)\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"),
+    ("send_email", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b|" + LEAD + r"((send|write|draft|compose)\s+(an?\s+|the\s+)?([\w-]+\s+){0,3}?(e-?mail|mail)(?!\s*(address|id)\b)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|(ईमेल|मेल)\s*(में|का\s*(जवाब|उत्तर))\s*(कहें|कहो|कह दो|लिखें|लिखो|लिख दो|बताएं|बताएँ|बताओ|दें|दो|दे दो|भेजें|भेजो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"),
     # English call/SMS rules match a command only: the verb first ("Call…", "Please text…"), so
     # "someone on a call is asking…" or "I got a message from 98…" is not one.
     ("send_sms", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|on|in\s+an?)\s+(sms|text|message|msg)\b|" + LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + LEAD + r"send\s+(an?\s+)?(text|sms|message|msg)\s+to\b|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो|करें)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"),
     ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire)|(?!(?:a|an|the|is|was|me|it|number|numbers|battery|charger|charging|screen|settings|not|ka|ki|ke|se|pe|par)\b)(my\s+)?[a-z]+(\s+[a-z]+)?\s*(now|please|quickly|right now|abhi|na)?\s*$)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"),
-    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"),
+    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?(list|notes)\b(?!\s+app)|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"),
     ("show_notes", r"\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"),
     ("flashlight", r"\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"),
     ("volume", r"\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"),
@@ -290,6 +290,15 @@ OFFLINE_NO = [  # (label prefix, words that confirm it)
     ("social_", r"facebook|twitter|instagram|whatsapp|post"), ("email_query", r"e-?mail|inbox|ईमेल"),
     ("news_", r"news|headline|खबर|समाचार"), ("qa_stock", r"stock|share price|sensex|nifty|शेयर"),
 ]
+ONLINE = re.compile("|".join(w for _, w in OFFLINE_NO) + r"|wi-?fi|bluetooth|camera|selfie|youtube|navigat|directions?\s+to|\bgps\b|recharge|\bpay\b|upi|thermostat|pandora|spotify|gaana|saavn|audible|netflix|prime video|hotstar|zomato|swiggy|amazon|flipkart|\bac\b|\btv\b|लाइट|कैमरा|रिचार्ज")
+def model_unsupported_stands(q: str) -> bool:
+    """The model said "unsupported": believe it for a command ("delete my dinner tomorrow"), not for
+    a question ("where is New Zealand on a map") or a bare word ("ट्रम्प"), unless it names something
+    that needs the internet or another app ("pandora")."""
+    f = fold(q)
+    return bool(ONLINE.search(f)) or not (ASKS.search(f) or len(f.split()) == 1)
+
+
 QUESTION = re.compile(r"\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए")
 ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या")
 # A call or message about an OTP, PIN, password, CVV or KYC is answered with the safety card, never
@@ -431,9 +440,31 @@ def note_text(q: str) -> str:
     return t.strip(" ,.")
 
 
+PRICE = re.compile(r"\b(?:an?|one|1|each|per|every)\s+([a-z]+?)(?:es|s)?\s+(?:costs?|is|are|was|for|at|=)?\s*(?:rs\.?\s*|₹\s*|\$\s*)?(\d+(?:\.\d+)?)", re.I)
+QTY = re.compile(r"(\d+(?:\.\d+)?)\s+([a-z]+?)(?:es|s)?\b", re.I)
+TOTAL_ASK = re.compile(r"\bhow much\b|\btotal\b|\bpay\b|\bspend\b", re.I)
+
+
+def word_problem(s: str) -> str | None:
+    """'a pencil costs 4 dollars and a book 10 … how much if I buy 2 pencils and 3 books' -> '2 * 4 + 3 * 10'."""
+    if not TOTAL_ASK.search(s):
+        return None
+    prices = {}
+    for item, price in PRICE.findall(s):
+        prices.setdefault(item.lower(), price)
+    m = re.search(r"\b(?:buy|buying|bought|purchase|get|take|order)\b(.*)$", s, re.I)
+    if not prices or not m:
+        return None
+    terms = [f"{n} * {prices[it.lower()]}" for n, it in QTY.findall(m.group(1)) if it.lower() in prices]
+    return " + ".join(terms) or None
+
+
 def words_to_ops(q: str) -> str:
     """'125 times 8' -> '125 * 8', so the calculator (Calc.solve) can read spoken arithmetic."""
     s = norm_digits(q)
+    wp = word_problem(s)
+    if wp:
+        return wp
     for pat, op in ((r"\b(times|into|multiplied by)\b|गुणा|गुणे", "*"), (r"\bdivided by\b|भाग", "/"),
                     (r"\bplus\b|जमा", "+"), (r"\bminus\b|घटा", "-")):
         s = re.sub(r"(?<=\d)\s*(?:" + pat + r")\s*(?=\d)", f" {op} ", s, flags=re.I)
@@ -473,15 +504,29 @@ def email_subject(q: str) -> str:
     m = re.search(r"\b(?:about|regarding|re:|asking for|for)\s+(.+?)(?:\s+(?:saying|that says|telling)\b.*)?$", q, re.I) \
         or re.search(r"(.+?)\s+(?:के बारे में|के लिए)", q)
     t = re.sub(r"^.*\s(?:को)\s+", "", m.group(1)) if m else ""
+    if not t:                       # "write a short leave email to my manager": leave
+        k = re.search(r"\b(?:write|send|draft|compose)\s+(?:an?\s+)?(?:short\s+|quick\s+|formal\s+)?([a-z-]+)\s+(?:e-?mail|mail)\b", q, re.I)
+        if k and k.group(1).lower() not in ("reply", "replay", "new", "follow-up", "the", "my", "this", "an", "a"):
+            t = k.group(1).capitalize()
     t = EMAIL.sub("", t)
     return re.sub(r"\s+", " ", re.sub(r"^(?:my\s+)?(?:to|the)\s+\w+\s+", "", t)).strip(" ,.")[:80]
+
+
+EMAIL_FOR = re.compile(r"\bto\s+((?:my\s+)?[a-z]+)\b(?:\s+(?:saying|that|about|for|asking)\b|\s*$)|(?:^|\s)(\S+)\s+(?:द्वारा|ने)\s+भेजे", re.I)
+
+
+def email_contact(q: str) -> str:
+    """Who an email is for: 'a leave email to my manager', 'राम द्वारा भेजे गए ईमेल में कहें …'."""
+    m = EMAIL_FOR.search(q)
+    name = (m.group(1) or m.group(2)) if m else contact_of(q)
+    return "" if not name or name.split()[-1].lower() in NOT_A_NAME else name
 
 
 CONTACT_HI = re.compile(r"(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+)\s+(?:ko|को)\s+"
                         r"(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)", re.I)
 CONTACT_EN = re.compile(LEAD + r"(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)", re.I)
 NOT_A_NAME = {"me", "the", "a", "an", "to", "him", "her", "them", "back", "now", "it", "this", "that", "please",
-              "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us"}
+              "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us", "contact", "संपर्क"}
 
 
 def contact_of(q: str) -> str:
@@ -520,7 +565,12 @@ def args_for(tool: str, q: str) -> dict:
         return with_contact({"number": find_number(qs), "text": message_text(q)}, qs)
     if tool == "send_email":
         m = EMAIL.search(q)
-        return {"to": m.group(0) if m else "", "subject": email_subject(q), "text": message_text(q)}
+        args = {"to": m.group(0) if m else "", "subject": email_subject(q), "text": message_text(q)}
+        if not args["to"]:
+            c = email_contact(q)
+            if c:
+                args["contact"] = c
+        return args
     if tool == "flashlight":
         off = re.search(r"\boff\b|बंद|बुझा|\bband\b|\bbujha", low)
         return {"on": not off}
@@ -564,6 +614,15 @@ def label_tool(label: str, q: str = "") -> str:
     return "answer"
 
 
+MESSAGE_START = re.compile(r"\b(saying|that says|that|telling)\b|\s+(कि|ki)\s+", re.I)
+
+
+def command_part(q: str, tool: str | None) -> str:
+    """The command without the message it carries: '… ईमेल में कहें कि मुझे पैसे चाहिए' asks nothing."""
+    m = MESSAGE_START.search(q) if tool in ("send_sms", "send_email", "set_reminder") else None
+    return q[:m.start()] if m else q
+
+
 def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
     """One command -> one step. intent(q) -> MASSIVE label (the model); kb_plan(q) -> the knowledge
     pack's plan dict or None; calc(q) -> exact result text or None."""
@@ -571,7 +630,8 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
     why = "rule"
     # A question that a rule happened to match ("Call 1800-180-1551 for what?") is answered when
     # the pack knows about it or the command's details are missing.
-    if tool and tool not in ALWAYS_ASKED and QUESTION.search(fold(q)):
+    cmd = fold(command_part(q, tool))
+    if tool and tool not in ALWAYS_ASKED and QUESTION.search(cmd):
         if (kb_plan and (kb_plan(q) or {}).get("mode") in ("read", "card")) or missing(tool, args_for(tool, q)):
             return {"kind": "answer", "why": "question", "q": q}
     if tool in ("call", "send_sms", "send_email") and SENSITIVE.search(fold(q)):
@@ -579,7 +639,7 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
     # Safety first: a question the pack answers with a checked card ("someone wants my OTP on a
     # call, what should I do?") is answered, never turned into an action. A plain command that
     # mentions a safety topic ("call the ambulance", "remind me to take medicine") still acts.
-    if kb_plan is not None and (tool is None or QUESTION.search(fold(q))):
+    if kb_plan is not None and (tool is None or QUESTION.search(cmd)):
         p = kb_plan(q)
         if p and p.get("mode") == "card":
             return {"kind": "answer", "why": "safety card", "q": q}

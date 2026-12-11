@@ -78,6 +78,10 @@ class Agent(private val intent: (String) -> String,
             "social_" to "facebook|twitter|instagram|whatsapp|post", "email_query" to "e-?mail|inbox|ईमेल",
             "news_" to "news|headline|खबर|समाचार", "qa_stock" to "stock|share price|sensex|nifty|शेयर",
         ).map { it.first to Regex(it.second) }
+        /** The model's "unsupported" stands only when the message names something needing the internet or
+         *  another app; "where is New Zealand on a map" or a bare name is a question. See agent.py ONLINE. */
+        private val ONLINE = Regex(OFFLINE_NO.joinToString("|") { it.second.pattern } +
+            """|wi-?fi|bluetooth|camera|selfie|youtube|navigat|directions?\s+to|\bgps\b|recharge|\bpay\b|upi|thermostat|pandora|spotify|gaana|saavn|audible|netflix|prime video|hotstar|zomato|swiggy|amazon|flipkart|\bac\b|\btv\b|लाइट|कैमरा|रिचार्ज""")
         /** A call or message about an OTP, PIN, password, CVV or KYC is answered (safety card), never dialled or drafted. */
         private val SENSITIVE = Regex("""\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी""")
         private val ALWAYS_ASKED = setOf("datetime", "calculator", "show_notes")
@@ -104,11 +108,11 @@ class Agent(private val intent: (String) -> String,
             "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"""),
             "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"""),
-            "send_email" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b)|$LEAD((send|write|draft|compose)\s+(an?\s+)?((reply|replay|new|quick|short|follow-?up)\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"""),
+            "send_email" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b)|$LEAD((send|write|draft|compose)\s+(an?\s+|the\s+)?([\w-]+\s+){0,3}?(e-?mail|mail)(?!\s*(address|id)\b)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|(ईमेल|मेल)\s*(में|का\s*(जवाब|उत्तर))\s*(कहें|कहो|कह दो|लिखें|लिखो|लिख दो|बताएं|बताएँ|बताओ|दें|दो|दे दो|भेजें|भेजो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"""),
             // English call/SMS rules match a command only, verb first: "someone on a call is asking…" is not one.
             "send_sms" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|on|in\s+an?)\s+(sms|text|message|msg)\b)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)\s+to)\b|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो|करें)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"""),
             "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire)|(?!(?:a|an|the|is|was|me|it|number|numbers|battery|charger|charging|screen|settings|not|ka|ki|ke|se|pe|par)\b)(my\s+)?[a-z]+(\s+[a-z]+)?\s*(now|please|quickly|right now|abhi|na)?\s*$)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"""),
-            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"""),
+            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?(list|notes)\b(?!\s+app)|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"""),
             "show_notes" to rx("""\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"""),
             "flashlight" to rx("""\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"""),
             "volume" to rx("""\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"""),
@@ -228,9 +232,27 @@ class Agent(private val intent: (String) -> String,
             return t.trim(' ', ',', '.')
         }
 
+        private val PRICE = rxi("""\b(?:an?|one|1|each|per|every)\s+([a-z]+?)(?:es|s)?\s+(?:costs?|is|are|was|for|at|=)?\s*(?:rs\.?\s*|₹\s*|\$\s*)?(\d+(?:\.\d+)?)""")
+        private val QTY = rxi("""(\d+(?:\.\d+)?)\s+([a-z]+?)(?:es|s)?\b""")
+        private val TOTAL_ASK = rxi("""\bhow much\b|\btotal\b|\bpay\b|\bspend\b""")
+        private val BUY = rxi("""\b(?:buy|buying|bought|purchase|get|take|order)\b(.*)$""")
+
+        /** "a pencil costs 4 dollars and a book 10 … how much if I buy 2 pencils and 3 books" -> "2 * 4 + 3 * 10". */
+        fun wordProblem(s: String): String? {
+            if (!TOTAL_ASK.containsMatchIn(s)) return null
+            val prices = linkedMapOf<String, String>()
+            for (m in PRICE.findAll(s)) prices.putIfAbsent(m.groupValues[1].lowercase(), m.groupValues[2])
+            val buy = BUY.find(s) ?: return null
+            if (prices.isEmpty()) return null
+            val terms = QTY.findAll(buy.groupValues[1]).mapNotNull { m ->
+                prices[m.groupValues[2].lowercase()]?.let { "${m.groupValues[1]} * $it" } }.toList()
+            return if (terms.isEmpty()) null else terms.joinToString(" + ")
+        }
+
         /** '125 times 8' -> '125 * 8', so Calc.solve can read spoken arithmetic. */
         fun wordsToOps(q: String): String {
             var s = normDigits(q)
+            wordProblem(s)?.let { return it }
             for ((pat, op) in listOf("""\b(times|into|multiplied by)\b|गुणा|गुणे""" to "*", """\bdivided by\b|भाग""" to "/",
                                      """\bplus\b|जमा""" to "+", """\bminus\b|घटा""" to "-"))
                 s = rxi("""(?<=\d)\s*(?:$pat)\s*(?=\d)""").replace(s, " $op ")
@@ -247,15 +269,29 @@ class Agent(private val intent: (String) -> String,
             val m = rxi("""\b(?:about|regarding|re:|asking for|for)\s+(.+?)(?:\s+(?:saying|that says|telling)\b.*)?$""").find(q)
                 ?: Regex("""(.+?)\s+(?:के बारे में|के लिए)""").find(q)
             var t = if (m != null) Regex("""^.*\s(?:को)\s+""").replace(m.groupValues[1], "") else ""
+            if (t.isEmpty()) {              // "write a short leave email to my manager": Leave
+                val k = rxi("""\b(?:write|send|draft|compose)\s+(?:an?\s+)?(?:short\s+|quick\s+|formal\s+)?([a-z-]+)\s+(?:e-?mail|mail)\b""").find(q)
+                if (k != null && k.groupValues[1].lowercase() !in setOf("reply", "replay", "new", "follow-up", "the", "my", "this", "an", "a"))
+                    t = k.groupValues[1].replaceFirstChar { it.uppercase() }
+            }
             t = EMAIL.replace(t, "")
             t = rxi("""^(?:my\s+)?(?:to|the)\s+\w+\s+""").replace(t, "")
             return Regex("""\s+""").replace(t, " ").trim(' ', ',', '.').take(80)
         }
 
+        private val EMAIL_FOR = rxi("""\bto\s+((?:my\s+)?[a-z]+)\b(?:\s+(?:saying|that|about|for|asking)\b|\s*$)|(?:^|\s)(\S+)\s+(?:द्वारा|ने)\s+भेजे""")
+
+        /** Who an email is for: "a leave email to my manager", "राम द्वारा भेजे गए ईमेल में कहें …". */
+        fun emailContact(q: String): String {
+            val m = EMAIL_FOR.find(q)
+            val name = if (m != null) m.groupValues[1].ifEmpty { m.groupValues[2] } else contactOf(q)
+            return if (name.isEmpty() || name.split(Regex("""\s+""")).last().lowercase() in NOT_A_NAME) "" else name
+        }
+
         private val CONTACT_HI = rxi("""(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+)\s+(?:ko|को)\s+(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)""")
         private val CONTACT_EN = rxi("""$LEAD(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)""")
         private val NOT_A_NAME = setOf("me", "the", "a", "an", "to", "him", "her", "them", "back", "now", "it", "this", "that", "please",
-            "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us")
+            "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us", "contact", "संपर्क")
 
         /** Who a call or message is for, when no number is given: "Rahul ko call karo", "phone my boss". */
         fun contactOf(q: String): String {
@@ -282,7 +318,12 @@ class Agent(private val intent: (String) -> String,
                     "when" to (findTime(qs) ?: if (TOMORROW.containsMatchIn(fold(q))) Time(null, 0, 1) else null))
                 "call" -> withContact(mapOf("number" to findNumber(qs)), qs)
                 "send_sms" -> withContact(mapOf("number" to findNumber(qs), "text" to messageText(q)), qs)
-                "send_email" -> mapOf("to" to (EMAIL.find(q)?.value ?: ""), "subject" to emailSubject(q), "text" to messageText(q))
+                "send_email" -> {
+                    val to = EMAIL.find(q)?.value ?: ""
+                    val a = mapOf("to" to to, "subject" to emailSubject(q), "text" to messageText(q))
+                    val c = if (to.isEmpty()) emailContact(q) else ""
+                    if (c.isEmpty()) a else a + ("contact" to c)
+                }
                 "flashlight" -> mapOf("on" to !Regex("""\boff\b|बंद|बुझा|\bband\b|\bbujha""").containsMatchIn(low))
                 "volume" -> mapOf("direction" to when {
                     Regex("""\bmute\b|silent|म्यूट|बंद|\bband\b""").containsMatchIn(low) -> "mute"
@@ -292,6 +333,14 @@ class Agent(private val intent: (String) -> String,
                 "add_note" -> mapOf("text" to noteText(q))
                 else -> emptyMap()
             }
+        }
+
+        private val MESSAGE_START = rxi("""\b(saying|that says|that|telling)\b|\s+(कि|ki)\s+""")
+
+        /** The command without the message it carries: "… ईमेल में कहें कि मुझे पैसे चाहिए" asks nothing. */
+        fun commandPart(q: String, tool: String?): String {
+            val m = if (tool == "send_sms" || tool == "send_email" || tool == "set_reminder") MESSAGE_START.find(q) else null
+            return if (m != null) q.substring(0, m.range.first) else q
         }
 
         fun ruleTool(q: String): String? { val f = fold(Spoken.spoken(q)); return RULES.firstOrNull { it.second.containsMatchIn(f) }?.first }
@@ -312,13 +361,14 @@ class Agent(private val intent: (String) -> String,
     fun planOne(q: String): Step {
         var tool = ruleTool(q)
         var why = "rule"
+        val cmd = fold(commandPart(q, tool))
         // A question a rule happened to match ("Call 1800-180-1551 for what?") is answered when the
         // pack knows about it or the command's details are missing.
-        if (tool != null && tool !in ALWAYS_ASKED && QUESTION.containsMatchIn(fold(q)) &&
+        if (tool != null && tool !in ALWAYS_ASKED && QUESTION.containsMatchIn(cmd) &&
             (kbMode?.invoke(q) in setOf("read", "card") || missing(tool, argsFor(tool, q)).isNotEmpty()))
             return Step("answer", q, "question")
         if ((tool == "call" || tool == "send_sms" || tool == "send_email") && SENSITIVE.containsMatchIn(fold(q))) return Step("answer", q, "safety")
-        if (kbMode != null && (tool == null || QUESTION.containsMatchIn(fold(q))) && kbMode.invoke(q) == "card")
+        if (kbMode != null && (tool == null || QUESTION.containsMatchIn(cmd)) && kbMode.invoke(q) == "card")
             return Step("answer", q, "safety card")
         var label: String? = null
         if (tool == null) {
@@ -329,7 +379,10 @@ class Agent(private val intent: (String) -> String,
                 why = "model"
                 when {
                     tc == null || tc.first == "answer" -> return Step("answer", q, why)
-                    tc.first == "unsupported" -> return Step("unsupported", q, why)
+                    // Believed for a command ("delete my dinner tomorrow"), not for a question or a bare word
+                    // ("where is New Zealand on a map", "ट्रम्प"), unless it names an online service ("pandora").
+                    tc.first == "unsupported" -> return Step(if (ONLINE.containsMatchIn(fold(q)) ||
+                        !(ASKS.containsMatchIn(fold(q)) || fold(q).trim().split(Regex("""\s+""")).size == 1)) "unsupported" else "answer", q, why)
                     tc.first in TOOLS -> {
                         val args = ToolCall.args(tc.first, tc.second, q)
                         val miss = missing(tc.first, args).filter {

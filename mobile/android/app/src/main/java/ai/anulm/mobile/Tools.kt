@@ -55,7 +55,7 @@ object Tools {
             "call" -> (if (h) "कॉल " else "Call ") + who(a) + ((a["number"] as String?) ?: if (h) "(नंबर डालें)" else "(enter the number)")
             "send_sms" -> (if (h) "मैसेज " else "Message ") + who(a) + ((a["number"] as String?) ?: "…") + ": " +
                 ((a["text"] as String?) ?: "").ifEmpty { "…" }
-            "send_email" -> (if (h) "ईमेल " else "Email ") + (a["to"] as String).ifEmpty { if (h) "(पता चुनें)" else "(choose who)" } +
+            "send_email" -> (if (h) "ईमेल " else "Email ") + (a["to"] as String).ifEmpty { (a["contact"] as? String).orEmpty().ifEmpty { if (h) "(पता चुनें)" else "(choose who)" } } +
                 listOf(a["subject"] as String, a["text"] as String).filter { it.isNotEmpty() }.joinToString(" · ").let { if (it.isEmpty()) "" else ": $it" }
             "flashlight" -> if (a["on"] == true) (if (h) "टॉर्च चालू" else "Torch on") else (if (h) "टॉर्च बंद" else "Torch off")
             "volume" -> when (a["direction"]) { "mute" -> if (h) "आवाज़ बंद" else "Mute"; "down" -> if (h) "आवाज़ कम" else "Volume down"; else -> if (h) "आवाज़ ज़्यादा" else "Volume up" }
