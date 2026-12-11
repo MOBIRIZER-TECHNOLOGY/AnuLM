@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ draws its own launch splash: the app's background and logo, never a white screen. -->
+    <style name="Theme.AnuLM" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/anulm_background</item>
+        <item name="android:colorPrimary">@color/anulm_primary</item>
+        <item name="android:windowSplashScreenBackground">@color/anulm_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+    </style>
+</resources>

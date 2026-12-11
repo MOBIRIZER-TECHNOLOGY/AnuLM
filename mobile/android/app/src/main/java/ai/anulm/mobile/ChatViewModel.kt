@@ -30,8 +30,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val actions: List<Action> = emptyList(),   // the agent's steps, when the message was a command
     )
 
-    /** One agent step in a message: ready (waits for a tap), done, failed or skipped. */
-    data class Action(val step: Agent.Step, val state: String, val result: String = "", val value: String? = null)
+    /** One agent step in a message: planned (a plan of several steps, waiting for "do all"), ready
+     *  (waits for a tap), done, failed, skipped, dropped (the person left it out), cancelled, or
+     *  expired (a restored chat: its button does not come back). [desc] is what a restored step showed. */
+    data class Action(val step: Agent.Step, val state: String, val result: String = "", val value: String? = null,
+                      val desc: String = "")
 
     sealed interface Load {
         data object Loading : Load
@@ -69,11 +72,53 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var assistant: Assistant? = null; private set
     var load by mutableStateOf<Load>(Load.Loading); private set
     var busy by mutableStateOf(false); private set
-    var lang by mutableStateOf("en")
+    private val prefs = app.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE)
+    /** The screen's language: the one the person chose last, else the phone's own (Hindi or English). */
+    private var langState = mutableStateOf(prefs.getString("lang", null)
+        ?: if (java.util.Locale.getDefault().language == "hi") "hi" else "en")
+    var lang: String
+        get() = langState.value
+        set(v) { langState.value = v; prefs.edit().putString("lang", v).apply() }
     var selfTest by mutableStateOf<String?>(null); private set
     val messages = mutableStateListOf<Msg>()
 
     init { viewModelScope.launch { loadModel() } }
+
+    // ---------------------------------------------------------------- past chats (ChatStore)
+    private val store = ChatStore(app)
+    private var chatId = System.currentTimeMillis()
+    var chats by mutableStateOf(store.list()); private set
+
+    /** Saves the open chat; called when an answer is complete. */
+    private fun persist() {
+        val snapshot = messages.toList(); val id = chatId
+        viewModelScope.launch(Dispatchers.IO) {
+            try { store.save(id, snapshot) } catch (_: Throwable) {}
+            val l = store.list()
+            withContext(Dispatchers.Main) { chats = l }
+        }
+    }
+
+    fun openChat(id: Long) {
+        if (busy) return
+        val loaded = try { store.load(id, assistant?.kb) } catch (_: Throwable) { return }
+        speaker.stop()
+        messages.clear(); messages.addAll(loaded)
+        chatId = id
+        nextId = (loaded.maxOfOrNull { it.id } ?: 0L) + 1
+    }
+
+    fun deleteChat(id: Long) {
+        store.delete(id)
+        if (id == chatId) { messages.clear(); chatId = System.currentTimeMillis() }
+        chats = store.list()
+    }
+
+    fun deleteAllChats() {
+        store.deleteAll()
+        messages.clear(); chatId = System.currentTimeMillis()
+        chats = emptyList()
+    }
 
     /** Progress text while model files are copied in from the phone's storage; null when idle. */
     var importing by mutableStateOf<String?>(null); private set
@@ -187,10 +232,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val steps = withContext(worker) { a.actionPlan(q) }
             if (steps != null) {
                 val lang = a.langOf(q)
-                val acts = runLocalSteps(steps, lang)
+                // Several things to do: the whole plan is shown first and nothing runs until "do all".
+                val acts = if (steps.count { it.kind == "tool" } >= 2)
+                    steps.map { s -> Action(s, when (s.kind) { "unsupported" -> "unsupported"; "answer" -> "skipped"; else -> "planned" }) }
+                else runLocalSteps(steps, lang)
                 val ans = Assistant.Answer(Assistant.Kind.ACT, lang, acts.joinToString("\n") { Tools.describe(it.step, lang) })
                 update(id) { it.copy(text = ans.text, answer = ans, actions = acts, pending = false, ms = System.currentTimeMillis() - t0) }
                 busy = false
+                persist()
                 speakIfVoice(id, byVoice)
                 return@launch
             }
@@ -210,6 +259,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val ms = System.currentTimeMillis() - t0
             update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms) }
             busy = false
+            persist()
             if (!res.stopped) speakIfVoice(id, byVoice)
         }
     }
@@ -233,12 +283,44 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         return out
     }
 
+    /** "Do all" on a plan: local steps run now, in order (a step that uses another gets its value);
+     *  hand-off steps become buttons, since each opens another app the person finishes in. */
+    fun runPlan(msgId: Long) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val ctx = getApplication<Application>()
+        val lang = m.answer?.lang ?: lang
+        val out = m.actions.toMutableList()
+        for ((i, act) in out.withIndex()) {
+            if (act.state != "planned") continue
+            val s = act.step
+            out[i] = if (s.tool in Tools.HANDOFF) act.copy(state = "ready")
+                     else Tools.runLocal(ctx, s, lang, s.uses?.let { out.getOrNull(it)?.value })
+                         .let { act.copy(state = if (it.ok) "done" else "failed", result = it.text, value = it.value) }
+        }
+        update(msgId) { it.copy(actions = out) }
+        persist()
+    }
+
+    /** Leave one step out of a plan before "do all", or put it back. */
+    fun toggleStep(msgId: Long, i: Int) {
+        update(msgId) { msg -> msg.copy(actions = msg.actions.toMutableList().also { l ->
+            val a = l[i]
+            l[i] = a.copy(state = when (a.state) { "planned" -> "dropped"; "dropped" -> "planned"; else -> a.state })
+        }) }
+    }
+
+    fun cancelPlan(msgId: Long) {
+        update(msgId) { msg -> msg.copy(actions = msg.actions.map { if (it.state == "planned" || it.state == "dropped") it.copy(state = "cancelled") else it }) }
+        persist()
+    }
+
     /** The person tapped a hand-off card: open the phone's own screen for it. */
     fun openAction(msgId: Long, i: Int, ctx: android.content.Context) {
         val m = messages.firstOrNull { it.id == msgId } ?: return
         val act = m.actions.getOrNull(i) ?: return
         val r = Tools.open(ctx, act.step, m.answer?.lang ?: lang)
         update(msgId) { msg -> msg.copy(actions = msg.actions.toMutableList().also { it[i] = act.copy(state = if (r.ok) "done" else "failed", result = r.text, value = r.value) }) }
+        persist()
     }
 
     /** Undo a saved note, or cancel a reminder the app is keeping. */
@@ -259,16 +341,23 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var heard by mutableStateOf<Pair<Long, String>?>(null); private set
     var hearing by mutableStateOf(false); private set
     var voiceNote by mutableStateOf<String?>(null)
+    /** Microphone loudness, 0..1, while listening: the wave in the input bar. */
+    var level by mutableStateOf(0f); private set
 
     fun startListening() {
         if (busy || listening || assistant?.engine?.multimodal != true) return
-        try { recorder.start(); listening = true; voiceNote = null } catch (e: Throwable) { voiceNote = e.message }
+        // Stops by itself after a pause (the person can still tap ■ sooner).
+        try {
+            recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
+                            onEnd = { viewModelScope.launch(Dispatchers.Main) { stopListening() } })
+            listening = true; voiceNote = null
+        } catch (e: Throwable) { voiceNote = e.message }
     }
 
     /** Stops the microphone and puts the transcript in the input box, for the user to check and send. */
     fun stopListening() {
         if (!listening) return
-        listening = false
+        listening = false; level = 0f
         val audio = recorder.stop()
         val a = assistant ?: return
         if (audio.size < Mel.RATE / 2) { voiceNote = if (lang == "hi") "बहुत छोटा — बटन दबाकर बोलें" else "Too short — hold on and speak"; return }
@@ -311,6 +400,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val lang = a.langOf(q.ifEmpty { "x" })
                 val ans = Assistant.Answer(Assistant.Kind.LOOK, lang, s.text.ifBlank { "…" })
                 update(id) { it.copy(text = ans.text, answer = ans, pending = false, ms = System.currentTimeMillis() - t0) }
+                persist()
             } catch (e: Throwable) {
                 update(id) { it.copy(text = "Could not read the photo: $e", pending = false) }
             }
@@ -318,7 +408,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun clear() { if (!busy) messages.clear() }
+    /** New chat: the open one is already saved; start an empty one. */
+    fun clear() { if (!busy) { speaker.stop(); messages.clear(); chatId = System.currentTimeMillis() } }
 
     fun runSelfTest() {
         val a = assistant ?: return

@@ -7,10 +7,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /** Indigo for the brand, saffron as the accent, green for checked answers, amber for caution. */
@@ -59,14 +61,51 @@ private val Type = Typography().run {
     )
 }
 
+/** Devanagari needs room above and below the line for its matras (UX4G: line height 1.8); nothing under 13 sp. */
+private val TypeHi = Type.run {
+    copy(
+        headlineMedium = headlineMedium.copy(lineHeight = 44.sp),
+        titleLarge = titleLarge.copy(lineHeight = 36.sp),
+        titleMedium = titleMedium.copy(lineHeight = 28.sp),
+        titleSmall = titleSmall.copy(lineHeight = 26.sp),
+        bodyLarge = bodyLarge.copy(lineHeight = 29.sp),
+        bodyMedium = bodyMedium.copy(lineHeight = 26.sp),
+        bodySmall = bodySmall.copy(fontSize = 13.sp, lineHeight = 23.sp),
+        labelLarge = labelLarge.copy(lineHeight = 24.sp),
+        labelMedium = labelMedium.copy(fontSize = 13.sp, lineHeight = 22.sp),
+        labelSmall = labelSmall.copy(fontSize = 13.sp, lineHeight = 22.sp),
+    )
+}
+
+/** True inside text that is in Hindi (the UI language, or an answer in Hindi). */
+val LocalHindi = staticCompositionLocalOf { false }
+
 @Composable
-fun AnuTheme(content: @Composable () -> Unit) {
+fun AnuTheme(lang: String = "en", content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val extra = if (dark) Extra(Color(0xFF3D3000), Color(0xFFFFE08A), Color(0xFFFFB877))
                 else Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Color(0xFFD9730D))
-    androidx.compose.runtime.CompositionLocalProvider(LocalExtra provides extra) {
-        MaterialTheme(colorScheme = if (dark) Dark else Light, typography = Type, content = content)
+    androidx.compose.runtime.CompositionLocalProvider(LocalExtra provides extra, LocalHindi provides (lang == "hi")) {
+        MaterialTheme(colorScheme = if (dark) Dark else Light, typography = if (lang == "hi") TypeHi else Type, content = content)
     }
 }
 
-val Caption = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
+/** Text in [lang] inside a screen in another language: an English answer on the Hindi screen, or the reverse. */
+@Composable
+fun LangText(lang: String, content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalHindi provides (lang == "hi")) {
+        MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = if (lang == "hi") TypeHi else Type, content = content)
+    }
+}
+
+/** Small print: 12 sp in English, 13 sp with a taller line in Hindi. */
+val Caption: TextStyle
+    @Composable @ReadOnlyComposable get() =
+        if (LocalHindi.current) TextStyle(fontSize = 13.sp, lineHeight = 21.sp) else TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
+
+/** "ANSWER"-style labels: capitals and spacing suit Latin letters only; Hindi labels stay as written. */
+@Composable @ReadOnlyComposable
+fun labelCase(text: String): String = if (LocalHindi.current) text else text.uppercase()
+
+val labelSpacing: TextUnit
+    @Composable @ReadOnlyComposable get() = if (LocalHindi.current) TextUnit.Unspecified else 1.sp
