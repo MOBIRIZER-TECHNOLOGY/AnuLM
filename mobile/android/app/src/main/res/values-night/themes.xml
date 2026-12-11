@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AnuLM" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/anulm_background</item>
+        <item name="android:colorPrimary">@color/anulm_primary</item>
+    </style>
+</resources>

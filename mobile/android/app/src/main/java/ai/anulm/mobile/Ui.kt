@@ -65,6 +65,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 // ------------------------------------------------------------------ words on screen
 private data class L(val en: String, val hi: String) { fun of(lang: String) = if (lang == "hi") hi else en }
@@ -95,6 +100,33 @@ private object S {
     val photoNote = L("Reading photos is experimental: the model often gets them wrong.",
         "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
     val photoQ = L("Describe this photo", "इस फ़ोटो के बारे में बताएँ")
+    val newChat = L("New chat", "नई चैट")
+    val about = L("About AnuLM", "AnuLM के बारे में")
+    val history = L("Past chats", "पुरानी चैट")
+    val noHistory = L("No saved chats yet. Chats are kept only on this phone.", "अभी कोई चैट सेव नहीं है। चैट सिर्फ़ इसी फ़ोन पर रहती हैं।")
+    val deleteAll = L("Delete all chats", "सारी चैट मिटाएँ")
+    val deleteAllQ = L("Delete every saved chat from this phone? This cannot be undone.", "इस फ़ोन से सारी सेव की हुई चैट मिटा दें? यह वापस नहीं होगा।")
+    val delete = L("Delete", "मिटाएँ")
+    val cancel = L("Cancel", "रद्द करें")
+    val chooseModel = L("Choose model file", "मॉडल फ़ाइल चुनें")
+    val photo = L("Add a photo", "फ़ोटो जोड़ें")
+    val speak = L("Speak", "बोलें")
+    val send = L("Send", "भेजें")
+    val stop = L("Stop", "रोकें")
+    val stopListening = L("Stop listening", "सुनना बंद करें")
+    val copy = L("Copy", "कॉपी करें")
+    val share = L("Share", "शेयर करें")
+    val done = L("Done", "हो गया")
+    val failed = L("Failed", "नहीं हुआ")
+    val planTitle = L("I will do these %d things:", "मैं ये %d काम करूँगा:")
+    val doAll = L("Do all", "सब करें")
+    val leaveOut = L("Leave out", "छोड़ें")
+    val putBack = L("Put back", "वापस जोड़ें")
+    val cancelled = L("Cancelled", "रद्द किया")
+    val expired = L("Not done (from an earlier session)", "नहीं हुआ (पिछली बार का)")
+    val handoffHint = L("Each app step opens its own screen: you finish it there.", "हर ऐप वाला काम अपनी स्क्रीन पर खुलेगा: उसे आप वहीं पूरा करेंगे।")
+    val english = L("English", "अंग्रेज़ी")
+    val hindi = L("Hindi", "हिंदी")
 }
 
 private data class Cat(val icon: ImageVector, val title: L, val qs: List<L>)
@@ -104,6 +136,11 @@ private val CATS = listOf(
         L("Someone on a call is asking for my OTP. What should I do?", "कोई फ़ोन करके ओटीपी माँग रहा है, क्या करूँ?"),
         L("How does UPI work?", "यूपीआई कैसे काम करता है?"),
         L("Where do I report online fraud?", "ऑनलाइन ठगी की शिकायत कहाँ करें?"))),
+    Cat(Icons.Rounded.TouchApp, L("Phone tasks", "फ़ोन के काम"), listOf(
+        L("Set an alarm for 6 tomorrow morning", "कल सुबह 6 बजे का अलार्म लगाओ"),
+        L("Remind me to take my medicine at 9 pm", "रात 9 बजे दवा लेने की याद दिलाना"),
+        L("Set a timer for 10 minutes", "10 मिनट का टाइमर लगाओ"),
+        L("Turn on the torch", "टॉर्च चालू करो"))),
     Cat(Icons.Rounded.LocalHospital, L("Health & first aid", "स्वास्थ्य और प्राथमिक उपचार"), listOf(
         L("What should I do if a child has diarrhoea?", "बच्चे को दस्त हो तो क्या करें?"),
         L("What are the signs of heatstroke?", "लू लगने के लक्षण क्या हैं?"),
@@ -121,8 +158,10 @@ private val CATS = listOf(
         L("Someone was bitten by a snake. What should we do?", "साँप ने काट लिया तो क्या करें?"))),
 )
 
-/** Every sample question on the welcome screen, so the test runner can check each one. */
-val SAMPLE_QUESTIONS: List<String> get() = CATS.flatMap { c -> c.qs.flatMap { listOf(it.en, it.hi) } }
+/** Every sample question on the welcome screen, so the test runner can check each one (the phone
+ *  tasks are commands, checked by the agent's golden plans instead). */
+val SAMPLE_QUESTIONS: List<String> get() = CATS.filter { it.icon != Icons.Rounded.TouchApp }
+    .flatMap { c -> c.qs.flatMap { listOf(it.en, it.hi) } }
 
 private val HELPLINES = listOf("1800-180-1551", "14555", "1930", "1947", "1098", "112", "108", "181", "101", "100")
 private fun helplines(text: String): List<String> =
@@ -133,10 +172,12 @@ private fun helplines(text: String): List<String> =
 @Composable
 fun AnuApp(vm: ChatViewModel) {
     var showAbout by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
     val lang = vm.lang
     Scaffold(
         topBar = { TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it }, onInfo = { showAbout = true },
-            onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy) },
+            onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy,
+            onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy) },
         bottomBar = {
             if (vm.load is ChatViewModel.Load.Ready)
                 InputBar(lang, vm, onSend = { vm.ask(it) }, onStop = { vm.stop() })
@@ -150,14 +191,15 @@ fun AnuApp(vm: ChatViewModel) {
                 is ChatViewModel.Load.Missing -> Problem(if (lang == "hi") "मॉडल फ़ाइल नहीं मिली" else "Model file not found",
                     (if (lang == "hi") "फ़ोन में रखी anulm .pte फ़ाइल (और उसकी .json) चुनें। एक बार कॉपी होती है, फिर इंटरनेट की ज़रूरत नहीं।"
                      else "Choose the AnuLM .pte file (and its .json) saved on this phone. It is copied once; no internet is needed.") +
-                    "\n\nDevelopers: adb push anulm_omni_mm.pte ${l.path}", vm)
-                is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm)
+                    (if (BuildConfig.DEBUG) "\n\nDevelopers: adb push anulm_omni_mm.pte ${l.path}" else ""), vm, lang)
+                is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
                     if (vm.messages.isEmpty()) Welcome(lang, onAsk = { vm.ask(it) }) else Chat(vm, lang)
             }
         }
     }
     if (showAbout) About(vm, onDismiss = { showAbout = false })
+    if (showHistory) History(vm, lang, onDismiss = { showHistory = false })
 }
 
 @Composable
@@ -171,14 +213,14 @@ private fun Logo(size: Int = 38) {
 
 @Composable
 private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInfo: () -> Unit,
-                   onClear: () -> Unit, canClear: Boolean) {
+                   onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Logo()
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("AnuLM", style = MaterialTheme.typography.titleLarge)
+                Text("AnuLM", style = MaterialTheme.typography.titleLarge, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(CircleShape)
                         .background(if (ready) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline))
@@ -188,22 +230,29 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
                 }
             }
             LangToggle(lang, onLang)
-            if (canClear) IconButton(onClick = onClear, modifier = Modifier.size(40.dp)) { Icon(Icons.Rounded.AddComment, "New chat") }
-            IconButton(onClick = onInfo, modifier = Modifier.size(40.dp)) { Icon(Icons.Rounded.Info, "About") }
+            if (hasHistory) IconButton(onClick = onHistory) { Icon(Icons.Rounded.History, S.history.of(lang)) }
+            if (canClear) IconButton(onClick = onClear) { Icon(Icons.Rounded.AddComment, S.newChat.of(lang)) }
+            IconButton(onClick = onInfo) { Icon(Icons.Rounded.Info, S.about.of(lang)) }
         }
     }
 }
 
 @Composable
 private fun LangToggle(lang: String, onLang: (String) -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(3.dp)) {
+    // Each half is a 48 dp touch target around a smaller pill, and TalkBack reads it as a tab.
+    Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
         for ((code, label) in listOf("en" to "EN", "hi" to "हिं")) {
             val on = code == lang
-            Box(Modifier.clip(RoundedCornerShape(50))
-                .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
-                .clickable { onLang(code) }.padding(horizontal = 10.dp, vertical = 5.dp)) {
-                Text(label, style = MaterialTheme.typography.labelLarge,
-                    color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .selectable(selected = on, role = Role.Tab, onClick = { onLang(code) })
+                .semantics { contentDescription = (if (code == "en") S.english else S.hindi).of(lang) },
+                contentAlignment = Alignment.Center) {
+                Box(Modifier.clip(RoundedCornerShape(50))
+                    .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 10.dp, vertical = 5.dp)) {
+                    Text(label, style = MaterialTheme.typography.labelLarge,
+                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -233,7 +282,7 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
 }
 
 @Composable
-private fun Problem(title: String, body: String, vm: ChatViewModel) {
+private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.importModel(it) }
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center) {
         Icon(Icons.Rounded.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(40.dp))
@@ -250,7 +299,7 @@ private fun Problem(title: String, body: String, vm: ChatViewModel) {
         } else Button(onClick = { pick.launch(arrayOf("*/*")) }) {
             Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Choose model file")
+            Text(S.chooseModel.of(lang))
         }
     }
 }
@@ -271,8 +320,8 @@ private fun Welcome(lang: String, onAsk: (String) -> Unit) {
                 Pill(Icons.Rounded.VerifiedUser, S.checked.of(lang))
             }
             Spacer(Modifier.height(24.dp))
-            Text(S.tryAsking.of(lang).uppercase(), style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+            Text(labelCase(S.tryAsking.of(lang)), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = labelSpacing)
             Spacer(Modifier.height(8.dp))
         }
         items(CATS) { c -> CategoryCard(c, lang, onAsk); Spacer(Modifier.height(12.dp)) }
@@ -303,7 +352,7 @@ private fun CategoryCard(c: Cat, lang: String, onAsk: (String) -> Unit) {
                 Text(c.title.of(lang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             for (q in c.qs) {
-                Row(Modifier.fillMaxWidth().clickable { onAsk(q.of(lang)) }.padding(horizontal = 16.dp, vertical = 11.dp),
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onAsk(q.of(lang)) }.padding(horizontal = 16.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(q.of(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
@@ -352,7 +401,7 @@ private fun UserBubble(text: String, image: android.graphics.Bitmap? = null) {
 private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) {
     val a = m.answer
     val lang = a?.lang ?: uiLang
-    AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 6 }) {
+    AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 6 }) { LangText(lang) {
         Column(Modifier.fillMaxWidth().animateContentSize()) {
             when {
                 m.pending -> Thinking(lang)
@@ -367,7 +416,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
             }
             if (a != null) Meta(a, m.ms, lang, speaking = vm.speaker.speaking == m.id, onSpeak = { vm.speak(m) })
         }
-    }
+    } }
 }
 
 @Composable
@@ -421,7 +470,7 @@ private fun ReadCard(a: Assistant.Answer, lang: String) {
         .border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
         Column(Modifier.padding(16.dp)) {
             if (a.grounded) {
-                Text(S.answer.of(lang).uppercase(), style = MaterialTheme.typography.labelSmall, color = c.primary, letterSpacing = 1.sp)
+                Text(labelCase(S.answer.of(lang)), style = MaterialTheme.typography.labelSmall, color = c.primary, letterSpacing = labelSpacing)
                 Spacer(Modifier.height(4.dp))
                 Text(a.text.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(12.dp))
@@ -468,8 +517,10 @@ private fun toolIcon(tool: String?) = when (tool) {
     "add_note" -> Icons.Rounded.EditNote; "show_notes" -> Icons.AutoMirrored.Rounded.ListAlt; else -> Icons.Rounded.CloudOff
 }
 
-/** The agent's steps. Hand-off steps wait for a tap that opens the phone's own screen (the person
- *  finishes there); local steps have already run and show their result. */
+/** The agent's steps. A plan of several steps is shown first as a checklist ("I will do these 3
+ *  things"), each with what it changes and whether it can be taken back; nothing runs until "Do all".
+ *  Then hand-off steps wait for a tap that opens the phone's own screen (the person finishes there);
+ *  local steps have run and show their result. */
 @Composable
 private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
     val c = MaterialTheme.colorScheme
@@ -487,10 +538,58 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
             pendingTap = i; notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else vm.openAction(m.id, i, ctx)
     }
+    val planning = m.actions.any { it.state == "planned" || it.state == "dropped" }
+    val describe = { act: ChatViewModel.Action -> act.desc.ifEmpty { Tools.describe(act.step, lang) } }
+    if (planning) {
+        val n = m.actions.count { it.step.kind == "tool" }
+        Surface(shape = RoundedCornerShape(20.dp), color = c.secondaryContainer, contentColor = c.onSecondaryContainer,
+            modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                CardHeader(Icons.Rounded.Checklist, S.planTitle.of(lang).format(n), c.onSecondaryContainer)
+                Spacer(Modifier.height(8.dp))
+                m.actions.forEachIndexed { i, act ->
+                    val s = act.step
+                    val off = act.state != "planned"
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).alpha(if (off) 0.5f else 1f), verticalAlignment = Alignment.Top) {
+                        Text("${i + 1}.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(26.dp))
+                        Icon(toolIcon(s.tool), null, Modifier.padding(top = 2.dp).size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(when (act.state) {
+                                "unsupported" -> if (hi) "यह ऑफ़लाइन नहीं हो सकता: ${s.q}" else "Can't do this offline: ${s.q}"
+                                "skipped" -> (if (hi) "अलग से पूछें: " else "Ask on its own: ") + s.q
+                                else -> describe(act)
+                            }, style = MaterialTheme.typography.titleMedium)
+                            if (s.kind == "tool") Text(Tools.undoNote(s, lang), style = MaterialTheme.typography.bodySmall)
+                            if (s.missing.isNotEmpty() && s.kind == "tool")
+                                Text(if (hi) "कुछ जानकारी अगली स्क्रीन पर भरनी होगी" else "Some details to fill in on the next screen",
+                                    style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (act.state == "planned" || act.state == "dropped")
+                            TextButton(onClick = { vm.toggleStep(m.id, i) }) {
+                                Text((if (act.state == "planned") S.leaveOut else S.putBack).of(lang))
+                            }
+                    }
+                }
+                if (m.actions.any { it.state == "planned" && it.step.tool in Tools.HANDOFF }) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(S.handoffHint.of(lang), style = MaterialTheme.typography.bodySmall)
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { vm.runPlan(m.id) }, enabled = m.actions.any { it.state == "planned" }) {
+                        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(S.doAll.of(lang))
+                    }
+                    OutlinedButton(onClick = { vm.cancelPlan(m.id) }) { Text(S.cancel.of(lang)) }
+                }
+            }
+        }
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         m.actions.forEachIndexed { i, act ->
             val s = act.step
-            val bg = when (act.state) { "unsupported" -> c.surfaceContainerLowest; "failed" -> c.errorContainer; else -> c.secondaryContainer }
+            val bg = when (act.state) { "unsupported", "cancelled", "dropped", "expired" -> c.surfaceContainerLowest; "failed" -> c.errorContainer; else -> c.secondaryContainer }
             val fg = if (act.state == "failed") c.onErrorContainer else c.onSecondaryContainer
             Surface(shape = RoundedCornerShape(20.dp), color = bg, contentColor = fg, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -500,18 +599,20 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                         Text(when (act.state) {
                                 "unsupported" -> if (hi) "यह ऑफ़लाइन नहीं हो सकता" else "Can't do this offline"
                                 "skipped" -> if (hi) "इसे अलग से पूछें" else "Ask this on its own"
-                                else -> Tools.describe(s, lang)
+                                else -> describe(act)
                             }, style = MaterialTheme.typography.titleMedium, color = fg, modifier = Modifier.weight(1f))
                         when (act.state) {
-                            "done" -> Icon(Icons.Rounded.CheckCircle, "Done", Modifier.size(20.dp), tint = c.primary)
-                            "failed" -> Icon(Icons.Rounded.ErrorOutline, "Failed", Modifier.size(20.dp), tint = fg)
+                            "done" -> Icon(Icons.Rounded.CheckCircle, S.done.of(lang), Modifier.size(20.dp), tint = c.primary)
+                            "failed" -> Icon(Icons.Rounded.ErrorOutline, S.failed.of(lang), Modifier.size(20.dp), tint = fg)
                         }
                     }
                     val body = when (act.state) {
                         "unsupported" -> if (hi) "\"${s.q}\" के लिए इंटरनेट या किसी दूसरे ऐप की ज़रूरत है। AnuLM पूरी तरह ऑफ़लाइन चलता है।"
                                          else "\"${s.q}\" needs the internet or another app. AnuLM works fully offline."
                         "skipped" -> s.q
-                        else -> act.result.takeIf { it.isNotEmpty() && it != Tools.describe(s, lang) } ?: ""
+                        "cancelled", "dropped" -> S.cancelled.of(lang)
+                        "expired" -> S.expired.of(lang)
+                        else -> act.result.takeIf { it.isNotEmpty() && it != describe(act) } ?: ""
                     }
                     if (body.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
@@ -531,7 +632,7 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                         }
                     }
                     if (act.state == "done" && act.value != null && (s.tool == "add_note" || s.tool == "set_reminder")) {
-                        TextButton(onClick = { vm.undo(m.id, i) }, contentPadding = PaddingValues(0.dp)) {
+                        TextButton(onClick = { vm.undo(m.id, i) }) {
                             Text(if (s.tool == "set_reminder") (if (hi) "रद्द करें" else "Cancel reminder") else (if (hi) "वापस लें" else "Undo"))
                         }
                     }
@@ -590,9 +691,9 @@ private fun CallChips(text: String, lang: String, bg: Color, fg: Color) {
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (n in nums) {
-            Row(Modifier.clip(RoundedCornerShape(50)).background(bg)
+            Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(bg)
                 .clickable { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n.replace("-", "")))) }
-                .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                .padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Call, null, Modifier.size(15.dp), tint = fg)
                 Spacer(Modifier.width(6.dp))
                 Text("${S.call.of(lang)} $n", style = MaterialTheme.typography.labelLarge, color = fg)
@@ -617,23 +718,23 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean 
         Assistant.Kind.NOTE -> ""
         Assistant.Kind.ACT -> (if (lang == "hi") "फ़ोन पर काम · %.1f s" else "phone action · %.1f s").format(ms / 1000.0)
         Assistant.Kind.LOOK -> (if (lang == "hi") "फ़ोटो · %.1f s" else "photo · %.1f s").format(ms / 1000.0)
-        else -> a.stats?.let { "%.1f tok/s · %.1f s".format(it.tokPerSec, ms / 1000.0) } ?: ""
+        else -> if (ms > 0) (if (lang == "hi") "इसी फ़ोन पर · %.1f s" else "on this phone · %.1f s").format(ms / 1000.0) else ""
     }
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(13.dp), tint = c.outline)
+        Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(13.dp), tint = c.onSurfaceVariant)
         Spacer(Modifier.width(4.dp))
-        Text(info, style = Caption, color = c.outline, modifier = Modifier.weight(1f))
-        IconButton(onClick = onSpeak, modifier = Modifier.size(36.dp)) {
+        Text(info, style = Caption, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+        IconButton(onClick = onSpeak) {
             Icon(if (speaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                 if (speaking) (if (lang == "hi") "रोकें" else "Stop reading") else (if (lang == "hi") "सुनें" else "Read aloud"),
-                 Modifier.size(17.dp), tint = if (speaking) c.primary else c.outline)
+                 if (speaking) (if (lang == "hi") "पढ़ना रोकें" else "Stop reading") else (if (lang == "hi") "सुनें" else "Read aloud"),
+                 Modifier.size(19.dp), tint = if (speaking) c.primary else c.onSurfaceVariant)
         }
         IconButton(onClick = {
             (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("AnuLM", share))
-        }, modifier = Modifier.size(36.dp)) { Icon(Icons.Rounded.ContentCopy, "Copy", Modifier.size(17.dp), tint = c.outline) }
+        }) { Icon(Icons.Rounded.ContentCopy, S.copy.of(lang), Modifier.size(19.dp), tint = c.onSurfaceVariant) }
         IconButton(onClick = {
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, share), null))
-        }, modifier = Modifier.size(36.dp)) { Icon(Icons.Rounded.Share, "Share", Modifier.size(17.dp), tint = c.outline) }
+        }) { Icon(Icons.Rounded.Share, S.share.of(lang), Modifier.size(19.dp), tint = c.onSurfaceVariant) }
     }
 }
 
@@ -668,7 +769,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
                 placeholder = { Text(when { vm.listening -> S.listening.of(lang); vm.hearing -> S.hearing.of(lang); else -> S.hint.of(lang) }) },
                 leadingIcon = if (media) ({
                     IconButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        enabled = !busy && !vm.listening) { Icon(Icons.Rounded.AddPhotoAlternate, "Photo") }
+                        enabled = !busy && !vm.listening) { Icon(Icons.Rounded.AddPhotoAlternate, S.photo.of(lang)) }
                 }) else null,
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                 shape = RoundedCornerShape(26.dp), maxLines = 5,
@@ -682,17 +783,17 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
             when {
                 vm.listening -> FilledIconButton(onClick = { vm.stopListening() }, modifier = Modifier.size(52.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.error)) {
-                    Icon(Icons.Rounded.Stop, "Stop listening")
+                    Icon(Icons.Rounded.Stop, S.stopListening.of(lang))
                 }
                 busy -> FilledIconButton(onClick = onStop, modifier = Modifier.size(52.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.secondary)) {
-                    Icon(Icons.Rounded.Stop, "Stop")
+                    Icon(Icons.Rounded.Stop, S.stop.of(lang))
                 }
                 text.isBlank() && media -> FilledIconButton(onClick = mic, modifier = Modifier.size(52.dp)) {
-                    Icon(Icons.Rounded.Mic, "Speak")
+                    Icon(Icons.Rounded.Mic, S.speak.of(lang))
                 }
                 else -> FilledIconButton(onClick = send, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp)) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, "Send")
+                    Icon(Icons.AutoMirrored.Rounded.Send, S.send.of(lang))
                 }
             }
         }
@@ -705,26 +806,42 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
 @Composable
 private fun About(vm: ChatViewModel, onDismiss: () -> Unit) {
     val ready = vm.load as? ChatViewModel.Load.Ready
+    val hi = vm.lang == "hi"
+    val speed = vm.messages.mapNotNull { it.answer?.stats?.tokPerSec }.lastOrNull()
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Logo(48); Spacer(Modifier.width(14.dp))
                 Column {
                     Text("AnuLM-Omni-400M", style = MaterialTheme.typography.titleLarge)
-                    Text("India-first, open, on-device", style = MaterialTheme.typography.bodyMedium,
+                    Text(if (hi) "भारत के लिए, खुला, फ़ोन पर चलने वाला · v${BuildConfig.VERSION_NAME}"
+                         else "India-first, open, on-device · v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(20.dp))
-            Fact(Icons.Rounded.Memory, "Runs on this phone's CPU", "ExecuTorch + XNNPACK · 4-bit experts, 8-bit elsewhere" +
-                (ready?.let { " · ${it.mb} MB, loaded in %.1f s".format(it.loadMs / 1000.0) } ?: ""))
-            Fact(Icons.Rounded.WifiOff, "No internet, ever", "The app has no internet permission. Nothing you type leaves the phone.")
-            Fact(Icons.Rounded.VerifiedUser, "Checked knowledge pack",
-                "${ready?.passages ?: 0} hand-written passages in English and Hindi. Safety topics (PIN/OTP, emergencies, first aid) show checked text; other answers show their source.")
-            Fact(Icons.Rounded.WarningAmber, "Limits", "Answers outside the pack come from a small model and can be wrong. Not for medical, legal or financial decisions.")
+            Fact(Icons.Rounded.Memory, if (hi) "इसी फ़ोन के CPU पर चलता है" else "Runs on this phone's CPU",
+                (if (hi) "ExecuTorch + XNNPACK · 4-बिट विशेषज्ञ, बाकी 8-बिट" else "ExecuTorch + XNNPACK · 4-bit experts, 8-bit elsewhere") +
+                (ready?.let { if (hi) " · ${it.mb} MB, %.1f s में लोड".format(it.loadMs / 1000.0) else " · ${it.mb} MB, loaded in %.1f s".format(it.loadMs / 1000.0) } ?: "") +
+                (speed?.let { if (hi) " · आख़िरी जवाब %.1f टोकन/सेकंड".format(it) else " · last answer %.1f tokens/s".format(it) } ?: ""))
+            ready?.let {
+                Fact(Icons.Rounded.SdStorage, if (hi) "फ़ोन में जगह" else "Space on this phone",
+                    if (hi) "मॉडल ${it.mb} MB लेता है (स्टोर से इंस्टॉल पर पैक और खुली कॉपी मिलाकर करीब दोगुना)"
+                    else "The model takes ${it.mb} MB (about twice that after a store install: the pack and the unpacked copy)")
+            }
+            Fact(Icons.Rounded.WifiOff, if (hi) "इंटरनेट कभी नहीं" else "No internet, ever",
+                if (hi) "ऐप के पास इंटरनेट की अनुमति ही नहीं है। आपकी लिखी कोई बात फ़ोन से बाहर नहीं जाती, और पुरानी चैट सिर्फ़ इसी फ़ोन पर रहती हैं।"
+                else "The app has no internet permission. Nothing you type leaves the phone, and past chats stay only on this phone.")
+            Fact(Icons.Rounded.VerifiedUser, if (hi) "जाँचा हुआ ज्ञान पैक" else "Checked knowledge pack",
+                if (hi) "अंग्रेज़ी और हिंदी में हाथ से लिखे ${ready?.passages ?: 0} पैराग्राफ़। सुरक्षा के विषय (PIN/OTP, आपातकाल, प्राथमिक उपचार) जाँचा हुआ पाठ दिखाते हैं; बाकी उत्तर अपना स्रोत दिखाते हैं।"
+                else "${ready?.passages ?: 0} hand-written passages in English and Hindi. Safety topics (PIN/OTP, emergencies, first aid) show checked text; other answers show their source.")
+            Fact(Icons.Rounded.WarningAmber, if (hi) "सीमाएँ" else "Limits",
+                if (hi) "ज्ञान पैक से बाहर के उत्तर एक छोटे मॉडल से आते हैं और गलत हो सकते हैं। इलाज, कानून या पैसे के फ़ैसलों के लिए नहीं।"
+                else "Answers outside the pack come from a small model and can be wrong. Not for medical, legal or financial decisions.")
             Spacer(Modifier.height(16.dp))
             OutlinedButton(onClick = { vm.runSelfTest() }, enabled = !vm.busy && ready != null, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Rounded.Checklist, null); Spacer(Modifier.width(8.dp)); Text("Run on-device self-test")
+                Icon(Icons.Rounded.Checklist, null); Spacer(Modifier.width(8.dp))
+                Text(if (hi) "फ़ोन पर सेल्फ़-टेस्ट चलाएँ" else "Run on-device self-test")
             }
             vm.selfTest?.let {
                 Spacer(Modifier.height(12.dp))
@@ -733,6 +850,49 @@ private fun About(vm: ChatViewModel, onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+// ------------------------------------------------------------------ past chats
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun History(vm: ChatViewModel, lang: String, onDismiss: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    val fmt = remember(lang) { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT,
+        if (lang == "hi") java.util.Locale.forLanguageTag("hi-IN") else java.util.Locale.getDefault()) }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+            Text(S.history.of(lang), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 8.dp))
+            Spacer(Modifier.height(8.dp))
+            if (vm.chats.isEmpty()) Text(S.noHistory.of(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp))
+            LazyColumn(Modifier.heightIn(max = 480.dp)) {
+                items(vm.chats, key = { it.id }) { ch ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp))
+                        .clickable { vm.openChat(ch.id); onDismiss() }.padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.ChatBubbleOutline, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                            Text(ch.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(fmt.format(java.util.Date(ch.updated)), style = Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { vm.deleteChat(ch.id) }) {
+                            Icon(Icons.Rounded.DeleteOutline, S.delete.of(lang) + ": " + ch.title, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            if (vm.chats.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = { confirm = true }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                    Icon(Icons.Rounded.DeleteSweep, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(S.deleteAll.of(lang))
+                }
+            }
+        }
+    }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        text = { Text(S.deleteAllQ.of(lang)) },
+        confirmButton = { TextButton(onClick = { vm.deleteAllChats(); confirm = false; onDismiss() }) { Text(S.delete.of(lang)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(S.cancel.of(lang)) } })
 }
 
 @Composable

@@ -67,6 +67,20 @@ object Tools {
         }
     }
 
+    /** What a step changes and whether it can be taken back, in plain words, for a plan shown before it runs. */
+    fun undoNote(s: Agent.Step, lang: String): String {
+        val h = hi(lang)
+        return when (s.tool) {
+            "add_note" -> if (h) "फ़ोन पर नोट सेव होगा · वापस ले सकते हैं" else "Saves a note on this phone · can undo"
+            "set_reminder" -> if (h) "याद दिलाना लगेगा · बाद में रद्द कर सकते हैं" else "Sets a reminder · can cancel later"
+            "set_alarm", "set_timer" -> if (h) "घड़ी ऐप खुलेगा · वहीं बदल या हटा सकते हैं" else "Opens the Clock app · change or delete it there"
+            "call" -> if (h) "डायलर खुलेगा · कॉल आप खुद लगाएँगे" else "Opens the dialler · you place the call"
+            "send_sms", "send_email" -> if (h) "ड्राफ़्ट खुलेगा · भेजना आपके हाथ में" else "Opens a draft · you decide to send"
+            "flashlight", "volume" -> if (h) "तुरंत होगा · फिर से बदल सकते हैं" else "Happens at once · can switch back"
+            else -> if (h) "सिर्फ़ जानकारी दिखाएगा" else "Only shows information"
+        }
+    }
+
     /** The button on a hand-off card. */
     fun button(s: Agent.Step, lang: String): String = if (hi(lang)) when (s.tool) {
         "set_alarm" -> "घड़ी में लगाएँ"; "set_timer" -> "टाइमर खोलें"; "set_reminder" -> "रिमाइंडर लगाएँ"

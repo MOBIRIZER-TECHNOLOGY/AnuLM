@@ -44,6 +44,6 @@ class MainActivity : ComponentActivity() {
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
             intent.hasExtra("agent") && savedInstanceState == null -> vm.runAgent()
         }
-        setContent { AnuTheme { AnuApp(vm) } }
+        setContent { AnuTheme(vm.lang) { AnuApp(vm) } }
     }
 }
