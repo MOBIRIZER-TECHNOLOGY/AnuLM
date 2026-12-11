@@ -84,7 +84,7 @@ private object S {
     val bilingual = L("English + हिंदी", "हिंदी + English")
     val checked = L("Checked answers", "जाँचे हुए उत्तर")
     val tryAsking = L("Try asking", "पूछकर देखें")
-    val hint = L("Ask anything, or \"alarm at 6 tomorrow\"…", "कुछ भी पूछें, या \"kal 6 baje alarm\"…")
+    val hint = L("Ask, or \"alarm at 6\"…", "पूछें, या \"6 baje alarm\"…")
     val verified = L("Checked safety answer", "जाँचा हुआ सुरक्षा उत्तर")
     val fromPack = L("From the AnuLM knowledge pack", "AnuLM ज्ञान पैक से")
     val answer = L("Answer", "उत्तर")
@@ -101,6 +101,7 @@ private object S {
         "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
     val photoQ = L("Describe this photo", "इस फ़ोटो के बारे में बताएँ")
     val newChat = L("New chat", "नई चैट")
+    val more = L("More", "और विकल्प")
     val about = L("About AnuLM", "AnuLM के बारे में")
     val history = L("Past chats", "पुरानी चैट")
     val noHistory = L("No saved chats yet. Chats are kept only on this phone.", "अभी कोई चैट सेव नहीं है। चैट सिर्फ़ इसी फ़ोन पर रहती हैं।")
@@ -230,9 +231,18 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
                 }
             }
             LangToggle(lang, onLang)
-            if (hasHistory) IconButton(onClick = onHistory) { Icon(Icons.Rounded.History, S.history.of(lang)) }
             if (canClear) IconButton(onClick = onClear) { Icon(Icons.Rounded.AddComment, S.newChat.of(lang)) }
-            IconButton(onClick = onInfo) { Icon(Icons.Rounded.Info, S.about.of(lang)) }
+            // Past chats and About share one menu, so the title keeps its room on a narrow phone.
+            var menu by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, S.more.of(lang)) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    if (hasHistory) DropdownMenuItem(text = { Text(S.history.of(lang)) }, onClick = { menu = false; onHistory() },
+                        leadingIcon = { Icon(Icons.Rounded.History, null) })
+                    DropdownMenuItem(text = { Text(S.about.of(lang)) }, onClick = { menu = false; onInfo() },
+                        leadingIcon = { Icon(Icons.Rounded.Info, null) })
+                }
+            }
         }
     }
 }
@@ -240,15 +250,16 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
 @Composable
 private fun LangToggle(lang: String, onLang: (String) -> Unit) {
     // Each half is a 48 dp touch target around a smaller pill, and TalkBack reads it as a tab.
-    Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.selectableGroup().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
         for ((code, label) in listOf("en" to "EN", "hi" to "हिं")) {
             val on = code == lang
-            Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            Box(Modifier.sizeIn(minWidth = 44.dp, minHeight = 40.dp).clip(RoundedCornerShape(50))
                 .selectable(selected = on, role = Role.Tab, onClick = { onLang(code) })
                 .semantics { contentDescription = (if (code == "en") S.english else S.hindi).of(lang) },
                 contentAlignment = Alignment.Center) {
                 Box(Modifier.clip(RoundedCornerShape(50))
-                    .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
                     .padding(horizontal = 10.dp, vertical = 5.dp)) {
                     Text(label, style = MaterialTheme.typography.labelLarge,
                         color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)

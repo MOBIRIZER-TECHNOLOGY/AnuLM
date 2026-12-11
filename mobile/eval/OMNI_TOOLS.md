@@ -182,3 +182,47 @@ Other changes:
 - Every round of tool training costs chat loss. A further try would need a separate tool-call head, or the chat data mixed back at a share at least as high as the base model's.
 
 **Current system, 600-row test set, round 1 + today's rules:** rules alone 58.5%, rules then model **91.7%** (English 91.4, Hindi 90.4, Hinglish 100). It was 84.0% this morning.
+
+## 2026-12-11, evening: the last misses, on the real phone, and the app UI
+
+**Agent fixes** (`agent.py`, `Agent.kt`, the API's `tool_calls.py`; same patterns everywhere):
+
+| Case | Before | Now |
+|---|---|---|
+| c50 "What is 20% of 1500 and add it to my notes" | the model's label decided the second step | "add … to my notes" is a rule |
+| s12 "Write a short leave email to my manager" | an unrelated knowledge card | send_email, contact "my manager", subject "Leave" |
+| m16 "कृपया राम द्वारा भेजे गए ईमेल में कहें कि …" | answered | send_email, contact राम; words inside the message ("चाहिए") no longer make it a question |
+| m22 "where is new zealand located on a map", m23 "ट्रम्प" | unsupported | answer: the model's "unsupported" stands for a command, not for a question or a bare word, unless it names an online service |
+| m47 "a pencil costs 4 dollars and a book 10 … buy 2 pencils and 3 books" | unsupported | calculator: 2 * 4 + 3 * 10 = 38 |
+
+- New golden rows gp19–gp23 in `gaps.jsonl`; `check_all.py` has a `model_tools` suite now (it was run by hand before).
+- API tests 19/19.
+
+**On the OPPO CPH2681** (USB, `check_all.py`, the app with the UI changes below):
+
+| Suite | Result |
+|---|---|
+| plans | 326/326 |
+| unit | 11/11 |
+| agent | 326/326 (c50 matches now) |
+| answers | 15/15 (s12 is a real check now, not a known gap) |
+| model_tools | **65/65** (47 this morning); median 0.3 s |
+| speech | WER English 12.9%, Hindi 43.1%; silence and hiss give no text |
+| photos | 23/23, slowest 4.2 s |
+
+The speech suite needs numpy: run it with the ExecuTorch venv's Python (`ANULM_ET_PY`).
+
+**App UI** (the 17-item plan in the "AnuLM ऐप UI" doc). Done and checked on the phone by screenshots:
+- P0-1 language: starts in the phone's language and remembers the choice; About, the model-file button and every icon's TalkBack name in Hindi.
+- P0-2 Hindi typography: taller lines (1.8), nothing under 13 sp, no capitals or letter spacing on Hindi labels. **Not done: bundling Noto Sans Devanagari** (needs the font files downloaded).
+- P0-3 dark mode: no white flash; Android 12+ splash shows the logo.
+- P0-4 accessibility: 48 dp touch targets and readable caption contrast. Not checked yet: 200% font size and a TalkBack walk-through.
+- P0-5 a plan of several steps is shown first ("I will do these 2 things"), each with what it changes and whether it can be taken back; Do all, Leave out, Cancel.
+- P0-6 a Phone tasks category on the welcome screen.
+- P0-7 past chats saved on the phone only: open, delete one, delete all.
+- P1-9 (part) voice stops by itself after a 1.2 s pause, with a live wave in the input bar.
+- P1-12 three slides during the first-launch unpacking.
+- P1-13 (part) tok/s moved from each answer to About; About shows size, version and speed.
+- The top bar keeps its title: past chats and About moved into a ⋮ menu.
+
+**Still open in the UI plan:** P1-8 agent settings screen (tool on/off, Allow/Ask/Never), P1-10 Hinglish replies, P1-11 one card design with a trust badge, the short read-aloud style for voice answers (part of P1-9), and P2-14 to 17.

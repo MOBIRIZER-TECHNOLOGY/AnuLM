@@ -332,6 +332,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val msg = if (act.step.tool == "set_reminder") { Reminders.cancel(getApplication(), v.toInt()); if (hi) "याद दिलाना रद्द" else "Reminder cancelled" }
                   else { Notes(getApplication()).removeLast(v); if (hi) "नोट हटा दिया" else "Note removed" }
         update(msgId) { x -> x.copy(actions = x.actions.toMutableList().also { it[i] = act.copy(state = "undone", result = msg) }) }
+        persist()
     }
 
     // ---------------------------------------------------------------- voice and photos
