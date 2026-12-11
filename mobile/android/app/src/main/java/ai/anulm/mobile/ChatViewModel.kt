@@ -211,7 +211,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val a = Assistant(AnuLMEngine(f.absolutePath, tok), kb, templates, toolCalls)
             val ms = System.currentTimeMillis() - t0
             assistant = a
-            set { load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size) }
+            set {
+                load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size)
+                waitingPhoto?.let { (u, q, d) -> waitingPhoto = null; lookUri(u, q, d) }
+            }
         } catch (e: Throwable) {
             set { load = Load.Failed(e.toString()) }
         }
@@ -424,15 +427,28 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** A photo from the picker: decoded (at a reduced size) off the main thread, then [look]. */
-    fun lookUri(uri: android.net.Uri, question: String) {
-        val a = assistant ?: return
-        if (busy || !a.engine.multimodal) return
+    /** A photo that arrived before the model was ready (the app was restarted while the camera was
+     *  open): read once the model has loaded. */
+    private var waitingPhoto: Triple<android.net.Uri, String, Boolean>? = null
+
+    /** A photo from the picker or the camera: decoded (at a reduced size) off the main thread, then
+     *  [look]. [deleteAfter]: the camera's temporary MediaStore item, removed once read. */
+    fun lookUri(uri: android.net.Uri, question: String, deleteAfter: Boolean = false) {
+        val a = assistant
+        if (a == null || busy) {
+            waitingPhoto = Triple(uri, question, deleteAfter)
+            voiceNote = if (lang == "hi") "फ़ोटो मिल गई: मॉडल तैयार होते ही देखी जाएगी" else "Got the photo: it will be read once the model is ready"
+            return
+        }
+        if (!a.engine.multimodal) return
         busy = true
         viewModelScope.launch {
-            val bmp = try { withContext(Dispatchers.IO) { Vision.load(getApplication<Application>().contentResolver, uri) } }
+            val cr = getApplication<Application>().contentResolver
+            val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } }
                 catch (e: Throwable) { null }
+            if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
             busy = false
+            voiceNote = null
             if (bmp == null) voiceNote = if (lang == "hi") "फ़ोटो नहीं खुल सकी" else "Could not open that photo"
             else look(bmp, question)
         }

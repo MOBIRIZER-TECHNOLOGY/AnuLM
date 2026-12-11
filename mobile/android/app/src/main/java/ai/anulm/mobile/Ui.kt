@@ -7,7 +7,9 @@ import android.content.Intent
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.content.ContentValues
 import android.os.Build
+import android.provider.MediaStore
 import android.content.ActivityNotFoundException
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
@@ -914,17 +916,32 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) { vm.lookUri(uri, text); text = "" }
     }
-    // A photo straight from the camera app, saved in this app's private cache (no camera permission:
-    // the camera app takes it, and only this one picture comes back).
-    var shot by remember { mutableStateOf<Uri?>(null) }
+    // A photo straight from the camera app (no camera permission: the camera app takes it, and only
+    // this one picture comes back). On Android 10+ it goes to a MediaStore item in Pictures/AnuLM, not
+    // to this app's FileProvider: while the camera is open the phone may stop this app to free memory,
+    // and some phones (OPPO) then refuse to restart it for the camera to write the photo. (Not a
+    // pending item: only its owner may write one, and the OPPO camera crashes on it.) The item is
+    // deleted once read. `shot` is saveable so the photo is found again if the app was restarted.
+    var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        shot?.let { if (ok) { vm.lookUri(it, text); text = "" } }
+        shot?.let { u ->
+            if (ok) { vm.lookUri(u, text, deleteAfter = u.authority == MediaStore.AUTHORITY); text = "" }
+            else if (u.authority == MediaStore.AUTHORITY) runCatching { ctx.contentResolver.delete(u, null, null) }
+        }
+        shot = null
     }
     val takePhoto = {
-        val f = java.io.File(java.io.File(ctx.cacheDir, "camera").apply { mkdirs() }, "photo.jpg")
-        val u = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
-        shot = u
-        try { camera.launch(u) } catch (_: ActivityNotFoundException) { vm.voiceNote = S.noCamera.of(lang) }
+        val u = if (Build.VERSION.SDK_INT >= 29) runCatching {
+            ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "anulm_${System.currentTimeMillis()}.jpg")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/AnuLM")
+            })
+        }.getOrNull() else null
+        val target = u ?: FileProvider.getUriForFile(ctx, "${ctx.packageName}.files",
+            java.io.File(java.io.File(ctx.cacheDir, "camera").apply { mkdirs() }, "photo.jpg"))
+        shot = target
+        try { camera.launch(target) } catch (_: ActivityNotFoundException) { vm.voiceNote = S.noCamera.of(lang) }
     }
     var photoMenu by remember { mutableStateOf(false) }
     // Opened from the Quick Settings tile or the launcher shortcut: start listening at once.

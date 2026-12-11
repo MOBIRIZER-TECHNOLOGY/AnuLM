@@ -261,3 +261,19 @@ All on the OPPO CPH2681, checked by screenshots and UI dumps.
   - The UI dump has no unlabelled clickable item. The language tabs are now 48 dp.
   - A real TalkBack walk-through is still to do by hand.
 - Unit tests 15/15 (new: `RomanTest`, `SpeakerTest`).
+
+## 2026-12-11, night: camera tested on the phone (OPPO CPH2681)
+
+- Take a photo → AnuLM: the photo comes back into the chat and is read (5.2–5.5 s).
+- Found and fixed: with the camera open, the phone stopped AnuLM to free memory, and OPPO then
+  refused to restart it for the camera to write into AnuLM's FileProvider ("prevent start …
+  FileProvider by contentprovider com.oplus.camera"): the photo was lost. The camera now writes to
+  a MediaStore item (Pictures/AnuLM), deleted as soon as it is read; the photo's address survives
+  a restart (rememberSaveable), and a photo that arrives while the model is still loading is read
+  once it is ready. (A pending MediaStore item does not work: only its owner may write it, and the
+  OPPO camera crashed on it.) Checked with `am kill` while the camera was open: photo read 10 s
+  after the restart, no item left behind, no crash.
+- Captions that ran out of tokens mid-sentence ("…, and") are cut back to the last full sentence.
+- Phone checks: unit 18/18, photos 23/23 (slowest 3.6 s).
+- Still weak: the model's description is often wrong (a UPS with a warning label became "a black
+  metal rod"), and it answers in English with the Hindi interface on.

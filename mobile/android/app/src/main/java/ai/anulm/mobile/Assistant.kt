@@ -58,10 +58,29 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             prefix = prefix + engine.embed(ids); n += ids.size
         }
         val t2 = System.nanoTime()
-        val ids = engine.greedyFromEmbeds(prefix, n, if (q.isEmpty()) 40 else 16, 0, 1.2f)
+        val max = if (q.isEmpty()) 40 else 16
+        val ids = engine.greedyFromEmbeds(prefix, n, max, 0, 1.2f)
         val t3 = System.nanoTime()
-        val text = engine.tok.bytesToText(engine.tok.bytes(ids)).substringBefore("\n").trim()
+        val raw = engine.tok.bytesToText(engine.tok.bytes(ids)).substringBefore("\n").trim()
+        val text = if (ids.size >= max && !raw.contains('\n')) whole(raw) else raw   // ran out mid-sentence
         return Seen(text, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (t3 - t2) / 1_000_000, ids.size)
+    }
+
+    companion object {
+        private val DANGLING = Regex("""(?i)[\s,;:]+(and|or|with|of|the|a|an|to|in|on|at|for|from|by|is|are|its|their|which|that|while)$""")
+
+        /** A caption that ran out of tokens mid-sentence: cut back to its last full sentence, or,
+         *  with none, drop the dangling words and end with "…". "The rod faces right, and" ->
+         *  "The rod faces right…". */
+        fun whole(text: String): String {
+            val t = text.trim()
+            if (t.isEmpty() || t.last() in ".!?।") return t
+            val end = t.indexOfLast { it in ".!?।" }
+            if (end >= 20) return t.substring(0, end + 1)
+            var u = t
+            while (true) { val v = u.replace(DANGLING, ""); if (v == u) break; u = v }
+            return u.trimEnd(',', ';', ':', ' ') + "…"
+        }
     }
 
     data class Heard(val text: String, val seconds: Float, val melMs: Long, val encMs: Long, val decMs: Long,
