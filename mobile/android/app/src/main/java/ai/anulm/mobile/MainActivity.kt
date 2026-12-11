@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
         // flag above holds and the phone does not throttle or freeze the run.
         if (dev) if (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") ||
-            intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent")) {
+            intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale")) {
             if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         }
         when {
@@ -44,6 +44,20 @@ class MainActivity : ComponentActivity() {
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
             intent.hasExtra("agent") && savedInstanceState == null -> vm.runAgent()
         }
-        setContent { AnuTheme(vm.lang) { AnuApp(vm) } }
+        // The Quick Settings tile and the launcher shortcut open the app listening.
+        if (savedInstanceState == null && intent.getBooleanExtra("voice", false)) vm.autoListen = true
+        // Debug only: --ef fontscale 2.0 draws the app at 200% text, for the accessibility check
+        // (some phones do not let adb change the system font size).
+        val fontScale = if (dev) intent.getFloatExtra("fontscale", 0f) else 0f
+        setContent { AnuTheme(vm.lang) {
+            if (fontScale > 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
+                androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, fontScale)) { AnuApp(vm) }
+            else AnuApp(vm)
+        } }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra("voice", false)) vm.autoListen = true
     }
 }

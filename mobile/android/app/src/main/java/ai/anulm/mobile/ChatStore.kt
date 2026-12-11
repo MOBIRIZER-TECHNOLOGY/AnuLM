@@ -51,7 +51,7 @@ class ChatStore(ctx: Context) {
         val o = JSONObject().put("id", m.id).put("user", m.user).put("text", m.text).put("ms", m.ms)
             .put("photo", m.image != null)
         m.answer?.let { a ->
-            o.put("kind", a.kind.name).put("lang", a.lang).put("grounded", a.grounded).put("stopped", a.stopped)
+            o.put("kind", a.kind.name).put("lang", a.lang).put("grounded", a.grounded).put("stopped", a.stopped).put("roman", a.roman)
                 .put("source", a.source?.id ?: "").put("cards", JSONArray(a.cards.map { it.id }))
         }
         if (m.actions.isNotEmpty()) o.put("actions", JSONArray(m.actions.map { act ->
@@ -73,7 +73,7 @@ class ChatStore(ctx: Context) {
             // A read answer whose passage is gone (a new knowledge pack) is shown as plain text.
             Assistant.Answer(if (kind == Assistant.Kind.READ && source == null) Assistant.Kind.FREE else kind,
                 o.optString("lang", "en"), text, source = source, cards = cards,
-                grounded = o.optBoolean("grounded"), stopped = o.optBoolean("stopped"))
+                grounded = o.optBoolean("grounded"), stopped = o.optBoolean("stopped"), roman = o.optBoolean("roman"))
         } else null
         val actions = o.optJSONArray("actions")?.let { a -> (0 until a.length()).map { i ->
             val x = a.getJSONObject(i)

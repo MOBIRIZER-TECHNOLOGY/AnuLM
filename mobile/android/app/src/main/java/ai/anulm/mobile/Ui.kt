@@ -8,6 +8,15 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.content.ActivityNotFoundException
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.AnnotatedString
+import androidx.core.content.FileProvider
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -128,9 +137,40 @@ private object S {
     val cancelled = L("Cancelled", "रद्द किया")
     val expired = L("Not done (from an earlier session)", "नहीं हुआ (पिछली बार का)")
     val handoffHint = L("Each app step opens its own screen: you finish it there.", "हर ऐप वाला काम अपनी स्क्रीन पर खुलेगा: उसे आप वहीं पूरा करेंगे।")
+    val agentSettings = L("Agent settings", "एजेंट सेटिंग्स")
+    val agentIntro = L("Choose what AnuLM may do on this phone.", "चुनें कि AnuLM इस फ़ोन पर क्या कर सकता है।")
+    val dataOnPhone = L("Rules and data stay on this phone", "नियम और डेटा फ़ोन पर ही")
+    val tplAssistant = L("Assistant", "सहायक")
+    val tplAssistantSub = L("Answers and phone tasks", "जवाब भी, फ़ोन के काम भी")
+    val tplTutor = L("Tutor", "ट्यूटर")
+    val tplTutorSub = L("Answers only", "सिर्फ़ जवाब")
+    val allow = L("Allow", "करने दें")
+    val askFirst = L("Ask", "पूछें")
+    val off = L("Off", "बंद")
+    val modesHelp = L("Allow: done at once (calls and messages still open for you to send). Ask: the plan is shown first. Off: never.",
+        "करने दें: तुरंत (कॉल और मैसेज फिर भी आपके भेजने के लिए खुलते हैं)। पूछें: पहले प्लान दिखेगा। बंद: कभी नहीं।")
+    val maxSteps = L("Most steps in one request", "एक बार में ज़्यादा से ज़्यादा काम")
+    val fewer = L("Fewer", "कम करें")
+    val moreSteps = L("More", "बढ़ाएँ")
+    val alwaysAllow = L("Always allow", "हमेशा करने दें")
+    val doIt = L("Do it", "करें")
+    val planOne = L("I will do this:", "मैं यह करूँगा:")
+    val toolOff = L("Turned off in agent settings", "एजेंट सेटिंग्स में बंद है")
+    val overLimit = L("More steps than agent settings allow", "एजेंट सेटिंग्स की सीमा से ज़्यादा काम")
+    val answerAgain = L("Answer again", "फिर से जवाब दें")
+    val editQ = L("Edit and ask again", "बदलकर फिर पूछें")
+    val camera = L("Take a photo", "फ़ोटो खींचें")
+    val gallery = L("From gallery", "गैलरी से")
+    val noCamera = L("No camera app found", "कैमरा ऐप नहीं मिला")
     val english = L("English", "अंग्रेज़ी")
     val hindi = L("Hindi", "हिंदी")
 }
+
+private val TOOL_NAMES = mapOf(
+    "set_alarm" to L("Alarm", "अलार्म"), "set_timer" to L("Timer", "टाइमर"), "set_reminder" to L("Reminder", "याद दिलाना"),
+    "call" to L("Phone call", "कॉल"), "send_sms" to L("Text message", "मैसेज"), "send_email" to L("Email", "ईमेल"),
+    "flashlight" to L("Torch", "टॉर्च"), "volume" to L("Volume", "आवाज़"), "add_note" to L("Write a note", "नोट लिखना"),
+    "show_notes" to L("Show notes", "नोट दिखाना"), "datetime" to L("Time and date", "समय और तारीख"))
 
 private data class Cat(val icon: ImageVector, val title: L, val qs: List<L>)
 
@@ -176,11 +216,12 @@ private fun helplines(text: String): List<String> =
 fun AnuApp(vm: ChatViewModel) {
     var showAbout by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     val lang = vm.lang
     Scaffold(
         topBar = { TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it }, onInfo = { showAbout = true },
             onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy,
-            onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy) },
+            onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy, onSettings = { showSettings = true }) },
         bottomBar = {
             if (vm.load is ChatViewModel.Load.Ready)
                 InputBar(lang, vm, onSend = { vm.ask(it) }, onStop = { vm.stop() })
@@ -203,6 +244,7 @@ fun AnuApp(vm: ChatViewModel) {
     }
     if (showAbout) About(vm, onDismiss = { showAbout = false })
     if (showHistory) History(vm, lang, onDismiss = { showHistory = false })
+    if (showSettings) AgentSettings(vm.agentPrefs, lang, onDismiss = { showSettings = false })
 }
 
 @Composable
@@ -216,7 +258,7 @@ private fun Logo(size: Int = 38) {
 
 @Composable
 private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInfo: () -> Unit,
-                   onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean) {
+                   onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean, onSettings: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -241,6 +283,8 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (hasHistory) DropdownMenuItem(text = { Text(S.history.of(lang)) }, onClick = { menu = false; onHistory() },
                         leadingIcon = { Icon(Icons.Rounded.History, null) })
+                    DropdownMenuItem(text = { Text(S.agentSettings.of(lang)) }, onClick = { menu = false; onSettings() },
+                        leadingIcon = { Icon(Icons.Rounded.Tune, null) })
                     DropdownMenuItem(text = { Text(S.about.of(lang)) }, onClick = { menu = false; onInfo() },
                         leadingIcon = { Icon(Icons.Rounded.Info, null) })
                 }
@@ -252,11 +296,11 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
 @Composable
 private fun LangToggle(lang: String, onLang: (String) -> Unit) {
     // Each half is a 48 dp touch target around a smaller pill, and TalkBack reads it as a tab.
-    Row(Modifier.selectableGroup().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp),
+    Row(Modifier.selectableGroup().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
         verticalAlignment = Alignment.CenterVertically) {
         for ((code, label) in listOf("en" to "EN", "hi" to "हिं")) {
             val on = code == lang
-            Box(Modifier.sizeIn(minWidth = 44.dp, minHeight = 40.dp).clip(RoundedCornerShape(50))
+            Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(50))
                 .selectable(selected = on, role = Role.Tab, onClick = { onLang(code) })
                 .semantics { contentDescription = (if (code == "en") S.english else S.hindi).of(lang) },
                 contentAlignment = Alignment.Center) {
@@ -415,16 +459,21 @@ private fun Chat(vm: ChatViewModel, lang: String) {
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items(vm.messages, key = { it.id }) { m ->
-            if (m.user) UserBubble(m.text.ifEmpty { if (m.image != null) S.photoQ.of(lang) else "" }, m.image) else AnswerView(m, lang, vm)
+            if (m.user) UserBubble(m.text.ifEmpty { if (m.image != null) S.photoQ.of(lang) else "" }, m.image, lang,
+                onEdit = if (m.image == null && !vm.busy) ({ vm.editQuestion(m.text) }) else null)
+            else AnswerView(m, lang, vm)
         }
     }
 }
 
 @Composable
-private fun UserBubble(text: String, image: android.graphics.Bitmap? = null) {
+private fun UserBubble(text: String, image: android.graphics.Bitmap? = null, lang: String, onEdit: (() -> Unit)? = null) {
+    val shape = RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp),
-            modifier = Modifier.widthIn(max = 320.dp)) {
+        // A tap puts the question back in the box, to change and ask again.
+        Surface(color = MaterialTheme.colorScheme.primary, shape = shape,
+            modifier = Modifier.widthIn(max = 320.dp).clip(shape)
+                .then(if (onEdit != null) Modifier.clickable(onClickLabel = S.editQ.of(lang), onClick = onEdit) else Modifier)) {
             Column {
                 if (image != null) {
                     val bmp = remember(image) { image.asImageBitmap() }
@@ -441,7 +490,8 @@ private fun UserBubble(text: String, image: android.graphics.Bitmap? = null) {
 @Composable
 private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) {
     val a = m.answer
-    val lang = a?.lang ?: uiLang
+    // A Hinglish answer keeps the screen's own words; only its content is in Roman letters.
+    val lang = if (a?.roman == true) uiLang else a?.lang ?: uiLang
     AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 6 }) { LangText(lang) {
         Column(Modifier.fillMaxWidth().animateContentSize()) {
             when {
@@ -455,7 +505,9 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
             }
-            if (a != null) Meta(a, m.ms, lang, speaking = vm.speaker.speaking == m.id, onSpeak = { vm.speak(m) })
+            val again = a?.kind == Assistant.Kind.FREE && !vm.busy && vm.messages.lastOrNull()?.id == m.id
+            if (a != null) Meta(a, m.ms, lang, speaking = vm.speaker.speaking == m.id, onSpeak = { vm.speak(m) },
+                onAgain = if (again) ({ vm.regenerate(m.id) }) else null)
         }
     } }
 }
@@ -608,13 +660,18 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
         } else vm.openAction(m.id, i, ctx)
     }
     val planning = m.actions.any { it.state == "planned" || it.state == "dropped" }
-    val describe = { act: ChatViewModel.Action -> act.desc.ifEmpty { Tools.describe(act.step, lang) } }
+    // Hinglish: the Hindi texts in Roman letters; the buttons stay in the screen's language.
+    val roman = m.answer?.roman == true
+    val cl = if (roman) "hi" else lang
+    val t = { x: String -> if (roman) Roman.roman(x) else x }
+    val describe = { act: ChatViewModel.Action -> t(act.desc.ifEmpty { Tools.describe(act.step, cl) }) }
+    val gone = mapOf("off" to S.toolOff.of(lang), "limit" to S.overLimit.of(lang))
     if (planning) {
-        val n = m.actions.count { it.step.kind == "tool" }
+        val n = m.actions.count { it.state == "planned" || it.state == "dropped" }
         Surface(shape = RoundedCornerShape(20.dp), color = c.secondaryContainer, contentColor = c.onSecondaryContainer,
             modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                CardHeader(Icons.Rounded.Checklist, S.planTitle.of(lang).format(n), c.onSecondaryContainer)
+                CardHeader(Icons.Rounded.Checklist, if (n == 1) S.planOne.of(lang) else S.planTitle.of(lang).format(n), c.onSecondaryContainer)
                 Spacer(Modifier.height(8.dp))
                 m.actions.forEachIndexed { i, act ->
                     val s = act.step
@@ -629,7 +686,8 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                                 "skipped" -> (if (hi) "अलग से पूछें: " else "Ask on its own: ") + s.q
                                 else -> describe(act)
                             }, style = MaterialTheme.typography.titleMedium)
-                            if (s.kind == "tool") Text(Tools.undoNote(s, lang), style = MaterialTheme.typography.bodySmall)
+                            if (act.state in gone) Text(gone.getValue(act.state), style = MaterialTheme.typography.bodySmall)
+                            else if (s.kind == "tool") Text(t(Tools.undoNote(s, cl)), style = MaterialTheme.typography.bodySmall)
                             if (s.missing.isNotEmpty() && s.kind == "tool")
                                 Text(if (hi) "कुछ जानकारी अगली स्क्रीन पर भरनी होगी" else "Some details to fill in on the next screen",
                                     style = MaterialTheme.typography.bodySmall)
@@ -645,11 +703,15 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                     Text(S.handoffHint.of(lang), style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Button(onClick = { vm.runPlan(m.id) }, enabled = m.actions.any { it.state == "planned" }) {
-                        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(S.doAll.of(lang))
+                        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                        Text((if (n == 1) S.doIt else S.doAll).of(lang))
                     }
                     OutlinedButton(onClick = { vm.cancelPlan(m.id) }) { Text(S.cancel.of(lang)) }
+                    // Shown because a tool is set to "Ask": allow it from now on, and do it.
+                    if (m.actions.any { it.state == "planned" && vm.agentPrefs.mode(it.step.tool) == AgentPrefs.Mode.ASK })
+                        TextButton(onClick = { vm.allowAlways(m.id) }) { Text(S.alwaysAllow.of(lang)) }
                 }
             }
         }
@@ -658,7 +720,7 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         m.actions.forEachIndexed { i, act ->
             val s = act.step
-            val bg = when (act.state) { "unsupported", "cancelled", "dropped", "expired" -> c.surfaceContainerLowest; "failed" -> c.errorContainer; else -> c.secondaryContainer }
+            val bg = when (act.state) { "unsupported", "cancelled", "dropped", "expired", "off", "limit" -> c.surfaceContainerLowest; "failed" -> c.errorContainer; else -> c.secondaryContainer }
             val fg = if (act.state == "failed") c.onErrorContainer else c.onSecondaryContainer
             Surface(shape = RoundedCornerShape(20.dp), color = bg, contentColor = fg, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -671,7 +733,7 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                                 else -> describe(act)
                             }, style = MaterialTheme.typography.titleMedium, color = fg, modifier = Modifier.weight(1f))
                         when (act.state) {
-                            "done" -> Icon(Icons.Rounded.CheckCircle, S.done.of(lang), Modifier.size(20.dp), tint = c.primary)
+                            "done" -> DoneMark(S.done.of(lang), c.primary, vm.takeFresh(m.id, i))
                             "failed" -> Icon(Icons.Rounded.ErrorOutline, S.failed.of(lang), Modifier.size(20.dp), tint = fg)
                         }
                     }
@@ -681,7 +743,8 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                         "skipped" -> s.q
                         "cancelled", "dropped" -> S.cancelled.of(lang)
                         "expired" -> S.expired.of(lang)
-                        else -> act.result.takeIf { it.isNotEmpty() && it != describe(act) } ?: ""
+                        "off", "limit" -> gone.getValue(act.state)
+                        else -> t(act.result).takeIf { it.isNotEmpty() && it != describe(act) } ?: ""
                     }
                     if (body.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
@@ -711,6 +774,19 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
     }
 }
 
+/** The tick on a finished step; a step finished just now springs in, with a short buzz. */
+@Composable
+private fun DoneMark(label: String, tint: Color, fresh: Boolean) {
+    val view = LocalView.current
+    val scale = remember { Animatable(if (fresh) 0.2f else 1f) }
+    LaunchedEffect(Unit) {
+        if (!fresh) return@LaunchedEffect
+        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
+        scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+    }
+    Icon(Icons.Rounded.CheckCircle, label, Modifier.size(22.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, tint = tint)
+}
+
 @Composable
 private fun NoteCard(text: String) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
@@ -736,12 +812,25 @@ private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Bo
                      trust: Trust = Trust.MODEL) {
     val c = MaterialTheme.colorScheme
     AnswerShell(trust, lang) {
-        Text(text + if (streaming) " ▍" else "", style = MaterialTheme.typography.bodyLarge)
+        Text(rich(text + if (streaming) " ▍" else ""), style = MaterialTheme.typography.bodyLarge)
         if (!streaming) {
             if (stopped) Text(S.stopped.of(lang), style = Caption, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(10.dp))
             Text(note, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
+    }
+}
+
+/** The little markdown a model writes: "- " or "* " lists become bullets, **words** bold. */
+private fun rich(text: String): AnnotatedString = buildAnnotatedString {
+    val lines = text.split("\n")
+    for ((k, raw) in lines.withIndex()) {
+        var line = raw
+        Regex("""^\s*[-*•]\s+""").find(line)?.let { append("•  "); line = line.substring(it.range.last + 1) }
+        val parts = line.split("**")
+        for ((j, p) in parts.withIndex())
+            if (j % 2 == 1 && j < parts.size - 1) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(p) } else append(p)
+        if (k < lines.size - 1) append("\n")
     }
 }
 
@@ -765,14 +854,15 @@ private fun CallChips(text: String, lang: String, bg: Color, fg: Color) {
 }
 
 @Composable
-private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean = false, onSpeak: () -> Unit = {}) {
+private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean = false, onSpeak: () -> Unit = {},
+                 onAgain: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     val share = when (a.kind) {
         Assistant.Kind.CARD -> a.text
         Assistant.Kind.READ -> listOf(a.text, a.source?.let { "${S.source.of(lang)}: ${it.title}. ${it.text}" } ?: "")
             .filter { it.isNotBlank() }.joinToString("\n\n")
-        else -> a.text
+        else -> if (a.roman) Roman.roman(a.text) else a.text
     } + "\n\n— AnuLM (offline)"
     val info = when (a.kind) {
         Assistant.Kind.CARD -> if (lang == "hi") "जाँचा हुआ पाठ · तुरंत" else "checked text · instant"
@@ -786,6 +876,9 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean 
         Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(13.dp), tint = c.onSurfaceVariant)
         Spacer(Modifier.width(4.dp))
         Text(info, style = Caption, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+        if (onAgain != null) IconButton(onClick = onAgain) {
+            Icon(Icons.Rounded.Refresh, S.answerAgain.of(lang), Modifier.size(19.dp), tint = c.onSurfaceVariant)
+        }
         IconButton(onClick = onSpeak) {
             Icon(if (speaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
                  if (speaking) (if (lang == "hi") "पढ़ना रोकें" else "Stop reading") else (if (lang == "hi") "सुनें" else "Read aloud"),
@@ -821,6 +914,21 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) { vm.lookUri(uri, text); text = "" }
     }
+    // A photo straight from the camera app, saved in this app's private cache (no camera permission:
+    // the camera app takes it, and only this one picture comes back).
+    var shot by remember { mutableStateOf<Uri?>(null) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        shot?.let { if (ok) { vm.lookUri(it, text); text = "" } }
+    }
+    val takePhoto = {
+        val f = java.io.File(java.io.File(ctx.cacheDir, "camera").apply { mkdirs() }, "photo.jpg")
+        val u = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
+        shot = u
+        try { camera.launch(u) } catch (_: ActivityNotFoundException) { vm.voiceNote = S.noCamera.of(lang) }
+    }
+    var photoMenu by remember { mutableStateOf(false) }
+    // Opened from the Quick Settings tile or the launcher shortcut: start listening at once.
+    LaunchedEffect(vm.autoListen) { if (vm.autoListen) { vm.autoListen = false; mic() } }
     Surface(color = c.background) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
         vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(start = 24.dp, top = 6.dp)) }
@@ -831,8 +939,17 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
                 value = text, onValueChange = { text = it; vm.voiceNote = null },
                 placeholder = { Text(when { vm.listening -> S.listening.of(lang); vm.hearing -> S.hearing.of(lang); else -> S.hint.of(lang) }) },
                 leadingIcon = if (media) ({
-                    IconButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        enabled = !busy && !vm.listening) { Icon(Icons.Rounded.AddPhotoAlternate, S.photo.of(lang)) }
+                    Box {
+                        IconButton(onClick = { photoMenu = true }, enabled = !busy && !vm.listening) {
+                            Icon(Icons.Rounded.AddPhotoAlternate, S.photo.of(lang))
+                        }
+                        DropdownMenu(expanded = photoMenu, onDismissRequest = { photoMenu = false }) {
+                            DropdownMenuItem(text = { Text(S.camera.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.PhotoCamera, null) },
+                                onClick = { photoMenu = false; takePhoto() })
+                            DropdownMenuItem(text = { Text(S.gallery.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.PhotoLibrary, null) },
+                                onClick = { photoMenu = false; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+                        }
+                    }
                 }) else null,
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                 shape = RoundedCornerShape(26.dp), maxLines = 5,
@@ -888,7 +1005,7 @@ private fun About(vm: ChatViewModel, onDismiss: () -> Unit) {
     val ready = vm.load as? ChatViewModel.Load.Ready
     val hi = vm.lang == "hi"
     val speed = vm.messages.mapNotNull { it.answer?.stats?.tokPerSec }.lastOrNull()
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Logo(48); Spacer(Modifier.width(14.dp))
@@ -939,7 +1056,7 @@ private fun History(vm: ChatViewModel, lang: String, onDismiss: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     val fmt = remember(lang) { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT,
         if (lang == "hi") java.util.Locale.forLanguageTag("hi-IN") else java.util.Locale.getDefault()) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Text(S.history.of(lang), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 8.dp))
             Spacer(Modifier.height(8.dp))
@@ -983,6 +1100,73 @@ private fun Fact(icon: ImageVector, title: String, body: String) {
         Column {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+// ------------------------------------------------------------------ agent settings
+/** The person's rules for the agent: a template, each tool Allow / Ask / Off, and the most steps. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun AgentSettings(p: AgentPrefs, lang: String, onDismiss: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.surfaceContainerLowest) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
+            Text(S.agentSettings.of(lang), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(4.dp))
+            Text(S.agentIntro.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            Pill(Icons.Rounded.Lock, S.dataOnPhone.of(lang))
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for ((key, title, sub) in listOf(Triple("assistant", S.tplAssistant, S.tplAssistantSub), Triple("tutor", S.tplTutor, S.tplTutorSub))) {
+                    val on = p.template == key
+                    Column(Modifier.weight(1f).heightIn(min = 72.dp).clip(RoundedCornerShape(16.dp))
+                        .background(if (on) c.primaryContainer else c.surfaceContainerHigh)
+                        .selectable(on, role = Role.RadioButton) { p.apply(key) }.padding(12.dp)) {
+                        Text(title.of(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                            color = if (on) c.onPrimaryContainer else c.onSurface)
+                        Text(sub.of(lang), style = Caption, color = if (on) c.onPrimaryContainer else c.onSurfaceVariant)
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(S.modesHelp.of(lang), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            for (tool in AgentPrefs.TOOLS) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(toolIcon(tool), null, Modifier.size(20.dp), tint = c.primary)
+                    Spacer(Modifier.width(10.dp))
+                    Text(TOOL_NAMES.getValue(tool).of(lang), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                }
+                ModeSwitch(p.mode(tool), lang, TOOL_NAMES.getValue(tool).of(lang)) { p.set(tool, it) }
+                Spacer(Modifier.height(6.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(S.maxSteps.of(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { p.maxSteps = p.maxSteps - 1 }, enabled = p.maxSteps > 1) { Icon(Icons.Rounded.Remove, S.fewer.of(lang)) }
+                Text("${p.maxSteps}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.widthIn(min = 32.dp), textAlign = TextAlign.Center)
+                IconButton(onClick = { p.maxSteps = p.maxSteps + 1 }, enabled = p.maxSteps < AgentPrefs.MAX_LIMIT) { Icon(Icons.Rounded.Add, S.moreSteps.of(lang)) }
+            }
+        }
+    }
+}
+
+/** Allow / Ask / Off as one joined pill, each part a radio button for TalkBack. */
+@Composable
+private fun ModeSwitch(mode: AgentPrefs.Mode, lang: String, name: String, onPick: (AgentPrefs.Mode) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(c.surfaceContainerHigh).selectableGroup()) {
+        for ((m, label) in listOf(AgentPrefs.Mode.ALLOW to S.allow, AgentPrefs.Mode.ASK to S.askFirst, AgentPrefs.Mode.OFF to S.off)) {
+            val on = mode == m
+            Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(50))
+                .background(if (on) (if (m == AgentPrefs.Mode.OFF) c.errorContainer else c.primary) else Color.Transparent)
+                .selectable(on, role = Role.RadioButton) { onPick(m) }
+                .semantics { contentDescription = "$name: ${label.of(lang)}" }, contentAlignment = Alignment.Center) {
+                Text(label.of(lang), style = MaterialTheme.typography.labelLarge,
+                    color = if (on) (if (m == AgentPrefs.Mode.OFF) c.onErrorContainer else c.onPrimary) else c.onSurfaceVariant)
+            }
         }
     }
 }

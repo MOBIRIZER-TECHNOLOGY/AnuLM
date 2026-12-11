@@ -226,3 +226,38 @@ The speech suite needs numpy: run it with the ExecuTorch venv's Python (`ANULM_E
 - The top bar keeps its title: past chats and About moved into a ⋮ menu.
 
 **Still open in the UI plan:** P1-8 agent settings screen (tool on/off, Allow/Ask/Never), P1-10 Hinglish replies, P1-11 one card design with a trust badge, the short read-aloud style for voice answers (part of P1-9), and P2-14 to 17.
+
+## 2026-12-11, late evening: the rest of the UI plan
+
+All on the OPPO CPH2681, checked by screenshots and UI dumps.
+
+- **P0-2 font:** Noto Sans Devanagari (Regular, Medium, SemiBold) ships in the app (`res/font`), from the Noto project, the source Google Fonts serves. Its OFL licence is in `assets/licenses`. Hindi typography and captions use it; English keeps the system font.
+- **P1-8 agent settings** (⋮ → Agent settings):
+  - Assistant and Tutor templates. Tutor turns every phone tool off.
+  - Each tool can be set to Allow, Ask or Off.
+  - The most steps per request (1 to 8, default 5).
+  - A "rules and data stay on this phone" badge.
+  - Ask shows the plan first even for one step, with "Always allow".
+  - Off and over-the-limit steps show why on the card.
+  - The rules live in `AgentPrefs` (SharedPreferences "agent").
+- **P1-9 rest:** after a spoken question, a free, read or photo answer is read in its first two sentences (`Speaker.brief`). Safety cards and phone actions are read whole.
+- **P1-10 Hinglish (app part):** a Roman-Hindi command ("torch chalu karo", "kal subah 6 baje alarm laga do") gets its Hindi texts shown in Roman letters, for example "torch chalu", "alarm kal 6:00" and "turant hoga · phir se badal sakte hain". They are still read aloud with the Hindi voice.
+  - `Roman.kt` has the detector and a casual transliteration with schwa deletion and English spellings for loanwords.
+  - Hinglish *questions* still go to the pack and model as before; Roman-Hindi answers from the model are model work.
+- **P1-11:** every answer sits in one card with a trust badge: checked answer, knowledge pack, calculated exactly, model's guess, or photo (experimental).
+- **P1-13:** About already holds size, version, speed and the self-test.
+- **P2-14:**
+  - The model's "- " lists show as bullets and its **bold** as bold.
+  - Tapping your own question puts it back in the box to change.
+  - The last free answer has "Answer again" (↻), which samples a new one.
+- **P2-15:** a step that finishes now springs in its tick with a short confirm buzz. Restored chats do not buzz.
+- **P2-16:** a Quick Settings tile "Ask by voice"/"बोलकर पूछें" and a launcher long-press shortcut both open AnuLM listening. Checked with the shortcut's intent; the mic started.
+- **P2-17:** the photo button offers "Take a photo" (the camera app, no camera permission, via a FileProvider file in the cache) or "From gallery".
+  - The camera app opened from AnuLM.
+  - A full photo round trip needs an unlocked phone and was not run. Cropping is not built.
+- **Sheets:** past chats, About and agent settings now close fully on Back. Before, Back left them half open, and the next tap landed on the sheet.
+- **Accessibility:**
+  - In the main screen at 200% text (a debug-only `--ef fontscale 2.0`), nothing is cut off. This OPPO does not let adb change the system font size; sheets are separate windows, so the debug hook does not scale them.
+  - The UI dump has no unlabelled clickable item. The language tabs are now 48 dp.
+  - A real TalkBack walk-through is still to do by hand.
+- Unit tests 15/15 (new: `RomanTest`, `SpeakerTest`).

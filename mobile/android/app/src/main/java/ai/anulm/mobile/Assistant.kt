@@ -23,6 +23,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val checkText: String = "",             // read mode: the second reading
         val stats: AnuLMEngine.Stats? = null,
         val stopped: Boolean = false,
+        val roman: Boolean = false,             // a Hinglish question: Hindi text, shown in Roman letters
     )
 
     fun langOf(q: String) = kb.langOf(q)

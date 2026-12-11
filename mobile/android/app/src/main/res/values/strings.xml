@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">AnuLM</string>
+    <string name="ask_by_voice">Ask by voice</string>
 </resources>

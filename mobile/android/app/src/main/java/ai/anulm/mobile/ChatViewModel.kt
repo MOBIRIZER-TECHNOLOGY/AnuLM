@@ -30,8 +30,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val actions: List<Action> = emptyList(),   // the agent's steps, when the message was a command
     )
 
-    /** One agent step in a message: planned (a plan of several steps, waiting for "do all"), ready
-     *  (waits for a tap), done, failed, skipped, dropped (the person left it out), cancelled, or
+    /** One agent step in a message: planned (a plan shown first, waiting for "do all"), ready
+     *  (waits for a tap), done, failed, skipped, dropped (the person left it out), cancelled,
+     *  off (the tool is turned off in agent settings), limit (past the most steps allowed), or
      *  expired (a restored chat: its button does not come back). [desc] is what a restored step showed. */
     data class Action(val step: Agent.Step, val state: String, val result: String = "", val value: String? = null,
                       val desc: String = "")
@@ -85,6 +86,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         get() = langState.value
         set(v) { langState.value = v; prefs.edit().putString("lang", v).apply() }
     var selfTest by mutableStateOf<String?>(null); private set
+    /** The person's rules for the agent (agent settings). */
+    val agentPrefs = AgentPrefs(app)
+    /** Set when the app is opened to listen (the Quick Settings tile, the launcher shortcut). */
+    var autoListen by mutableStateOf(false)
     val messages = mutableStateListOf<Msg>()
 
     init { viewModelScope.launch { loadModel() } }
@@ -236,12 +241,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             // A command becomes actions; a question (or a plan that is one answer) goes to answer().
             val steps = withContext(worker) { a.actionPlan(q) }
             if (steps != null) {
-                val lang = a.langOf(q)
-                // Several things to do: the whole plan is shown first and nothing runs until "do all".
-                val acts = if (steps.count { it.kind == "tool" } >= 2)
-                    steps.map { s -> Action(s, when (s.kind) { "unsupported" -> "unsupported"; "answer" -> "skipped"; else -> "planned" }) }
+                // "kal 6 baje alarm laga do": the Hindi texts, shown in Roman letters (and read in Hindi).
+                val roman = Roman.isHinglish(q)
+                val lang = if (roman) "hi" else a.langOf(q)
+                val p = agentPrefs
+                val live = steps.filterIndexed { i, s -> s.kind == "tool" && !off(s) && i < p.maxSteps }
+                // Several things to do, or a tool set to "Ask": the plan is shown first and nothing
+                // runs until "do all".
+                val acts = if (live.size >= 2 || live.any { p.mode(it.tool) == AgentPrefs.Mode.ASK })
+                    steps.mapIndexed { i, s -> Action(s, when {
+                        s.kind == "unsupported" -> "unsupported"; s.kind == "answer" -> "skipped"
+                        i >= p.maxSteps -> "limit"; off(s) -> "off"; else -> "planned" }) }
                 else runLocalSteps(steps, lang)
-                val ans = Assistant.Answer(Assistant.Kind.ACT, lang, acts.joinToString("\n") { Tools.describe(it.step, lang) })
+                val ans = Assistant.Answer(Assistant.Kind.ACT, lang, acts.joinToString("\n") { Tools.describe(it.step, lang) }, roman = roman)
+                markFresh(id, acts)
                 update(id) { it.copy(text = ans.text, answer = ans, actions = acts, pending = false, ms = System.currentTimeMillis() - t0) }
                 busy = false
                 persist()
@@ -276,11 +289,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun runLocalSteps(steps: List<Agent.Step>, lang: String): List<Action> {
         val ctx = getApplication<Application>()
         val out = ArrayList<Action>()
-        for (s in steps) {
+        for ((i, s) in steps.withIndex()) {
             val input = s.uses?.let { out.getOrNull(it)?.value }
             out += when {
                 s.kind == "unsupported" -> Action(s, "unsupported")
                 s.kind == "answer" -> Action(s, "skipped")
+                i >= agentPrefs.maxSteps -> Action(s, "limit")
+                off(s) -> Action(s, "off")
                 s.tool in Tools.HANDOFF -> Action(s, "ready")
                 else -> Tools.runLocal(ctx, s, lang, input).let { Action(s, if (it.ok) "done" else "failed", it.text, it.value) }
             }
@@ -302,9 +317,41 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                      else Tools.runLocal(ctx, s, lang, s.uses?.let { out.getOrNull(it)?.value })
                          .let { act.copy(state = if (it.ok) "done" else "failed", result = it.text, value = it.value) }
         }
+        markFresh(msgId, out, m.actions)
         update(msgId) { it.copy(actions = out) }
         persist()
     }
+
+    /** Steps finished just now ("id:i"): their tick springs in once, with a buzz; restored ones do not. */
+    private val freshDone = HashSet<String>()
+    fun takeFresh(id: Long, i: Int) = freshDone.remove("$id:$i")
+    private fun markFresh(id: Long, acts: List<Action>, before: List<Action>? = null) {
+        acts.forEachIndexed { i, a -> if (a.state == "done" && before?.getOrNull(i)?.state != "done") freshDone += "$id:$i" }
+    }
+
+    /** A tool the person turned off in agent settings (the calculator changes nothing and stays on). */
+    private fun off(s: Agent.Step) = s.kind == "tool" && s.tool != "calculator" && agentPrefs.mode(s.tool) == AgentPrefs.Mode.OFF
+
+    /** "Always allow" on a plan shown because a tool is set to Ask: those tools become Allow, and the plan runs. */
+    fun allowAlways(msgId: Long) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        for (act in m.actions) if (act.state == "planned" && agentPrefs.mode(act.step.tool) == AgentPrefs.Mode.ASK)
+            act.step.tool?.let { agentPrefs.set(it, AgentPrefs.Mode.ALLOW) }
+        runPlan(msgId)
+    }
+
+    /** "Answer again" on the last answer: the same question is asked once more (free answers sample). */
+    fun regenerate(msgId: Long) {
+        if (busy) return
+        val i = messages.indexOfFirst { it.id == msgId }
+        if (i < 1 || i != messages.lastIndex || !messages[i - 1].user || messages[i - 1].image != null) return
+        val q = messages[i - 1].text
+        messages.removeAt(i); messages.removeAt(i - 1)
+        ask(q)
+    }
+
+    /** A past question back in the input box, to change and send again. */
+    fun editQuestion(q: String) { if (!busy) heard = (nextId++ to q) }
 
     /** Leave one step out of a plan before "do all", or put it back. */
     fun toggleStep(msgId: Long, i: Int) {
@@ -324,6 +371,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val m = messages.firstOrNull { it.id == msgId } ?: return
         val act = m.actions.getOrNull(i) ?: return
         val r = Tools.open(ctx, act.step, m.answer?.lang ?: lang)
+        if (r.ok) freshDone += "$msgId:$i"
         update(msgId) { msg -> msg.copy(actions = msg.actions.toMutableList().also { it[i] = act.copy(state = if (r.ok) "done" else "failed", result = r.text, value = r.value) }) }
         persist()
     }
