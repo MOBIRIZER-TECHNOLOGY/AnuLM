@@ -11,6 +11,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -61,19 +63,32 @@ private val Type = Typography().run {
     )
 }
 
+/** Noto Sans Devanagari, shipped in the app (OFL, assets/licenses): every phone's own Hindi font
+ *  looks different, and the app cannot download one. Bold falls to SemiBold, the heaviest included. */
+val Devanagari = FontFamily(
+    Font(R.font.noto_sans_devanagari_regular, FontWeight.Normal),
+    Font(R.font.noto_sans_devanagari_medium, FontWeight.Medium),
+    Font(R.font.noto_sans_devanagari_semibold, FontWeight.SemiBold),
+    Font(R.font.noto_sans_devanagari_semibold, FontWeight.Bold),
+)
+
 /** Devanagari needs room above and below the line for its matras (UX4G: line height 1.8); nothing under 13 sp. */
 private val TypeHi = Type.run {
+    fun TextStyle.hi(size: TextUnit = fontSize, line: TextUnit) = copy(fontFamily = Devanagari, fontSize = size, lineHeight = line)
     copy(
-        headlineMedium = headlineMedium.copy(lineHeight = 44.sp),
-        titleLarge = titleLarge.copy(lineHeight = 36.sp),
-        titleMedium = titleMedium.copy(lineHeight = 28.sp),
-        titleSmall = titleSmall.copy(lineHeight = 26.sp),
-        bodyLarge = bodyLarge.copy(lineHeight = 29.sp),
-        bodyMedium = bodyMedium.copy(lineHeight = 26.sp),
-        bodySmall = bodySmall.copy(fontSize = 13.sp, lineHeight = 23.sp),
-        labelLarge = labelLarge.copy(lineHeight = 24.sp),
-        labelMedium = labelMedium.copy(fontSize = 13.sp, lineHeight = 22.sp),
-        labelSmall = labelSmall.copy(fontSize = 13.sp, lineHeight = 22.sp),
+        displayLarge = displayLarge.copy(fontFamily = Devanagari), displayMedium = displayMedium.copy(fontFamily = Devanagari),
+        displaySmall = displaySmall.copy(fontFamily = Devanagari), headlineLarge = headlineLarge.copy(fontFamily = Devanagari),
+        headlineMedium = headlineMedium.hi(line = 44.sp),
+        headlineSmall = headlineSmall.copy(fontFamily = Devanagari),
+        titleLarge = titleLarge.hi(line = 36.sp),
+        titleMedium = titleMedium.hi(line = 28.sp),
+        titleSmall = titleSmall.hi(line = 26.sp),
+        bodyLarge = bodyLarge.hi(line = 29.sp),
+        bodyMedium = bodyMedium.hi(line = 26.sp),
+        bodySmall = bodySmall.hi(13.sp, 23.sp),
+        labelLarge = labelLarge.hi(line = 24.sp),
+        labelMedium = labelMedium.hi(13.sp, 22.sp),
+        labelSmall = labelSmall.hi(13.sp, 22.sp),
     )
 }
 
@@ -101,7 +116,7 @@ fun LangText(lang: String, content: @Composable () -> Unit) {
 /** Small print: 12 sp in English, 13 sp with a taller line in Hindi. */
 val Caption: TextStyle
     @Composable @ReadOnlyComposable get() =
-        if (LocalHindi.current) TextStyle(fontSize = 13.sp, lineHeight = 21.sp) else TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
+        if (LocalHindi.current) TextStyle(fontFamily = Devanagari, fontSize = 13.sp, lineHeight = 21.sp) else TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
 
 /** "ANSWER"-style labels: capitals and spacing suit Latin letters only; Hindi labels stay as written. */
 @Composable @ReadOnlyComposable
