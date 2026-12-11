@@ -667,7 +667,7 @@ def main():
     gen_va = generated(2, 4, held=False, fixed=False)   # fixed sentences would knock their train copies out
     gen_te = generated(3, 20, held=True)
     # Golden sets the app is scored on stay out of training.
-    golden = {key(json.loads(l)["q"]) for f in ("commands", "heldout", "questions", "safety", "spoken", "hinglish")
+    golden = {key(json.loads(l)["q"]) for f in ("commands", "heldout", "questions", "safety", "spoken", "hinglish", "gaps")
               for l in open(HERE / f"{f}.jsonl", encoding="utf-8")}
     splits = {"train": m["train"] + gen_tr, "validation": m["validation"] + gen_va, "test": m["test"] + gen_te}
     held_keys = {key(r["message"]) for s in ("validation", "test") for r in splits[s]} | golden

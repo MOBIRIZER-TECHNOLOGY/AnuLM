@@ -93,17 +93,20 @@ def to_arguments(tool: str, a: dict) -> dict:
         return {"text": a.get("text") or "Reminder", **_when(a.get("when"))}
     if tool == "calculator":
         return {"expression": math_part(a.get("expr", ""))}
-    keep = {"set_timer": ["seconds"], "call": ["number"], "send_sms": ["number", "text"],
+    keep = {"set_timer": ["seconds"], "call": ["number", "contact"], "send_sms": ["number", "contact", "text"],
             "send_email": ["to", "subject", "text"], "flashlight": ["on"], "volume": ["direction"],
             "add_note": ["text"]}.get(tool, [])
     return {k: a[k] for k in keep if a.get(k) not in (None, "")}
 
 
 def math_part(e: str) -> str:
-    """'What is 250 + 175' -> '250 + 175'; '15% of 2400' stays whole."""
-    m = P.PCT_OF.search(e) or P.OF_PCT.search(e)
+    """'What is 250 + 175' -> '250 + 175'; '15% of 2400' and '2400 का 15 %' -> '15% of 2400'."""
+    m = P.PCT_OF.search(e)
     if m:
-        return m.group(0)
+        return f"{m.group(1)}% of {m.group(2)}"
+    m = P.OF_PCT.search(e)
+    if m:
+        return f"{m.group(2)}% of {m.group(1)}"
     for x in re.findall(r"[\d(][\d\s.+\-*/x×÷^()]*[\d)]", e):
         if re.search(r"\d\s*[+*/^x×÷]\s*[\d(]|\d\s+-\s+\d", x):
             return x.strip()

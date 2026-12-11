@@ -1,0 +1,18 @@
+{"id":"pg01","q":"can you phone Shreya now","tool":"call","args":{"contact":"Shreya"}}
+{"id":"pg02","q":"Rahul ko call karo","tool":"call","args":{"contact":"Rahul"}}
+{"id":"pg03","q":"phone ki battery kitni hai","tool":"answer"}
+{"id":"pg04","q":"Phone is ringing","tool":"answer"}
+{"id":"pg05","q":"can you create a list for me","tool":"add_note"}
+{"id":"pg06","q":"नई लिस्ट बनाओ","tool":"add_note"}
+{"id":"pg07","q":"How do I make a list in excel?","tool":"answer"}
+{"id":"pg08","q":"tell vikram by sms that dinner is ready","tool":"send_sms","args":{"contact":"vikram","text":"dinner is ready"}}
+{"id":"pg09","q":"tell Anita by email that the report is ready","tool":"send_email"}
+{"id":"pg10","q":"send a reply email","tool":"send_email"}
+{"id":"pg11","q":"नए संपर्क को ईमेल करें","tool":"send_email"}
+{"id":"pg12","q":"is it afternoon yet","tool":"datetime"}
+{"id":"pg13","q":"वर्तमान स्थानीय समय और समय क्षेत्र बताओ","tool":"datetime"}
+{"id":"pg14","q":"recite the schedules of the list","tool":"show_notes"}
+{"id":"pg15","q":"what's the sum of the two numbers four and six","tool":"calculator"}
+{"id":"pg16","q":"2400 का 18 प्रतिशत कितना है","tool":"calculator"}
+{"id":"pg17","q":"what is 18 percent of 2400","tool":"calculator"}
+{"id":"pg18","q":"Call me back","tool":"answer"}

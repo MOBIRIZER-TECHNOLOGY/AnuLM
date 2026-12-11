@@ -103,3 +103,13 @@ def test_hinglish_commands():
 
 def test_a_reported_call_is_not_dialled():
     assert "tool_calls" not in call("98765 43210 se call aaya tha")
+
+
+def test_remaining_phone_gaps():
+    assert call("can you phone Shreya now")["tool_calls"] == [{"name": "call", "arguments": {"contact": "Shreya"}}]
+    assert call("tell vikram by sms that dinner is ready")["tool_calls"][0]["arguments"] == \
+        {"contact": "vikram", "text": "dinner is ready"}
+    assert call("2400 का 18 प्रतिशत कितना है")["tool_calls"][0]["arguments"] == {"expression": "18% of 2400"}
+    assert call("what's the sum of the two numbers four and six")["tool_calls"][0]["arguments"] == {"expression": "4 + 6"}
+    assert call("is it afternoon yet")["tool_calls"][0]["name"] == "datetime"
+    assert "tool_calls" not in call("Phone is ringing")

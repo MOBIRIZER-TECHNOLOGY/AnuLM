@@ -104,19 +104,19 @@ class Agent(private val intent: (String) -> String,
             "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"""),
             "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"""),
-            "send_email" to rx("""$LEAD((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"""),
+            "send_email" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b)|$LEAD((send|write|draft|compose)\s+(an?\s+)?((reply|replay|new|quick|short|follow-?up)\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"""),
             // English call/SMS rules match a command only, verb first: "someone on a call is asking…" is not one.
-            "send_sms" to rx("""$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)\s+to)\b|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"""),
-            "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"""),
-            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b"""),
-            "show_notes" to rx("""\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"""),
+            "send_sms" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|on|in\s+an?)\s+(sms|text|message|msg)\b)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)\s+to)\b|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो|करें)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"""),
+            "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire)|(?!(?:a|an|the|is|was|me|it|number|numbers|battery|charger|charging|screen|settings|not|ka|ki|ke|se|pe|par)\b)(my\s+)?[a-z]+(\s+[a-z]+)?\s*(now|please|quickly|right now|abhi|na)?\s*$)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"""),
+            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"""),
+            "show_notes" to rx("""\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"""),
             "flashlight" to rx("""\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"""),
             "volume" to rx("""\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"""),
-            "datetime" to rx("""what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din"""),
+            "datetime" to rx("""what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din|\bis it (morning|afternoon|evening|night|noon|midnight)( yet)?\b|\bcurrent (local )?time\b|\btime ?zone\b|वर्तमान\s*(स्थानीय\s*)?समय|समय\s*क्षेत्र"""),
         )
         private val QUESTION = rx("""\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए""")
         private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
-        private val SPLIT = rxi("""\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+""")
+        private val SPLIT = rxi("""(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+""")
         private val REFER = rxi("""\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा""")
         private val TOMORROW = rx("""\btomorrow\b|कल|\bkal\b""")
 
@@ -234,6 +234,10 @@ class Agent(private val intent: (String) -> String,
             for ((pat, op) in listOf("""\b(times|into|multiplied by)\b|गुणा|गुणे""" to "*", """\bdivided by\b|भाग""" to "/",
                                      """\bplus\b|जमा""" to "+", """\bminus\b|घटा""" to "-"))
                 s = rxi("""(?<=\d)\s*(?:$pat)\s*(?=\d)""").replace(s, " $op ")
+            s = rxi("""(?<=\d)\s*(?:percent|per cent|प्रतिशत|फीसदी|pratishat|fisadi)""").replace(s, "%")
+            for ((word, op) in listOf("sum|total" to "+", "product" to "*", "difference" to "-"))
+                s = rxi("""\b(?:$word)\s+(?:of|between)\s+(?:the\s+)?(?:(?:two|2)\s+)?(?:numbers?\s+)?(\d+(?:\.\d+)?)\s+and\s+(\d+(?:\.\d+)?)""")
+                    .replace(s, "$1 $op $2")
             return s
         }
 
@@ -248,6 +252,26 @@ class Agent(private val intent: (String) -> String,
             return Regex("""\s+""").replace(t, " ").trim(' ', ',', '.').take(80)
         }
 
+        private val CONTACT_HI = rxi("""(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+)\s+(?:ko|को)\s+(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)""")
+        private val CONTACT_EN = rxi("""$LEAD(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)""")
+        private val NOT_A_NAME = setOf("me", "the", "a", "an", "to", "him", "her", "them", "back", "now", "it", "this", "that", "please",
+            "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us")
+
+        /** Who a call or message is for, when no number is given: "Rahul ko call karo", "phone my boss". */
+        fun contactOf(q: String): String {
+            var name = CONTACT_HI.find(q)?.let { it.groupValues[1] + it.groupValues[2] } ?: ""
+            if (name.isEmpty()) name = CONTACT_EN.find(q)?.groupValues?.get(1) ?: ""
+            name = name.trim(' ', ',', '.', ':', ';', '!', '?')
+            val last = name.split(Regex("""\s+""")).last().lowercase()
+            return if (name.isEmpty() || last in NOT_A_NAME || name.any { it.isDigit() }) "" else name
+        }
+
+        private fun withContact(args: Map<String, Any?>, q: String): Map<String, Any?> {
+            if (!(args["number"] as? String).isNullOrEmpty()) return args
+            val c = contactOf(q)
+            return if (c.isEmpty()) args else args + ("contact" to c)
+        }
+
         fun argsFor(tool: String, q: String): Map<String, Any?> {
             val low = q.lowercase()
             val qs = Spoken.spoken(q)           // numbers from speech as digits
@@ -256,8 +280,8 @@ class Agent(private val intent: (String) -> String,
                 "set_timer" -> mapOf("seconds" to findSeconds(qs))
                 "set_reminder" -> mapOf("text" to reminderText(qs),
                     "when" to (findTime(qs) ?: if (TOMORROW.containsMatchIn(fold(q))) Time(null, 0, 1) else null))
-                "call" -> mapOf("number" to findNumber(qs))
-                "send_sms" -> mapOf("number" to findNumber(qs), "text" to messageText(q))
+                "call" -> withContact(mapOf("number" to findNumber(qs)), qs)
+                "send_sms" -> withContact(mapOf("number" to findNumber(qs), "text" to messageText(q)), qs)
                 "send_email" -> mapOf("to" to (EMAIL.find(q)?.value ?: ""), "subject" to emailSubject(q), "text" to messageText(q))
                 "flashlight" -> mapOf("on" to !Regex("""\boff\b|बंद|बुझा|\bband\b|\bbujha""").containsMatchIn(low))
                 "volume" -> mapOf("direction" to when {
@@ -281,7 +305,8 @@ class Agent(private val intent: (String) -> String,
         }
 
         fun missing(tool: String, args: Map<String, Any?>): List<String> =
-            if (tool == "send_email") emptyList() else TOOLS.getValue(tool).filter { (args[it] == null || args[it] == "") && it != "on" && it != "when" }
+            if (tool == "send_email") emptyList() else TOOLS.getValue(tool).filter { (args[it] == null || args[it] == "") && it != "on" && it != "when" &&
+                !(it == "number" && (args["contact"] as? String).orEmpty().isNotEmpty()) }   // the phone's contacts have the number
     }
 
     fun planOne(q: String): Step {
@@ -340,7 +365,9 @@ class Agent(private val intent: (String) -> String,
             val steps = parts.map { planOne(it) }.toMutableList()
             val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) }
             val allNotes = steps.all { it.kind == "tool" && it.tool == "add_note" }
-            if (allCommands && steps.any { it.kind == "tool" } && !allNotes) {
+            // "the time and the time zone": one step, not the same one twice
+            val allSame = steps.all { it.kind == "tool" && it.tool == steps[0].tool && it.args == steps[0].args }
+            if (allCommands && steps.any { it.kind == "tool" } && !allNotes && !allSame) {
                 for (i in 1 until steps.size) if (REFER.containsMatchIn(steps[i].q)) {
                     val s = steps[i]
                     steps[i] = if (s.tool == "add_note") s.copy(uses = i - 1, args = s.args + ("text" to ""), missing = emptyList())

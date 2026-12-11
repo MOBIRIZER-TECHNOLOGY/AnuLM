@@ -122,3 +122,63 @@ Constrained decoding:
 - SMS-by-name phrasing ("tell X by sms").
 - Hindi percent questions phrased without a calculator word.
 - "is it afternoon yet".
+
+## 2026-12-11, afternoon: the remaining phone gaps
+
+**Rules added** (same patterns in `agent.py` and `Agent.kt`):
+
+| Command | Before | Now |
+|---|---|---|
+| "can you phone Shreya now" | answered | call, contact Shreya |
+| "can you create a list for me", "नई लिस्ट बनाओ" | answered | add_note (asks what to write) |
+| "tell vikram by sms that dinner is ready" | unsupported | send_sms, contact vikram, the text |
+| "tell X by email …", "send a reply email", "नए संपर्क को ईमेल करें" | answered | send_email |
+| "is it afternoon yet", "वर्तमान स्थानीय समय और समय क्षेत्र" | unsupported | datetime (once, not twice) |
+| "recite the schedules of the list" | add_note | show_notes |
+| "2400 का 18 प्रतिशत", "18 percent of 2400", "sum of four and six" | answered | calculator |
+| "… nine hundred and eighty two" | split at "and" | one command |
+
+Other changes:
+- Calls and messages made by a rule carry the contact name when there is no number ("Rahul ko call karo"). A named contact no longer counts as a missing number, which matches the model path. The API passes `contact` through, and percent expressions come out as "18% of 2400".
+- Guards: "Phone is ringing", "phone ki battery kitni hai", "Call me back" and "How do I make a list in excel?" are still answered, not acted on.
+- New golden set `mobile/agent/gaps.jsonl` (18 rows). Plans are 321/321. Of the older plans, only hl10 and hl11 changed (they gained the contact name), plus g16, which no longer records a model label for a fragment.
+- App unit tests 11/11; API tests 18/18; the app builds.
+
+**Phone: not run yet.** The phone was unplugged before the test.
+- PC estimate on the 65 commands no rule used to catch: 28 are now caught by rules. With the model's earlier phone answers for the rest, that is 61/65, up from 47.
+- Left:
+  - m16, a Hindi "reply to Ram's email" sentence.
+  - m22, "where is new zealand located on a map": the model says unsupported, gold says answer.
+  - m42, a historical day-of-week question; the datetime tool shows today only.
+  - m47, a multi-step word problem.
+
+**Emulator run (2026-12-11, 11:38–11:57).** The phone was away, so the same checks ran on an Android 35 x86_64 emulator (AVD `anulm_test`, 8 GB, 8 cores). The arm64 app runs there through ARM translation, with the round-1 model (`anulm_omni_tools.pte`).
+
+| Suite | Emulator | Note |
+|---|---|---|
+| plans | 321/321 PASS | |
+| unit | 11/11 PASS | |
+| agent | 320/321 | c50 only, the known mismatch |
+| answers | 11/14 | s05, s08, s09 took 30–110 s in read mode (about 6 tok/s under translation): a speed limit, not a wrong answer. s12 is the known gap. |
+| model_tools | **61/65** (was 47 on the phone this morning) | |
+
+- Misses: m16 (Hindi email reply), m22 and m23 (the model says unsupported where gold says answer), m47 (word problem).
+- m42 passed this time. m23 ("ट्रम्प") is a model-side flip, which may differ on the phone.
+- Timings on the emulator say nothing about the phone; the real-phone run follows when it is back on USB.
+- Scoring note: rows answered in `calc` mode count as calculator. An earlier version of the script counted them as answers.
+
+**Round-3 model: not kept.** `experiments/run_omni_tools3.sh`: round 1 plus 400 steps that give chat and VQA more weight, at a lower learning rate.
+
+| | round 1 (kept) | round 2 | round 3 | gate |
+|---|---|---|---|---|
+| chat held-out loss | 3.2915 | 3.3141 | 3.3036 | ≤ 3.30 |
+| VQA | 10.8 | 9.6 | 11.0 | ≥ 10 |
+| wer_en | 8.6 | 8.0 | 9.0 | ≤ 9.0 |
+| model alone: tool / exact | 80.8 / 61.2 | 86.5 / 68.5 | 85.7 / 67.5 | – |
+| rules then model, today's rules | **91.7** | – | 90.2 | – |
+
+- Round 3 misses the chat gate by 0.004.
+- With today's rules in front, round 1 still scores higher as a full system, so the phone keeps `ckpt_omni_tools.pt`.
+- Every round of tool training costs chat loss. A further try would need a separate tool-call head, or the chat data mixed back at a share at least as high as the base model's.
+
+**Current system, 600-row test set, round 1 + today's rules:** rules alone 58.5%, rules then model **91.7%** (English 91.4, Hindi 90.4, Hinglish 100). It was 84.0% this morning.

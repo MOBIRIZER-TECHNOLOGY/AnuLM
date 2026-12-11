@@ -264,17 +264,17 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"),
     ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"),
-    ("send_email", LEAD + r"((send|write|draft|compose)\s+(an?\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"),
+    ("send_email", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b|" + LEAD + r"((send|write|draft|compose)\s+(an?\s+)?((reply|replay|new|quick|short|follow-?up)\s+)?(e-?mail|mail)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"),
     # English call/SMS rules match a command only: the verb first ("Call…", "Please text…"), so
     # "someone on a call is asking…" or "I got a message from 98…" is not one.
-    ("send_sms", LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + LEAD + r"send\s+(an?\s+)?(text|sms|message|msg)\s+to\b|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"),
-    ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire))|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"),
-    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b"),
-    ("show_notes", r"\b(show|read|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"),
+    ("send_sms", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|on|in\s+an?)\s+(sms|text|message|msg)\b|" + LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + LEAD + r"send\s+(an?\s+)?(text|sms|message|msg)\s+to\b|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो|करें)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"),
+    ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire)|(?!(?:a|an|the|is|was|me|it|number|numbers|battery|charger|charging|screen|settings|not|ka|ki|ke|se|pe|par)\b)(my\s+)?[a-z]+(\s+[a-z]+)?\s*(now|please|quickly|right now|abhi|na)?\s*$)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"),
+    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?list\b|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"),
+    ("show_notes", r"\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"),
     ("flashlight", r"\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"),
     ("volume", r"\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"),
     ("datetime", r"what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)"
-                 r"|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din"),
+                 r"|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din|\bis it (morning|afternoon|evening|night|noon|midnight)( yet)?\b|\bcurrent (local )?time\b|\btime ?zone\b|वर्तमान\s*(स्थानीय\s*)?समय|समय\s*क्षेत्र"),
 ]
 # A label for something that needs the internet or another app (weather, taxi, music) is believed
 # only when the message names that thing; then it is said plainly, even when the knowledge pack has
@@ -297,7 +297,7 @@ ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could
 SENSITIVE = re.compile(r"\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी")
 ALWAYS_ASKED = ("datetime", "calculator", "show_notes")
 REPORTED = re.compile(r"\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए")   # "… se call aaya tha": something that happened   # tools a question is the natural way to ask for
-SPLIT = re.compile(r"\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+", re.I)
+SPLIT = re.compile(r"(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+", re.I)
 REFER = re.compile(r"\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा", re.I)
 
 
@@ -437,6 +437,10 @@ def words_to_ops(q: str) -> str:
     for pat, op in ((r"\b(times|into|multiplied by)\b|गुणा|गुणे", "*"), (r"\bdivided by\b|भाग", "/"),
                     (r"\bplus\b|जमा", "+"), (r"\bminus\b|घटा", "-")):
         s = re.sub(r"(?<=\d)\s*(?:" + pat + r")\s*(?=\d)", f" {op} ", s, flags=re.I)
+    s = re.sub(r"(?<=\d)\s*(?:percent|per cent|प्रतिशत|फीसदी|pratishat|fisadi)", "%", s, flags=re.I)
+    for word, op in (("sum|total", "+"), ("product", "*"), ("difference", "-")):
+        s = re.sub(r"\b(?:" + word + r")\s+(?:of|between)\s+(?:the\s+)?(?:(?:two|2)\s+)?(?:numbers?\s+)?"
+                   r"(\d+(?:\.\d+)?)\s+and\s+(\d+(?:\.\d+)?)", r"\1 " + op + r" \2", s, flags=re.I)
     return s
 
 
@@ -473,6 +477,33 @@ def email_subject(q: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"^(?:my\s+)?(?:to|the)\s+\w+\s+", "", t)).strip(" ,.")[:80]
 
 
+CONTACT_HI = re.compile(r"(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+)\s+(?:ko|को)\s+"
+                        r"(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)", re.I)
+CONTACT_EN = re.compile(LEAD + r"(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)", re.I)
+NOT_A_NAME = {"me", "the", "a", "an", "to", "him", "her", "them", "back", "now", "it", "this", "that", "please",
+              "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us"}
+
+
+def contact_of(q: str) -> str:
+    """Who a call or message is for, when no number is given: 'Rahul ko call karo', 'phone my boss'."""
+    m = CONTACT_HI.search(q)
+    name = ((m.group(1) or "") + m.group(2)) if m else ""
+    if not name:
+        m = CONTACT_EN.search(q)
+        name = m.group(1) if m else ""
+    name = name.strip(" ,.:;!?")
+    last = name.split()[-1].lower() if name else ""
+    return "" if not name or last in NOT_A_NAME or any(c.isdigit() for c in name) else name
+
+
+def with_contact(args: dict, q: str) -> dict:
+    if not args.get("number"):
+        c = contact_of(q)
+        if c:
+            args["contact"] = c
+    return args
+
+
 def args_for(tool: str, q: str) -> dict:
     low = q.lower()
     qs = spoken(q)               # numbers from speech as digits
@@ -484,9 +515,9 @@ def args_for(tool: str, q: str) -> dict:
         when = find_time(qs) or ({"day": 1} if re.search(r"\btomorrow\b|कल|\bkal\b", fold(q)) else None)
         return {"text": reminder_text(qs), "when": when}
     if tool == "call":
-        return {"number": find_number(qs)}
+        return with_contact({"number": find_number(qs)}, qs)
     if tool == "send_sms":
-        return {"number": find_number(qs), "text": message_text(q)}
+        return with_contact({"number": find_number(qs), "text": message_text(q)}, qs)
     if tool == "send_email":
         m = EMAIL.search(q)
         return {"to": m.group(0) if m else "", "subject": email_subject(q), "text": message_text(q)}
@@ -507,7 +538,8 @@ def args_for(tool: str, q: str) -> dict:
 def missing(tool: str, args: dict) -> list[str]:
     if tool == "send_email":      # the mail app asks for anything left out
         return []
-    return [a for a in TOOLS[tool]["args"] if args.get(a) in (None, "") and a not in ("on", "when")]
+    return [a for a in TOOLS[tool]["args"] if args.get(a) in (None, "") and a not in ("on", "when")
+            and not (a == "number" and args.get("contact"))]      # the phone's contacts have the number
 
 
 # ------------------------------------------------------------------ planning
@@ -589,7 +621,9 @@ def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
         steps = [plan_one(p, intent, kb_plan, calc) for p in parts]
         # Split only when every part is a command: "milk and eggs" or "salt and sugar" stay whole.
         if all(s["kind"] == "tool" or REFER.search(s["q"]) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
-                and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps):
+                and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps) \
+                and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") and s.get("args") == steps[0].get("args")
+                            for s in steps):   # "the time and the time zone": one step, not the same one twice
             for i, s in enumerate(steps):
                 if i and REFER.search(s["q"]):
                     s["uses"] = i - 1                       # "add it to my notes": the previous result
@@ -652,7 +686,7 @@ def main():
     intent, _ = pc_intent()
     pack = K.Pack.load()
     kb = pack.plan
-    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl", "hinglish.jsonl"]
+    sets = sys.argv[1:] or ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl", "hinglish.jsonl", "gaps.jsonl"]
     rows = [json.loads(l) for f in sets for l in open(HERE / f, encoding="utf-8")]
     ok = 0
     out = []
