@@ -125,10 +125,14 @@ def judge(a):
     path = Path(a.answers)
     rows = load(path)
     for r in rows:
-        if "judge_ok" in r and r.get("judge") == a.judge:
+        if "judge_verdict" in r and r.get("judge") == a.judge:
             continue
-        v = ollama_chat(a.judge, JUDGE.format(q=r["q"], answer=r["answer"], reply=r["reply"] or "(empty)"), a.cpu, 8)
-        r["judge"], r["judge_ok"] = a.judge, v.strip().upper().startswith("CORRECT")
+        # Reasoning models think aloud before the verdict even when asked not to: let them finish
+        # and take the last CORRECT or WRONG they write. No verdict counts as wrong, and is logged.
+        v = ollama_chat(a.judge, JUDGE.format(q=r["q"], answer=r["answer"], reply=r["reply"] or "(empty)"), a.cpu, 1024)
+        verdicts = re.findall(r"\b(CORRECT|WRONG)\b", v.upper())
+        r["judge"], r["judge_ok"], r["judge_verdict"] = a.judge, bool(verdicts) and verdicts[-1] == "CORRECT", \
+            verdicts[-1] if verdicts else "none"
         print(("OK " if r["judge_ok"] else "XX ") + r["id"], "script", "OK" if r["script_ok"] else "XX", flush=True)
         path.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
 
