@@ -330,11 +330,14 @@ first and seen failing):
 ## Phase 5: release gates (PC)
 
 - [ ] All existing Omni release gates still pass. Chat held-out must stay **≤ 3.30**
-      (the last run reached 3.292). **Chat: 3.2974, passes** (step-200 checkpoint). The other
-      gates (reading, intent, speech, captions, VQA) are not re-run yet.
-- [ ] Single-step right tool does not fall below 91.7%. Not measured yet. The app only takes the
-      loop's plan when it has 2+ steps (`multistep.choose`), so a single command is planned as
-      before; still to measure: how often the loop splits a single command in two.
+      (the last run reached 3.292). Step-200 checkpoint, `logs/agent_distill/gates/GATES.md`:
+      chat 3.2974, Hindi WER mean 41.8, FLEURS 41.2, SQuAD 32.6, Banking77 87.0, VQA 10.6 all pass;
+      **English WER 9.5 fails** (gate ≤ 9.0; phone model 8.6). Round 2 (v3) retrains for it.
+- [ ] Single-step right tool does not fall below 91.7%. The app keeps the rules' plan unless the
+      loop writes 2+ different tools (`multistep.choose`). Measured on 600 single-step validation
+      commands (`logs/agent_distill/single_split*.json`): the loop took over **16%** at first (the
+      model wrote the same call twice: it never saw a one-step trace); with the repeated-tool
+      guard **1.2%** (7, each a stray second step). Round 2 adds one-step traces.
 - [x] New: multi-step task success on held-out examples. Target ≥ 70% full and ≥ phone in every
       group (Phase 3c). **Result 78.4%** with the mixed planner (model alone 68.8%; phone 40.8%);
       every group at or above the phone. **Confirmed on fresh held-out traces** (seed 41, 279 rewordings,
@@ -379,6 +382,7 @@ first and seen failing):
 
 | Date | What happened |
 |---|---|
+| 2026-12-12 | Release gates on step 200: all pass but **English WER 9.5 > 9.0** (asr_en was not limited in training; +0.6% held-out loss). Single commands: the loop took over 16% of 600 (call → call, never saw a one-step trace). App guard added test-first in both ports: a loop plan that repeats a tool is refused (no training trace does) → 1.2%; fresh check still passes (74.2%). **Round 2 (v3) started:** `run_agent_multistep.sh v3` = v2 + 2,500 one-step traces (`compose_traces.py --one-step`, from reviewed single-step rows; `merge_train.py` now also keeps fresh check sets out) → `multistep_train_v3.jsonl` (7,613 traces); `--max-ratio asr_en=1.003`, asr_en share 0.05→0.08; 600 steps, eval every 50; log `logs/agent_multistep/v3.log`. Gate script: `logs/agent_distill/gates.py` (logs/ is gitignored). |
 | 2026-12-12 | Fresh check (seed 41, 279 held-out-side rewordings never used before) passes: **74.9%** as the phone runs it (target 70%), every group above the phone (36.2% overall). Down from 78.4% on the fixed test set, as expected for a rule chosen on its misses. Closed loop costs nothing (67.7% vs 68.1% gold-fed). Export done: `mobile/out/anulm_omni_agent.pte`, 497 MB, flags toolcall + multistep. Next: phone checks (needs the OPPO on USB), single-step split rate, the other release gates. |
 | 2026-12-12 | **Phase 6 started (code, PC side).** (1) `mobile/agent/multistep.py`: the reference loop (`run_loop`, at most 3 steps, then `done`), `step_result` (the result strings; `compose_traces.run` now IS this function, checked byte-identical on two hash seeds), `mixed_route` (moved from the eval) and `choose` (the loop's plan only with 2+ steps, so single commands and questions plan as before). 16 tests, `tests/test_multistep_loop.py`. (2) `eval_multistep.py` scores the closed loop too: the model sees the results of its OWN earlier steps (`loop_full`, `mixed_loop_full` = what the phone will do); 3 new tests. (3) Kotlin port `MultiStep.kt`, wired into `Agent.plan` / `Assistant.stepCall` / `ChatViewModel` behind `"multistep": true`; `export_omni.py` writes that flag from the checkpoint's tasks. `MultiStepTest` (12 tests) replays a parity file of all 1,054 gold test-trace calls (`multistep.py --golden` → `src/test/resources/multistep_results.jsonl`); all 46 Android unit tests pass. (4) The parity file found a bug: 7% of 1500 = 105.00000000000001 was written `105.` (trailing dot), in the training traces too. Fixed in both ports (`105`); scoring ignores trailing punctuation, so results are unchanged. (5) `compose_traces.py --fresh SEED`: new traces from the held-out side only, every used message excluded (3 tests). Seed 41: 247 traces, 279 rewordings kept; scoring pending. Not done: phone checks (no phone connected), single-step split rate, other gates. Found: composing depends on Python's hash seed (not reproducible across runs; existing data unaffected). |
 | 2026-12-12 | Full run stopped at step 1,000 of 1,200 (killed at 16:40, no error; Ollama was in use by the reasoning eval). Chat drift passed the 0.2% limit from step 300, so the kept checkpoint is step 200. Scored on 292 test traces (`logs/agent_distill/full_step200*`): **chat gate 3.2974 (pass)**; full 68.8% (target 70%, phone 40.8%); answer-copy 81.1% (phone 9.5%); **two-action 56.2% vs phone 72.9% (fails the per-group bar)**; en 68.0 = phone, hi 63.3, hi-latn 79.2. Two-action misses: the first action repeated, or one action skipped. |
