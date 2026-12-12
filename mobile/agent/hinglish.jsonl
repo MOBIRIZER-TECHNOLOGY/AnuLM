@@ -20,3 +20,8 @@
 {"id":"hl20","q":"Rahul ko mera OTP bhej do","tool":"answer"}
 {"id":"hl21","q":"98765 43210 se call aaya tha","tool":"answer"}
 {"id":"hl22","q":"alarm kaise lagate hain?","tool":"answer"}
+{"id":"hl23","q":"torch chalu karo aur 2 minute ka timer lagao","tool":"flashlight+set_timer"}
+{"id":"hl24","q":"6 baje alarm lagao phir torch band karo","tool":"set_alarm+flashlight"}
+{"id":"hl25","q":"aata aur daal note karo","tool":"add_note","args":{"text":"aata aur daal"}}
+{"id":"hl26","q":"volume aur badhao","tool":"volume","args":{"direction":"up"}}
+{"id":"hl27","q":"Add a note: buy milk","tool":"add_note","args":{"text":"buy milk"}}

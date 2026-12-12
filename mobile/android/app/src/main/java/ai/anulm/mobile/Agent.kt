@@ -120,7 +120,7 @@ class Agent(private val intent: (String) -> String,
         )
         private val QUESTION = rx("""\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए""")
         private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
-        private val SPLIT = rxi("""(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+""")
+        private val SPLIT = rxi("""(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा|aur phir|aur fir|aur|phir)\s+""")
         private val REFER = rxi("""\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा""")
         private val TOMORROW = rx("""\btomorrow\b|कल|\bkal\b""")
 
@@ -222,13 +222,16 @@ class Agent(private val intent: (String) -> String,
         }
 
         fun noteText(q: String): String {
-            var t = after(q, """\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?""")
+            var t = after(q, """\b(?:add|make|write|take)\s+(?:a\s+)?note\b\s*(?:that\b)?\s*:?|\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?""")
             t = rxi("""\s*\b(to|in|on|as)\s+(my\s+|the\s+|a\s+)?(shopping\s+)?(list|notes?)\b.*$""").replace(t, "")
             if (Regex("""(लिस्ट|सूची|नोट)\s*में""").containsMatchIn(q)) {
                 Regex("""(?:लिस्ट|सूची|नोट)\s*में\s*(.+?)\s*(जोड़ो|डालो|लिखो|जोड़ दो)?$""").find(q)?.let { t = it.groupValues[1] }
             }
             // Hinglish: "shopping list mein doodh add karo"
             rxi("""\blist\s+(?:mein|me)\s+(.+?)\s+(?:add|daal|dal|likh)\w*(?:\s+(?:karo|kar do|do|lo|dena))?$""").find(q)?.let { t = it.groupValues[1] }
+            // Hinglish: "aata aur daal note karo"
+            if (t.trim(' ', ',', '.').isEmpty())
+                rxi("""^(.+?)\s+(?:note|likh)\s*(?:karo|kar lo|kar do|lo|do)?\s*$""").find(q.trim(' ', ',', '.'))?.let { t = it.groupValues[1] }
             return t.trim(' ', ',', '.')
         }
 

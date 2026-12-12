@@ -306,7 +306,7 @@ ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could
 SENSITIVE = re.compile(r"\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी")
 ALWAYS_ASKED = ("datetime", "calculator", "show_notes")
 REPORTED = re.compile(r"\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए")   # "… se call aaya tha": something that happened   # tools a question is the natural way to ask for
-SPLIT = re.compile(r"(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा)\s+", re.I)
+SPLIT = re.compile(r"(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा|aur phir|aur fir|aur|phir)\s+", re.I)
 REFER = re.compile(r"\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा", re.I)
 
 
@@ -428,7 +428,7 @@ def reminder_text(q: str) -> str:
 
 
 def note_text(q: str) -> str:
-    t = after(q, r"\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?")
+    t = after(q, r"\b(?:add|make|write|take)\s+(?:a\s+)?note\b\s*(?:that\b)?\s*:?|\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?")
     t = re.sub(r"\s*\b(to|in|on|as)\s+(my\s+|the\s+|a\s+)?(shopping\s+)?(list|notes?)\b.*$", "", t, flags=re.I)
     if re.search(r"(लिस्ट|सूची|नोट)\s*में", q):     # "मेरी लिस्ट में आटा और दाल जोड़ो"
         m = re.search(r"(?:लिस्ट|सूची|नोट)\s*में\s*(.+?)\s*(जोड़ो|डालो|लिखो|जोड़ दो)?$", q)
@@ -436,6 +436,9 @@ def note_text(q: str) -> str:
             t = m.group(1)
     m = re.search(r"\blist\s+(?:mein|me)\s+(.+?)\s+(?:add|daal|dal|likh)\w*(?:\s+(?:karo|kar do|do|lo|dena))?$", q, re.I)
     if m:                                        # Hinglish: "shopping list mein doodh add karo"
+        t = m.group(1)
+    m = re.search(r"^(.+?)\s+(?:note|likh)\s*(?:karo|kar lo|kar do|lo|do)?\s*$", q.strip(" ,."), re.I)
+    if not t.strip(" ,.") and m:                 # Hinglish: "aata aur daal note karo"
         t = m.group(1)
     return t.strip(" ,.")
 
