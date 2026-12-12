@@ -162,6 +162,50 @@ spoken; the composer's calls and parser results stay as they are.
 - [ ] **Someone reads 50–100 Hindi examples by hand.** Teacher Hindi can be unnatural.
       Notes: ______
 
+## Phase 3b: the decoders accept tool results (before any measurement)
+
+**Why.** Both constrained decoders (`anulm/inference/toolcall_decode.py` on the PC,
+`mobile/android/.../ToolCall.kt` on the phone) allow an argument value only if it is copied,
+whole words, from the person's message. That is the guard that stops the model inventing a name
+or number, and it stays. But a multi-step step 2 copies from a tool result:
+`send_sms {"contact": "पत्नी", "text": "27000"}`, where "27000" is in `नतीजा 1: calculator = 27000`,
+not in the message. As they stand, the decoders would refuse exactly what we train, and they
+have no `done` for the end of a trace. The baseline measurement and the Phase 5 gates both decode
+through them, so this comes first: measured otherwise, a good model would score low.
+
+**What.** Same change in Python and Kotlin, test-first (tests written and seen failing before the
+code):
+- [x] `state(g, msg, results)`: a value may also be copied (whole words) from a result value.
+      Results come from the phone's own tools, never from the model, so the guarantee becomes
+      "only words a person said or a tool returned". Without `results`, behaviour is unchanged.
+- [x] `done` is a complete output only when there are results: a single-step call can never end
+      a task it has not started.
+- [x] `result_values(prompt)` reads the values out of the `नतीजा i: tool = value` lines
+      (format `RESULT` in `compose_traces.py`), so callers do not parse them by hand.
+- [x] `constrained_call(..., results=)` and Kotlin `parse("done")` pass it through. The app loop
+      in `Agent.kt` that feeds results back stays in Phase 6.
+
+**Done so far (2026-12-12), in test-first order:**
+1. `tests/test_toolcall_decode.py` written first: 12 tests, 10 failed (the 2 passing ones pin the
+   old single-step behaviour). Python decoder changed; 12 of 12 pass.
+2. A data test was added: every answer in `multistep_reworded_{train,test}.jsonl` must be one the
+   grammar can produce. It failed on 19 answers and found **an old bug in the single-step
+   decoder too**: a value could not end before ":" ("text 7043201718: I am late"), "।" or a
+   quote, so the phone could never copy such a number. Tests for each, then the fix (word
+   bounds now include `:` `;` `।` and quotes).
+3. One answer was a data error, not a grammar one: "25 min" copied out of "25 minutes". The
+   rewording filter now asks the decoder itself (`undecodable` in `reword_traces.py`), so data
+   and decoding cannot disagree again; `tests/test_reword_checks.py` tests it and pins both of the
+   person's reviews (rejected rows stay rejected, accepted rows stay kept, the known exceptions
+   listed with reasons). `--refilter`: train 973 kept (one fewer), test 292.
+4. Kotlin: `ToolCallTest.kt` with the same cases, seen failing to compile, then `ToolCall.kt`
+   ported (`state(g, msg, results)`, `resultValues`, `parse("done")`, the wider word bounds).
+   All 32 Android unit tests pass (14 new in ToolCallTest, 18 existing).
+
+Run the tests: `python -X utf8 -m tests.test_toolcall_decode`, `python -X utf8 -m
+tests.test_reword_checks` (training Python, no pytest), and in `mobile/android`
+`gradlew testDebugUnitTest` (JDK17, see mobile/README or the app notes).
+
 ## Phase 4: train
 
 - [ ] **Train a LoRA adapter on the kept examples**, not the whole model, so chat is protected.
@@ -212,6 +256,8 @@ spoken; the composer's calls and parser results stay as they are.
 |---|---|
 | 2026-12-11 | Plan written. Nothing started; GPU blocked by Smart App Control. |
 | 2026-12-11 | Teacher chosen: Qwen3-30B-A3B through Ollama (RTX 5070 Ti 16 GB, so part of it stays in RAM). Download started. |
+| 2026-12-12 | Phase 3b done, test-first: both decoders accept values from tool results and `done`; old word-bound bug (`:` `।` quotes) fixed on PC and phone; filter uses the decoder. Python 16+4 tests, Android 32 tests pass. Train 973 / test 292. |
+| 2026-12-12 | Work on branch `agent-distill` (cacb773). Phase 3b started: decoders must accept values from tool results and allow `done`, test-first. |
 | 2026-12-12 | Round-2 review by the person: 6% wrong. तब, wake-word and recipient checks added (4 of 6 caught, about 2% left). Train 974 / test 292 rewordings kept. Data ready for Phase 4. |
 | 2026-12-12 | Person's review: 14% wrong. Checks tightened (13 of 14 caught); train 998 / test 297 kept. Fresh sheet REVIEW_train_round2.md for a person. CUDA torch loads again in the training Python, so Phase 4 is no longer blocked by Smart App Control. |
 | 2026-12-12 | Full rewording run: 1,070 train / 304 test rewordings kept after a language check was added. Review sheet written. Next: a person reads it; then Phase 4 training once the GPU is unblocked. |

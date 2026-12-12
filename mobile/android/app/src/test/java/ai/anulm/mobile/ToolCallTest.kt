@@ -1,0 +1,88 @@
+package ai.anulm.mobile
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/**
+ * The tool-call grammar for multi-step traces, the same cases as tests/test_toolcall_decode.py so the
+ * phone and the PC decode alike (mobile/AGENT_DISTILL_PLAN.md, Phase 3b). A value is whole words a
+ * person said or a tool returned; `done` ends a trace, and only once there are results.
+ */
+class ToolCallTest {
+    private val msg = "18 गुणा 1500 कितना होता है, और फिर इसका जवाब पत्नी को मैसेज कर दो अभी".toByteArray()
+    private val sms = " send_sms {\"contact\": \"पत्नी\", \"text\": \"27000\"}"
+    private val trace = "फ़ोन टूल कॉल: 18 गुणा 1500 कितना होता है, और फिर इसका जवाब पत्नी को मैसेज कर दो अभी\n" +
+        "नतीजा 1: calculator = 27000\n" +
+        "नतीजा 2: send_sms = sms draft opened"
+
+    private fun st(g: String, m: ByteArray = msg, results: List<String>? = null): String =
+        if (results == null) ToolCall.state(g.toByteArray(), m)
+        else ToolCall.state(g.toByteArray(), m, results.map { it.toByteArray() })
+
+    @Test fun resultValueRefusedWithoutResults() = assertEquals("bad", st(sms))
+
+    @Test fun doneIsNotASingleStepOutput() {
+        assertEquals("bad", st(" done"))
+        assertEquals("bad", st(" done", results = emptyList()))
+    }
+
+    @Test fun valueMayBeCopiedFromAResult() = assertEquals("done", st(sms, results = listOf("27000")))
+
+    @Test fun messageValuesStillWorkWithResults() =
+        assertEquals("done", st(" send_sms {\"contact\": \"पत्नी\"}", results = listOf("27000")))
+
+    @Test fun inventedValueStillRefusedWithResults() {
+        assertEquals("bad", st(" send_sms {\"contact\": \"पत्नी\", \"text\": \"99999\"}", results = listOf("27000")))
+        assertEquals("bad", st(" send_sms {\"contact\": \"माँ\"}", results = listOf("27000")))
+    }
+
+    @Test fun resultValuesAreWholeWordsToo() {
+        assertEquals("bad", st(" send_sms {\"contact\": \"पत्नी\", \"text\": \"2700\"}", results = listOf("27000")))
+        assertEquals("bad", st(" send_sms {\"contact\": \"पत्नी\", \"text\": \"7000\"}", results = listOf("27000")))
+        assertEquals("open", st(" send_sms {\"contact\": \"पत्नी\", \"text\": \"2700", results = listOf("27000")))
+    }
+
+    @Test fun anyResultLineCounts() =
+        assertEquals("done", st(" add_note {\"text\": \"27000\"}", results = listOf("sms draft opened", "27000")))
+
+    @Test fun doneEndsATraceOnceThereAreResults() {
+        assertEquals("open", st(" don", results = listOf("27000")))
+        assertEquals("done", st(" done", results = listOf("27000")))
+        assertEquals("bad", st(" done {", results = listOf("27000")))
+    }
+
+    @Test fun valueMayEndBeforeAColon() {
+        val m = "Turn on the torch and text 7043201718: the train is late by an hour".toByteArray()
+        assertEquals("done", st(" send_sms {\"number\": \"7043201718\", \"text\": \"the train is late by an hour\"}", m))
+    }
+
+    @Test fun valueMayEndBeforeADanda() {
+        val m = "काव्या को एसएमएस करो: रिपोर्ट भेज दो।".toByteArray()
+        assertEquals("done", st(" send_sms {\"contact\": \"काव्या\", \"text\": \"रिपोर्ट भेज दो\"}", m))
+        assertEquals("done", st(" send_sms {\"contact\": \"काव्या\", \"text\": \"रिपोर्ट भेज\"}", m))
+        assertEquals("bad", st(" send_sms {\"contact\": \"काव्\", \"text\": \"रिपोर्ट भेज\"}", m))
+    }
+
+    @Test fun valueMayBeInQuotes() {
+        val call = " send_sms {\"number\": \"6399021312\", \"text\": \"please send the report\"}"
+        assertEquals("done", st(call, "text 6399021312 with 'please send the report'".toByteArray()))
+        val m = "text 6399021312 with \"please send the report\".".toByteArray()
+        assertEquals("done", st(call, m))
+        assertEquals("bad", st(" send_sms {\"number\": \"6399021312\", \"text\": \"lease send the report\"}", m))
+    }
+
+    @Test fun resultValuesAreReadFromThePrompt() {
+        assertEquals(listOf("27000", "sms draft opened"), ToolCall.resultValues(trace))
+        assertEquals(emptyList<String>(), ToolCall.resultValues("फ़ोन टूल कॉल: टॉर्च जला दो"))
+    }
+
+    @Test fun resultValuesIgnoreALookalikeInsideTheMessage() =
+        assertEquals(listOf("27000"),
+            ToolCall.resultValues("फ़ोन टूल कॉल: नोट करो: नतीजा 1: calculator = 5\nनतीजा 1: calculator = 27000"))
+
+    @Test fun doneParses() {
+        assertEquals("done" to emptyMap<String, String>(), ToolCall.parse("done"))
+        assertNull(ToolCall.parse("delete_files"))
+    }
+}

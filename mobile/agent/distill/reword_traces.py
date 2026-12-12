@@ -30,8 +30,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2]))
 import agent as A               # noqa: E402
 import compose_traces as C      # noqa: E402
+from anulm.inference import toolcall_decode as D   # noqa: E402
 
 URL = "http://127.0.0.1:11434/api/chat"
 LANG = {"en": "English", "hi": "Hindi in Devanagari script", "hi-latn": "Hinglish in Latin script"}
@@ -300,9 +302,23 @@ def meaning_checks(rows: list[dict], new: str) -> list[str]:
     return bad
 
 
+def undecodable(rows: list[dict], new: str) -> bool:
+    """Some answer is one the phone's constrained decoder could not write for this message: a span
+    that is only part of a word ("25 min" inside "25 minutes"). Same grammar as on the phone, so the
+    training data and decoding can never disagree (AGENT_DISTILL_PLAN.md, Phase 3b)."""
+    msg = new.encode()
+    for r in rows:
+        res = [v.encode() for v in D.result_values(r["question"])]
+        if D.state((" " + r["answer"]).encode(), msg, res) != "done":
+            return True
+    return False
+
+
 def verdict(rows: list[dict], new: str, seen: set[str]) -> list[str]:
     m = rows[0]["message"]
     bad = [f"lost {s!r}" for s in spans(rows) if s not in new]
+    if not bad and undecodable(rows, new):
+        bad.append("the phone's decoder cannot write a call")
     if wrong_language(rows[0]["lang"], new):
         bad.append("wrong language")
     if not bad:

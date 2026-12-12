@@ -9,11 +9,20 @@ Our arguments are spans copied from the message, which allows one more cheap, ex
   values   a non-empty piece of the user's own message, byte for byte: the model can pick the
            wrong span, but it cannot invent one ("aadhe ghante" can no longer become "one hour")
 
+Multi-step traces (mobile/AGENT_DISTILL_PLAN.md, Phase 3b). After a tool has run, the prompt holds
+its result ("नतीजा 1: calculator = 27000") and the next call may copy from it: "send the answer to
+my wife" becomes send_sms {"text": "27000"}, a number the person never said. So `state` takes the
+result values too: a value is whole words from the message or from a result, which the phone's
+own tools produced, never the model. With results, `done` (the task is finished) is a complete
+output; without them it is not, so a single-step call cannot end a task it never started.
+
 Greedy: at each step the highest-scoring token that keeps the output valid is taken (from the
 top TOP candidates). The grammar is checked on bytes, so a token may end mid-character or cross
 from a value into `", "`. Works with the project's byte-level BPE (`tok.vocab`: id -> bytes).
 """
 from __future__ import annotations
+
+import re
 
 import torch
 
@@ -28,15 +37,32 @@ KEYS = {
 NAMES = tuple(KEYS)
 # Enum-like slots the model writes in its own words, not copied: free text, still quoted.
 FREE = {("flashlight", "state"), ("volume", "direction")}
+DONE = "done"                                   # ends a multi-step trace; only once there are results
+# A result line, as mobile/agent/distill/compose_traces.py writes it (RESULT): at a line start only,
+# so the same words inside the person's message are not taken for a result.
+RESULT_LINE = re.compile(r"^नतीजा \d+: \S+ = (.*)$", re.M)
+
+
+def result_values(prompt: str) -> list[str]:
+    """The tool results in a multi-step prompt, in order ("नतीजा 1: calculator = 27000" -> "27000")."""
+    return [v.strip() for v in RESULT_LINE.findall(prompt)]
+
+
+# What may follow a copied value. ":" ("text 7043201718: I am late") and the danda "।" were missing
+# until the multi-step data check (tests/test_toolcall_decode.py) found numbers before a colon.
+# Quotes bound a word on both sides ("text 63990 21312 with 'please send the report'").
+QUOTES = tuple(q.encode() for q in ("'", '"', "‘", "’", "“", "”"))
+ENDS = (b" ", b",", b".", b"?", b"!", b":", b";", "।".encode()) + QUOTES
+STARTS = (b" ",) + QUOTES
 
 
 def _copied(msg: bytes, val: bytes, closed: bool) -> bool:
     """val occurs in msg starting at a word start (and, once closed, ending at a word end)."""
     i = msg.find(val)
     while i >= 0:
-        if i == 0 or msg[i - 1:i] == b" ":
+        if i == 0 or any(msg[:i].endswith(t) for t in STARTS):
             e = i + len(val)
-            if not closed or e == len(msg) or msg[e:e + 1] in (b" ", b",", b".", b"?", b"!"):
+            if not closed or e == len(msg) or any(msg.startswith(t, e) for t in ENDS):
                 return True
         i = msg.find(val, i + 1)
     return False
@@ -56,32 +82,34 @@ def _lit(g: bytes, i: int, t: bytes) -> int:
     return i + len(t)
 
 
-def state(g: bytes, msg: bytes) -> str:
-    """'bad', 'open' (valid so far, must continue) or 'done' (a complete call; EOS allowed)."""
+def state(g: bytes, msg: bytes, results: list[bytes] | tuple = ()) -> str:
+    """'bad', 'open' (valid so far, must continue) or 'done' (a complete call; EOS allowed).
+
+    results: the tool results so far (multi-step), as bytes; values may also be copied from them."""
     try:
-        return _state(g, msg)
+        return _state(g, msg, results)
     except _Partial:
         return "open"
 
 
-def _state(g: bytes, msg: bytes) -> str:
+def _state(g: bytes, msg: bytes, results=()) -> str:
     if not g:
         return "open"
     if g[:1] != b" ":
         return "bad"
     rest = g[1:]
     name = None
-    for n in NAMES:
+    for n in NAMES + ((DONE,) if results else ()):
         nb = n.encode()
         if rest == nb:
-            return "done" if not KEYS[n] or n in ("add_note", "set_reminder", "show_notes") else "open"
+            return "done" if not KEYS.get(n) or n in ("add_note", "set_reminder", "show_notes") else "open"
         if nb.startswith(rest):
             return "open"
         if rest.startswith(nb) and rest[len(nb):len(nb) + 1] == b" ":
             name = n
             i = 1 + len(nb)
             break
-    if name is None or not KEYS[name]:
+    if name is None or not KEYS.get(name):
         return "bad"
     i = _lit(g, i, b" {")
     if i < 0:
@@ -105,7 +133,9 @@ def _state(g: bytes, msg: bytes) -> str:
         j = g.find(b'"', i)
         val = g[i:] if j < 0 else g[i:j]
         free = (name, key) in FREE
-        if not free and not _copied(msg, val, closed=j >= 0):    # from the message, whole words
+        closed = j >= 0
+        if not free and not (_copied(msg, val, closed)           # from the message, whole words,
+                             or any(_copied(r, val, closed) for r in results)):   # or from a result
             return "bad"
         if j < 0:
             return "open"
@@ -123,9 +153,12 @@ def _state(g: bytes, msg: bytes) -> str:
 
 @torch.no_grad()
 def constrained_call(model, tok, prompt_ids: list[int], message: str, text_vocab: int,
-                     device: str = "cuda", max_new: int = 48) -> str:
-    """The model's tool call for `message`, kept inside the grammar above."""
+                     device: str = "cuda", max_new: int = 48, results: list[str] | tuple = ()) -> str:
+    """The model's tool call for `message`, kept inside the grammar above.
+
+    results: the tool results so far in a multi-step trace (result_values(prompt)); empty for one step."""
     msg = message.encode("utf-8")
+    res = [r.encode("utf-8") for r in results]
     vocab = tok.vocab
     ids = torch.tensor([prompt_ids[-(model.cfg.block_size - max_new):]], device=device)
     g = b""
@@ -135,12 +168,12 @@ def constrained_call(model, tok, prompt_ids: list[int], message: str, text_vocab
         pick = None
         for t in top:
             if t == tok.eos_id:
-                if state(g, msg) == "done":
+                if state(g, msg, res) == "done":
                     pick = t
                     break
                 continue
             tb = vocab.get(t)
-            if tb and state(g + tb, msg) != "bad":
+            if tb and state(g + tb, msg, res) != "bad":
                 pick = t
                 break
         if pick is None or pick == tok.eos_id:

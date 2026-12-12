@@ -10,6 +10,13 @@ package ai.anulm.mobile
  *
  * The rules still run first (Agent.planOne); this replaces the intent label only where no rule fires,
  * and the safety screen runs before either. Tools.kt still hands every action to Android's own screen.
+ *
+ * Multi-step traces (mobile/AGENT_DISTILL_PLAN.md, Phase 3b): after a tool has run, the prompt holds
+ * its result ("नतीजा 1: calculator = 27000") and the next call may copy from it ("send the answer to
+ * my wife" -> send_sms {"text": "27000"}). So [state] takes the result values too: a value is whole
+ * words from the message or from a result, which the phone's own tools produced, never the model.
+ * With results, `done` ends the task; without them it is refused. Tested in ToolCallTest, with the
+ * same cases as tests/test_toolcall_decode.py.
  */
 object ToolCall {
     const val PROMPT_EN = "Question: फ़ोन टूल कॉल: {m}\nAnswer:"
@@ -24,6 +31,12 @@ object ToolCall {
         "answer" to emptyList(), "unsupported" to emptyList())
     private val BARE_OK = setOf("add_note", "set_reminder", "show_notes")
     private val FREE = setOf("flashlight/state", "volume/direction")
+    const val DONE = "done"                       // ends a multi-step trace; only once there are results
+    // A result line as compose_traces.py writes it (RESULT), at a line start only.
+    private val RESULT_LINE = Regex("""^नतीजा \d+: \S+ = (.*)$""", RegexOption.MULTILINE)
+
+    /** The tool results in a multi-step prompt, in order ("नतीजा 1: calculator = 27000" -> "27000"). */
+    fun resultValues(prompt: String): List<String> = RESULT_LINE.findAll(prompt).map { it.groupValues[1].trim() }.toList()
     private val HINGLISH = Regex("""\b(kal|baje|karo|kar do|lagao|bhejo|mujhe|ka|ki|ke)\b""")
 
     fun prompt(q: String): String {
@@ -52,36 +65,43 @@ object ToolCall {
         return i + t.size
     }
 
-    private val ENDS = setOf(' '.code.toByte(), ','.code.toByte(), '.'.code.toByte(), '?'.code.toByte(), '!'.code.toByte())
+    // What may bound a copied value. ":" ("text 7043201718: I am late"), the danda and quotes were
+    // added with the multi-step data check, which found values the old set refused.
+    private val QUOTES = listOf("'", "\"", "‘", "’", "“", "”").map { it.toByteArray() }
+    private val ENDS = listOf(" ", ",", ".", "?", "!", ":", ";", "।").map { it.toByteArray() } + QUOTES
+    private val STARTS = listOf(" ".toByteArray()) + QUOTES
 
     private fun copied(msg: ByteArray, v: ByteArray, closed: Boolean): Boolean {
         var i = indexOf(msg, v)
         while (i >= 0) {
-            if (i == 0 || msg[i - 1] == ' '.code.toByte()) {
+            if (i == 0 || STARTS.any { t -> i >= t.size && msg.startsWithAt(i - t.size, t) }) {
                 val e = i + v.size
-                if (!closed || e == msg.size || msg[e] in ENDS) return true
+                if (!closed || e == msg.size || ENDS.any { t -> msg.startsWithAt(e, t) }) return true
             }
             i = indexOf(msg, v, i + 1)
         }
         return false
     }
 
-    /** "bad", "open" (valid so far) or "done" (a complete call: end of text allowed). */
-    fun state(g: ByteArray, msg: ByteArray): String = try { stateOf(g, msg) } catch (e: Partial) { "open" }
+    /** "bad", "open" (valid so far) or "done" (a complete call: end of text allowed).
+     *  [results]: the tool results so far in a multi-step trace; values may also be copied from them. */
+    fun state(g: ByteArray, msg: ByteArray, results: List<ByteArray> = emptyList()): String =
+        try { stateOf(g, msg, results) } catch (e: Partial) { "open" }
 
-    private fun stateOf(g: ByteArray, msg: ByteArray): String {
+    private fun stateOf(g: ByteArray, msg: ByteArray, results: List<ByteArray>): String {
         if (g.isEmpty()) return "open"
         if (g[0] != ' '.code.toByte()) return "bad"
         var name: String? = null
         var i = 0
-        for (n in KEYS.keys) {
+        val names = if (results.isEmpty()) KEYS.keys.toList() else KEYS.keys.toList() + DONE
+        for (n in names) {
             val nb = n.toByteArray()
             val rest = g.size - 1
-            if (rest == nb.size && g.startsWithAt(1, nb)) return if (KEYS.getValue(n).isEmpty() || n in BARE_OK) "done" else "open"
+            if (rest == nb.size && g.startsWithAt(1, nb)) return if (KEYS[n].isNullOrEmpty() || n in BARE_OK) "done" else "open"
             if (rest < nb.size && nb.copyOfRange(0, rest).contentEquals(g.copyOfRange(1, g.size))) return "open"
             if (rest > nb.size && g.startsWithAt(1, nb) && g[1 + nb.size] == ' '.code.toByte()) { name = n; i = 1 + nb.size; break }
         }
-        if (name == null || KEYS.getValue(name).isEmpty()) return "bad"
+        if (name == null || KEYS[name].isNullOrEmpty()) return "bad"
         val keys = KEYS.getValue(name)
         i = lit(g, i, " {".toByteArray()); if (i < 0) return "bad"
         val used = HashSet<String>()
@@ -99,7 +119,8 @@ object ToolCall {
             i = lit(g, j + 1, ": \"".toByteArray()); if (i < 0) return "bad"
             j = indexOf(g, byteArrayOf(quote), i)
             val v = if (j < 0) g.copyOfRange(i, g.size) else g.copyOfRange(i, j)
-            if ("$name/$key" !in FREE && !copied(msg, v, j >= 0)) return "bad"
+            val closed = j >= 0
+            if ("$name/$key" !in FREE && !copied(msg, v, closed) && results.none { copied(it, v, closed) }) return "bad"
             if (j < 0) return "open"
             if (String(v, Charsets.UTF_8).isBlank()) return "bad"
             i = j + 1
@@ -113,6 +134,7 @@ object ToolCall {
     fun parse(text: String): Pair<String, Map<String, String>>? {
         val t = text.trim()
         val name = t.substringBefore(' ')
+        if (t == DONE) return DONE to emptyMap()
         if (name !in KEYS) return null
         val rest = t.substringAfter(' ', "").trim()
         if (rest.isEmpty()) return name to emptyMap()
