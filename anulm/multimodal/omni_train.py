@@ -514,6 +514,22 @@ def optimizer_groups(model, projectors, args) -> list[dict]:
     return groups
 
 
+@torch.no_grad()
+def balance_router(model) -> float:
+    """The balancer step after each optimizer step; returns the routing imbalance for the log.
+    Under LoRA the router bias is put back: it is a buffer, so LoRA does not freeze it, and moving
+    it with the new task mix moved chat too (probe checkpoint: chat held-out 3.3066, 3.3034 with
+    the original bias; gate 3.30). Full training balances as before."""
+    if not _is_adapted(model):
+        return model.update_expert_biases()
+    keep = {k: b.clone() for k, b in model.named_buffers() if k.endswith("expert_bias")}
+    imbalance = model.update_expert_biases()
+    bufs = dict(model.named_buffers())
+    for k, v in keep.items():
+        bufs[k].copy_(v)
+    return imbalance
+
+
 def weights_to_save(model) -> dict:
     """{"model": a plain state dict} and, under LoRA, {"lora": the adapters} for a resume."""
     if not _is_adapted(model):
@@ -645,7 +661,7 @@ def train(args) -> None:
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         opt.step()
         opt.zero_grad(set_to_none=True)
-        imbalance = model.update_expert_biases()
+        imbalance = balance_router(model)
         if step % args.log_every == 0:
             msg = "  ".join(f"{k} {np.mean(v):.3f}" for k, v in run_loss.items() if v)
             print(f"step {step:6d} | {msg} | imbalance {imbalance:4.2f}x | "

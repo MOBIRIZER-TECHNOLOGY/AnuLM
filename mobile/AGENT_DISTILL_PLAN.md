@@ -258,6 +258,37 @@ first and seen failing):
       Watch the phone file size: its vocabulary is 152k words.
 - Run log: checkpoint ______  steps ______  learning rate ______  duration ______
 
+**Phase 4 work log** (recipe and reasons in `experiments/run_agent_multistep.sh`):
+- [x] **LoRA in omni_train.py** (`--lora-r`, test-first, `tests/test_omni_lora.py`): adapters on
+      attention only; base weights and the audio and vision projectors frozen; the saved
+      checkpoint is the merged plain model; `.last` keeps the adapters for a resume.
+- [x] **Smoke 1** (r 32, alpha 64, lr 2e-4, 60 steps x 8 batches, 7 min;
+      `logs/agent_multistep/smoke.log`): the task is learned fast, multistep held-out loss
+      0.841 → 0.115. But chat held-out +0.56% (3.353 → 3.372; the run's limit is +0.2%, the gate
+      leaves +0.26%) and single-step toolcall +6.5% (+49% at step 30). Reading, intent, speech
+      and captions flat; VQA +0.5%. Not good enough to run long.
+- [x] **Smoke 2**: chat and toolcall distilled toward the starting model (`--distill`, KL on
+      their answers) and lr halved to 1e-4 (`logs/agent_multistep/smoke2.log`, 10 min). Drift
+      slower, not stopped: at step 30 multistep 0.590, chat +0.15% (inside), toolcall +4%; at
+      step 60 multistep 0.159, chat +0.40% (outside), toolcall +19%. Chat worsens as the task is
+      learned, so the question is the trade-off: how low must the multistep loss go for 70% of
+      traces? Measured next on the step-30 checkpoint with eval_multistep.py.
+- [x] **Step-30 checkpoint of smoke 2** (multistep loss 0.59) on the 292 test traces: 0% full,
+      never `done`; it still writes one call and repeats it, often the second command first.
+      So 0.59 is far from enough; the useful region is around 0.16 or lower.
+- [x] **Probe** (`run_agent_multistep.sh probe`: 120 steps, no --max-ratio, a measurement only,
+      never released). On the 292 test traces: **57.9% full** (phone today 40.8%); answer-copy
+      66.2% (phone 11.5%), two-action 49.3% (phone 70.8%); English 69.0, Hindi 51.7, Hinglish
+      52.8 (phone 67.0 / 31.7 / 19.4); `done` 100%. The task is learned, two-action commands
+      need more (it still often does the second command first). Chat by the gate's own measure
+      (omni_eval chat_loss): **3.3066**, gate 3.30 (start 3.2915); the training estimate tracks it.
+- [x] **Why chat moves under LoRA, part 1:** the router's balancing bias is a buffer, not frozen
+      by LoRA, and the loop kept moving it. Putting the original bias back: chat 3.3034. So it is
+      about a fifth of the rise. Fixed test-first: under LoRA `balance_router` keeps the bias
+      (`tests/test_omni_lora.py`, 8 tests).
+- [ ] **Probe 2:** router bias kept, chat's share 0.25 → 0.40 (distilled: each chat batch pulls
+      toward the original), 240 steps.
+
 ## Phase 5: release gates (PC)
 
 - [ ] All existing Omni release gates still pass. Chat held-out must stay **≤ 3.30**

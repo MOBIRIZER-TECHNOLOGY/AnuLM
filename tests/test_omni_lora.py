@@ -127,6 +127,40 @@ def test_a_full_run_resumes_as_before():
     assert all(torch.equal(other.state_dict()[k], v) for k, v in sd.items())
 
 
+def test_under_lora_the_router_bias_stays_where_it_was():
+    # The balancer's expert_bias is a buffer: LoRA does not freeze it, and the training loop moved
+    # it with the new task mix. Measured on the probe checkpoint: putting the original bias back
+    # took chat held-out from 3.3066 to 3.3034 (gate 3.30). Under LoRA only the adapters move.
+    from anulm.multimodal.omni_train import balance_router, setup_lora
+    cfg, sd = _base()
+    m = AnuLM(cfg)
+    m.load_state_dict(sd)
+    setup_lora(m, argparse.Namespace(lora_r=4, lora_alpha=8.0, lora_targets=None))
+    before = {k: v.clone() for k, v in m.named_buffers() if k.endswith("expert_bias")}
+    x = torch.randint(0, cfg.vocab_size, (2, 16))
+    m.train()
+    _, loss = m(x, x)
+    loss.backward()
+    balance_router(m)
+    after = dict(m.named_buffers())
+    assert before and all(torch.equal(v, after[k]) for k, v in before.items())
+
+
+def test_a_full_run_still_balances_its_router():
+    from anulm.multimodal.omni_train import balance_router
+    cfg, sd = _base()
+    m = AnuLM(cfg)
+    m.load_state_dict(sd)
+    before = {k: v.clone() for k, v in m.named_buffers() if k.endswith("expert_bias")}
+    x = torch.randint(0, cfg.vocab_size, (2, 16))
+    m.train()
+    _, loss = m(x, x)
+    loss.backward()
+    balance_router(m)
+    after = dict(m.named_buffers())
+    assert any(not torch.equal(v, after[k]) for k, v in before.items())
+
+
 def main():
     import traceback
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
