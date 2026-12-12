@@ -46,6 +46,11 @@ def test_spans_become_typed_values():
     assert E.norm_spans("call", {"contact": "Rahul"}) == {"number": None, "contact": "rahul"}
 
 
+def test_a_number_in_the_contact_slot_scores_as_the_number():
+    # mirrors tool_calls.from_spans and ToolCall.args: the phone dials it
+    assert E.norm_spans("call", {"contact": "98004 91675"}) == E.norm_spans("call", {"number": "98004 91675"})
+
+
 def test_rule_arguments_become_the_same_typed_values():
     assert E.norm_rule("set_alarm", {"time": {"h": 8, "m": 45, "day": 0}}) == \
         E.norm_spans("set_alarm", {"time": "quarter to nine"})

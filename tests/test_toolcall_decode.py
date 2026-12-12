@@ -106,6 +106,17 @@ def test_any_result_line_counts():
     assert st(' add_note {"text": "27000"}', results=["sms draft opened", "27000"]) == "done"
 
 
+def test_a_result_is_copied_only_into_a_text_slot():
+    # Found by probe 2: "dial +91 98380 57510" became call {"contact": "alarm"}, "alarm" copied from
+    # the result line "alarm 20:00"; a reminder got "12:00" from the alarm's result. The trained data
+    # copies a result only as a message or note text (a sum's answer), so only text slots may.
+    m = "Please wake me at eight p m tonight and dial +91 98380 57510.".encode()
+    assert st(' call {"contact": "alarm"}', m, results=["alarm 20:00"]) == "bad"
+    m = "Alarm for twelve pm tomorrow, and remember to water the plants tomorrow.".encode()
+    assert st(' set_reminder {"text": "water the plants", "time": "12:00"}', m, results=["alarm 12:00"]) == "bad"
+    assert st(' add_note {"text": "12:00"}', m, results=["12:00"]) == "done"
+
+
 # ---- multi-step: done
 
 def test_done_ends_a_trace_once_there_are_results():

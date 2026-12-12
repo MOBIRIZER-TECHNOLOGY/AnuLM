@@ -32,6 +32,7 @@ object ToolCall {
     private val BARE_OK = setOf("add_note", "set_reminder", "show_notes")
     private val FREE = setOf("flashlight/state", "volume/direction")
     const val DONE = "done"                       // ends a multi-step trace; only once there are results
+    private const val RESULT_SLOT = "text"        // the only slot a tool result may be copied into
     // A result line as compose_traces.py writes it (RESULT), at a line start only.
     private val RESULT_LINE = Regex("""^नतीजा \d+: \S+ = (.*)$""", RegexOption.MULTILINE)
 
@@ -120,7 +121,10 @@ object ToolCall {
             j = indexOf(g, byteArrayOf(quote), i)
             val v = if (j < 0) g.copyOfRange(i, g.size) else g.copyOfRange(i, j)
             val closed = j >= 0
-            if ("$name/$key" !in FREE && !copied(msg, v, closed) && results.none { copied(it, v, closed) }) return "bad"
+            // A tool result may be copied into a text slot only (a sum's answer sent or noted);
+            // "alarm" copied from "alarm 20:00" as a contact was a probe-2 failure.
+            val fromResult = key == RESULT_SLOT && results.any { copied(it, v, closed) }
+            if ("$name/$key" !in FREE && !copied(msg, v, closed) && !fromResult) return "bad"
             if (j < 0) return "open"
             if (String(v, Charsets.UTF_8).isBlank()) return "bad"
             i = j + 1
@@ -144,6 +148,13 @@ object ToolCall {
         } catch (e: Exception) { null }
     }
 
+    /** A contact span that is only a phone number ("98004 91675"): dialled as the number, not looked
+     *  up as a name. Multi-step probe 2 found the model doing this; as tool_calls.contact_is_number. */
+    fun contactIsNumber(contact: String): Boolean {
+        val sp = Spoken.spoken(contact).trim()
+        return sp.isNotEmpty() && Regex("""[+\d\s-]+""").matches(sp) && Agent.findNumber(sp) != null
+    }
+
     /** Copied spans -> the arguments Tools.kt takes, through the same parsers the rules use. */
     fun args(tool: String, s: Map<String, String>, q: String): Map<String, Any?> {
         fun g(k: String) = s[k]?.trim().orEmpty()
@@ -155,9 +166,13 @@ object ToolCall {
                 if (tool == "set_alarm") mapOf("time" to t) else mapOf("text" to g("text").ifEmpty { "Reminder" }, "when" to t)
             }
             "set_timer" -> mapOf("seconds" to Agent.findSeconds(Spoken.spoken(g("duration"))))
-            "call" -> mapOf("number" to (if (g("number").isNotEmpty()) Agent.findNumber(Spoken.spoken(g("number"))) else null), "contact" to g("contact"))
-            "send_sms" -> mapOf("number" to (if (g("number").isNotEmpty()) Agent.findNumber(Spoken.spoken(g("number"))) else null),
-                "contact" to g("contact"), "text" to g("text"))
+            "call", "send_sms" -> {
+                var num = if (g("number").isNotEmpty()) Agent.findNumber(Spoken.spoken(g("number"))) else null
+                var contact = g("contact")
+                if (num == null && contactIsNumber(contact)) { num = Agent.findNumber(Spoken.spoken(contact)); contact = "" }
+                if (tool == "call") mapOf("number" to num, "contact" to contact)
+                else mapOf("number" to num, "contact" to contact, "text" to g("text"))
+            }
             "send_email" -> mapOf("to" to g("address"), "subject" to g("subject"), "text" to g("text"), "contact" to g("contact"))
             "add_note" -> mapOf("text" to g("text").ifEmpty { Agent.noteText(q) })
             else -> Agent.argsFor(tool, q)       // flashlight, volume, calculator: the rules read the message

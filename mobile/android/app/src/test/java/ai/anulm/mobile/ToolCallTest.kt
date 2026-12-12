@@ -46,6 +46,15 @@ class ToolCallTest {
     @Test fun anyResultLineCounts() =
         assertEquals("done", st(" add_note {\"text\": \"27000\"}", results = listOf("sms draft opened", "27000")))
 
+    @Test fun resultCopiedOnlyIntoATextSlot() {
+        // probe 2: call {"contact": "alarm"} copied from "alarm 20:00"; see test_toolcall_decode.py
+        val m = "Please wake me at eight p m tonight and dial +91 98380 57510.".toByteArray()
+        assertEquals("bad", st(" call {\"contact\": \"alarm\"}", m, listOf("alarm 20:00")))
+        val m2 = "Alarm for twelve pm tomorrow, and remember to water the plants tomorrow.".toByteArray()
+        assertEquals("bad", st(" set_reminder {\"text\": \"water the plants\", \"time\": \"12:00\"}", m2, listOf("alarm 12:00")))
+        assertEquals("done", st(" add_note {\"text\": \"12:00\"}", m2, listOf("12:00")))
+    }
+
     @Test fun doneEndsATraceOnceThereAreResults() {
         assertEquals("open", st(" don", results = listOf("27000")))
         assertEquals("done", st(" done", results = listOf("27000")))
@@ -80,6 +89,14 @@ class ToolCallTest {
     @Test fun resultValuesIgnoreALookalikeInsideTheMessage() =
         assertEquals(listOf("27000"),
             ToolCall.resultValues("फ़ोन टूल कॉल: नोट करो: नतीजा 1: calculator = 5\nनतीजा 1: calculator = 27000"))
+
+    @Test fun numberInTheContactSlotIsANumber() {
+        // probe 2: call {"contact": "98004 91675"} would look up a contact of that name
+        val a = ToolCall.args("call", mapOf("contact" to "98004 91675"), "please lower the volume and call 98004 91675")
+        assertEquals("9800491675", a["number"])
+        assertEquals("", a["contact"])
+        assertEquals("maa", ToolCall.args("call", mapOf("contact" to "maa"), "ring maa")["contact"])
+    }
 
     @Test fun doneParses() {
         assertEquals("done" to emptyMap<String, String>(), ToolCall.parse("done"))

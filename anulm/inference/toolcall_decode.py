@@ -38,6 +38,7 @@ NAMES = tuple(KEYS)
 # Enum-like slots the model writes in its own words, not copied: free text, still quoted.
 FREE = {("flashlight", "state"), ("volume", "direction")}
 DONE = "done"                                   # ends a multi-step trace; only once there are results
+RESULT_SLOT = "text"                            # the only slot a tool result may be copied into
 # A result line, as mobile/agent/distill/compose_traces.py writes it (RESULT): at a line start only,
 # so the same words inside the person's message are not taken for a result.
 RESULT_LINE = re.compile(r"^नतीजा \d+: \S+ = (.*)$", re.M)
@@ -134,8 +135,10 @@ def _state(g: bytes, msg: bytes, results=()) -> str:
         val = g[i:] if j < 0 else g[i:j]
         free = (name, key) in FREE
         closed = j >= 0
-        if not free and not (_copied(msg, val, closed)           # from the message, whole words,
-                             or any(_copied(r, val, closed) for r in results)):   # or from a result
+        # From the message, whole words; or, for a text slot only, from a tool result (a sum's answer
+        # sent or noted). Other slots copying a result ("alarm" as a contact) was a probe-2 failure.
+        from_result = key == RESULT_SLOT and any(_copied(r, val, closed) for r in results)
+        if not free and not (_copied(msg, val, closed) or from_result):
             return "bad"
         if j < 0:
             return "open"

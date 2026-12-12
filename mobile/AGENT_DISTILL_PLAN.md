@@ -286,8 +286,35 @@ first and seen failing):
       by LoRA, and the loop kept moving it. Putting the original bias back: chat 3.3034. So it is
       about a fifth of the rise. Fixed test-first: under LoRA `balance_router` keeps the bias
       (`tests/test_omni_lora.py`, 8 tests).
-- [ ] **Probe 2:** router bias kept, chat's share 0.25 → 0.40 (distilled: each chat batch pulls
-      toward the original), 240 steps.
+- **Follow-up, not blocking (decoders):** in probe 1's 40 sampled failing traces, 4 step errors
+  were calls cut off mid-value (`"date": "th`): greedy decoding copies a valid start ("th" of
+  "then"), the model wants a word not in the message, and there is no way back. Backtracking one
+  step on a dead end, in toolcall_decode.py and AnuLMEngine.constrainedGreedy, would fix these
+  (perhaps 2-3 points). Wrong tool choices (37) are the larger part and are the training's job.
+- [x] **Probe 2:** router bias kept, chat's share 0.25 → 0.40 (distilled: each chat batch pulls
+      toward the original), 240 steps (`logs/agent_multistep/probe2.log`). **Chat gate passes:
+      3.2978** (≤ 3.30). Task: 58.2% full (answer-copy 65.5%, two-action 50.7%; English 66.0,
+      Hindi 55.8, Hinglish 51.4); multistep held-out loss flat at 0.085 from step 120 on, so
+      more steps alone will not help: it is generalisation to unseen phrasings.
+- [x] **Probe 2's failures, read by hand** (40 sampled): two were the new grammar's fault, fixed
+      test-first in both decoders and in the argument parsers:
+  - a tool result copied into the wrong slot (`call {"contact": "alarm"}` from `alarm 20:00`;
+    a reminder given "12:00" from an alarm's result). Results may now be copied into a
+    **`text` slot only**, which is all the training data ever does.
+  - a number in the contact slot (`call {"contact": "98004 91675"}`) is now dialled as the
+    number (`tool_calls.contact_is_number`, `ToolCall.contactIsNumber`; the scorer mirrors it).
+  - the rest is the model: the second command done first (11), another wrong first tool (7),
+    right tools with other words (15, often a shorter reminder text).
+- [x] **Hypothesis rejected:** step 1 shares its prompt with single-step calls, so two-command
+      messages answered with one call in `toolcall_train.jsonl` would conflict. There are 5
+      such rows in 15,992: not the cause.
+- [x] **Too little two-action data:** training saw 606 reworded two-action traces (test 144,
+      all on held-out phrasings), and the 731 composed originals were not used at all.
+      `compose_traces.py --extra SEED` (test-first, `tests/test_compose_extra.py`) composes more
+      training traces with a new seed, keeps only the clean train half, skips any message
+      already used, and never rewrites the test file (its checksum unchanged): seed 23 gave
+      1,467 traces (4,401 rows). Next: reword them through the same checked pipeline, then
+      train on reworded + composed originals + extra.
 
 ## Phase 5: release gates (PC)
 

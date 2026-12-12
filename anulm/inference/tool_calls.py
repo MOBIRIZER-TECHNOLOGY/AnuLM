@@ -188,6 +188,14 @@ def parse_model_call(text: str):
     return (name, spans) if isinstance(spans, dict) else None
 
 
+def contact_is_number(contact: str) -> bool:
+    """A contact span that is only a phone number ("98004 91675", "nine nine zero ...").
+    Seen in multi-step probe 2 (mobile/AGENT_DISTILL_PLAN.md): the model put the number in the
+    contact slot, and the phone would have looked up a contact of that name. Same in ToolCall.kt."""
+    sp = P.spoken(contact or "").strip()
+    return bool(sp) and re.fullmatch(r"[+\d\s-]+", sp) is not None and P.find_number(sp) is not None
+
+
 def from_spans(tool: str, s: dict, message: str) -> dict:
     """The model's copied spans -> the JSON arguments in SCHEMAS."""
     g = lambda k: str(s.get(k) or "").strip()      # noqa: E731
@@ -206,10 +214,13 @@ def from_spans(tool: str, s: dict, message: str) -> dict:
     if tool in ("call", "send_sms", "send_email"):
         out = {}
         num = P.find_number(P.spoken(g("number"))) if g("number") else None
+        contact = g("contact")
+        if not num and contact_is_number(contact):     # call {"contact": "98004 91675"}: dial it
+            num, contact = P.find_number(P.spoken(contact)), ""
         if num:
             out["number"] = num
-        if g("contact"):
-            out["contact"] = g("contact")
+        if contact:
+            out["contact"] = contact
         if tool == "send_email":
             out.pop("number", None)
             if g("address"):

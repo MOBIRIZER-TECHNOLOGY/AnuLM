@@ -71,6 +71,15 @@ def test_model_contact_without_number_is_kept():
     assert r["tool_calls"][0]["arguments"] == {"contact": "maa"}
 
 
+def test_model_number_in_the_contact_slot_is_a_number():
+    # probe 2 (AGENT_DISTILL_PLAN.md): call {"contact": "98004 91675"}; the phone would look up a
+    # contact of that name. A contact that is a phone number is dialled as one.
+    r = T.model_plan("please lower the volume and call 98004 91675", T.NAMES, fixed('call {"contact": "98004 91675"}'))
+    assert r["tool_calls"][0]["arguments"] == {"number": "9800491675"}
+    r = T.model_plan("ring maa", T.NAMES, fixed('call {"contact": "maa"}'))
+    assert r["tool_calls"][0]["arguments"] == {"contact": "maa"}
+
+
 def test_model_garbage_or_answer_goes_to_chat():
     assert T.model_plan("who is the PM", T.NAMES, fixed("answer"))["answer"]
     assert T.model_plan("x", T.NAMES, fixed("set_alarm {broken"))["answer"]

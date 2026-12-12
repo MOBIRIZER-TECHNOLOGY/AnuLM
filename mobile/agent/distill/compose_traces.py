@@ -248,6 +248,25 @@ def compose(seed: int, n_pairs: int, n_ref: int) -> tuple[list[dict], list[dict]
     return train, test, stats
 
 
+def compose_extra(seed: int, n_pairs: int, n_ref: int, exclude: set[str]) -> tuple[list[dict], Counter]:
+    """More training traces with another seed, for when the first set is too small (probe 2 plateaued
+    at 58% of test traces on ~600 two-action traces; AGENT_DISTILL_PLAN.md, Phase 4).
+
+    compose() puts every trace that touches a held-out template, joining word or reference template
+    in its test half, so its train half is clean by construction; that half is kept, the test half
+    dropped, and any message in `exclude` (the existing train and test files) skipped. The test file
+    is never rewritten. tests/test_compose_extra.py."""
+    train, _test, stats = compose(seed, n_pairs, n_ref)
+    out, dropped = [], set()
+    for r in train:
+        if r["message"] in exclude:
+            dropped.add(r["message"])
+            continue
+        out.append(r)
+    stats["skip already used"] = len(dropped)
+    return out, stats
+
+
 def _emit(msg, steps, lang, src, is_test, train, test, seen, stats):
     msg = re.sub(r"\s+", " ", msg).strip()
     if msg in seen:
@@ -277,6 +296,19 @@ def _emit(msg, steps, lang, src, is_test, train, test, seen, stats):
 
 
 def main():
+    if "--extra" in sys.argv:          # --extra SEED: more training traces only (compose_extra)
+        seed = int(sys.argv[sys.argv.index("--extra") + 1])
+        used = {json.loads(l)["message"] for f in ("multistep_train.jsonl", "multistep_test.jsonl")
+                for l in open(OUT / f, encoding="utf-8")}
+        rows, stats = compose_extra(seed, n_pairs=600, n_ref=320, exclude=used)
+        name = OUT / f"multistep_train_extra_s{seed}.jsonl"
+        with open(name, "w", encoding="utf-8") as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        for k, v in sorted(stats.items()):
+            print(f"{v:6d}  {k}")
+        print(f"rows: {len(rows)} ({len({r['message'] for r in rows})} traces) -> {name}")
+        return
     train, test, stats = compose(seed=11, n_pairs=300, n_ref=160)
     OUT.mkdir(parents=True, exist_ok=True)
     for name, rows in (("multistep_train.jsonl", train), ("multistep_test.jsonl", test)):

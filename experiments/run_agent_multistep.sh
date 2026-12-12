@@ -18,6 +18,11 @@
 #   3.30). Putting the original router bias back gave 3.3034: under LoRA the router bias is now kept
 #   (omni_train.balance_router). For the rest, chat's share of the mix goes 0.25 -> 0.40 (distilled,
 #   so every chat batch pulls toward the original), and the run is longer for two-action commands.
+# - Probe 2 (240 steps): chat gate passes (3.2978), but 58.2% of test traces (59.6% after the
+#   decoder and parser fixes), flat from step 120: too little two-action data (~600 traces) for the
+#   held-out phrasings. The full run trains on data/omni/multistep_train_v2.jsonl (merge_train.py):
+#   reviewed rewordings + composed originals + compose --extra 23 and its rewordings. With ~4x the
+#   data, 1,200 steps and multistep's share 0.22 -> 0.30 (chat 0.40 -> 0.36, still the largest).
 # - The multi-step test traces are NOT the held-out set here: they decide the gate in Phase 5, so
 #   checkpoint choice must not see them. multistep holds out 2% of its training rows instead.
 #
@@ -28,13 +33,15 @@
 cd /c/workspace/AnuLM-clean
 P=/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe
 MODE=${1:-full}
+MULTI=data/omni/multistep_train_v2.jsonl; MW=0.30; CW=0.36
 LIMITS="--max-ratio chat=1.002 --max-ratio vqa=1.01 --max-ratio read=1.02 --max-ratio intent=1.05"
 if [ "$MODE" = smoke ]; then
   OUT=ckpt_agent_multistep_smoke2.pt; STEPS=600; EXTRA="--stop-after 60 --eval-every 30 --log-every 10"
 elif [ "$MODE" = probe ]; then
+  MULTI=data/omni/multistep_reworded_train.jsonl; MW=0.22; CW=0.40     # probe 2 as it ran
   OUT=ckpt_agent_multistep_probe2.pt; STEPS=600; EXTRA="--stop-after 240 --eval-every 60 --log-every 20"; LIMITS=""
 else
-  OUT=ckpt_agent_multistep.pt; STEPS=600; EXTRA="--eval-every 100 --log-every 25 --resume"
+  OUT=ckpt_agent_multistep.pt; STEPS=1200; EXTRA="--eval-every 100 --log-every 25 --resume"
 fi
 PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omni_tools.pt --out $OUT \
   --steps $STEPS --accum 8 --warmup 30 --lr 1e-4 --eval-n 200 --grad-ckpt $EXTRA \
@@ -42,9 +49,9 @@ PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omn
   --lora-r 32 --lora-alpha 64 \
   $LIMITS \
   --audio-proj-from ckpt_omni_tools.pt --vision-proj-from ckpt_omni_tools.pt \
-  --task multistep=text:data/omni/multistep_reworded_train.jsonl:0.22:8 \
+  --task multistep=text:$MULTI:$MW:8 \
   --task toolcall=text:data/omni/toolcall_train.jsonl:0.10:8 \
-  --task chat=text:data/chat_train_v6.jsonl:0.40:8 \
+  --task chat=text:data/chat_train_v6.jsonl:$CW:8 \
   --task read=text:data/rc_train_v2.jsonl:0.06:4 \
   --task intent=text:data/omni/intent_train.jsonl:0.06:8 \
   --task asr_en=asr:data/speech_ls460:0.05:4 \

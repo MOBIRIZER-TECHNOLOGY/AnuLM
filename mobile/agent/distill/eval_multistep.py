@@ -34,6 +34,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(ROOT))
 import agent as P                                          # noqa: E402
+from anulm.inference.tool_calls import contact_is_number  # noqa: E402
 from anulm.inference.toolcall_decode import result_values  # noqa: E402
 
 TOOL_Q = "फ़ोन टूल कॉल: {t}"          # mobile/agent/toolcall_data.py TOOL_Q: the training prompt
@@ -70,8 +71,11 @@ def norm_spans(tool: str, s: dict) -> dict:
     if tool == "set_timer":
         return {"seconds": P.find_seconds(P.spoken(g("duration")))}
     if tool in ("call", "send_sms"):
-        out = {"number": P.find_number(P.spoken(g("number"))) if g("number") else None,
-               "contact": clean(g("contact")) or None}
+        number, contact = g("number"), g("contact")
+        if not number and contact_is_number(contact):       # as tool_calls.from_spans: dial it
+            number, contact = contact, ""
+        out = {"number": P.find_number(P.spoken(number)) if number else None,
+               "contact": clean(contact) or None}
         if tool == "send_sms":
             out["text"] = clean(g("text"))
         return out

@@ -375,7 +375,8 @@ def refilter(by: dict, out_rows: Path, out_log: Path, model: str) -> None:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default="train", choices=("train", "test"))
+    # train, test, or a --extra file of compose_traces.py ("train_extra_s23" reads multistep_train_extra_s23.jsonl)
+    ap.add_argument("--split", default="train")
     ap.add_argument("--model", default="qwen3:30b-a3b")
     ap.add_argument("--limit", type=int, default=0, help="stop after this many messages (0: all)")
     ap.add_argument("--refilter", action="store_true",
