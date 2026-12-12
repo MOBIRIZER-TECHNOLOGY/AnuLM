@@ -1,0 +1,219 @@
+# On-device agent by distillation: plan and progress
+
+Started 2026-12-11. Tick a box when a step is done and add a line to the log at the end.
+
+**Goal.** Make AnuLM handle short multi-step tasks on the phone, fully offline. Example: "add
+these up and SMS the total to Ravi". A large teacher model is used **only on the PC**, to
+write training examples. The phone still ships only AnuLM.
+
+**The approach in one line.** The app code runs the loop. The model answers small, constrained
+questions: which tool next, which words fill each argument, and what to say once a tool has
+returned its result.
+
+## Already in place (before this plan)
+
+- [x] 12 phone tools with schemas: `anulm/inference/tool_calls.py` (`SCHEMAS`)
+- [x] Planner rules: `mobile/agent/agent.py`, with `Agent.kt` as its Android port
+- [x] Golden plans (321) for checking the planner and model
+- [x] Constrained decoding: only known tools, and argument values must be whole words of the message (`anulm/inference/toolcall_decode.py`, `ToolCall.kt`)
+- [x] Single-step tool-call model `ckpt_omni_tools.pt` (91.7% right tool, rules first), running on the OPPO
+- [x] Release gates (`experiments/omni_tools_gates.py`) and the phone test runner (`mobile/eval/check_all.py`)
+- [x] Tool-call data builder to extend: `mobile/agent/toolcall_data.py` (13.7k rows)
+
+**Missing:** the model never reads a tool's result. `answer_from_results()` passes the output
+straight through as the answer, and there is no second step.
+
+## Phase 0: before anything else
+
+- [ ] **Unblock the GPU.** Since 2026-12-10, Smart App Control has blocked the CUDA torch
+      (`torch\lib\shm.dll`). Generating examples with the teacher and training both need the
+      GPU; the CPU can only build and test the scripts.
+- [ ] **Choose the teacher and record its licence here.** Use only teachers whose outputs may
+      be used to train another model commercially, because Omni is released as trained only on
+      commercially usable data.
+  - OK: Qwen3 models (Apache 2.0), Mistral's Apache-licensed models.
+  - Check the terms first: Llama, Gemma.
+  - Do not use: closed APIs whose terms forbid training competing models.
+  - Chosen teacher: Qwen3-30B-A3B (Ollama `qwen3:30b-a3b`)  Licence: Apache 2.0 (check the
+    model card)  Date checked: ______
+- [ ] **Confirm the teacher fits on the card**, for example a Qwen3 model of 8–14B at 4-bit,
+      and measure how many examples it writes per hour.
+
+## Phase 1: define the tasks and the format
+
+- [ ] **Pick 3–4 two-step tasks people actually want.** Candidates:
+  - [ ] calculate → SMS the result ("add 250 and 175 and text it to Ravi")
+  - [ ] show notes → answer from them ("what did I note about the rent?")
+  - [ ] time → reminder relative to it ("remind me in 2 hours to call Amma")
+  - [ ] alarm + note in one message ("wake me at 6 and note: gym bag")
+- [x] **Write the trace format down, in AnuLM's own prompt style** (proposal, 2026-12-11; the
+      app does not read it yet, see Phase 6). One row per step. The question is
+      `फ़ोन टूल कॉल: <message>` plus one line per step already run, `नतीजा <i>: <tool> = <result>`.
+      The answer is the next call (`tool {"slot": "span"}`) or `done`. Arguments are spans of the
+      message *or of a result line* (an SMS of "240" copies it from `नतीजा 1`). `done` means the
+      app writes the confirmation itself from the results, so the model never phrases one.
+      Details: the docstring of `mobile/agent/distill/compose_traces.py`.
+- [ ] **Hand-write about 20 gold traces per task** (English, Hindi, Hinglish). Every later
+      stage is checked against these.
+
+## Phase 2a: composed examples, no model (CPU)
+
+- [x] **Composer** `mobile/agent/distill/compose_traces.py`. It joins two of `toolcall_data.py`'s
+      one-step templates (or a sum and a "send the answer" template) and runs the phone
+      planner's own parsers for every result. Output: `data/omni/multistep_train.jsonl` and
+      `multistep_test.jsonl`. A pair with a held-out template, a held-out reference template or
+      the held-out joining word goes only to the test file.
+- [x] **Pilot made** (2026-12-11): 717 train / 239 test traces = 2,151 / 717 rows, in English,
+      Hindi and Hinglish. Every row passes the span and parser checks.
+- [x] **A person reviews the new words** before any training: the joining words (`CONNECT`) and
+      the 11 reference templates (`REF`) were written with Claude Code, not by a person. The
+      script prints them at the end. Signed off by the user, 2026-12-12.
+- [ ] **Fix what the samples showed in the existing parsers and word lists** (not the composer):
+  - "चार बजे" with no morning/evening word parses as 04:00. Pick a default (likely afternoon)
+    in `find_time`, or let the result say "4 o'clock, am or pm?".
+  - `a_time()` produces "दोपहर सवा आठ बजे" (noon + 8:15), which then parses as 20:15. Restrict
+    दोपहर to 12–4.
+  - "this Sunday" is kept as a span but `find_time` drops it, so the result line says only
+    "alarm 01:00".
+
+**What the rules do on the same messages** (stand-in for the model's intent guess, so steps the
+model would decide may differ): right on 282 traces, wrong on 674. Seen in a probe:
+"add 250 and 175 and …" (the splitter cuts the sum), "… and send it to Ravi" (a step that uses
+the previous result is not read as an SMS), Hindi and Hinglish calculate → SMS (the sum is
+dropped), "wake me up at 6 am and note gym bag" (the note is silently lost), and
+"अमित को फ़ोन करो …" (no contact found). These are what the model has to learn.
+
+## Phase 2b: reword with the teacher (PC, Ollama)
+
+The teacher does not write calls or results. It only rewords composed messages so they sound
+spoken; the composer's calls and parser results stay as they are.
+
+- [x] **Teacher runs here** (2026-12-11): `qwen3:30b-a3b` in Ollama, 19 GB, 74% on the GPU and
+      26% in RAM, about 90 tokens/s, about 2 s per message for three rewordings. Ollama is not
+      blocked by Smart App Control (only the Python CUDA torch is). For comparison,
+      `qwen3:14b` fits entirely on the GPU at about 80 tokens/s.
+- [x] **Rewording script** `mobile/agent/distill/reword_traces.py`. It keeps a rewording only
+      when all of these hold:
+  - every argument span is still in it;
+  - the phone's calculator gives the same number;
+  - each step's command word (agent.RULES) is still there if the original had one;
+  - the two steps keep their order;
+  - a "send the answer" message still refers to the answer;
+  - it is still in the right language and script (added after Hinglish drifted into English).
+  It resumes if stopped and logs every rewording with its verdict for review. `--refilter`
+  re-judges the logged rewordings with the current checks, with no teacher calls.
+- [x] **Full run** (2026-12-12, about 20 minutes): train kept 1,070 of 2,189 rewordings
+      (3,210 rows; English 503, Hindi 389, Hinglish 178), test kept 304 of 704 (912 rows).
+      No message is in both train and test, and every row passes the span checks. Main drop
+      reasons: a span lost (341), wrong language (298), steps out of order (271), reference to
+      the answer lost (270). Hinglish keeps the fewest (178 of 664).
+- [x] **A person reads the review sheet** `mobile/agent/distill/REVIEW_train.md` (100 kept
+      rewordings: 45 Hindi, 35 Hinglish, 20 English; tick or note each) and records the error
+      rate here: 14% (14/100). If it is above about 5%, tighten the checks or switch to `qwen3:14b`
+      and compare. The checks miss meaning changes, for example:
+  - "8731418054 मिलाओ" (dial it) became "8731418054 का नंबर जोड़ो" (add the number);
+  - "result Rahul ko bhej do" (send it) became "… bhej diya" (sent it).
+
+  Signed off by the user, 2026-12-12: 14 wrong (Hindi 8/45, Hinglish 5/35, English 1/20).
+  Errors: dial→add or "with" (#17, #22, #33, #38), Hinglish ending in English (#61, #74), no verb
+  (#12, #69), फिर→तभी (#16), the answer dropped from the send step (#32), alarm "set"→"ring"
+  (#42), "bhej do"→"bhej diya" (#51), command→condition "jab bhi" (#70), message→"share" (#83).
+- [x] **Checks tightened** (2026-12-12, `meaning_checks` in `reword_traces.py`): new past tense,
+      conditions, तभी or "share"; a clause with no verb; a leading joining word; one Hinglish
+      action in plain English; dial→add or "with" and alarm→ring inside that step's clause; the
+      answer word must stay in the sending step. On the reviewed sheet they catch 13 of the 14
+      (not #12, whose original has no verb either) and drop 3 rows the person accepted (#26, #37,
+      #66); no original message fails them. `--refilter`: train 1,070 → 998 kept (English 494,
+      Hindi 355, Hinglish 149), test 304 → 297. Previous outputs kept as
+      `data/omni/multistep_reworded_*.before_review.jsonl`.
+- [x] **A person reads the round-2 sheet** `mobile/agent/distill/REVIEW_train_round2.md` (100
+      fresh kept rows, none from the first sheet; `review_sample.py --round 2`) and records the
+      error rate here: 6% (6/100). At about 5% or below, go on to Phase 4; above it, compare `qwen3:14b`.
+      Signed off by the user, 2026-12-12. Wrong: अंधेरा है "so" attached to the dialling (#21),
+      फिर→तब (#34, #40), the alarm's time given to the timer (#37), "dost ko"→"dost ke" (#79),
+      the wake word made the contact ("Kavya, ring Anulm", #85).
+- [x] **Checks tightened again** (2026-12-12): तब/tab; the wake word only at the start (after
+      hey/please/zara) or as a closing ", Anulm"; "X ko" must not become possessive "X ke/ka/ki"
+      ("ke liye" is fine). They catch 4 of the 6 (not #21, #37) and drop no row the person
+      accepted on either sheet; no original fails them. Estimated error now about 2% (2 of the
+      100 fresh rows), below the 5% bar, so no third sheet. `--refilter`: train 974 kept
+      (2,922 rows; English 489, Hindi 337, Hinglish 148), test 292 (876 rows).
+- Found by the teacher test and worth fixing in the phone's calculator (agent.py `calc` and
+  Assistant.kt): "25 aur 64 ka jama" and "25 add 64" are not understood.
+
+## Phase 2c: free generation by the teacher (later, if needed)
+
+- [ ] **Starting prompts.** Take real commands from the golden sets and the 600 held-out
+      commands; the teacher writes variations in English, Hindi and Hinglish.
+- [ ] **Generator script** (suggested name `mobile/agent/distill/gen_traces.py`). Ask the
+      teacher for each step in turn, and get **real tool results by running `agent.py` and its
+      parsers**, never results the teacher made up.
+- [ ] **Pilot.** 200 examples for one task. Look at them before scaling up.
+- [ ] **Full run.** 5–20k examples across the chosen tasks.
+
+## Phase 3: filter (this step decides the quality)
+
+- [ ] **Filter script** (suggested name `mobile/agent/distill/filter_traces.py`). Drop an example when:
+  - [ ] the planner rules or parsers disagree with the teacher's call;
+  - [ ] an argument is not copied word for word from the message (the same check as constrained decoding);
+  - [ ] it takes an unsafe action, or leaks a UPI PIN, OTP or other sensitive detail;
+  - [ ] the final answer contradicts the tool's result.
+- [ ] **Record the share kept.** Expect to drop 30–50%. Kept: ____ / ____
+- [ ] **Someone reads 50–100 Hindi examples by hand.** Teacher Hindi can be unnatural.
+      Notes: ______
+
+## Phase 4: train
+
+- [ ] **Train a LoRA adapter on the kept examples**, not the whole model, so chat is protected.
+      Every round of full training on tools so far has pushed chat loss past its limit.
+- [ ] **Mix in chat replay** (`data/chat_train_v6.jsonl`) and keep the existing single-step tool-call task.
+- [ ] **Optional comparison student: Qwen3-0.6B** (`tools/qwen.py`, Apache 2.0, has read far
+      more text). Train it on the same examples and compare.
+      Watch the phone file size: its vocabulary is 152k words.
+- Run log: checkpoint ______  steps ______  learning rate ______  duration ______
+
+## Phase 5: release gates (PC)
+
+- [ ] All existing Omni release gates still pass. Chat held-out must stay **≤ 3.30**
+      (the last run reached 3.292).
+- [ ] Single-step right tool does not fall below 91.7%.
+- [ ] New: multi-step task success on held-out examples. Target ____%  Result ____%
+- [ ] The hand-written gold traces from Phase 1 all pass.
+
+## Phase 6: the app
+
+- [ ] **`Agent.kt` runs the loop:** call → run the tool → feed back the result → next step,
+      with a step limit (3) and a plan shown to the user before anything acts.
+- [ ] **Decide how the adapter reaches the phone:** a second export with the adapter merged in
+      (more storage), or switching adapters at load time if ExecuTorch 1.5 supports it
+      (not checked yet). Decision: ______
+- [ ] **Export** (`mobile/speech/export_omni.py`) and record the file size and load time.
+- [ ] **Phone checks:** `mobile/eval/check_all.py` passes, the new multi-step set passes, and
+      tokens/s on the OPPO is measured (keep the phone unlocked).
+- [ ] **Keep the way back:** `anulm_omni_tools.pte` / `.json` stays on hand.
+
+## Phase 7: decide
+
+- [ ] Write up the results (`mobile/eval/AGENT_DISTILL.md`): what improved, what got worse, phone numbers.
+- [ ] Keep it on the phone or revert. Decision: ______
+- [ ] Commit, then push only after a yes.
+
+## Risks to watch
+
+- **GPU:** without it, nothing past building the scripts can run.
+- **Chat gate:** the binding limit so far; the adapter and replay are the guard.
+- **Teacher Hindi:** filters do not catch unnatural Hindi; only reading by a person does.
+- **Model size:** a 400M student learns the format and short chains over a closed tool set,
+  not open-ended reasoning.
+
+## Progress log
+
+| Date | What happened |
+|---|---|
+| 2026-12-11 | Plan written. Nothing started; GPU blocked by Smart App Control. |
+| 2026-12-11 | Teacher chosen: Qwen3-30B-A3B through Ollama (RTX 5070 Ti 16 GB, so part of it stays in RAM). Download started. |
+| 2026-12-12 | Round-2 review by the person: 6% wrong. तब, wake-word and recipient checks added (4 of 6 caught, about 2% left). Train 974 / test 292 rewordings kept. Data ready for Phase 4. |
+| 2026-12-12 | Person's review: 14% wrong. Checks tightened (13 of 14 caught); train 998 / test 297 kept. Fresh sheet REVIEW_train_round2.md for a person. CUDA torch loads again in the training Python, so Phase 4 is no longer blocked by Smart App Control. |
+| 2026-12-12 | Full rewording run: 1,070 train / 304 test rewordings kept after a language check was added. Review sheet written. Next: a person reads it; then Phase 4 training once the GPU is unblocked. |
+| 2026-12-11 | Qwen3-30B-A3B downloaded and tested: 90 tokens/s, 20 of 30 rewordings pass the checks; order, command-word and reference checks added after reading the output. Full rewording run started. |
+| 2026-12-11 | Composer built; pilot of 717 train / 239 test two-step traces with real parser results. Trace format proposed. Rules miss 674 of 956 of these traces. |
