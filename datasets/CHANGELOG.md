@@ -1,0 +1,2 @@
+- 2026-12-12T14:04 clean v1: 12 sets, 662,891 rows kept; 506 duplicates and 661 test leaks dropped. first version: dedupe + test decontamination of every jsonl training set
+- 2026-12-12T14:05 clean v2: 12 sets, 662,289 rows kept; 506 duplicates and 1,263 test leaks or filtered rows dropped (608 of them filtered). v1 + drop chat answers that claim another assistant's identity (Open Assistant, LAION, ChatGPT, 'as a language model')

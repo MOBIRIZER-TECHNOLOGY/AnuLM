@@ -1,0 +1,59 @@
+{
+  "about": "Every dataset AnuLM is trained or tested on, by stage. tools/data_registry.py reads this file: 'manifest' records rows, size, hash and date of each; 'check' finds train rows that leak into a test set; 'clean' writes deduplicated, decontaminated copies of the text sets to data/clean/<version>/. Paths are relative to the repo root; data/ is git-ignored and several of its folders are links to C:/workspace/AnuLM/data on the build PC. 'source' and 'licence' marked TODO still need filling in from docs/DATASETS.md.",
+  "stages": {
+    "pretrain": "token corpora for the base model",
+    "tokenizer": "tokenizer files the corpora were encoded with",
+    "sft": "question/answer fine-tuning: chat, reading, intents",
+    "post": "post-training: Omni joint tasks, tool calls, multi-step, reasoning",
+    "multimodal": "speech and image tasks (paths to audio clips and feature files)",
+    "test": "held-out and golden sets: never trained on"
+  },
+  "datasets": [
+    {"name": "corpus_v2", "path": "data/v2", "stage": "pretrain", "format": "u16 tokens + meta.json", "builder": "experiments/build_v2.py", "source": "English web, Hindi web, Hindi Wikipedia, Python code (data/v2/meta.json 'sources')", "licence": "TODO"},
+    {"name": "corpus_v3", "path": "data/v3", "stage": "pretrain", "format": "u16 tokens + meta.json", "builder": "experiments/build_code_clean.py + experiments/build_v3.py", "source": "corpus_v2 + cleaned code (1B base, experiments/base_1b_train.sh)", "licence": "TODO"},
+    {"name": "tok_multi32k", "path": "data/multi32k.json", "stage": "tokenizer", "format": "tokenizers JSON", "builder": "TODO", "source": "trained on corpus samples", "licence": "own"},
+    {"name": "tok_hi16k_v2", "path": "data/hi16k_v2.json", "stage": "tokenizer", "format": "tokenizers JSON", "builder": "TODO", "source": "", "licence": "own"},
+    {"name": "tok_code32k", "path": "data/code32k.json", "stage": "tokenizer", "format": "tokenizers JSON", "builder": "TODO", "source": "", "licence": "own"},
+
+    {"name": "chat_v6", "path": "data/chat_train_v6.jsonl", "stage": "sft", "format": "qa", "builder": "experiments/make_chat_v6.py", "source": "TODO (oasst2, aya, dolly, own identity rows)", "licence": "TODO", "drop": "open ?assistant|laion|chatgpt|openai|as an? (ai )?language model|I am an AI (language )?model", "drop_why": "another assistant's identity"},
+    {"name": "chat_v1", "path": "data/chat_train.jsonl", "stage": "sft", "format": "qa", "builder": "TODO", "source": "", "licence": "TODO", "drop": "open ?assistant|laion|chatgpt|openai|as an? (ai )?language model|I am an AI (language )?model", "drop_why": "another assistant's identity"},
+    {"name": "dolly", "path": "data/dolly_train.jsonl", "stage": "sft", "format": "qa", "builder": "TODO", "source": "databricks-dolly-15k", "licence": "CC BY-SA 3.0", "drop": "open ?assistant|laion|chatgpt|openai|as an? (ai )?language model|I am an AI (language )?model", "drop_why": "another assistant's identity"},
+    {"name": "reading_v2", "path": "data/rc_train_v2.jsonl", "stage": "sft", "format": "qa", "builder": "TODO", "source": "TODO", "licence": "TODO"},
+    {"name": "intent", "path": "data/omni/intent_train.jsonl", "stage": "sft", "format": "qa", "builder": "TODO", "source": "banking77, MASSIVE", "licence": "CC BY 4.0"},
+
+    {"name": "toolcall", "path": "data/omni/toolcall_train.jsonl", "stage": "post", "format": "qa", "builder": "mobile/agent/toolcall_data.py", "source": "own templates + MASSIVE", "licence": "own / CC BY 4.0"},
+    {"name": "multistep", "path": "data/omni/multistep_reworded_train.jsonl", "stage": "post", "format": "qa", "builder": "mobile/agent/distill/compose_traces.py + reword_traces.py (qwen3:30b-a3b, Apache 2.0)", "source": "own templates, reworded by a local model", "licence": "own"},
+    {"name": "reasoning", "path": "data/omni/reasoning_train.jsonl", "stage": "post", "format": "qa", "builder": "experiments/reasoning/build_train.py (seed 11)", "source": "own templates, answers computed", "licence": "own"},
+
+    {"name": "asr_en_ls460", "path": "data/speech_ls460.jsonl", "stage": "multimodal", "format": "asr", "builder": "TODO", "source": "LibriSpeech train-clean-100 + 360", "licence": "CC BY 4.0"},
+    {"name": "asr_hi", "path": "data/omni/hindi_train.jsonl", "stage": "multimodal", "format": "asr", "builder": "TODO", "source": "MUCS hi-en, Kathbath, FLEURS hi", "licence": "TODO"},
+    {"name": "caption_v2", "path": "data/omni/caption_train_v2.jsonl", "stage": "multimodal", "format": "image", "builder": "TODO", "source": "Open Images + Localized Narratives (ATTRIBUTION_open_images.csv)", "licence": "CC BY 4.0 (per-image attribution)"},
+    {"name": "vqa_v2", "path": "data/omni/vqa_train_v2.jsonl", "stage": "multimodal", "format": "image", "builder": "TODO", "source": "TextVQA (ATTRIBUTION_textvqa.csv)", "licence": "CC BY 4.0"},
+
+    {"name": "chat_heldout", "path": "data/chat_heldout.jsonl", "stage": "test", "format": "qa"},
+    {"name": "reading_heldout", "path": "data/rc_heldout.jsonl", "stage": "test", "format": "qa"},
+    {"name": "reading_eval_squad_en", "path": "data/rc_eval_squad_en.jsonl", "stage": "test", "format": "qa"},
+    {"name": "reading_eval_mlqa_hi", "path": "data/rc_eval_mlqa_hi.jsonl", "stage": "test", "format": "qa"},
+    {"name": "intent_test", "path": "data/omni/intent_test.jsonl", "stage": "test", "format": "qa"},
+    {"name": "toolcall_test", "path": "data/omni/toolcall_test.jsonl", "stage": "test", "format": "qa"},
+    {"name": "toolcall_validation", "path": "data/omni/toolcall_validation.jsonl", "stage": "test", "format": "qa"},
+    {"name": "multistep_test", "path": "data/omni/multistep_reworded_test.jsonl", "stage": "test", "format": "qa"},
+    {"name": "multistep_test_composed", "path": "data/omni/multistep_test.jsonl", "stage": "test", "format": "qa"},
+    {"name": "reasoning_validation", "path": "data/omni/reasoning_validation.jsonl", "stage": "test", "format": "qa"},
+    {"name": "reasoning_test", "path": "experiments/reasoning/reasoning_set.jsonl", "stage": "test", "format": "qa"},
+    {"name": "caption_test", "path": "data/omni/caption_test.jsonl", "stage": "test", "format": "image"},
+    {"name": "vqa_test", "path": "data/omni/vqa_test.jsonl", "stage": "test", "format": "image"},
+    {"name": "golden_hindi", "path": "golden/golden_hindi.jsonl", "stage": "test", "format": "golden"},
+    {"name": "agent_commands", "path": "mobile/agent/commands.jsonl", "stage": "test", "format": "qa"},
+    {"name": "agent_heldout", "path": "mobile/agent/heldout.jsonl", "stage": "test", "format": "qa"},
+    {"name": "agent_questions", "path": "mobile/agent/questions.jsonl", "stage": "test", "format": "qa"},
+    {"name": "agent_safety", "path": "mobile/agent/safety.jsonl", "stage": "test", "format": "qa"},
+    {"name": "agent_spoken", "path": "mobile/agent/spoken.jsonl", "stage": "test", "format": "qa"},
+    {"name": "agent_hinglish", "path": "mobile/agent/hinglish.jsonl", "stage": "test", "format": "qa"},
+    {"name": "agent_gaps", "path": "mobile/agent/gaps.jsonl", "stage": "test", "format": "qa"},
+    {"name": "phone_model_tools", "path": "mobile/eval/model_tools.jsonl", "stage": "test", "format": "qa"},
+    {"name": "phone_everyday", "path": "mobile/eval/everyday_in.jsonl", "stage": "test", "format": "qa"},
+    {"name": "phone_everyday_reworded", "path": "mobile/eval/everyday_reworded.jsonl", "stage": "test", "format": "qa"},
+    {"name": "phone_smoke", "path": "mobile/eval/smoke.jsonl", "stage": "test", "format": "qa"}
+  ]
+}

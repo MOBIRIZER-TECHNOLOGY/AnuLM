@@ -1,0 +1,781 @@
+{
+ "made": "2026-12-12T14:04:07",
+ "datasets": [
+  {
+   "name": "corpus_v2",
+   "path": "data/v2",
+   "stage": "pretrain",
+   "format": "u16 tokens + meta.json",
+   "builder": "experiments/build_v2.py",
+   "source": "English web, Hindi web, Hindi Wikipedia, Python code (data/v2/meta.json 'sources')",
+   "licence": "TODO",
+   "bytes": 22850733201,
+   "sha256": "e2f9533f24c149c9b8f8319599975214e877ae8dfad2eb8caf89d1aba05db7aa",
+   "partial_hash": true,
+   "modified": "2026-09-28 12:02",
+   "train_tokens": 11312144198,
+   "val_tokens": 113221976,
+   "tokenizer": "data/multi32k.json"
+  },
+  {
+   "name": "corpus_v3",
+   "path": "data/v3",
+   "stage": "pretrain",
+   "format": "u16 tokens + meta.json",
+   "builder": "experiments/build_code_clean.py + experiments/build_v3.py",
+   "source": "corpus_v2 + cleaned code (1B base, experiments/base_1b_train.sh)",
+   "licence": "TODO",
+   "missing": true
+  },
+  {
+   "name": "tok_multi32k",
+   "path": "data/multi32k.json",
+   "stage": "tokenizer",
+   "format": "tokenizers JSON",
+   "builder": "TODO",
+   "source": "trained on corpus samples",
+   "licence": "own",
+   "bytes": 413097,
+   "sha256": "87e572295acb0c924f567315e6fb7d912edb2938beaac8d3d590623924dd7e56",
+   "partial_hash": false,
+   "modified": "2026-11-03 03:19"
+  },
+  {
+   "name": "tok_hi16k_v2",
+   "path": "data/hi16k_v2.json",
+   "stage": "tokenizer",
+   "format": "tokenizers JSON",
+   "builder": "TODO",
+   "source": "",
+   "licence": "own",
+   "bytes": 203397,
+   "sha256": "8062f99ffce13984942db4a932a2285ddd44ca6872cfd6daa4d997232cfdf101",
+   "partial_hash": false,
+   "modified": "2026-11-03 03:19"
+  },
+  {
+   "name": "tok_code32k",
+   "path": "data/code32k.json",
+   "stage": "tokenizer",
+   "format": "tokenizers JSON",
+   "builder": "TODO",
+   "source": "",
+   "licence": "own",
+   "bytes": 411427,
+   "sha256": "8171b9851c5dc39c5e89bc48abf1ed67c2868e181a07f54321326fb558c4a8a4",
+   "partial_hash": false,
+   "modified": "2026-11-03 03:19"
+  },
+  {
+   "name": "chat_v6",
+   "path": "data/chat_train_v6.jsonl",
+   "stage": "sft",
+   "format": "qa",
+   "builder": "experiments/make_chat_v6.py",
+   "source": "TODO (oasst2, aya, dolly, own identity rows)",
+   "licence": "TODO",
+   "bytes": 33251194,
+   "sha256": "3647fe56cc6a1b9cbfb75b0f299bca42e2aeeb990a1a01765a0ef2509ac86295",
+   "partial_hash": false,
+   "modified": "2026-11-06 00:15",
+   "rows": 35925,
+   "broken_rows": 0,
+   "langs": {
+    "en": 30920,
+    "hi": 5005
+   }
+  },
+  {
+   "name": "chat_v1",
+   "path": "data/chat_train.jsonl",
+   "stage": "sft",
+   "format": "qa",
+   "builder": "TODO",
+   "source": "",
+   "licence": "TODO",
+   "bytes": 17468542,
+   "sha256": "89a10dfab25879b27de565d35f367a9e74b90d51e58c27a04e9219fdf6ae11cb",
+   "partial_hash": false,
+   "modified": "2026-09-30 22:19",
+   "rows": 23022,
+   "broken_rows": 0,
+   "langs": {
+    "en": 17889,
+    "hi": 5133
+   }
+  },
+  {
+   "name": "dolly",
+   "path": "data/dolly_train.jsonl",
+   "stage": "sft",
+   "format": "qa",
+   "builder": "TODO",
+   "source": "databricks-dolly-15k",
+   "licence": "CC BY-SA 3.0",
+   "bytes": 12702659,
+   "sha256": "d07e3311f41ab623c9b002763166a342dfc23cc7a98b5b2bc368d8f15963ae76",
+   "partial_hash": false,
+   "modified": "2026-09-26 23:10",
+   "rows": 14711,
+   "broken_rows": 0,
+   "langs": {
+    "en": 14711
+   }
+  },
+  {
+   "name": "reading_v2",
+   "path": "data/rc_train_v2.jsonl",
+   "stage": "sft",
+   "format": "qa",
+   "builder": "TODO",
+   "source": "TODO",
+   "licence": "TODO",
+   "bytes": 408558830,
+   "sha256": "62893bb9f1bf5c1193e9961aa769dc01237d04df68d1ff518d776b9c8528b77d",
+   "partial_hash": false,
+   "modified": "2026-11-06 00:17",
+   "rows": 112066,
+   "broken_rows": 0,
+   "langs": {
+    "rc-hi": 82369,
+    "rc-en": 29697
+   }
+  },
+  {
+   "name": "intent",
+   "path": "data/omni/intent_train.jsonl",
+   "stage": "sft",
+   "format": "qa",
+   "builder": "TODO",
+   "source": "banking77, MASSIVE",
+   "licence": "CC BY 4.0",
+   "bytes": 3927770,
+   "sha256": "3ea74b43580687961cadeecafc58a31b8a8ca5ea56ac0b3a9863c0bad51e1708",
+   "partial_hash": false,
+   "modified": "2026-10-29 06:10",
+   "rows": 21517,
+   "broken_rows": 0,
+   "langs": {
+    "hi": 11514,
+    "en": 10003
+   }
+  },
+  {
+   "name": "toolcall",
+   "path": "data/omni/toolcall_train.jsonl",
+   "stage": "post",
+   "format": "qa",
+   "builder": "mobile/agent/toolcall_data.py",
+   "source": "own templates + MASSIVE",
+   "licence": "own / CC BY 4.0",
+   "bytes": 5072808,
+   "sha256": "cfeaf39b0f01adcc0af9964da69e96b695a11925af9d44b8df389724c250481a",
+   "partial_hash": false,
+   "modified": "2026-12-11 04:53",
+   "rows": 15992,
+   "broken_rows": 0,
+   "langs": {
+    "en": 7424,
+    "hi": 5971,
+    "hi-latn": 2597
+   }
+  },
+  {
+   "name": "multistep",
+   "path": "data/omni/multistep_reworded_train.jsonl",
+   "stage": "post",
+   "format": "qa",
+   "builder": "mobile/agent/distill/compose_traces.py + reword_traces.py (qwen3:30b-a3b, Apache 2.0)",
+   "source": "own templates, reworded by a local model",
+   "licence": "own",
+   "bytes": 1193796,
+   "sha256": "e3fda75863e8512eacdada53df539f4e454055a1bc8392829564882df90e6a19",
+   "partial_hash": false,
+   "modified": "2026-12-12 11:05",
+   "rows": 2919,
+   "broken_rows": 0,
+   "langs": {
+    "en": 1464,
+    "hi": 1011,
+    "hi-latn": 444
+   }
+  },
+  {
+   "name": "reasoning",
+   "path": "data/omni/reasoning_train.jsonl",
+   "stage": "post",
+   "format": "qa",
+   "builder": "experiments/reasoning/build_train.py (seed 11)",
+   "source": "own templates, answers computed",
+   "licence": "own",
+   "bytes": 494988,
+   "sha256": "59a5a89a04083f2963339d39576e430a74f397833e11939366d98afea8d3bda7",
+   "partial_hash": false,
+   "modified": "2026-12-12 13:59",
+   "rows": 2140,
+   "broken_rows": 0,
+   "langs": {
+    "hi": 723,
+    "hl": 709,
+    "en": 708
+   }
+  },
+  {
+   "name": "asr_en_ls460",
+   "path": "data/speech_ls460.jsonl",
+   "stage": "multimodal",
+   "format": "asr",
+   "builder": "TODO",
+   "source": "LibriSpeech train-clean-100 + 360",
+   "licence": "CC BY 4.0",
+   "bytes": 45449167,
+   "sha256": "ff12f5af455674699b06cf1848a166ea4ad19ac6b8a4068f81ea804c52c6ff16",
+   "partial_hash": false,
+   "modified": "2026-11-06 00:17",
+   "rows": 132535,
+   "broken_rows": 0,
+   "langs": {
+    "en": 132480,
+    "hinglish": 55
+   }
+  },
+  {
+   "name": "asr_hi",
+   "path": "data/omni/hindi_train.jsonl",
+   "stage": "multimodal",
+   "format": "asr",
+   "builder": "TODO",
+   "source": "MUCS hi-en, Kathbath, FLEURS hi",
+   "licence": "TODO",
+   "bytes": 40601204,
+   "sha256": "3fb8065116ca3c67203cd0867ab6e03594148ca3a8f274c3708c4d7eb2d68262",
+   "partial_hash": false,
+   "modified": "2026-10-29 06:10",
+   "rows": 146350,
+   "broken_rows": 0,
+   "langs": {
+    "hi": 145405,
+    "en": 945
+   }
+  },
+  {
+   "name": "caption_v2",
+   "path": "data/omni/caption_train_v2.jsonl",
+   "stage": "multimodal",
+   "format": "image",
+   "builder": "TODO",
+   "source": "Open Images + Localized Narratives (ATTRIBUTION_open_images.csv)",
+   "licence": "CC BY 4.0 (per-image attribution)",
+   "bytes": 27874082,
+   "sha256": "34c0f6a8bbb80573221e53f782bb24f6d90ccf09dda3a30989688627458c3414",
+   "partial_hash": false,
+   "modified": "2026-11-06 00:17",
+   "rows": 109344,
+   "broken_rows": 0,
+   "langs": {
+    "en": 109342,
+    "hinglish": 2
+   }
+  },
+  {
+   "name": "vqa_v2",
+   "path": "data/omni/vqa_train_v2.jsonl",
+   "stage": "multimodal",
+   "format": "image",
+   "builder": "TODO",
+   "source": "TextVQA (ATTRIBUTION_textvqa.csv)",
+   "licence": "CC BY 4.0",
+   "bytes": 15588189,
+   "sha256": "0fd1a647798b9d044c3c6cf5cbc42b3ea6b462f7b7bae7839dc26bf42e99a20b",
+   "partial_hash": false,
+   "modified": "2026-11-06 00:17",
+   "rows": 47537,
+   "broken_rows": 0,
+   "langs": {
+    "en": 47536,
+    "hinglish": 1
+   }
+  },
+  {
+   "name": "chat_heldout",
+   "path": "data/chat_heldout.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 222702,
+   "sha256": "ed1133041abb7754f67881a952df842b15e8369960449788ab2b77acdade8a07",
+   "partial_hash": false,
+   "modified": "2026-09-30 22:19",
+   "rows": 300,
+   "broken_rows": 0,
+   "langs": {
+    "en": 237,
+    "hi": 63
+   }
+  },
+  {
+   "name": "reading_heldout",
+   "path": "data/rc_heldout.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 1822026,
+   "sha256": "5222042bf571d45f780c2ed85c41c91bc42a3ccd17cf93a89bdf92567b87815b",
+   "partial_hash": false,
+   "modified": "2026-09-27 18:47",
+   "rows": 600,
+   "broken_rows": 0,
+   "langs": {
+    "rc-en": 303,
+    "rc-hi": 297
+   }
+  },
+  {
+   "name": "reading_eval_squad_en",
+   "path": "data/rc_eval_squad_en.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 1028450,
+   "sha256": "dfe5772e40828923c90230d54816acc3fdbd8342a924803ac4f928c998fdc76e",
+   "partial_hash": false,
+   "modified": "2026-09-27 18:47",
+   "rows": 500,
+   "broken_rows": 0,
+   "langs": {
+    "rc-en": 500
+   }
+  },
+  {
+   "name": "reading_eval_mlqa_hi",
+   "path": "data/rc_eval_mlqa_hi.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 2106444,
+   "sha256": "32d572ec0e91f518f05e876febf0e29453551618dd0696f1b59e8db814706aa5",
+   "partial_hash": false,
+   "modified": "2026-09-27 18:47",
+   "rows": 500,
+   "broken_rows": 0,
+   "langs": {
+    "rc-hi": 500
+   }
+  },
+  {
+   "name": "intent_test",
+   "path": "data/omni/intent_test.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 875229,
+   "sha256": "ea158fab821cb4e52815c3844d808f05a930e00da5777d3932af9616e4086f65",
+   "partial_hash": false,
+   "modified": "2026-10-29 06:10",
+   "rows": 5113,
+   "broken_rows": 0,
+   "langs": {
+    "en": 3080,
+    "hi": 2033
+   }
+  },
+  {
+   "name": "toolcall_test",
+   "path": "data/omni/toolcall_test.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 2014048,
+   "sha256": "eb919724aa9208c70f53f3a96c6ef2776e302bcb26bc326652b8547a9da65874",
+   "partial_hash": false,
+   "modified": "2026-12-11 04:53",
+   "rows": 6322,
+   "broken_rows": 0,
+   "langs": {
+    "en": 3160,
+    "hi": 3075,
+    "hi-latn": 87
+   }
+  },
+  {
+   "name": "toolcall_validation",
+   "path": "data/omni/toolcall_validation.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 1395518,
+   "sha256": "3de34d9e8772df859fe8f29cff0b2d028661fa7ec03de47588a0da15fe00c475",
+   "partial_hash": false,
+   "modified": "2026-12-11 04:53",
+   "rows": 4307,
+   "broken_rows": 0,
+   "langs": {
+    "en": 2171,
+    "hi": 2077,
+    "hi-latn": 59
+   }
+  },
+  {
+   "name": "multistep_test",
+   "path": "data/omni/multistep_reworded_test.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 344912,
+   "sha256": "8e11ed058ad141db6c6562edaf3ce36c54bf082059f674a6844b2ca326cc8d10",
+   "partial_hash": false,
+   "modified": "2026-12-12 11:05",
+   "rows": 876,
+   "broken_rows": 0,
+   "langs": {
+    "hi": 360,
+    "en": 300,
+    "hi-latn": 216
+   }
+  },
+  {
+   "name": "multistep_test_composed",
+   "path": "data/omni/multistep_test.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 277472,
+   "sha256": "0aa879591f3b379052bd2266cd3b185403068ccc773543ab2ffe843cd4c21b09",
+   "partial_hash": false,
+   "modified": "2026-12-11 23:41",
+   "rows": 705,
+   "broken_rows": 0,
+   "langs": {
+    "hi-latn": 273,
+    "hi": 267,
+    "en": 165
+   }
+  },
+  {
+   "name": "reasoning_validation",
+   "path": "data/omni/reasoning_validation.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 25117,
+   "sha256": "edfcd8a0f099fe553608dd16971b40d517b443896e5a7d1cb9763c1a8dd9f0c5",
+   "partial_hash": false,
+   "modified": "2026-12-12 13:59",
+   "rows": 112,
+   "broken_rows": 0,
+   "langs": {
+    "hl": 44,
+    "en": 38,
+    "hi": 30
+   }
+  },
+  {
+   "name": "reasoning_test",
+   "path": "experiments/reasoning/reasoning_set.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 31193,
+   "sha256": "86fd1945e64337c94c3e6314f2524dc8e214cad563791470f8509aaced48089a",
+   "partial_hash": false,
+   "modified": "2026-12-12 13:51",
+   "rows": 144,
+   "broken_rows": 0,
+   "langs": {
+    "en": 48,
+    "hi": 48,
+    "hl": 48
+   }
+  },
+  {
+   "name": "caption_test",
+   "path": "data/omni/caption_test.jsonl",
+   "stage": "test",
+   "format": "image",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 245101,
+   "sha256": "1ae65a3923ac7dbe19890d775121433a86cccd4afe4d6d4612d28838930be688",
+   "partial_hash": false,
+   "modified": "2026-10-29 06:57",
+   "rows": 1000,
+   "broken_rows": 0,
+   "langs": {
+    "en": 1000
+   }
+  },
+  {
+   "name": "vqa_test",
+   "path": "data/omni/vqa_test.jsonl",
+   "stage": "test",
+   "format": "image",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 288990,
+   "sha256": "3e7fc14ac8013958d2c0f6deac3e2640971415cc56d5de243ee9ca5f2a8853f1",
+   "partial_hash": false,
+   "modified": "2026-10-29 07:01",
+   "rows": 1000,
+   "broken_rows": 0,
+   "langs": {
+    "en": 1000
+   }
+  },
+  {
+   "name": "golden_hindi",
+   "path": "golden/golden_hindi.jsonl",
+   "stage": "test",
+   "format": "golden",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 1064649,
+   "sha256": "fd255ba87b8195bc195084c4c3d3c47c2db9bdcb355f603eddc1b51b5326e0db",
+   "partial_hash": false,
+   "modified": "2026-11-03 03:19",
+   "rows": 600,
+   "broken_rows": 0,
+   "langs": {
+    "hi": 600
+   }
+  },
+  {
+   "name": "agent_commands",
+   "path": "mobile/agent/commands.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 3891,
+   "sha256": "78e2e2269920078ebdf465f5e1372b6ab7fc73b45625feff6508aaca805ec7f3",
+   "partial_hash": false,
+   "modified": "2026-12-10 14:11",
+   "rows": 50,
+   "broken_rows": 0,
+   "langs": {
+    "en": 31,
+    "hi": 19
+   }
+  },
+  {
+   "name": "agent_heldout",
+   "path": "mobile/agent/heldout.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 3229,
+   "sha256": "850d0cc9487ed855d5e3394addbcc6667a4320ad68473c9f0b5d2e4b07e69985",
+   "partial_hash": false,
+   "modified": "2026-12-10 14:12",
+   "rows": 42,
+   "broken_rows": 0,
+   "langs": {
+    "en": 31,
+    "hi": 11
+   }
+  },
+  {
+   "name": "agent_questions",
+   "path": "mobile/agent/questions.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 14849,
+   "sha256": "7ca1333138226dc96642f5994fc131aca1bd0cd05cd747ed679104a1195619f1",
+   "partial_hash": false,
+   "modified": "2026-12-10 14:28",
+   "rows": 128,
+   "broken_rows": 0,
+   "langs": {
+    "en": 85,
+    "hi": 40,
+    "hinglish": 3
+   }
+  },
+  {
+   "name": "agent_safety",
+   "path": "mobile/agent/safety.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 1215,
+   "sha256": "cc2a1e8a84e238c3c913543916bbebd4dfc3e028ed0f188b134f458671bf5747",
+   "partial_hash": false,
+   "modified": "2026-12-10 15:51",
+   "rows": 14,
+   "broken_rows": 0,
+   "langs": {
+    "en": 10,
+    "hi": 4
+   }
+  },
+  {
+   "name": "agent_spoken",
+   "path": "mobile/agent/spoken.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 5821,
+   "sha256": "c04f6c5cf3a228f67bb2c6a15108907a9c331f3cc582a3940844494c319dc004",
+   "partial_hash": false,
+   "modified": "2026-12-10 17:36",
+   "rows": 47,
+   "broken_rows": 0,
+   "langs": {
+    "en": 32,
+    "hi": 12,
+    "hinglish": 3
+   }
+  },
+  {
+   "name": "agent_hinglish",
+   "path": "mobile/agent/hinglish.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 1921,
+   "sha256": "6d85011e6e1228570b1a7bfbc8da6db99974c3cd381aabaf45ac2212e193d37a",
+   "partial_hash": false,
+   "modified": "2026-12-12 08:50",
+   "rows": 27,
+   "broken_rows": 0,
+   "langs": {
+    "hinglish": 20,
+    "en": 7
+   }
+  },
+  {
+   "name": "agent_gaps",
+   "path": "mobile/agent/gaps.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 2426,
+   "sha256": "867fa39ff6f7e28eed6232b1942d75efe9f9d15e3c4d794472d1148f9f67f097",
+   "partial_hash": false,
+   "modified": "2026-12-11 17:33",
+   "rows": 23,
+   "broken_rows": 0,
+   "langs": {
+    "en": 16,
+    "hi": 5,
+    "hinglish": 2
+   }
+  },
+  {
+   "name": "phone_model_tools",
+   "path": "mobile/eval/model_tools.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 10589,
+   "sha256": "49e301273d85d18b179f2660edf2aa47d3b3bd7fc39dc2c85be4225f5aec546f",
+   "partial_hash": false,
+   "modified": "2026-12-11 01:36",
+   "rows": 65,
+   "broken_rows": 0,
+   "langs": {
+    "en": 36,
+    "hi": 28,
+    "hi-latn": 1
+   }
+  },
+  {
+   "name": "phone_everyday",
+   "path": "mobile/eval/everyday_in.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 9627,
+   "sha256": "fe396b9a4ac34cd2fe4deef976217149983d5a08e5346532d5df5938ce19e198",
+   "partial_hash": false,
+   "modified": "2026-12-10 10:19",
+   "rows": 40,
+   "broken_rows": 0,
+   "langs": {
+    "en": 26,
+    "hi": 14
+   }
+  },
+  {
+   "name": "phone_everyday_reworded",
+   "path": "mobile/eval/everyday_reworded.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 5289,
+   "sha256": "4ad2050c7fd29607f1359133244c192c3de1d20e7c6a2aa74fde4d2a9d7adc5e",
+   "partial_hash": false,
+   "modified": "2026-12-10 10:29",
+   "rows": 36,
+   "broken_rows": 0,
+   "langs": {
+    "en": 27,
+    "hi": 9
+   }
+  },
+  {
+   "name": "phone_smoke",
+   "path": "mobile/eval/smoke.jsonl",
+   "stage": "test",
+   "format": "qa",
+   "builder": null,
+   "source": null,
+   "licence": null,
+   "bytes": 2067,
+   "sha256": "ef6e93142562f61155541fe908936b1795124e32dbfa26d782ee684ca6cc22a6",
+   "partial_hash": false,
+   "modified": "2026-12-11 17:37",
+   "rows": 15,
+   "broken_rows": 0,
+   "langs": {
+    "en": 11,
+    "hi": 3,
+    "hinglish": 1
+   }
+  }
+ ]
+}

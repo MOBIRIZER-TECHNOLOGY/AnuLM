@@ -230,3 +230,36 @@ input-side items come first; they are the likely wins.
   of its 25 sections, `docs/ARCHITECTURE.md` §10 covers §22–§25, the layout
   in `docs/DEVELOPING.md` lists every shipped file, and `NOTICE` §3 lists
   every runtime dependency. `python -m tests.test_model`: 47 passed, 0 failed.
+
+## Demo-ready AnuLM: the plan from 2026-12-12
+
+In order. Details for the data and retrain items are in `datasets/README.md`.
+
+1. **Phone check of the Hinglish "aur/phir" planner fix** (d742c2a), once the phone is connected.
+2. **Release gates:**
+   - Re-measure the chat gate on a held-out set that is not in training; see `datasets/README.md`.
+   - Keep checkpoint selection and the gate on separate sets.
+3. **Reasoning:**
+   - Run the reasoning tests with the local judge (`qwen3:30b-a3b`) and a local reference model.
+   - Then a LoRA on `data/omni/reasoning_train.jsonl` with chat replay.
+   - Baseline: 6.9% (10/144).
+4. **Pretraining for reasoning:**
+   - One token per digit.
+   - Math and worked-step data in Hindi, English and Hinglish.
+   - A math anneal: first as a 400M pilot (7–9 h), then in the 1B decay.
+5. **Multi-step agent:** finish the LoRA run in `mobile/AGENT_DISTILL_PLAN.md`; the app then runs the steps in a loop.
+6. **Photo answers in Hindi**, and training data for them (none today).
+7. **Offline QR scanning** from the camera.
+8. **Phone numbers:**
+   - time to first token, RAM and model size;
+   - a full demo in airplane mode.
+9. **UI:**
+   - the top-bar subtitle cut-off;
+   - a TalkBack walk-through;
+   - photo crop.
+10. **A 2–3 minute demo script**, checked on the phone.
+11. **Reproducibility for an outside retrain:**
+    - commit the `data/next` builders;
+    - pin dataset revisions and the environment;
+    - remove machine-specific paths;
+    - keep `datasets/` current with every new dataset.
