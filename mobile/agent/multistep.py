@@ -1,0 +1,166 @@
+"""The phone's multi-step loop, reference version: Agent.kt ports it, tests/test_multistep_loop.py
+checks it, and mobile/agent/distill/eval_multistep.py scores a checkpoint with it.
+
+A model trained on the multi-step traces (AGENT_DISTILL_PLAN.md) writes one tool call at a time.
+After each call the app works out that step's result, adds it to the prompt as
+"नतीजा i: tool = value" and asks again, until the model says `done` or MAX_STEPS calls are written.
+
+A result is a fixed string made from the step's own arguments ("torch on", "alarm 20:00",
+"sms draft opened", or the sum's value, computed from the person's message). Working it out does
+nothing to the phone, so the whole plan is made before anything acts and the person sees it first;
+Tools.kt still hands calls and messages to Android's own screens.
+
+mixed_route decides, from the phone's own rule plan (agent.plan), which planner a command gets:
+the phone's plan when it splits a command into tool steps that use no earlier result and compute
+nothing (plain two-action commands, where the rules are strongest), else this loop.
+"""
+from __future__ import annotations
+
+import json
+
+import agent as A
+
+TOOL_Q = "फ़ोन टूल कॉल: {t}"              # toolcall_data.TOOL_Q: the training prompt
+RESULT = "नतीजा {i}: {tool} = {value}"    # compose_traces.RESULT
+DONE = "done"
+MAX_STEPS = 3
+
+
+def step_result(tool: str, args: dict, msg: str) -> str | None:
+    """The result line's value for one step, or None when the phone's parsers cannot use the step.
+    compose_traces.run is this function: the training traces were built with exactly these strings."""
+    s = lambda k: A.spoken(args.get(k) or "")             # noqa: E731
+    if tool == "calculator":
+        v = A.calc(A.words_to_ops(A.spoken(msg)))         # what the phone computes from the message
+        if v is None:
+            return None
+        f = float(v)
+        # 7% of 1500 is 105.00000000000001: rstrip("0") alone left "105." (in the first training traces)
+        return str(int(f)) if f == int(f) else f"{f:.2f}".rstrip("0").rstrip(".")
+    if tool in ("set_alarm", "set_reminder"):
+        if not args.get("time") and tool == "set_alarm":
+            return None
+        t = A.find_time(s("time") + " " + s("date")) if args.get("time") else None
+        if args.get("time") and t is None:
+            return None
+        when = "" if t is None else (f"in {t['in']} s" if "in" in t else f"{t['h']:02d}:{t['m']:02d}") + \
+            (" tomorrow" if t and t.get("day") else "")
+        return ("alarm " + when) if tool == "set_alarm" else ("reminder saved" + (" " + when if when else ""))
+    if tool == "set_timer":
+        sec = A.find_seconds(s("duration"))
+        return None if not sec else f"timer {sec} s"
+    if tool == "call":
+        if args.get("number") and not A.find_number(s("number")):
+            return None
+        return "dialler opened"
+    if tool == "send_sms":
+        if args.get("number") and not A.find_number(s("number")):
+            return None
+        return "sms draft opened"
+    if tool == "add_note":
+        return "note saved"
+    if tool == "flashlight":
+        return "torch " + args["state"] if args.get("state") else None
+    if tool == "volume":
+        return "volume " + args["direction"] if args.get("direction") else None
+    return None
+
+
+def parse(answer: str):
+    """`tool {json}` -> (tool, spans); (tool, {}) for a bare name; None when it is not a call."""
+    name, _, rest = answer.strip().partition(" ")
+    if not rest:
+        return name, {}
+    try:
+        v = json.loads(rest)
+    except json.JSONDecodeError:
+        return None
+    return (name, v) if isinstance(v, dict) else None
+
+
+def run_loop(msg: str, decode, max_steps: int = MAX_STEPS) -> dict:
+    """decode(question, msg, results) -> the model's answer for the next step.
+    Returns {"ok", "steps": [{"tool", "spans", "result", "uses"?}], "why"}: ok only when the model
+    wrote at least one call, every call could run, and it ended with `done` within max_steps."""
+    lines, results, steps = [TOOL_Q.format(t=msg)], [], []
+    for k in range(max_steps + 1):
+        ans = decode("\n".join(lines), msg, list(results)).strip()
+        if ans == DONE:
+            ok = bool(steps)
+            return {"ok": ok, "steps": steps, "why": "" if ok else "done before any step"}
+        if k == max_steps:
+            break
+        p = parse(ans)
+        if p is None or p[0] not in A.TOOLS:
+            return {"ok": False, "steps": steps, "why": f"step {k + 1} is not a tool call: {ans[:40]}"}
+        tool, spans = p
+        res = step_result(tool, spans, msg)
+        if res is None:
+            return {"ok": False, "steps": steps, "why": f"step {k + 1} cannot run: {ans[:60]}"}
+        step = {"tool": tool, "spans": spans, "result": res}
+        text = str(spans.get("text") or "").strip()
+        if text and text in results:                     # "send the answer": the value of that step
+            step["uses"] = results.index(text)
+        steps.append(step)
+        results.append(res)
+        lines.append(RESULT.format(i=k + 1, tool=tool, value=res))
+    return {"ok": False, "steps": steps, "why": f"no done after {max_steps} steps"}
+
+
+def choose(phone_plan: list[dict], loop) -> tuple[str, list]:
+    """The plan the app shows: ("phone", phone_plan) or ("loop", loop steps). loop() runs run_loop
+    and is called only when mixed_route says "model". Its plan is taken only with two or more steps,
+    so a single command or a question is planned exactly as before the loop existed."""
+    if mixed_route(phone_plan) == "phone":
+        return "phone", phone_plan
+    out = loop()
+    if out["ok"] and len(out["steps"]) >= 2:
+        return "loop", out["steps"]
+    return "phone", phone_plan
+
+
+def mixed_route(plan: list[dict]) -> str:
+    """Which planner a command gets, from the phone's own plan of it: "phone" when it split the
+    command into two or more tool steps that use no earlier result and include no calculator step
+    (a sum makes a result a later step is there to use, and the splitter misses many such
+    references: "note the answer", Hindi pronouns), else "model". Never looks at a gold trace."""
+    if len(plan) > 1 and all(s.get("kind") == "tool" for s in plan) and not any("uses" in s for s in plan) \
+            and not any(s.get("tool") == "calculator" for s in plan):
+        return "phone"
+    return "model"
+
+
+def write_golden(paths, out) -> int:
+    """Every gold call in the trace files, with the result this module gives it: MultiStepTest
+    replays the file so Kotlin's stepResult matches step_result (times, numbers, sums)."""
+    from pathlib import Path
+    seen, rows = set(), []
+    for p in paths:
+        for line in open(p, encoding="utf-8"):
+            r = json.loads(line)
+            if r["answer"] == "done":
+                continue
+            c = parse(r["answer"])
+            if c is None:
+                continue
+            key = (r["message"], r["answer"])
+            if key in seen:
+                continue
+            seen.add(key)
+            rows.append({"msg": r["message"], "tool": c[0], "spans": c[1], "result": step_result(c[0], c[1], r["message"])})
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    return len(rows)
+
+
+if __name__ == "__main__":
+    # python -X utf8 mobile/agent/multistep.py --golden: the Kotlin parity file from the test traces
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    if "--golden" in sys.argv:
+        srcs = [root / "data/omni" / f for f in ("multistep_reworded_test.jsonl", "multistep_test.jsonl")]
+        out = root / "mobile/android/app/src/test/resources/multistep_results.jsonl"
+        print(write_golden([p for p in srcs if p.exists()], out), "rows ->", out)

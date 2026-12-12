@@ -14,6 +14,10 @@ Three ways of doing a two-step command, on the same test traces (data/omni/multi
   mixed   the phone's plan when it splits a command into tool steps that use no earlier result
           (plain two-action commands), else the model's trace (mixed_route). The route is chosen
           from the phone's plan only, never from the gold trace, so the app can do the same.
+  loop    the model as the phone runs it (multistep.run_loop): each step is asked with the results
+          of the model's OWN earlier steps, not the gold ones, ending with `done` (at most 3 steps).
+          mixed_loop is what the app shows (multistep.choose): the phone's plan unless the loop
+          was asked and wrote two or more steps. This is the phone's number.
 
 Right means the same actions as the gold trace, as typed values after the phone's own parsers (the
 same alarm time, number, contact and text), not the same words. `tools` counts only the tools.
@@ -37,6 +41,8 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(ROOT))
 import agent as P                                          # noqa: E402
+import multistep as MS                                     # noqa: E402
+from multistep import mixed_route                          # noqa: E402  (tests call E.mixed_route)
 from anulm.inference.tool_calls import contact_is_number  # noqa: E402
 from anulm.inference.toolcall_decode import result_values  # noqa: E402
 
@@ -172,18 +178,6 @@ def phone_plan(msg: str, model) -> list[dict]:
     return [one(msg)]
 
 
-def mixed_route(plan: list[dict]) -> str:
-    """Which planner the mixed app uses for a command, from the phone's own plan of it: "phone" when
-    the phone split it into two or more tool steps and none uses an earlier result (plain
-    two-action commands, where the phone is strongest), else "model" (the multi-step format).
-    A calculator step also goes to the model: it makes a result that a later step is there to use,
-    and the phone's splitter misses many such references ("note the answer", Hindi pronouns)."""
-    if len(plan) > 1 and all(s.get("kind") == "tool" for s in plan) and not any("uses" in s for s in plan) \
-            and not any(s.get("tool") == "calculator" for s in plan):
-        return "phone"
-    return "model"
-
-
 def judge(plan: list[dict], gold: list[dict]) -> dict:
     tools = [s.get("tool") if s.get("kind") == "tool" else None for s in plan]
     tools_ok = tools == [g["tool"] for g in gold]
@@ -212,6 +206,15 @@ def row_ok(gold_row: dict, answer: str) -> bool:
     gt, gs = split_answer(gold_row["answer"])
     ht, hs = split_answer(answer)
     return hs is not None and ht == gt and norm_spans(ht, hs) == norm_spans(gt, gs or {})
+
+
+def loop_ok(out: dict, rows: list[dict]) -> bool:
+    """A closed-loop plan (multistep.run_loop) against the gold rows: every call right, then done."""
+    calls = [r for r in sorted(rows, key=lambda r: r["step"]) if r["answer"] != "done"]
+    if not out["ok"] or len(out["steps"]) != len(calls):
+        return False
+    return all(row_ok(g, f'{s["tool"]} {json.dumps(s["spans"], ensure_ascii=False)}' if s["spans"] else s["tool"])
+               for s, g in zip(out["steps"], calls))
 
 
 def model_trace(rows: list[dict], decode) -> dict:
@@ -253,6 +256,12 @@ def main():
             return constrained_call(m, tok, p, r["message"], tv, device=a.device,
                                     results=result_values(r["question"]))
 
+        def loop_for(lang):
+            def decode(question, msg, results):
+                p = tok.encode(PROMPTS.get(lang, PROMPT).format(q=question))
+                return constrained_call(m, tok, p, msg, tv, device=a.device, results=results)
+            return decode
+
         def single_for(lang):
             def single(part):
                 p = tok.encode(PROMPTS.get(lang, PROMPT).format(q=TOOL_Q.format(t=part)))
@@ -290,6 +299,13 @@ def main():
             route = mixed_route(pp)
             mixed_ok = r["full"] if route == "phone" else mt["full"]
             c.update(mixed_full=mixed_ok, **{f"mixed_to_{route}": 1})
+            lo = MS.run_loop(msg, loop_for(lang))
+            lok = loop_ok(lo, rows)
+            which, _ = MS.choose(pp, lambda: lo)           # the app's choice: loop plan only with 2+ steps
+            c.update(loop_full=lok, mixed_loop_full=lok if which == "loop" else r["full"])
+            if not lok and len(misses["loop"]) < 40:
+                misses["loop"].append({"message": msg, "gold": [x["answer"] for x in rows], "why": lo["why"],
+                                       "loop": [(s["tool"], s["spans"]) for s in lo["steps"]]})
             if not mixed_ok and len(misses["mixed"]) < 40:
                 misses["mixed"].append({"message": msg, "route": route, "gold": [x["answer"] for x in rows]})
         tot.update(c)

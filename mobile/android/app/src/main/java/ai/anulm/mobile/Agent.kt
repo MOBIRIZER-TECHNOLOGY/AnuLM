@@ -18,7 +18,10 @@ class Agent(private val intent: (String) -> String,
             private val kbMode: ((String) -> String)? = null,
             private val calc: ((String) -> String?)? = null,
             /** A model trained to write tool calls: used instead of the intent label (ToolCall.kt). */
-            private val toolCall: ((String) -> Pair<String, Map<String, String>>?)? = null) {
+            private val toolCall: ((String) -> Pair<String, Map<String, String>>?)? = null,
+            /** A model trained on multi-step traces: decode(question, message, results) -> its next answer
+             *  (MultiStep.kt). With it, [plan] may show the loop's plan instead of the rules' split. */
+            private val multiStep: ((String, String, List<String>) -> String)? = null) {
 
     /** A clock time (h, m, day offset), or [inSec] seconds from now ("in two hours"). */
     data class Time(val h: Int? = null, val m: Int = 0, val day: Int = 0, val inSec: Int? = null)
@@ -415,7 +418,17 @@ class Agent(private val intent: (String) -> String,
         return Step("tool", q, why, tool, args, label, missing(tool, args))
     }
 
+    /** The plan shown to the person. With a multi-step model: MultiStep.choose between the rules'
+     *  plan and the model's loop (the loop's only with two or more steps); otherwise the rules' plan. */
     fun plan(q: String): List<Step> {
+        val phone = phonePlan(q)
+        val ms = multiStep ?: return phone
+        return MultiStep.choose(q, phone) { MultiStep.runLoop(q, ms) }.second
+    }
+
+    /** The rules' plan: split on "and/then/और/phir" when every part is a command, a rule (or the
+     *  single-step model) per part. agent.py plan(). */
+    fun phonePlan(q: String): List<Step> {
         val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size > 1) {
             val steps = parts.map { planOne(it) }.toMutableList()

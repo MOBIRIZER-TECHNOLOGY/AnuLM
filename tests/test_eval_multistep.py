@@ -126,6 +126,31 @@ def test_model_trace_needs_every_row():
     assert E.model_trace(ALARM, lambda r: answers[r["step"]])["full"] is False
 
 
+# ---- the closed loop (multistep.run_loop) scored against the gold rows
+
+def test_a_closed_loop_plan_with_the_same_calls_is_right():
+    out = {"ok": True, "why": "", "steps": [{"tool": "volume", "spans": {"direction": "down"}},
+                                            {"tool": "set_alarm", "spans": {"time": "8:45"}}]}
+    assert E.loop_ok(out, ALARM)
+    out["steps"][1]["spans"] = {"time": "9"}
+    assert not E.loop_ok(out, ALARM)
+
+
+def test_a_closed_loop_plan_needs_every_call_and_done():
+    one = {"ok": True, "why": "", "steps": [{"tool": "volume", "spans": {"direction": "down"}}]}
+    assert not E.loop_ok(one, ALARM)
+    unfinished = {"ok": False, "why": "no done after 3 steps",
+                  "steps": [{"tool": "volume", "spans": {"direction": "down"}},
+                            {"tool": "set_alarm", "spans": {"time": "8:45"}}]}
+    assert not E.loop_ok(unfinished, ALARM)
+
+
+def test_a_bare_calculator_call_scores_as_the_gold_one():
+    out = {"ok": True, "why": "", "steps": [{"tool": "calculator", "spans": {}},
+                                            {"tool": "add_note", "spans": {"text": "3750"}, "uses": 0}]}
+    assert E.loop_ok(out, NOTE)
+
+
 # ---- mixed: the phone's plan for plain two-action commands, the model for the rest
 
 def test_mixed_keeps_the_phone_plan_for_two_independent_actions():

@@ -1,0 +1,108 @@
+package ai.anulm.mobile
+
+import java.util.Locale
+
+/**
+ * The multi-step loop: a port of mobile/agent/multistep.py, the reference (tests/test_multistep_loop.py;
+ * the same cases are in MultiStepTest).
+ *
+ * A model trained on the multi-step traces (mobile/AGENT_DISTILL_PLAN.md) writes one tool call at a
+ * time. After each call the app works out that step's result, adds it to the prompt as
+ * "नतीजा i: tool = value" and asks again, until the model says `done` or [MAX_STEPS] calls are written.
+ *
+ * A result is a fixed string made from the step's own arguments ("torch on", "alarm 20:00",
+ * "sms draft opened", or the sum's value from the person's message), exactly the strings the training
+ * traces were built with. Working it out does nothing to the phone, so the whole plan is made before
+ * anything acts and the person sees it first; Tools.kt still hands calls and messages to Android.
+ *
+ * [choose] decides which plan the app shows: the phone's own (Agent.plan's rules) when it splits a
+ * command into tool steps that use no earlier result and compute nothing, else the loop's, and the
+ * loop's only when it has two or more steps, so single commands and questions are planned as before.
+ */
+object MultiStep {
+    const val TOOL_Q = "फ़ोन टूल कॉल: "
+    const val DONE = "done"
+    const val MAX_STEPS = 3
+
+    data class LoopStep(val tool: String, val spans: Map<String, String>, val result: String, val uses: Int? = null)
+    data class Loop(val ok: Boolean, val steps: List<LoopStep>, val why: String)
+
+    /** The sum's value as the training traces wrote it: whole numbers bare, else up to 2 decimals. */
+    fun calcValue(msg: String): String? {
+        val shown = Calc.solve(Agent.wordsToOps(Spoken.spoken(msg))) ?: return null
+        val v = shown.substringAfterLast("= ").trim().toDoubleOrNull() ?: return null
+        return if (v == Math.rint(v) && kotlin.math.abs(v) < 1e15) v.toLong().toString()
+               else String.format(Locale.ROOT, "%.2f", v).trimEnd('0').trimEnd('.')
+    }
+
+    /** The result line's value for one step, or null when the phone's parsers cannot use the step. */
+    fun stepResult(tool: String, spans: Map<String, String>, msg: String): String? {
+        fun s(k: String) = Spoken.spoken(spans[k].orEmpty())
+        fun has(k: String) = !spans[k].isNullOrEmpty()
+        return when (tool) {
+            "calculator" -> calcValue(msg)
+            "set_alarm", "set_reminder" -> {
+                if (!has("time") && tool == "set_alarm") return null
+                val t = if (has("time")) Agent.findTime(s("time") + " " + s("date")) else null
+                if (has("time") && t == null) return null
+                val whenText = if (t == null) "" else
+                    (if (t.inSec != null) "in ${t.inSec} s" else String.format(Locale.ROOT, "%02d:%02d", t.h, t.m)) +
+                    (if (t.day != 0) " tomorrow" else "")
+                if (tool == "set_alarm") "alarm $whenText" else "reminder saved" + (if (whenText.isNotEmpty()) " $whenText" else "")
+            }
+            "set_timer" -> Agent.findSeconds(s("duration"))?.takeIf { it != 0 }?.let { "timer $it s" }
+            "call" -> if (has("number") && Agent.findNumber(s("number")) == null) null else "dialler opened"
+            "send_sms" -> if (has("number") && Agent.findNumber(s("number")) == null) null else "sms draft opened"
+            "add_note" -> "note saved"
+            "flashlight" -> spans["state"]?.let { "torch $it" }
+            "volume" -> spans["direction"]?.let { "volume $it" }
+            else -> null
+        }
+    }
+
+    /** decode(question, msg, results) -> the model's answer for the next step. ok only when the model
+     *  wrote at least one call, every call could run, and it ended with `done` within [maxSteps]. */
+    fun runLoop(msg: String, decode: (String, String, List<String>) -> String, maxSteps: Int = MAX_STEPS): Loop {
+        val lines = mutableListOf(TOOL_Q + msg)
+        val results = mutableListOf<String>()
+        val steps = mutableListOf<LoopStep>()
+        for (k in 0..maxSteps) {
+            val ans = decode(lines.joinToString("\n"), msg, results.toList()).trim()
+            if (ans == DONE) return Loop(steps.isNotEmpty(), steps, if (steps.isEmpty()) "done before any step" else "")
+            if (k == maxSteps) break
+            val p = ToolCall.parse(ans)
+            if (p == null || p.first !in Agent.TOOLS)
+                return Loop(false, steps, "step ${k + 1} is not a tool call: ${ans.take(40)}")
+            val (tool, spans) = p
+            val res = stepResult(tool, spans, msg)
+                ?: return Loop(false, steps, "step ${k + 1} cannot run: ${ans.take(60)}")
+            val text = spans["text"].orEmpty().trim()
+            val uses = if (text.isNotEmpty() && text in results) results.indexOf(text) else null
+            steps += LoopStep(tool, spans, res, uses)
+            results += res
+            lines += "नतीजा ${k + 1}: $tool = $res"
+        }
+        return Loop(false, steps, "no done after $maxSteps steps")
+    }
+
+    /** "phone" when the phone split the command into two or more tool steps that use no earlier result
+     *  and include no calculator step, else "model". Never sees a gold trace (multistep.mixed_route). */
+    fun mixedRoute(plan: List<Agent.Step>): String =
+        if (plan.size > 1 && plan.all { it.kind == "tool" } && plan.none { it.uses != null } &&
+            plan.none { it.tool == "calculator" }) "phone" else "model"
+
+    /** The loop's steps as the Agent steps Tools.kt runs: arguments through ToolCall.args, the same
+     *  parsers a single-step model call uses; a value copied from a result keeps its link ([uses]). */
+    fun toSteps(q: String, loop: List<LoopStep>): List<Agent.Step> = loop.map { ls ->
+        val args = ToolCall.args(ls.tool, ls.spans, q)
+        Agent.Step("tool", q, "model", ls.tool, args, null, Agent.missing(ls.tool, args), ls.uses)
+    }
+
+    /** The plan the app shows (multistep.choose): the loop runs only when [mixedRoute] says "model",
+     *  and its plan is taken only with two or more steps. */
+    fun choose(q: String, phonePlan: List<Agent.Step>, loop: () -> Loop): Pair<String, List<Agent.Step>> {
+        if (mixedRoute(phonePlan) == "phone") return "phone" to phonePlan
+        val out = loop()
+        return if (out.ok && out.steps.size >= 2) "loop" to toSteps(q, out.steps) else "phone" to phonePlan
+    }
+}

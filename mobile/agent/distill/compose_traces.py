@@ -45,6 +45,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import agent as A               # noqa: E402  the phone planner's parsers
 import toolcall_data as TD      # noqa: E402  templates, word lists, TOOL_Q, answer_of
+import multistep as M          # noqa: E402  step results, shared with the phone's loop
 
 OUT = TD.OUT
 RESULT = "नतीजा {i}: {tool} = {value}"
@@ -126,42 +127,9 @@ def join(a: str, b: str, conn: str, lang: str) -> str:
 
 
 # ------------------------------------------------------------------ running the tools (real parsers)
-def run(tool: str, args: dict, msg: str) -> str | None:
-    """The result line the app would show for one step, or None when the parsers cannot use it."""
-    s = lambda k: A.spoken(args.get(k) or "")             # noqa: E731
-    if tool == "calculator":
-        v = A.calc(A.words_to_ops(A.spoken(msg)))         # what the phone computes from the message
-        if v is None:
-            return None
-        f = float(v)
-        return str(int(f)) if f == int(f) else f"{f:.2f}".rstrip("0")
-    if tool in ("set_alarm", "set_reminder"):
-        if not args.get("time") and tool == "set_alarm":
-            return None
-        t = A.find_time(s("time") + " " + s("date")) if args.get("time") else None
-        if args.get("time") and t is None:
-            return None
-        when = "" if t is None else (f"in {t['in']} s" if "in" in t else f"{t['h']:02d}:{t['m']:02d}") + \
-            (" tomorrow" if t and t.get("day") else "")
-        return ("alarm " + when) if tool == "set_alarm" else ("reminder saved" + (" " + when if when else ""))
-    if tool == "set_timer":
-        sec = A.find_seconds(s("duration"))
-        return None if not sec else f"timer {sec} s"
-    if tool == "call":
-        if args.get("number") and not A.find_number(s("number")):
-            return None
-        return "dialler opened"
-    if tool == "send_sms":
-        if args.get("number") and not A.find_number(s("number")):
-            return None
-        return "sms draft opened"
-    if tool == "add_note":
-        return "note saved"
-    if tool == "flashlight":
-        return "torch " + args["state"]
-    if tool == "volume":
-        return "volume " + args["direction"]
-    return None
+# The result line the app would show for one step (None when the parsers cannot use it): the
+# phone's own loop (mobile/agent/multistep.py, Agent.kt) makes the same strings.
+run = M.step_result
 
 
 # ------------------------------------------------------------------ traces -> rows
@@ -267,6 +235,23 @@ def compose_extra(seed: int, n_pairs: int, n_ref: int, exclude: set[str]) -> tup
     return out, stats
 
 
+def compose_fresh(seed: int, n_pairs: int, n_ref: int, exclude: set[str]) -> tuple[list[dict], Counter]:
+    """New check traces with another seed: compose()'s test half (each trace touches a held-out
+    template, joining word or reference template, so training never saw its pattern), minus any
+    message in `exclude` (every message already in a train or test file). For confirming a choice
+    that was made after reading the fixed test file's misses (mixed_route, Phase 5).
+    tests/test_compose_extra.py."""
+    _train, test, stats = compose(seed, n_pairs, n_ref)
+    out, dropped = [], set()
+    for r in test:
+        if r["message"] in exclude:
+            dropped.add(r["message"])
+            continue
+        out.append(r)
+    stats["skip already used"] = len(dropped)
+    return out, stats
+
+
 def _emit(msg, steps, lang, src, is_test, train, test, seen, stats):
     msg = re.sub(r"\s+", " ", msg).strip()
     if msg in seen:
@@ -296,6 +281,23 @@ def _emit(msg, steps, lang, src, is_test, train, test, seen, stats):
 
 
 def main():
+    if "--fresh" in sys.argv:          # --fresh SEED: new held-out check traces (compose_fresh)
+        seed = int(sys.argv[sys.argv.index("--fresh") + 1])
+        used = set()                   # rows carry "message"; the rewording logs carry "was"
+        for f in sorted(OUT.glob("multistep_*.jsonl")):
+            if "fresh" not in f.name:
+                for l in open(f, encoding="utf-8"):
+                    d = json.loads(l)
+                    used.update(v for v in (d.get("message"), d.get("was")) if v)
+        rows, stats = compose_fresh(seed, n_pairs=300, n_ref=160, exclude=used)
+        name = OUT / f"multistep_fresh_s{seed}.jsonl"
+        with open(name, "w", encoding="utf-8") as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        for k, v in sorted(stats.items()):
+            print(f"{v:6d}  {k}")
+        print(f"rows: {len(rows)} ({len({r['message'] for r in rows})} traces) -> {name}")
+        return
     if "--extra" in sys.argv:          # --extra SEED: more training traces only (compose_extra)
         seed = int(sys.argv[sys.argv.index("--extra") + 1])
         used = {json.loads(l)["message"] for f in ("multistep_train.jsonl", "multistep_test.jsonl")

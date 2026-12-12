@@ -252,7 +252,9 @@ def main():
             "methods": ["token_embedding", "text_decoder", "audio_encoder", "image_encoder"],
             "templates": {k: ck["qa_templates"][k] for k in ("en", "hi")}, "source": SRC.name,
             # trained on mobile/agent/toolcall/: the app then lets the model write tool calls (ToolCall.kt)
-            "toolcall": "toolcall" in json.dumps(ck.get("tasks", ""), default=str)}
+            "toolcall": "toolcall" in json.dumps(ck.get("tasks", ""), default=str),
+            # and on the multi-step traces (AGENT_DISTILL_PLAN.md): the app may run its loop (MultiStep.kt)
+            "multistep": "multistep" in json.dumps(ck.get("tasks", ""), default=str)}
     out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size / 1e6:.0f} MB)")
 

@@ -1,0 +1,1054 @@
+{"msg": "Please turn on the flashlight and set a reminder for 9:15 pm to take my medicine.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Please turn on the flashlight and set a reminder for 9:15 pm to take my medicine.", "tool": "set_reminder", "spans": {"text": "take my medicine", "time": "9:15 pm"}, "result": "reminder saved 21:15"}
+{"msg": "Flashlight on, and remind me at 9:15 pm to take my medicine.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Flashlight on, and remind me at 9:15 pm to take my medicine.", "tool": "set_reminder", "spans": {"text": "take my medicine", "time": "9:15 pm"}, "result": "reminder saved 21:15"}
+{"msg": "Lower the volume first, and then set an alarm for quarter to nine.", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume first, and then set an alarm for quarter to nine.", "tool": "set_alarm", "spans": {"time": "quarter to nine"}, "result": "alarm 08:45"}
+{"msg": "Timer for 45 minutes on rice cooking, and remember to pay the rent tonight.", "tool": "set_timer", "spans": {"duration": "45 minutes"}, "result": "timer 2700 s"}
+{"msg": "Timer for 45 minutes on rice cooking, and remember to pay the rent tonight.", "tool": "set_reminder", "spans": {"text": "pay the rent", "date": "tonight"}, "result": "reminder saved"}
+{"msg": "Please lower the volume and set an alarm for 9:40 AM today.", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Please lower the volume and set an alarm for 9:40 AM today.", "tool": "set_alarm", "spans": {"time": "9:40 AM", "date": "today"}, "result": "alarm 09:40"}
+{"msg": "Lower the volume, then set an alarm for 9:40 AM today.", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume, then set an alarm for 9:40 AM today.", "tool": "set_alarm", "spans": {"time": "9:40 AM", "date": "today"}, "result": "alarm 09:40"}
+{"msg": "anulm, lower the volume and set a reminder for tomorrow to submit the form", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm, lower the volume and set a reminder for tomorrow to submit the form", "tool": "set_reminder", "spans": {"text": "submit the form", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "Lower the volume and wake me up at 6 am quickly", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume and wake me up at 6 am quickly", "tool": "set_alarm", "spans": {"time": "6 am"}, "result": "alarm 06:00"}
+{"msg": "Quickly lower the volume and then wake me up at 6 am", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Quickly lower the volume and then wake me up at 6 am", "tool": "set_alarm", "spans": {"time": "6 am"}, "result": "alarm 06:00"}
+{"msg": "Wake me up at 10:10 and lower the volume please.", "tool": "set_alarm", "spans": {"time": "10:10"}, "result": "alarm 10:10"}
+{"msg": "Wake me up at 10:10 and lower the volume please.", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Please wake me up at 10:10 and lower the volume.", "tool": "set_alarm", "spans": {"time": "10:10"}, "result": "alarm 10:10"}
+{"msg": "Please wake me up at 10:10 and lower the volume.", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Please turn on the flashlight, then increase the volume immediately.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Please turn on the flashlight, then increase the volume immediately.", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Flashlight on, volume up now, please.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Flashlight on, volume up now, please.", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Turn on the flashlight and raise the volume right away.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Turn on the flashlight and raise the volume right away.", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Switch off the flashlight and make sure not to forget to renew the insurance this Sunday.", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "Switch off the flashlight and make sure not to forget to renew the insurance this Sunday.", "tool": "set_reminder", "spans": {"text": "renew the insurance", "date": "this Sunday"}, "result": "reminder saved"}
+{"msg": "Please turn off the flashlight, and remember to renew the insurance this Sunday.", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "Please turn off the flashlight, and remember to renew the insurance this Sunday.", "tool": "set_reminder", "spans": {"text": "renew the insurance", "date": "this Sunday"}, "result": "reminder saved"}
+{"msg": "Can you increase the volume and set an alarm for 3:15 this Sunday now", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Can you increase the volume and set an alarm for 3:15 this Sunday now", "tool": "set_alarm", "spans": {"time": "3:15", "date": "this Sunday"}, "result": "alarm 03:15"}
+{"msg": "Set the volume higher and wake me at 3:15 this Sunday right away", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Set the volume higher and wake me at 3:15 this Sunday right away", "tool": "set_alarm", "spans": {"time": "3:15", "date": "this Sunday"}, "result": "alarm 03:15"}
+{"msg": "Make it louder and wake me up at 3:15 this Sunday as soon as possible", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Make it louder and wake me up at 3:15 this Sunday as soon as possible", "tool": "set_alarm", "spans": {"time": "3:15", "date": "this Sunday"}, "result": "alarm 03:15"}
+{"msg": "Lower the volume and set a reminder for 5:30 to pay the electricity bill", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume and set a reminder for 5:30 to pay the electricity bill", "tool": "set_reminder", "spans": {"text": "pay the electricity bill", "time": "5:30"}, "result": "reminder saved 05:30"}
+{"msg": "Turn on the flashlight and call Amit right away", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Turn on the flashlight and call Amit right away", "tool": "call", "spans": {"contact": "Amit"}, "result": "dialler opened"}
+{"msg": "Please switch on the flashlight and phone Amit immediately", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Please switch on the flashlight and phone Amit immediately", "tool": "call", "spans": {"contact": "Amit"}, "result": "dialler opened"}
+{"msg": "Flashlight on and call Amit as soon as possible", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Flashlight on and call Amit as soon as possible", "tool": "call", "spans": {"contact": "Amit"}, "result": "dialler opened"}
+{"msg": "phone my wife right away, and remind me at two thirty in the morning to recharge my phone", "tool": "call", "spans": {"contact": "my wife"}, "result": "dialler opened"}
+{"msg": "phone my wife right away, and remind me at two thirty in the morning to recharge my phone", "tool": "set_reminder", "spans": {"text": "recharge my phone", "time": "two thirty in the morning"}, "result": "reminder saved 02:30"}
+{"msg": "call my wife immediately, and then remind me at two thirty in the morning to recharge my phone", "tool": "call", "spans": {"contact": "my wife"}, "result": "dialler opened"}
+{"msg": "call my wife immediately, and then remind me at two thirty in the morning to recharge my phone", "tool": "set_reminder", "spans": {"text": "recharge my phone", "time": "two thirty in the morning"}, "result": "reminder saved 02:30"}
+{"msg": "Count down 10 seconds and set a reminder to call the bank tomorrow.", "tool": "set_timer", "spans": {"duration": "10 seconds"}, "result": "timer 10 s"}
+{"msg": "Count down 10 seconds and set a reminder to call the bank tomorrow.", "tool": "set_reminder", "spans": {"text": "call the bank", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "Count down 10 seconds, then set a reminder for tomorrow to call the bank.", "tool": "set_timer", "spans": {"duration": "10 seconds"}, "result": "timer 10 s"}
+{"msg": "Count down 10 seconds, then set a reminder for tomorrow to call the bank.", "tool": "set_reminder", "spans": {"text": "call the bank", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "lower the volume and dial 98004 91675 right away", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "lower the volume and dial 98004 91675 right away", "tool": "call", "spans": {"number": "98004 91675"}, "result": "dialler opened"}
+{"msg": "please lower the volume and call 98004 91675", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "please lower the volume and call 98004 91675", "tool": "call", "spans": {"number": "98004 91675"}, "result": "dialler opened"}
+{"msg": "Wake me up tomorrow at eleven forty in the evening and start a 10 seconds timer, Anulm.", "tool": "set_alarm", "spans": {"time": "eleven forty in the evening", "date": "tomorrow"}, "result": "alarm 23:40 tomorrow"}
+{"msg": "Wake me up tomorrow at eleven forty in the evening and start a 10 seconds timer, Anulm.", "tool": "set_timer", "spans": {"duration": "10 seconds"}, "result": "timer 10 s"}
+{"msg": "Anulm, wake me at eleven forty in the evening tomorrow and start a 10 seconds timer.", "tool": "set_alarm", "spans": {"time": "eleven forty in the evening", "date": "tomorrow"}, "result": "alarm 23:40 tomorrow"}
+{"msg": "Anulm, wake me at eleven forty in the evening tomorrow and start a 10 seconds timer.", "tool": "set_timer", "spans": {"duration": "10 seconds"}, "result": "timer 10 s"}
+{"msg": "Lower the volume and save a note: I am on the way", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume and save a note: I am on the way", "tool": "add_note", "spans": {"text": "I am on the way"}, "result": "note saved"}
+{"msg": "Please turn on the flashlight and set a reminder to pay the electricity bill at 7 o'clock.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Please turn on the flashlight and set a reminder to pay the electricity bill at 7 o'clock.", "tool": "set_reminder", "spans": {"text": "pay the electricity bill", "time": "7 o'clock"}, "result": "reminder saved 07:00"}
+{"msg": "Flashlight on please, and reminder: pay the electricity bill at 7 o'clock.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Flashlight on please, and reminder: pay the electricity bill at 7 o'clock.", "tool": "set_reminder", "spans": {"text": "pay the electricity bill", "time": "7 o'clock"}, "result": "reminder saved 07:00"}
+{"msg": "Alarm for twelve pm tomorrow, and remember to water the plants tomorrow.", "tool": "set_alarm", "spans": {"time": "twelve pm", "date": "tomorrow"}, "result": "alarm 12:00 tomorrow"}
+{"msg": "Alarm for twelve pm tomorrow, and remember to water the plants tomorrow.", "tool": "set_reminder", "spans": {"text": "water the plants", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "Wake me up tonight at eight p m and dial +91 98380 57510 please.", "tool": "set_alarm", "spans": {"time": "eight p m", "date": "tonight"}, "result": "alarm 20:00"}
+{"msg": "Wake me up tonight at eight p m and dial +91 98380 57510 please.", "tool": "call", "spans": {"number": "+91 98380 57510"}, "result": "dialler opened"}
+{"msg": "Please wake me at eight p m tonight and dial +91 98380 57510.", "tool": "set_alarm", "spans": {"time": "eight p m", "date": "tonight"}, "result": "alarm 20:00"}
+{"msg": "Please wake me at eight p m tonight and dial +91 98380 57510.", "tool": "call", "spans": {"number": "+91 98380 57510"}, "result": "dialler opened"}
+{"msg": "anulm, lower the volume and set a reminder for 12:00 to call the bank", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm, lower the volume and set a reminder for 12:00 to call the bank", "tool": "set_reminder", "spans": {"text": "call the bank", "time": "12:00"}, "result": "reminder saved 12:00"}
+{"msg": "count down 1 hour and then call nine nine zero six three two zero four two eight", "tool": "set_timer", "spans": {"duration": "1 hour"}, "result": "timer 3600 s"}
+{"msg": "count down 1 hour and then call nine nine zero six three two zero four two eight", "tool": "call", "spans": {"number": "nine nine zero six three two zero four two eight"}, "result": "dialler opened"}
+{"msg": "count down for 1 hour, then dial nine nine zero six three two zero four two eight", "tool": "set_timer", "spans": {"duration": "1 hour"}, "result": "timer 3600 s"}
+{"msg": "count down for 1 hour, then dial nine nine zero six three two zero four two eight", "tool": "call", "spans": {"number": "nine nine zero six three two zero four two eight"}, "result": "dialler opened"}
+{"msg": "Wake me on Friday at eleven ten in the evening and dial +91 90778 26903 please", "tool": "set_alarm", "spans": {"time": "eleven ten in the evening", "date": "on Friday"}, "result": "alarm 23:10"}
+{"msg": "Wake me on Friday at eleven ten in the evening and dial +91 90778 26903 please", "tool": "call", "spans": {"number": "+91 90778 26903"}, "result": "dialler opened"}
+{"msg": "Please wake me on Friday at eleven ten in the evening and dial +91 90778 26903", "tool": "set_alarm", "spans": {"time": "eleven ten in the evening", "date": "on Friday"}, "result": "alarm 23:10"}
+{"msg": "Please wake me on Friday at eleven ten in the evening and dial +91 90778 26903", "tool": "call", "spans": {"number": "+91 90778 26903"}, "result": "dialler opened"}
+{"msg": "Count down 1 hour 30 minutes and after that call 7034149209", "tool": "set_timer", "spans": {"duration": "1 hour 30 minutes"}, "result": "timer 5400 s"}
+{"msg": "Count down 1 hour 30 minutes and after that call 7034149209", "tool": "call", "spans": {"number": "7034149209"}, "result": "dialler opened"}
+{"msg": "Start a countdown of 1 hour 30 minutes and then ring 7034149209", "tool": "set_timer", "spans": {"duration": "1 hour 30 minutes"}, "result": "timer 5400 s"}
+{"msg": "Start a countdown of 1 hour 30 minutes and then ring 7034149209", "tool": "call", "spans": {"number": "7034149209"}, "result": "dialler opened"}
+{"msg": "Lower the volume, and make sure to remind me to water the plants at 8:45.", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume, and make sure to remind me to water the plants at 8:45.", "tool": "set_reminder", "spans": {"text": "water the plants", "time": "8:45"}, "result": "reminder saved 08:45"}
+{"msg": "Make it so the volume is lower, and don't forget to remind me to water the plants at 8:45.", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Make it so the volume is lower, and don't forget to remind me to water the plants at 8:45.", "tool": "set_reminder", "spans": {"text": "water the plants", "time": "8:45"}, "result": "reminder saved 08:45"}
+{"msg": "Switch off the torch and remember to recharge my phone tonight.", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "Switch off the torch and remember to recharge my phone tonight.", "tool": "set_reminder", "spans": {"text": "recharge my phone", "date": "tonight"}, "result": "reminder saved"}
+{"msg": "Please turn off the torch, then remember to recharge my phone tonight.", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "Please turn off the torch, then remember to recharge my phone tonight.", "tool": "set_reminder", "spans": {"text": "recharge my phone", "date": "tonight"}, "result": "reminder saved"}
+{"msg": "45 seconds countdown, and don't forget to pay the rent this Sunday.", "tool": "set_timer", "spans": {"duration": "45 seconds"}, "result": "timer 45 s"}
+{"msg": "45 seconds countdown, and don't forget to pay the rent this Sunday.", "tool": "set_reminder", "spans": {"text": "pay the rent", "date": "this Sunday"}, "result": "reminder saved"}
+{"msg": "Turn on the flashlight and save a note saying the parcel has arrived", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Turn on the flashlight and save a note saying the parcel has arrived", "tool": "add_note", "spans": {"text": "the parcel has arrived"}, "result": "note saved"}
+{"msg": "Please switch on the flashlight, then save a note that says the parcel has arrived", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Please switch on the flashlight, then save a note that says the parcel has arrived", "tool": "add_note", "spans": {"text": "the parcel has arrived"}, "result": "note saved"}
+{"msg": "Switch on the flashlight, then write a note stating the parcel has arrived", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Switch on the flashlight, then write a note stating the parcel has arrived", "tool": "add_note", "spans": {"text": "the parcel has arrived"}, "result": "note saved"}
+{"msg": "Anulm, call 94037 92635 and switch on the flashlight right away.", "tool": "call", "spans": {"number": "94037 92635"}, "result": "dialler opened"}
+{"msg": "Anulm, call 94037 92635 and switch on the flashlight right away.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Hey Anulm, dial 94037 92635 then turn on the flashlight immediately.", "tool": "call", "spans": {"number": "94037 92635"}, "result": "dialler opened"}
+{"msg": "Hey Anulm, dial 94037 92635 then turn on the flashlight immediately.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Anulm, make a call to 94037 92635, then please turn on the flashlight now.", "tool": "call", "spans": {"number": "94037 92635"}, "result": "dialler opened"}
+{"msg": "Anulm, make a call to 94037 92635, then please turn on the flashlight now.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "anulm, lower the volume now, and don't forget to submit the form today", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm, lower the volume now, and don't forget to submit the form today", "tool": "set_reminder", "spans": {"text": "submit the form", "date": "today"}, "result": "reminder saved"}
+{"msg": "anulm, reduce the volume, and make sure to submit the form today", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm, reduce the volume, and make sure to submit the form today", "tool": "set_reminder", "spans": {"text": "submit the form", "date": "today"}, "result": "reminder saved"}
+{"msg": "anulm, turn down the volume, and remember to submit the form today", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm, turn down the volume, and remember to submit the form today", "tool": "set_reminder", "spans": {"text": "submit the form", "date": "today"}, "result": "reminder saved"}
+{"msg": "Mute the phone and call bhaiya immediately", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "Mute the phone and call bhaiya immediately", "tool": "call", "spans": {"contact": "bhaiya"}, "result": "dialler opened"}
+{"msg": "Please mute the phone and contact bhaiya right away", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "Please mute the phone and contact bhaiya right away", "tool": "call", "spans": {"contact": "bhaiya"}, "result": "dialler opened"}
+{"msg": "ring Ankit and ensure I don't forget to take my medicine tomorrow", "tool": "call", "spans": {"contact": "Ankit"}, "result": "dialler opened"}
+{"msg": "ring Ankit and ensure I don't forget to take my medicine tomorrow", "tool": "set_reminder", "spans": {"text": "take my medicine", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "call Ankit and remember to take my medicine tomorrow", "tool": "call", "spans": {"contact": "Ankit"}, "result": "dialler opened"}
+{"msg": "call Ankit and remember to take my medicine tomorrow", "tool": "set_reminder", "spans": {"text": "take my medicine", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "call Ankit and don't forget to take my medicine tomorrow", "tool": "call", "spans": {"contact": "Ankit"}, "result": "dialler opened"}
+{"msg": "call Ankit and don't forget to take my medicine tomorrow", "tool": "set_reminder", "spans": {"text": "take my medicine", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "please turn on flashlight then note down sugar", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "please turn on flashlight then note down sugar", "tool": "add_note", "spans": {"text": "sugar"}, "result": "note saved"}
+{"msg": "Please turn on the flashlight and call Rahul", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Please turn on the flashlight and call Rahul", "tool": "call", "spans": {"contact": "Rahul"}, "result": "dialler opened"}
+{"msg": "Flashlight on, then call Rahul", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Flashlight on, then call Rahul", "tool": "call", "spans": {"contact": "Rahul"}, "result": "dialler opened"}
+{"msg": "Switch on flashlight and call Rahul", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Switch on flashlight and call Rahul", "tool": "call", "spans": {"contact": "Rahul"}, "result": "dialler opened"}
+{"msg": "Please switch on the flashlight, and then write a note with pick me up from the station", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Please switch on the flashlight, and then write a note with pick me up from the station", "tool": "add_note", "spans": {"text": "pick me up from the station"}, "result": "note saved"}
+{"msg": "Wake me at 10:45 tonight and send SMS to 77982 09959: I will be late", "tool": "set_alarm", "spans": {"time": "10:45", "date": "tonight"}, "result": "alarm 22:45"}
+{"msg": "Wake me at 10:45 tonight and send SMS to 77982 09959: I will be late", "tool": "send_sms", "spans": {"number": "77982 09959", "text": "I will be late"}, "result": "sms draft opened"}
+{"msg": "Count down forty five minutes and set an alarm for 8 a.m. this Sunday.", "tool": "set_timer", "spans": {"duration": "forty five minutes"}, "result": "timer 2700 s"}
+{"msg": "Count down forty five minutes and set an alarm for 8 a.m. this Sunday.", "tool": "set_alarm", "spans": {"time": "8 a.m.", "date": "this Sunday"}, "result": "alarm 08:00"}
+{"msg": "Set a countdown for forty five minutes, and alarm at 8 a.m. this Sunday.", "tool": "set_timer", "spans": {"duration": "forty five minutes"}, "result": "timer 2700 s"}
+{"msg": "Set a countdown for forty five minutes, and alarm at 8 a.m. this Sunday.", "tool": "set_alarm", "spans": {"time": "8 a.m.", "date": "this Sunday"}, "result": "alarm 08:00"}
+{"msg": "7 plus 8, then write it down.", "tool": "calculator", "spans": {}, "result": "15"}
+{"msg": "7 plus 8, then write it down.", "tool": "add_note", "spans": {"text": "15"}, "result": "note saved"}
+{"msg": "Calculate 125 multiplied by 30, and write it down.", "tool": "calculator", "spans": {}, "result": "3750"}
+{"msg": "Calculate 125 multiplied by 30, and write it down.", "tool": "add_note", "spans": {"text": "3750"}, "result": "note saved"}
+{"msg": "Find the product of 125 and 30, and record it.", "tool": "calculator", "spans": {}, "result": "3750"}
+{"msg": "Find the product of 125 and 30, and record it.", "tool": "add_note", "spans": {"text": "3750"}, "result": "note saved"}
+{"msg": "Calculate 7 percent of 1500 and write it down", "tool": "calculator", "spans": {}, "result": "105"}
+{"msg": "Calculate 7 percent of 1500 and write it down", "tool": "add_note", "spans": {"text": "105."}, "result": "note saved"}
+{"msg": "Find 7 percent of 1500, then record it", "tool": "calculator", "spans": {}, "result": "105"}
+{"msg": "Find 7 percent of 1500, then record it", "tool": "add_note", "spans": {"text": "105."}, "result": "note saved"}
+{"msg": "Work out 7% of 1500 and make a note of it", "tool": "calculator", "spans": {}, "result": "105"}
+{"msg": "Work out 7% of 1500 and make a note of it", "tool": "add_note", "spans": {"text": "105."}, "result": "note saved"}
+{"msg": "Calculate 15% of 1500, then write it down", "tool": "calculator", "spans": {}, "result": "225"}
+{"msg": "Calculate 15% of 1500, then write it down", "tool": "add_note", "spans": {"text": "225"}, "result": "note saved"}
+{"msg": "Find 15 percent of 1500 and then jot it down", "tool": "calculator", "spans": {}, "result": "225"}
+{"msg": "Find 15 percent of 1500 and then jot it down", "tool": "add_note", "spans": {"text": "225"}, "result": "note saved"}
+{"msg": "Work out 15% of 1500, then save it in notes", "tool": "calculator", "spans": {}, "result": "225"}
+{"msg": "Work out 15% of 1500, then save it in notes", "tool": "add_note", "spans": {"text": "225"}, "result": "note saved"}
+{"msg": "Calculate 250% of 30 and write it down", "tool": "calculator", "spans": {}, "result": "75"}
+{"msg": "Calculate 250% of 30 and write it down", "tool": "add_note", "spans": {"text": "75"}, "result": "note saved"}
+{"msg": "Find 250 percent of 30, then write it down", "tool": "calculator", "spans": {}, "result": "75"}
+{"msg": "Find 250 percent of 30, then write it down", "tool": "add_note", "spans": {"text": "75"}, "result": "note saved"}
+{"msg": "Get 250% of 30, then note it", "tool": "calculator", "spans": {}, "result": "75"}
+{"msg": "Get 250% of 30, then note it", "tool": "add_note", "spans": {"text": "75"}, "result": "note saved"}
+{"msg": "15 plus 12, then write that down", "tool": "calculator", "spans": {}, "result": "27"}
+{"msg": "15 plus 12, then write that down", "tool": "add_note", "spans": {"text": "27"}, "result": "note saved"}
+{"msg": "Calculate 9 percent of 12 and then write it down", "tool": "calculator", "spans": {}, "result": "1.08"}
+{"msg": "Calculate 9 percent of 12 and then write it down", "tool": "add_note", "spans": {"text": "1.08"}, "result": "note saved"}
+{"msg": "Find 9 percent of 12, then make a note of it", "tool": "calculator", "spans": {}, "result": "1.08"}
+{"msg": "Find 9 percent of 12, then make a note of it", "tool": "add_note", "spans": {"text": "1.08"}, "result": "note saved"}
+{"msg": "Work out 9% of 12 and jot it down", "tool": "calculator", "spans": {}, "result": "1.08"}
+{"msg": "Work out 9% of 12 and jot it down", "tool": "add_note", "spans": {"text": "1.08"}, "result": "note saved"}
+{"msg": "250 plus 2400, and jot it down immediately", "tool": "calculator", "spans": {}, "result": "2650"}
+{"msg": "250 plus 2400, and jot it down immediately", "tool": "add_note", "spans": {"text": "2650"}, "result": "note saved"}
+{"msg": "Calculate 40 multiplied by 200, then write it down", "tool": "calculator", "spans": {}, "result": "8000"}
+{"msg": "Calculate 40 multiplied by 200, then write it down", "tool": "add_note", "spans": {"text": "8000"}, "result": "note saved"}
+{"msg": "Find out 40 times 200 and then put it in your notes", "tool": "calculator", "spans": {}, "result": "8000"}
+{"msg": "Find out 40 times 200 and then put it in your notes", "tool": "add_note", "spans": {"text": "8000"}, "result": "note saved"}
+{"msg": "Calculate 2400 multiplied by 125 and then write it down", "tool": "calculator", "spans": {}, "result": "300000"}
+{"msg": "Calculate 2400 multiplied by 125 and then write it down", "tool": "add_note", "spans": {"text": "300000"}, "result": "note saved"}
+{"msg": "What is 125 multiplied by 2400? Write it down", "tool": "calculator", "spans": {}, "result": "300000"}
+{"msg": "What is 125 multiplied by 2400? Write it down", "tool": "add_note", "spans": {"text": "300000"}, "result": "note saved"}
+{"msg": "Calculate 7 plus 64 and write it down immediately.", "tool": "calculator", "spans": {}, "result": "71"}
+{"msg": "Calculate 7 plus 64 and write it down immediately.", "tool": "add_note", "spans": {"text": "71"}, "result": "note saved"}
+{"msg": "Calculate 250 percent of 8 and write it down", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "Calculate 250 percent of 8 and write it down", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "Find out 250 percent of 8 and then jot it down", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "Find out 250 percent of 8 and then jot it down", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "Work out 250 percent of 8 and keep a record of it", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "Work out 250 percent of 8 and keep a record of it", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "First calculate 18 plus 12, then jot it down", "tool": "calculator", "spans": {}, "result": "30"}
+{"msg": "First calculate 18 plus 12, then jot it down", "tool": "add_note", "spans": {"text": "30"}, "result": "note saved"}
+{"msg": "Calculate 18 multiplied by 1500, then write it down", "tool": "calculator", "spans": {}, "result": "27000"}
+{"msg": "Calculate 18 multiplied by 1500, then write it down", "tool": "add_note", "spans": {"text": "27000"}, "result": "note saved"}
+{"msg": "First, find out 18 times 1500, then keep it noted", "tool": "calculator", "spans": {}, "result": "27000"}
+{"msg": "First, find out 18 times 1500, then keep it noted", "tool": "add_note", "spans": {"text": "27000"}, "result": "note saved"}
+{"msg": "18 times 1500, after that write it in your notes", "tool": "calculator", "spans": {}, "result": "27000"}
+{"msg": "18 times 1500, after that write it in your notes", "tool": "add_note", "spans": {"text": "27000"}, "result": "note saved"}
+{"msg": "फ्लैशलाइट ऑन करो, फिर डेढ़ घंटे का टाइमर सेट कर दो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट ऑन करो, फिर डेढ़ घंटे का टाइमर सेट कर दो", "tool": "set_timer", "spans": {"duration": "डेढ़ घंटे"}, "result": "timer 5400 s"}
+{"msg": "फ्लैशलाइट चालू करना, फिर डेढ़ घंटे का टाइमर सेट करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करना, फिर डेढ़ घंटे का टाइमर सेट करो", "tool": "set_timer", "spans": {"duration": "डेढ़ घंटे"}, "result": "timer 5400 s"}
+{"msg": "फ्लैशलाइट चालू करो और डेढ़ घंटे का टाइमर सेट कर दो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करो और डेढ़ घंटे का टाइमर सेट कर दो", "tool": "set_timer", "spans": {"duration": "डेढ़ घंटे"}, "result": "timer 5400 s"}
+{"msg": "सुनीता को फोन करो, फिर मकान मालिक को मैसेज भेजो कि मीटिंग 5 बजे है", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "सुनीता को फोन करो, फिर मकान मालिक को मैसेज भेजो कि मीटिंग 5 बजे है", "tool": "send_sms", "spans": {"contact": "मकान मालिक", "text": "मीटिंग 5 बजे है"}, "result": "sms draft opened"}
+{"msg": "वॉल्यूम थोड़ा कम करो और फ्लैशलाइट चालू कर दो अभी", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "वॉल्यूम थोड़ा कम करो और फ्लैशलाइट चालू कर दो अभी", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "वॉल्यूम कम करो थोड़ा और फ्लैशलाइट चालू कर दो अभी", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "वॉल्यूम कम करो थोड़ा और फ्लैशलाइट चालू कर दो अभी", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "आवाज़ कम करो और फिर सुबह 5:30 बजे का अलार्म सेट करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करो और फिर सुबह 5:30 बजे का अलार्म सेट करो", "tool": "set_alarm", "spans": {"time": "सुबह 5:30 बजे"}, "result": "alarm 05:30"}
+{"msg": "आवाज़ कम करो, फिर सुबह 5:30 बजे का अलार्म लगाओ", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करो, फिर सुबह 5:30 बजे का अलार्म लगाओ", "tool": "set_alarm", "spans": {"time": "सुबह 5:30 बजे"}, "result": "alarm 05:30"}
+{"msg": "म्यूट कर दो और इमरान को मैसेज भेज दो कि फ्री हो तो कॉल करना", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "म्यूट कर दो और इमरान को मैसेज भेज दो कि फ्री हो तो कॉल करना", "tool": "send_sms", "spans": {"contact": "इमरान", "text": "फ्री हो तो कॉल करना"}, "result": "sms draft opened"}
+{"msg": "फोन को म्यूट कर दो और इमरान को लिखो कि फ्री हो तो कॉल करना", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "फोन को म्यूट कर दो और इमरान को लिखो कि फ्री हो तो कॉल करना", "tool": "send_sms", "spans": {"contact": "इमरान", "text": "फ्री हो तो कॉल करना"}, "result": "sms draft opened"}
+{"msg": "टाइमर पंद्रह मिनट के लिए चालू करो और फ्लैशलाइट ऑन करो", "tool": "set_timer", "spans": {"duration": "पंद्रह मिनट"}, "result": "timer 900 s"}
+{"msg": "टाइमर पंद्रह मिनट के लिए चालू करो और फ्लैशलाइट ऑन करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "पंद्रह मिनट के लिए टाइमर चालू करो, फ्लैशलाइट भी ऑन करो", "tool": "set_timer", "spans": {"duration": "पंद्रह मिनट"}, "result": "timer 900 s"}
+{"msg": "पंद्रह मिनट के लिए टाइमर चालू करो, फ्लैशलाइट भी ऑन करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "टाइमर के लिए पंद्रह मिनट सेट करो और फ्लैशलाइट चालू करो", "tool": "set_timer", "spans": {"duration": "पंद्रह मिनट"}, "result": "timer 900 s"}
+{"msg": "टाइमर के लिए पंद्रह मिनट सेट करो और फ्लैशलाइट चालू करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "अनुलम आवाज़ कम करो और आज रात 3 बजे बैंक को फोन करने की याद दिलाना", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो और आज रात 3 बजे बैंक को फोन करने की याद दिलाना", "tool": "set_reminder", "spans": {"text": "बैंक को फोन करने", "time": "3 बजे", "date": "आज रात"}, "result": "reminder saved 03:00"}
+{"msg": "अनुलम आवाज़ कम करो, और आज रात 3 बजे बैंक को फोन करने की याद दिलाना", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो, और आज रात 3 बजे बैंक को फोन करने की याद दिलाना", "tool": "set_reminder", "spans": {"text": "बैंक को फोन करने", "time": "3 बजे", "date": "आज रात"}, "result": "reminder saved 03:00"}
+{"msg": "अनुलम आवाज़ कम करो और बैंक को फोन करने की याद दिलाओ आज रात 3 बजे", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो और बैंक को फोन करने की याद दिलाओ आज रात 3 बजे", "tool": "set_reminder", "spans": {"text": "बैंक को फोन करने", "time": "3 बजे", "date": "आज रात"}, "result": "reminder saved 03:00"}
+{"msg": "सुनीता को फोन करो और सोमवार को साढ़े आठ बजे दवा लेने की याद दिलाओ", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "सुनीता को फोन करो और सोमवार को साढ़े आठ बजे दवा लेने की याद दिलाओ", "tool": "set_reminder", "spans": {"text": "दवा लेने", "time": "साढ़े आठ बजे", "date": "सोमवार को"}, "result": "reminder saved 08:30"}
+{"msg": "फ़ोन म्यूट कर दो और पापा को फोन लगाओ", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "फ़ोन म्यूट कर दो और पापा को फोन लगाओ", "tool": "call", "spans": {"contact": "पापा"}, "result": "dialler opened"}
+{"msg": "फोन म्यूट करो और पापा को फोन लगाओ", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "फोन म्यूट करो और पापा को फोन लगाओ", "tool": "call", "spans": {"contact": "पापा"}, "result": "dialler opened"}
+{"msg": "अनुलम की आवाज़ घटाओ और फिर काव्या को एसएमएस करो: रिपोर्ट भेज दो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम की आवाज़ घटाओ और फिर काव्या को एसएमएस करो: रिपोर्ट भेज दो", "tool": "send_sms", "spans": {"contact": "काव्या", "text": "रिपोर्ट भेज दो"}, "result": "sms draft opened"}
+{"msg": "अनुलम की आवाज़ कम करो, फिर काव्या को एसएमएस भेजो: रिपोर्ट भेज दो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम की आवाज़ कम करो, फिर काव्या को एसएमएस भेजो: रिपोर्ट भेज दो", "tool": "send_sms", "spans": {"contact": "काव्या", "text": "रिपोर्ट भेज दो"}, "result": "sms draft opened"}
+{"msg": "फ्लैशलाइट चालू करो और 72258 54801 पर कॉल करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करो और 72258 54801 पर कॉल करो", "tool": "call", "spans": {"number": "72258 54801"}, "result": "dialler opened"}
+{"msg": "फ्लैशलाइट चालू करें और 72258 54801 पर कॉल करें", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करें और 72258 54801 पर कॉल करें", "tool": "call", "spans": {"number": "72258 54801"}, "result": "dialler opened"}
+{"msg": "लगाओ एक मिनट का टाइमर, फिर डॉक्टर साहब को मीटिंग 5 बजे है संदेश भेजो", "tool": "set_timer", "spans": {"duration": "एक मिनट"}, "result": "timer 60 s"}
+{"msg": "लगाओ एक मिनट का टाइमर, फिर डॉक्टर साहब को मीटिंग 5 बजे है संदेश भेजो", "tool": "send_sms", "spans": {"contact": "डॉक्टर साहब", "text": "मीटिंग 5 बजे है"}, "result": "sms draft opened"}
+{"msg": "एक मिनट का टाइमर लगाने के बाद डॉक्टर साहब को संदेश दो कि मीटिंग 5 बजे है", "tool": "set_timer", "spans": {"duration": "एक मिनट"}, "result": "timer 60 s"}
+{"msg": "एक मिनट का टाइमर लगाने के बाद डॉक्टर साहब को संदेश दो कि मीटिंग 5 बजे है", "tool": "send_sms", "spans": {"contact": "डॉक्टर साहब", "text": "मीटिंग 5 बजे है"}, "result": "sms draft opened"}
+{"msg": "आवाज़ कम करो, मीटिंग 5 बजे है के लिए 7096712570 पर मैसेज करो।", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करो, मीटिंग 5 बजे है के लिए 7096712570 पर मैसेज करो।", "tool": "send_sms", "spans": {"number": "7096712570", "text": "मीटिंग 5 बजे है"}, "result": "sms draft opened"}
+{"msg": "फ्लैशलाइट चालू करें और सुनीता को अभी फोन करें", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करें और सुनीता को अभी फोन करें", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "फ्लैशलाइट चालू करो, सुनीता को अभी फोन करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करो, सुनीता को अभी फोन करो", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "अनुलम आवाज़ कम करो, ब्रेड लिख लो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो, ब्रेड लिख लो", "tool": "add_note", "spans": {"text": "ब्रेड"}, "result": "note saved"}
+{"msg": "फोन लगाओ नेहा को और 45 मिनट का टाइमर लगाओ", "tool": "call", "spans": {"contact": "नेहा"}, "result": "dialler opened"}
+{"msg": "फोन लगाओ नेहा को और 45 मिनट का टाइमर लगाओ", "tool": "set_timer", "spans": {"duration": "45 मिनट"}, "result": "timer 2700 s"}
+{"msg": "नेहा को फोन करो और 45 मिनट का टाइमर लगाओ", "tool": "call", "spans": {"contact": "नेहा"}, "result": "dialler opened"}
+{"msg": "नेहा को फोन करो और 45 मिनट का टाइमर लगाओ", "tool": "set_timer", "spans": {"duration": "45 मिनट"}, "result": "timer 2700 s"}
+{"msg": "आवाज़ कम करो, फिर चावल लिख लो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करो, फिर चावल लिख लो", "tool": "add_note", "spans": {"text": "चावल"}, "result": "note saved"}
+{"msg": "प्रिया को फोन करो और फ्लैशलाइट ऑन करो", "tool": "call", "spans": {"contact": "प्रिया"}, "result": "dialler opened"}
+{"msg": "प्रिया को फोन करो और फ्लैशलाइट ऑन करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "शुक्रवार को दोपहर 5:10 बजे का अलार्म सेट करो और भैया को फोन करो", "tool": "set_alarm", "spans": {"time": "दोपहर 5:10 बजे", "date": "शुक्रवार को"}, "result": "alarm 17:10"}
+{"msg": "शुक्रवार को दोपहर 5:10 बजे का अलार्म सेट करो और भैया को फोन करो", "tool": "call", "spans": {"contact": "भैया"}, "result": "dialler opened"}
+{"msg": "दोपहर 5:10 बजे शुक्रवार को अलार्म लगाओ, भैया को फोन करो", "tool": "set_alarm", "spans": {"time": "दोपहर 5:10 बजे", "date": "शुक्रवार को"}, "result": "alarm 17:10"}
+{"msg": "दोपहर 5:10 बजे शुक्रवार को अलार्म लगाओ, भैया को फोन करो", "tool": "call", "spans": {"contact": "भैया"}, "result": "dialler opened"}
+{"msg": "कम आवाज़ करो और मुझे शाम सवा छह बजे उठा दो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "कम आवाज़ करो और मुझे शाम सवा छह बजे उठा दो", "tool": "set_alarm", "spans": {"time": "शाम सवा छह बजे"}, "result": "alarm 18:15"}
+{"msg": "आवाज़ कम करके शाम सवा छह बजे मुझे उठा दो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करके शाम सवा छह बजे मुझे उठा दो", "tool": "set_alarm", "spans": {"time": "शाम सवा छह बजे"}, "result": "alarm 18:15"}
+{"msg": "टॉर्च बंद करो और आवाज़ कम करो", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "टॉर्च बंद करो और आवाज़ कम करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "टॉर्च बंद करो, आवाज़ भी कम करो", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "टॉर्च बंद करो, आवाज़ भी कम करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "डॉक्टर साहब को फोन करो और उनके बाद 5 मिनट का टाइमर सेट करो", "tool": "call", "spans": {"contact": "डॉक्टर साहब"}, "result": "dialler opened"}
+{"msg": "डॉक्टर साहब को फोन करो और उनके बाद 5 मिनट का टाइमर सेट करो", "tool": "set_timer", "spans": {"duration": "5 मिनट"}, "result": "timer 300 s"}
+{"msg": "फ्लैशलाइट चालू करो और आवाज़ कम करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करो और आवाज़ कम करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "फ्लैशलाइट चालू कर दो और आवाज़ कम करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू कर दो और आवाज़ कम करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "ज़रा 2 मिनट का टाइमर लगाओ और अभी अंकित को फोन करो", "tool": "set_timer", "spans": {"duration": "2 मिनट"}, "result": "timer 120 s"}
+{"msg": "ज़रा 2 मिनट का टाइमर लगाओ और अभी अंकित को फोन करो", "tool": "call", "spans": {"contact": "अंकित"}, "result": "dialler opened"}
+{"msg": "दोस्त, सुनीता को कॉल करो और फ्लैशलाइट चालू करो", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "दोस्त, सुनीता को कॉल करो और फ्लैशलाइट चालू करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "सुनीता को तुरंत कॉल करें और फ्लैशलाइट ऑन कर दो", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "सुनीता को तुरंत कॉल करें और फ्लैशलाइट ऑन कर दो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "कॉल करो सुनीता और फ्लैशलाइट चालू करो", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "कॉल करो सुनीता और फ्लैशलाइट चालू करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "अनुलम फ्लैशलाइट चालू करो, फिर आवाज़ बढ़ाओ", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "अनुलम फ्लैशलाइट चालू करो, फिर आवाज़ बढ़ाओ", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "अनुलम फ्लैशलाइट चालू करो, आवाज़ बढ़ाओ फिर", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "अनुलम फ्लैशलाइट चालू करो, आवाज़ बढ़ाओ फिर", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "कल रात 1:30 बजे का अलार्म लगाओ और फिर आवाज़ कम करो", "tool": "set_alarm", "spans": {"time": "रात 1:30 बजे", "date": "कल"}, "result": "alarm 01:30 tomorrow"}
+{"msg": "कल रात 1:30 बजे का अलार्म लगाओ और फिर आवाज़ कम करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "कल रात 1:30 बजे का अलार्म सेट करो, फिर आवाज़ कम कर दो", "tool": "set_alarm", "spans": {"time": "रात 1:30 बजे", "date": "कल"}, "result": "alarm 01:30 tomorrow"}
+{"msg": "कल रात 1:30 बजे का अलार्म सेट करो, फिर आवाज़ कम कर दो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "कल के रात 1:30 बजे का अलार्म लगा दो और आवाज़ कम करो", "tool": "set_alarm", "spans": {"time": "रात 1:30 बजे", "date": "कल"}, "result": "alarm 01:30 tomorrow"}
+{"msg": "कल के रात 1:30 बजे का अलार्म लगा दो और आवाज़ कम करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "18 प्रतिशत का 30 कितना है, बाद में नतीजा सुरेश को भेज दो", "tool": "calculator", "spans": {}, "result": "5.4"}
+{"msg": "18 प्रतिशत का 30 कितना है, बाद में नतीजा सुरेश को भेज दो", "tool": "send_sms", "spans": {"contact": "सुरेश", "text": "5.4"}, "result": "sms draft opened"}
+{"msg": "30 का 18% कितना है, फिर उसका नतीजा सुरेश को भेज दो", "tool": "calculator", "spans": {}, "result": "5.4"}
+{"msg": "30 का 18% कितना है, फिर उसका नतीजा सुरेश को भेज दो", "tool": "send_sms", "spans": {"contact": "सुरेश", "text": "5.4"}, "result": "sms draft opened"}
+{"msg": "30 का 18% कितना है, इसका नतीजा सुरेश को भेज दो", "tool": "calculator", "spans": {}, "result": "5.4"}
+{"msg": "30 का 18% कितना है, इसका नतीजा सुरेश को भेज दो", "tool": "send_sms", "spans": {"contact": "सुरेश", "text": "5.4"}, "result": "sms draft opened"}
+{"msg": "अनुलम 8 का 12 प्रतिशत कितना है, और फिर जवाब अंकित को मैसेज कर दो", "tool": "calculator", "spans": {}, "result": "0.96"}
+{"msg": "अनुलम 8 का 12 प्रतिशत कितना है, और फिर जवाब अंकित को मैसेज कर दो", "tool": "send_sms", "spans": {"contact": "अंकित", "text": "0.96"}, "result": "sms draft opened"}
+{"msg": "कृपया 8 का 9 प्रतिशत कितना है, उसके बाद नतीजा माँ को भेज दो", "tool": "calculator", "spans": {}, "result": "0.72"}
+{"msg": "कृपया 8 का 9 प्रतिशत कितना है, उसके बाद नतीजा माँ को भेज दो", "tool": "send_sms", "spans": {"contact": "माँ", "text": "0.72"}, "result": "sms draft opened"}
+{"msg": "8 का 9 प्रतिशत कितना है, फिर माँ को नतीजा भेज दो", "tool": "calculator", "spans": {}, "result": "0.72"}
+{"msg": "8 का 9 प्रतिशत कितना है, फिर माँ को नतीजा भेज दो", "tool": "send_sms", "spans": {"contact": "माँ", "text": "0.72"}, "result": "sms draft opened"}
+{"msg": "64 का 250 प्रतिशत होगा कितना, फिर उसे अमित को भेज दो ना", "tool": "calculator", "spans": {}, "result": "160"}
+{"msg": "64 का 250 प्रतिशत होगा कितना, फिर उसे अमित को भेज दो ना", "tool": "send_sms", "spans": {"contact": "अमित", "text": "160"}, "result": "sms draft opened"}
+{"msg": "12 का 15 प्रतिशत निकालो, फिर उसका जवाब हरप्रीत को भेज दो", "tool": "calculator", "spans": {}, "result": "1.8"}
+{"msg": "12 का 15 प्रतिशत निकालो, फिर उसका जवाब हरप्रीत को भेज दो", "tool": "send_sms", "spans": {"contact": "हरप्रीत", "text": "1.8"}, "result": "sms draft opened"}
+{"msg": "30 का 25 प्रतिशत कितना है, फिर नतीजा पूजा को भेज दो", "tool": "calculator", "spans": {}, "result": "7.5"}
+{"msg": "30 का 25 प्रतिशत कितना है, फिर नतीजा पूजा को भेज दो", "tool": "send_sms", "spans": {"contact": "पूजा", "text": "7.5"}, "result": "sms draft opened"}
+{"msg": "30 का 25 प्रतिशत कितना है, बाद में नतीजा पूजा को भेज दो", "tool": "calculator", "spans": {}, "result": "7.5"}
+{"msg": "30 का 25 प्रतिशत कितना है, बाद में नतीजा पूजा को भेज दो", "tool": "send_sms", "spans": {"contact": "पूजा", "text": "7.5"}, "result": "sms draft opened"}
+{"msg": "12 के 25 प्रतिशत का जवाब नोट करो और तुरंत बताओ", "tool": "calculator", "spans": {}, "result": "3"}
+{"msg": "12 के 25 प्रतिशत का जवाब नोट करो और तुरंत बताओ", "tool": "add_note", "spans": {"text": "3"}, "result": "note saved"}
+{"msg": "12 का 12 प्रतिशत कितना है, फिर उसका जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "12 का 12 प्रतिशत कितना है, फिर उसका जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1.44"}, "result": "note saved"}
+{"msg": "12 का 12 प्रतिशत कितना होगा, और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "12 का 12 प्रतिशत कितना होगा, और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1.44"}, "result": "note saved"}
+{"msg": "12 का 12 प्रतिशत क्या है, इसका जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "12 का 12 प्रतिशत क्या है, इसका जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1.44"}, "result": "note saved"}
+{"msg": "अनुलम 8 का 18 प्रतिशत निकालो और जवाब को नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "अनुलम 8 का 18 प्रतिशत निकालो और जवाब को नोट कर लो", "tool": "add_note", "spans": {"text": "1.44"}, "result": "note saved"}
+{"msg": "अनुलम 8 का 18 प्रतिशत कितना है, उसका जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "अनुलम 8 का 18 प्रतिशत कितना है, उसका जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1.44"}, "result": "note saved"}
+{"msg": "अनुलम 200 का 250 प्रतिशत कितना है, और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "500"}
+{"msg": "अनुलम 200 का 250 प्रतिशत कितना है, और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "500"}, "result": "note saved"}
+{"msg": "2400 के 250 प्रतिशत का मान क्या है, फिर नतीजा पत्नी को भेज दो", "tool": "calculator", "spans": {}, "result": "6000"}
+{"msg": "2400 के 250 प्रतिशत का मान क्या है, फिर नतीजा पत्नी को भेज दो", "tool": "send_sms", "spans": {"contact": "पत्नी", "text": "6000"}, "result": "sms draft opened"}
+{"msg": "1500 के 40 प्रतिशत का हिसाब करो और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "600"}
+{"msg": "1500 के 40 प्रतिशत का हिसाब करो और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "600"}, "result": "note saved"}
+{"msg": "1500 का 40 प्रतिशत निकालो और उसे नोट कर लो", "tool": "calculator", "spans": {}, "result": "600"}
+{"msg": "1500 का 40 प्रतिशत निकालो और उसे नोट कर लो", "tool": "add_note", "spans": {"text": "600"}, "result": "note saved"}
+{"msg": "125 गुणा 8 कितना होता है, फिर नोट कर लो जवाब", "tool": "calculator", "spans": {}, "result": "1000"}
+{"msg": "125 गुणा 8 कितना होता है, फिर नोट कर लो जवाब", "tool": "add_note", "spans": {"text": "1000"}, "result": "note saved"}
+{"msg": "64 के 15 प्रतिशत का हिसाब निकालो और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "9.6"}
+{"msg": "64 के 15 प्रतिशत का हिसाब निकालो और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "9.6"}, "result": "note saved"}
+{"msg": "64 का 15% कितना होगा, उसे नोट कर लो", "tool": "calculator", "spans": {}, "result": "9.6"}
+{"msg": "64 का 15% कितना होगा, उसे नोट कर लो", "tool": "add_note", "spans": {"text": "9.6"}, "result": "note saved"}
+{"msg": "यह 15 गुणा 8 कितना है, और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "120"}
+{"msg": "यह 15 गुणा 8 कितना है, और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "120"}, "result": "note saved"}
+{"msg": "15 गुणा 8 कितना होता है, जवाब नोट करो", "tool": "calculator", "spans": {}, "result": "120"}
+{"msg": "15 गुणा 8 कितना होता है, जवाब नोट करो", "tool": "add_note", "spans": {"text": "120"}, "result": "note saved"}
+{"msg": "15 गुणा 8 कितना है, जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "120"}
+{"msg": "15 गुणा 8 कितना है, जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "120"}, "result": "note saved"}
+{"msg": "अनुलम 250 गुणा 64 क्या होता है और नोट कर लो जवाब", "tool": "calculator", "spans": {}, "result": "16000"}
+{"msg": "अनुलम 250 गुणा 64 क्या होता है और नोट कर लो जवाब", "tool": "add_note", "spans": {"text": "16000"}, "result": "note saved"}
+{"msg": "अनुलम 250 गुणा 64 का जवाब नोट करो और कितना होता है", "tool": "calculator", "spans": {}, "result": "16000"}
+{"msg": "अनुलम 250 गुणा 64 का जवाब नोट करो और कितना होता है", "tool": "add_note", "spans": {"text": "16000"}, "result": "note saved"}
+{"msg": "ज़रा 18 गुणा 8 कितना होता है, और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "144"}
+{"msg": "ज़रा 18 गुणा 8 कितना होता है, और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "144"}, "result": "note saved"}
+{"msg": "18 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "144"}
+{"msg": "18 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "144"}, "result": "note saved"}
+{"msg": "18 गुणा 8 कितना होता है, जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "144"}
+{"msg": "18 गुणा 8 कितना होता है, जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "144"}, "result": "note saved"}
+{"msg": "8 का 7 प्रतिशत का जवाब पूजा को मैसेज करो और बता दो", "tool": "calculator", "spans": {}, "result": "0.56"}
+{"msg": "8 का 7 प्रतिशत का जवाब पूजा को मैसेज करो और बता दो", "tool": "send_sms", "spans": {"contact": "पूजा", "text": "0.56"}, "result": "sms draft opened"}
+{"msg": "25 गुणा 64 कितना होता है, और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "1600"}
+{"msg": "25 गुणा 64 कितना होता है, और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "1600"}, "result": "note saved"}
+{"msg": "25 × 64 कितना होता है और अभी जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1600"}
+{"msg": "25 × 64 कितना होता है और अभी जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1600"}, "result": "note saved"}
+{"msg": "15% of 12 कितना है? जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.8"}
+{"msg": "15% of 12 कितना है? जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1.8"}, "result": "note saved"}
+{"msg": "12 का 15 प्रतिशत कितना है, और जवाब को नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.8"}
+{"msg": "12 का 15 प्रतिशत कितना है, और जवाब को नोट कर लो", "tool": "add_note", "spans": {"text": "1.8"}, "result": "note saved"}
+{"msg": "12 का 15% कितना है, जवाब नोट करो", "tool": "calculator", "spans": {}, "result": "1.8"}
+{"msg": "12 का 15% कितना है, जवाब नोट करो", "tool": "add_note", "spans": {"text": "1.8"}, "result": "note saved"}
+{"msg": "64 का 12 प्रतिशत क्या है, और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "7.68"}
+{"msg": "64 का 12 प्रतिशत क्या है, और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "7.68"}, "result": "note saved"}
+{"msg": "64 का 12 प्रतिशत कितना होता है, जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "7.68"}
+{"msg": "64 का 12 प्रतिशत कितना होता है, जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "7.68"}, "result": "note saved"}
+{"msg": "2400 का 40 प्रतिशत कितना है, जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "960"}
+{"msg": "2400 का 40 प्रतिशत कितना है, जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "960"}, "result": "note saved"}
+{"msg": "2400 का 40 प्रतिशत निकालो और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "960"}
+{"msg": "2400 का 40 प्रतिशत निकालो और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "960"}, "result": "note saved"}
+{"msg": "25 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "200"}
+{"msg": "25 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "200"}, "result": "note saved"}
+{"msg": "अनुलम 25 गुणा 8 कितना होता है, जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "200"}
+{"msg": "अनुलम 25 गुणा 8 कितना होता है, जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "200"}, "result": "note saved"}
+{"msg": "कैलकुलेटर में 15 गुणा 12 डालो और जवाब को नोट कर लो", "tool": "calculator", "spans": {}, "result": "180"}
+{"msg": "कैलकुलेटर में 15 गुणा 12 डालो और जवाब को नोट कर लो", "tool": "add_note", "spans": {"text": "180"}, "result": "note saved"}
+{"msg": "15 गुणा 12 का जवाब निकालो और उसे नोट कर लो", "tool": "calculator", "spans": {}, "result": "180"}
+{"msg": "15 गुणा 12 का जवाब निकालो और उसे नोट कर लो", "tool": "add_note", "spans": {"text": "180"}, "result": "note saved"}
+{"msg": "कितना होता है 40 गुणा 64, जवाब अभी नोट कर लो", "tool": "calculator", "spans": {}, "result": "2560"}
+{"msg": "कितना होता है 40 गुणा 64, जवाब अभी नोट कर लो", "tool": "add_note", "spans": {"text": "2560"}, "result": "note saved"}
+{"msg": "40 गुणा 64 कितना है, अभी जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "2560"}
+{"msg": "40 गुणा 64 कितना है, अभी जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "2560"}, "result": "note saved"}
+{"msg": "12 गुणा 12 कितना होता है, फिर जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "144"}
+{"msg": "12 गुणा 12 कितना होता है, फिर जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "144"}, "result": "note saved"}
+{"msg": "कितना होता है 25 गुणा 64 और जवाब नोट कर लो कृपया", "tool": "calculator", "spans": {}, "result": "1600"}
+{"msg": "कितना होता है 25 गुणा 64 और जवाब नोट कर लो कृपया", "tool": "add_note", "spans": {"text": "1600"}, "result": "note saved"}
+{"msg": "25 गुणा 64 कितना होता है, जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1600"}
+{"msg": "25 गुणा 64 कितना होता है, जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1600"}, "result": "note saved"}
+{"msg": "30 का 15% कैसे निकालें? उसका जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "4.5"}
+{"msg": "30 का 15% कैसे निकालें? उसका जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "4.5"}, "result": "note saved"}
+{"msg": "30 का 15% निकालो और नतीजा नोट कर लो", "tool": "calculator", "spans": {}, "result": "4.5"}
+{"msg": "30 का 15% निकालो और नतीजा नोट कर लो", "tool": "add_note", "spans": {"text": "4.5"}, "result": "note saved"}
+{"msg": "9% का 2400 कितना है, और तुरंत जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "216"}
+{"msg": "9% का 2400 कितना है, और तुरंत जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "216"}, "result": "note saved"}
+{"msg": "2400 का 9% कितना है, जवाब अभी नोट कर लो", "tool": "calculator", "spans": {}, "result": "216"}
+{"msg": "2400 का 9% कितना है, जवाब अभी नोट कर लो", "tool": "add_note", "spans": {"text": "216"}, "result": "note saved"}
+{"msg": "30 का 12 प्रतिशत निकालो और तुरंत जवाब नोट करो", "tool": "calculator", "spans": {}, "result": "3.6"}
+{"msg": "30 का 12 प्रतिशत निकालो और तुरंत जवाब नोट करो", "tool": "add_note", "spans": {"text": "3.6"}, "result": "note saved"}
+{"msg": "30 का 12 प्रतिशत क्या है, उसे अभी नोट कर लो", "tool": "calculator", "spans": {}, "result": "3.6"}
+{"msg": "30 का 12 प्रतिशत क्या है, उसे अभी नोट कर लो", "tool": "add_note", "spans": {"text": "3.6"}, "result": "note saved"}
+{"msg": "नतीजा 1500 के 9 प्रतिशत का मीना को अभी भेज दो", "tool": "calculator", "spans": {}, "result": "135"}
+{"msg": "नतीजा 1500 के 9 प्रतिशत का मीना को अभी भेज दो", "tool": "send_sms", "spans": {"contact": "मीना", "text": "135"}, "result": "sms draft opened"}
+{"msg": "9 गुणा 30 कितना होता है, और फिर जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "270"}
+{"msg": "9 गुणा 30 कितना होता है, और फिर जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "270"}, "result": "note saved"}
+{"msg": "अभी 9 गुणा 30 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "270"}
+{"msg": "अभी 9 गुणा 30 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "270"}, "result": "note saved"}
+{"msg": "9 गुणा 30 कितना होता है और जवाब अभी नोट कर लो", "tool": "calculator", "spans": {}, "result": "270"}
+{"msg": "9 गुणा 30 कितना होता है और जवाब अभी नोट कर लो", "tool": "add_note", "spans": {"text": "270"}, "result": "note saved"}
+{"msg": "12 के 18 प्रतिशत का हिसाब करो, फिर नतीजा नेहा को भेज दो", "tool": "calculator", "spans": {}, "result": "2.16"}
+{"msg": "12 के 18 प्रतिशत का हिसाब करो, फिर नतीजा नेहा को भेज दो", "tool": "send_sms", "spans": {"contact": "नेहा", "text": "2.16"}, "result": "sms draft opened"}
+{"msg": "कृपया निकालो 12 का 18 प्रतिशत, और नतीजा नेहा को भेज दो", "tool": "calculator", "spans": {}, "result": "2.16"}
+{"msg": "कृपया निकालो 12 का 18 प्रतिशत, और नतीजा नेहा को भेज दो", "tool": "send_sms", "spans": {"contact": "नेहा", "text": "2.16"}, "result": "sms draft opened"}
+{"msg": "7 गुणा 12 कितना होगा और फिर जवाब लिख लो", "tool": "calculator", "spans": {}, "result": "84"}
+{"msg": "7 गुणा 12 कितना होगा और फिर जवाब लिख लो", "tool": "add_note", "spans": {"text": "84"}, "result": "note saved"}
+{"msg": "7 गुणा 12 कितना होता है, फिर जवाब नोट करो", "tool": "calculator", "spans": {}, "result": "84"}
+{"msg": "7 गुणा 12 कितना होता है, फिर जवाब नोट करो", "tool": "add_note", "spans": {"text": "84"}, "result": "note saved"}
+{"msg": "2400 के 15 प्रतिशत का हिसाब करो, फिर नतीजा भैया को भेज दो", "tool": "calculator", "spans": {}, "result": "360"}
+{"msg": "2400 के 15 प्रतिशत का हिसाब करो, फिर नतीजा भैया को भेज दो", "tool": "send_sms", "spans": {"contact": "भैया", "text": "360"}, "result": "sms draft opened"}
+{"msg": "2400 के 15 प्रतिशत की गणना करो, और नतीजा भैया को भेज दो", "tool": "calculator", "spans": {}, "result": "360"}
+{"msg": "2400 के 15 प्रतिशत की गणना करो, और नतीजा भैया को भेज दो", "tool": "send_sms", "spans": {"contact": "भैया", "text": "360"}, "result": "sms draft opened"}
+{"msg": "8 का 250 प्रतिशत निकालो और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "8 का 250 प्रतिशत निकालो और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "8 का 250 प्रतिशत कितना है, जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "8 का 250 प्रतिशत कितना है, जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "30 के 9 प्रतिशत कितना है, जवाब नोट करो और जल्दी करो", "tool": "calculator", "spans": {}, "result": "2.7"}
+{"msg": "30 के 9 प्रतिशत कितना है, जवाब नोट करो और जल्दी करो", "tool": "add_note", "spans": {"text": "2.7"}, "result": "note saved"}
+{"msg": "Pooja ko call karo, ab 15 minute ka timer laga do", "tool": "call", "spans": {"contact": "Pooja"}, "result": "dialler opened"}
+{"msg": "Pooja ko call karo, ab 15 minute ka timer laga do", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "torch band kar do aur 3 ghante ka timer laga do", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "torch band kar do aur 3 ghante ka timer laga do", "tool": "set_timer", "spans": {"duration": "3 ghante"}, "result": "timer 10800 s"}
+{"msg": "torch band karo aur 3 ghante ke liye timer laga do", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "torch band karo aur 3 ghante ke liye timer laga do", "tool": "set_timer", "spans": {"duration": "3 ghante"}, "result": "timer 10800 s"}
+{"msg": "Saath mein note karo aur dedh ghante ka timer lagao, main raste mein hoon", "tool": "set_timer", "spans": {"duration": "dedh ghante"}, "result": "timer 5400 s"}
+{"msg": "Saath mein note karo aur dedh ghante ka timer lagao, main raste mein hoon", "tool": "add_note", "spans": {"text": "main raste mein hoon"}, "result": "note saved"}
+{"msg": "6:30 baje aaj ke liye alarm laga do, phir main late aaunga note kar lo", "tool": "set_alarm", "spans": {"time": "6:30 baje", "date": "aaj"}, "result": "alarm 06:30"}
+{"msg": "6:30 baje aaj ke liye alarm laga do, phir main late aaunga note kar lo", "tool": "add_note", "spans": {"text": "main late aaunga"}, "result": "note saved"}
+{"msg": "Zara, aaj 9 baje ka alarm lagao aur torch on karo", "tool": "set_alarm", "spans": {"time": "9 baje", "date": "aaj"}, "result": "alarm 09:00"}
+{"msg": "Zara, aaj 9 baje ka alarm lagao aur torch on karo", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "9 baje aaj ka alarm laga do, aur torch on karo", "tool": "set_alarm", "spans": {"time": "9 baje", "date": "aaj"}, "result": "alarm 09:00"}
+{"msg": "9 baje aaj ka alarm laga do, aur torch on karo", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "zara off kar do torch aur ek ghante ka timer laga do please", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "zara off kar do torch aur ek ghante ka timer laga do please", "tool": "set_timer", "spans": {"duration": "ek ghante"}, "result": "timer 3600 s"}
+{"msg": "kal 10:05 baje alarm set kar do, phir ration list mein chawal daal do", "tool": "set_alarm", "spans": {"time": "10:05 baje", "date": "kal"}, "result": "alarm 10:05 tomorrow"}
+{"msg": "kal 10:05 baje alarm set kar do, phir ration list mein chawal daal do", "tool": "add_note", "spans": {"text": "chawal", "list": "ration"}, "result": "note saved"}
+{"msg": "kal ka 10:05 baje ka alarm laga ke, ration list mein chawal add karo", "tool": "set_alarm", "spans": {"time": "10:05 baje", "date": "kal"}, "result": "alarm 10:05 tomorrow"}
+{"msg": "kal ka 10:05 baje ka alarm laga ke, ration list mein chawal add karo", "tool": "add_note", "spans": {"text": "chawal", "list": "ration"}, "result": "note saved"}
+{"msg": "kal 6:30 baje ka alarm laga do, aur torch on karo bhai.", "tool": "set_alarm", "spans": {"time": "6:30 baje", "date": "kal"}, "result": "alarm 06:30 tomorrow"}
+{"msg": "kal 6:30 baje ka alarm laga do, aur torch on karo bhai.", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "15 minute ka timer laga do aur volume bhi badhao", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "15 minute ka timer laga do aur volume bhi badhao", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Set 15 minute ka timer aur volume badhao", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "Set 15 minute ka timer aur volume badhao", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "9 baje parso ka alarm laga do, phir awaaz kam karo abhi", "tool": "set_alarm", "spans": {"time": "9 baje", "date": "parso"}, "result": "alarm 09:00"}
+{"msg": "9 baje parso ka alarm laga do, phir awaaz kam karo abhi", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "parso 9 baje ka alarm laga do, abhi awaaz kam karo", "tool": "set_alarm", "spans": {"time": "9 baje", "date": "parso"}, "result": "alarm 09:00"}
+{"msg": "parso 9 baje ka alarm laga do, abhi awaaz kam karo", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Manoj ko zara call karo aur parso dopahar 3 baje ka alarm set karo", "tool": "call", "spans": {"contact": "Manoj"}, "result": "dialler opened"}
+{"msg": "Manoj ko zara call karo aur parso dopahar 3 baje ka alarm set karo", "tool": "set_alarm", "spans": {"time": "dopahar 3 baje", "date": "parso"}, "result": "alarm 15:00"}
+{"msg": "dopahar 10 baje utha dena, call karo 81068 77883 pe", "tool": "set_alarm", "spans": {"time": "dopahar 10 baje"}, "result": "alarm 22:00"}
+{"msg": "dopahar 10 baje utha dena, call karo 81068 77883 pe", "tool": "call", "spans": {"number": "81068 77883"}, "result": "dialler opened"}
+{"msg": "utha dena dopahar 10 baje aur phir 81068 77883 pe call karo", "tool": "set_alarm", "spans": {"time": "dopahar 10 baje"}, "result": "alarm 22:00"}
+{"msg": "utha dena dopahar 10 baje aur phir 81068 77883 pe call karo", "tool": "call", "spans": {"number": "81068 77883"}, "result": "dialler opened"}
+{"msg": "zara volume badhao aur abhi 3 ghante ka timer laga do", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "zara volume badhao aur abhi 3 ghante ka timer laga do", "tool": "set_timer", "spans": {"duration": "3 ghante"}, "result": "timer 10800 s"}
+{"msg": "badhao volume, 3 ghante ka timer lagao abhi", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "badhao volume, 3 ghante ka timer lagao abhi", "tool": "set_timer", "spans": {"duration": "3 ghante"}, "result": "timer 10800 s"}
+{"msg": "9621930729 pe call karo, timer 90 minute set karo.", "tool": "call", "spans": {"number": "9621930729"}, "result": "dialler opened"}
+{"msg": "9621930729 pe call karo, timer 90 minute set karo.", "tool": "set_timer", "spans": {"duration": "90 minute"}, "result": "timer 5400 s"}
+{"msg": "7418657892 par call karo aur volume ko badhao", "tool": "call", "spans": {"number": "7418657892"}, "result": "dialler opened"}
+{"msg": "7418657892 par call karo aur volume ko badhao", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "Zara 9 plus 12 kitna hai aur answer ko note karo", "tool": "calculator", "spans": {}, "result": "21"}
+{"msg": "Zara 9 plus 12 kitna hai aur answer ko note karo", "tool": "add_note", "spans": {"text": "21"}, "result": "note saved"}
+{"msg": "9 plus 12 kitna hota hai aur note karo answer", "tool": "calculator", "spans": {}, "result": "21"}
+{"msg": "9 plus 12 kitna hota hai aur note karo answer", "tool": "add_note", "spans": {"text": "21"}, "result": "note saved"}
+{"msg": "9 plus 12 kitna hai, answer note karo", "tool": "calculator", "spans": {}, "result": "21"}
+{"msg": "9 plus 12 kitna hai, answer note karo", "tool": "add_note", "spans": {"text": "21"}, "result": "note saved"}
+{"msg": "anulm 9 plus 30 kitna hai aur answer note karo", "tool": "calculator", "spans": {}, "result": "39"}
+{"msg": "anulm 9 plus 30 kitna hai aur answer note karo", "tool": "add_note", "spans": {"text": "39"}, "result": "note saved"}
+{"msg": "9 plus 30 kitna hota hai, answer note kar lo", "tool": "calculator", "spans": {}, "result": "39"}
+{"msg": "9 plus 30 kitna hota hai, answer note kar lo", "tool": "add_note", "spans": {"text": "39"}, "result": "note saved"}
+{"msg": "12 plus 64 kitna hota hai aur note karo answer", "tool": "calculator", "spans": {}, "result": "76"}
+{"msg": "12 plus 64 kitna hota hai aur note karo answer", "tool": "add_note", "spans": {"text": "76"}, "result": "note saved"}
+{"msg": "kitna hota hai 12 plus 64, answer note karo yaar", "tool": "calculator", "spans": {}, "result": "76"}
+{"msg": "kitna hota hai 12 plus 64, answer note karo yaar", "tool": "add_note", "spans": {"text": "76"}, "result": "note saved"}
+{"msg": "18 plus 30 kitna hai? Answer ko note karo zara", "tool": "calculator", "spans": {}, "result": "48"}
+{"msg": "18 plus 30 kitna hai? Answer ko note karo zara", "tool": "add_note", "spans": {"text": "48"}, "result": "note saved"}
+{"msg": "15 plus 1500 kitna hai aur note karo answer", "tool": "calculator", "spans": {}, "result": "1515"}
+{"msg": "15 plus 1500 kitna hai aur note karo answer", "tool": "add_note", "spans": {"text": "1515"}, "result": "note saved"}
+{"msg": "15 + 1500 ka result kya hai, answer note kar lo", "tool": "calculator", "spans": {}, "result": "1515"}
+{"msg": "15 + 1500 ka result kya hai, answer note kar lo", "tool": "add_note", "spans": {"text": "1515"}, "result": "note saved"}
+{"msg": "zara 12 plus 64 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "76"}
+{"msg": "zara 12 plus 64 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "76"}, "result": "note saved"}
+{"msg": "please 12 plus 64 ka answer likh lo aur batao", "tool": "calculator", "spans": {}, "result": "76"}
+{"msg": "please 12 plus 64 ka answer likh lo aur batao", "tool": "add_note", "spans": {"text": "76"}, "result": "note saved"}
+{"msg": "12 plus 12 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "24"}
+{"msg": "12 plus 12 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "24"}, "result": "note saved"}
+{"msg": "12 plus 12 kitna hoga bhai, answer note kar lo", "tool": "calculator", "spans": {}, "result": "24"}
+{"msg": "12 plus 12 kitna hoga bhai, answer note kar lo", "tool": "add_note", "spans": {"text": "24"}, "result": "note saved"}
+{"msg": "9 plus 30 kitna hai, answer ko note kar do please", "tool": "calculator", "spans": {}, "result": "39"}
+{"msg": "9 plus 30 kitna hai, answer ko note kar do please", "tool": "add_note", "spans": {"text": "39"}, "result": "note saved"}
+{"msg": "15 plus 64 kitna hoga, aur phir answer note karo", "tool": "calculator", "spans": {}, "result": "79"}
+{"msg": "15 plus 64 kitna hoga, aur phir answer note karo", "tool": "add_note", "spans": {"text": "79"}, "result": "note saved"}
+{"msg": "9 plus 8 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "17"}
+{"msg": "9 plus 8 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "17"}, "result": "note saved"}
+{"msg": "Zara 9 plus 8 kitna hota hai aur note karo answer please", "tool": "calculator", "spans": {}, "result": "17"}
+{"msg": "Zara 9 plus 8 kitna hota hai aur note karo answer please", "tool": "add_note", "spans": {"text": "17"}, "result": "note saved"}
+{"msg": "9 plus 8 ka jawab kya hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "17"}
+{"msg": "9 plus 8 ka jawab kya hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "17"}, "result": "note saved"}
+{"msg": "25 plus 8 kitna hota hai aur abhi answer note kar lo", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "25 plus 8 kitna hota hai aur abhi answer note kar lo", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "abhi 25 plus 8 kitna hota hai, answer note kar lo", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "abhi 25 plus 8 kitna hota hai, answer note kar lo", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "zara 25 plus 8 ka result batado aur abhi answer note kar lo", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "zara 25 plus 8 ka result batado aur abhi answer note kar lo", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "250 plus 200 kitna hai aur answer ko note karo please", "tool": "calculator", "spans": {}, "result": "450"}
+{"msg": "250 plus 200 kitna hai aur answer ko note karo please", "tool": "add_note", "spans": {"text": "450"}, "result": "note saved"}
+{"msg": "250 plus 200 kitna hota hai, answer note kar lo", "tool": "calculator", "spans": {}, "result": "450"}
+{"msg": "250 plus 200 kitna hota hai, answer note kar lo", "tool": "add_note", "spans": {"text": "450"}, "result": "note saved"}
+{"msg": "25 plus 12 ka answer please note kar lo", "tool": "calculator", "spans": {}, "result": "37"}
+{"msg": "25 plus 12 ka answer please note kar lo", "tool": "add_note", "spans": {"text": "37"}, "result": "note saved"}
+{"msg": "25 plus 8 kya hota hai, fir answer ko note karo", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "25 plus 8 kya hota hai, fir answer ko note karo", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "25 plus 8 kitna hai, phir answer ko note karo", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "25 plus 8 kitna hai, phir answer ko note karo", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "25 plus 8 kitna hota hai, phir note karo answer", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "25 plus 8 kitna hota hai, phir note karo answer", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "zara 250 plus 1500 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "1750"}
+{"msg": "zara 250 plus 1500 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "1750"}, "result": "note saved"}
+{"msg": "250 plus 1500 kitna hota hai bhai, answer note kar lo please", "tool": "calculator", "spans": {}, "result": "1750"}
+{"msg": "250 plus 1500 kitna hota hai bhai, answer note kar lo please", "tool": "add_note", "spans": {"text": "1750"}, "result": "note saved"}
+{"msg": "250 plus 1500 kitna hai, answer note kar lo, please", "tool": "calculator", "spans": {}, "result": "1750"}
+{"msg": "250 plus 1500 kitna hai, answer note kar lo, please", "tool": "add_note", "spans": {"text": "1750"}, "result": "note saved"}
+{"msg": "7 plus 2400 kitna hai aur answer note karo", "tool": "calculator", "spans": {}, "result": "2407"}
+{"msg": "7 plus 2400 kitna hai aur answer note karo", "tool": "add_note", "spans": {"text": "2407"}, "result": "note saved"}
+{"msg": "25 plus 8 kitna hoga, aur answer note karo", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "25 plus 8 kitna hoga, aur answer note karo", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "18 plus 1500 kitna hai aur abhi answer note karo", "tool": "calculator", "spans": {}, "result": "1518"}
+{"msg": "18 plus 1500 kitna hai aur abhi answer note karo", "tool": "add_note", "spans": {"text": "1518"}, "result": "note saved"}
+{"msg": "Kitna hota hai 18 plus 1500 aur abhi answer note karo", "tool": "calculator", "spans": {}, "result": "1518"}
+{"msg": "Kitna hota hai 18 plus 1500 aur abhi answer note karo", "tool": "add_note", "spans": {"text": "1518"}, "result": "note saved"}
+{"msg": "Zara 250 plus 200 kitna hoga aur abhi answer note karo", "tool": "calculator", "spans": {}, "result": "450"}
+{"msg": "Zara 250 plus 200 kitna hoga aur abhi answer note karo", "tool": "add_note", "spans": {"text": "450"}, "result": "note saved"}
+{"msg": "12 plus 8 kya hota hai, answer ko note karo", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "12 plus 8 kya hota hai, answer ko note karo", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "12 plus 8 kitna hai, aur note kar lo answer", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "12 plus 8 kitna hai, aur note kar lo answer", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "12 plus 8 kitna hai, answer note karo", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "12 plus 8 kitna hai, answer note karo", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "anulm 18 plus 64 kitna hai aur answer ko note karo yaar", "tool": "calculator", "spans": {}, "result": "82"}
+{"msg": "anulm 18 plus 64 kitna hai aur answer ko note karo yaar", "tool": "add_note", "spans": {"text": "82"}, "result": "note saved"}
+{"msg": "anulm 18 plus 64 kitna hota hai, note karo answer", "tool": "calculator", "spans": {}, "result": "82"}
+{"msg": "anulm 18 plus 64 kitna hota hai, note karo answer", "tool": "add_note", "spans": {"text": "82"}, "result": "note saved"}
+{"msg": "anulm 18 plus 64 kitna hai, answer note karo bhai", "tool": "calculator", "spans": {}, "result": "82"}
+{"msg": "anulm 18 plus 64 kitna hai, answer note karo bhai", "tool": "add_note", "spans": {"text": "82"}, "result": "note saved"}
+{"msg": "12 plus 200 kitna hai? Abhi answer note karo", "tool": "calculator", "spans": {}, "result": "212"}
+{"msg": "12 plus 200 kitna hai? Abhi answer note karo", "tool": "add_note", "spans": {"text": "212"}, "result": "note saved"}
+{"msg": "Zara, 12 plus 200 kitna hota hai? Answer note karo abhi", "tool": "calculator", "spans": {}, "result": "212"}
+{"msg": "Zara, 12 plus 200 kitna hota hai? Answer note karo abhi", "tool": "add_note", "spans": {"text": "212"}, "result": "note saved"}
+{"msg": "12 + 200 kitna hai? Abhi answer likh lo", "tool": "calculator", "spans": {}, "result": "212"}
+{"msg": "12 + 200 kitna hai? Abhi answer likh lo", "tool": "add_note", "spans": {"text": "212"}, "result": "note saved"}
+{"msg": "7 plus 1500 kitna hai aur answer note karo", "tool": "calculator", "spans": {}, "result": "1507"}
+{"msg": "7 plus 1500 kitna hai aur answer note karo", "tool": "add_note", "spans": {"text": "1507"}, "result": "note saved"}
+{"msg": "125 plus 12 kitna hai aur abhi answer note karo", "tool": "calculator", "spans": {}, "result": "137"}
+{"msg": "125 plus 12 kitna hai aur abhi answer note karo", "tool": "add_note", "spans": {"text": "137"}, "result": "note saved"}
+{"msg": "125+12 kitna hota hai, abhi answer likh lo", "tool": "calculator", "spans": {}, "result": "137"}
+{"msg": "125+12 kitna hota hai, abhi answer likh lo", "tool": "add_note", "spans": {"text": "137"}, "result": "note saved"}
+{"msg": "125 plus 12 kitna hai, abhi note karo answer", "tool": "calculator", "spans": {}, "result": "137"}
+{"msg": "125 plus 12 kitna hai, abhi note karo answer", "tool": "add_note", "spans": {"text": "137"}, "result": "note saved"}
+{"msg": "200 plus 25 kitna aata hai, aur abhi answer note kar lo", "tool": "calculator", "spans": {}, "result": "225"}
+{"msg": "200 plus 25 kitna aata hai, aur abhi answer note kar lo", "tool": "add_note", "spans": {"text": "225"}, "result": "note saved"}
+{"msg": "could you flashlight on please and remind me at 9:15 pm to take my medicine", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "could you flashlight on please and remind me at 9:15 pm to take my medicine", "tool": "set_reminder", "spans": {"text": "take my medicine", "time": "9:15 pm"}, "result": "reminder saved 21:15"}
+{"msg": "torch off and also note down rice", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "torch off and also note down rice", "tool": "add_note", "spans": {"text": "rice"}, "result": "note saved"}
+{"msg": "please lower the volume and then please set an alarm at quarter to nine", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "please lower the volume and then please set an alarm at quarter to nine", "tool": "set_alarm", "spans": {"time": "quarter to nine"}, "result": "alarm 08:45"}
+{"msg": "Put a timer on for 45 minutes for the rice, then don't let me forget to pay the rent tonight", "tool": "set_timer", "spans": {"duration": "45 minutes"}, "result": "timer 2700 s"}
+{"msg": "Put a timer on for 45 minutes for the rice, then don't let me forget to pay the rent tonight", "tool": "set_reminder", "spans": {"text": "pay the rent", "date": "tonight"}, "result": "reminder saved"}
+{"msg": "Lower the volume and then alarm for 9:40 AM today please", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume and then alarm for 9:40 AM today please", "tool": "set_alarm", "spans": {"time": "9:40 AM", "date": "today"}, "result": "alarm 09:40"}
+{"msg": "hey anulm lower the volume and set a reminder tomorrow to submit the form", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "hey anulm lower the volume and set a reminder tomorrow to submit the form", "tool": "set_reminder", "spans": {"text": "submit the form", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "please lower the volume and then wake me up at 6 am quickly", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "please lower the volume and then wake me up at 6 am quickly", "tool": "set_alarm", "spans": {"time": "6 am"}, "result": "alarm 06:00"}
+{"msg": "anulm wake me up at 10:10 and also lower the volume please", "tool": "set_alarm", "spans": {"time": "10:10"}, "result": "alarm 10:10"}
+{"msg": "anulm wake me up at 10:10 and also lower the volume please", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "could you flashlight on please, then turn the volume up now", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "could you flashlight on please, then turn the volume up now", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "please switch off the flashlight and then don't let me forget to renew the insurance this Sunday", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "please switch off the flashlight and then don't let me forget to renew the insurance this Sunday", "tool": "set_reminder", "spans": {"text": "renew the insurance", "date": "this Sunday"}, "result": "reminder saved"}
+{"msg": "could you make it louder and can you wake me this Sunday at 3:15 now", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "could you make it louder and can you wake me this Sunday at 3:15 now", "tool": "set_alarm", "spans": {"time": "3:15", "date": "this Sunday"}, "result": "alarm 03:15"}
+{"msg": "Lower the volume, then remind me at 5:30 to pay the electricity bill", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "Lower the volume, then remind me at 5:30 to pay the electricity bill", "tool": "set_reminder", "spans": {"text": "pay the electricity bill", "time": "5:30"}, "result": "reminder saved 05:30"}
+{"msg": "can you flashlight on please and also phone Amit now quickly", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "can you flashlight on please and also phone Amit now quickly", "tool": "call", "spans": {"contact": "Amit"}, "result": "dialler opened"}
+{"msg": "please phone my wife now and then remind me at two thirty in the morning to recharge my phone", "tool": "call", "spans": {"contact": "my wife"}, "result": "dialler opened"}
+{"msg": "please phone my wife now and then remind me at two thirty in the morning to recharge my phone", "tool": "set_reminder", "spans": {"text": "recharge my phone", "time": "two thirty in the morning"}, "result": "reminder saved 02:30"}
+{"msg": "hey anulm count down 10 seconds and set a reminder tomorrow to call the bank", "tool": "set_timer", "spans": {"duration": "10 seconds"}, "result": "timer 10 s"}
+{"msg": "hey anulm count down 10 seconds and set a reminder tomorrow to call the bank", "tool": "set_reminder", "spans": {"text": "call the bank", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "anulm lower the volume and also make a call to 98004 91675 please", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm lower the volume and also make a call to 98004 91675 please", "tool": "call", "spans": {"number": "98004 91675"}, "result": "dialler opened"}
+{"msg": "hey anulm can you wake me tomorrow at eleven forty in the evening, then start a 10 seconds timer", "tool": "set_alarm", "spans": {"time": "eleven forty in the evening", "date": "tomorrow"}, "result": "alarm 23:40 tomorrow"}
+{"msg": "hey anulm can you wake me tomorrow at eleven forty in the evening, then start a 10 seconds timer", "tool": "set_timer", "spans": {"duration": "10 seconds"}, "result": "timer 10 s"}
+{"msg": "Please dial 7195110526 and note down sugar", "tool": "call", "spans": {"number": "7195110526"}, "result": "dialler opened"}
+{"msg": "Please dial 7195110526 and note down sugar", "tool": "add_note", "spans": {"text": "sugar"}, "result": "note saved"}
+{"msg": "could you lower the volume and save a note that I am on the way", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "could you lower the volume and save a note that I am on the way", "tool": "add_note", "spans": {"text": "I am on the way"}, "result": "note saved"}
+{"msg": "could you flashlight on please and reminder: pay the electricity bill at 7 o'clock", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "could you flashlight on please and reminder: pay the electricity bill at 7 o'clock", "tool": "set_reminder", "spans": {"text": "pay the electricity bill", "time": "7 o'clock"}, "result": "reminder saved 07:00"}
+{"msg": "can you set an alarm for twelve pm tomorrow, then don't let me forget to water the plants tomorrow", "tool": "set_alarm", "spans": {"time": "twelve pm", "date": "tomorrow"}, "result": "alarm 12:00 tomorrow"}
+{"msg": "can you set an alarm for twelve pm tomorrow, then don't let me forget to water the plants tomorrow", "tool": "set_reminder", "spans": {"text": "water the plants", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "could you mute the phone and note down milk", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "could you mute the phone and note down milk", "tool": "add_note", "spans": {"text": "milk"}, "result": "note saved"}
+{"msg": "Can you wake me tonight at eight p m and please dial +91 98380 57510 please", "tool": "set_alarm", "spans": {"time": "eight p m", "date": "tonight"}, "result": "alarm 20:00"}
+{"msg": "Can you wake me tonight at eight p m and please dial +91 98380 57510 please", "tool": "call", "spans": {"number": "+91 98380 57510"}, "result": "dialler opened"}
+{"msg": "hey anulm lower the volume and remind me at 12:00 to call the bank", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "hey anulm lower the volume and remind me at 12:00 to call the bank", "tool": "set_reminder", "spans": {"text": "call the bank", "time": "12:00"}, "result": "reminder saved 12:00"}
+{"msg": "can you count down 1 hour, then call nine nine zero six three two zero four two eight", "tool": "set_timer", "spans": {"duration": "1 hour"}, "result": "timer 3600 s"}
+{"msg": "can you count down 1 hour, then call nine nine zero six three two zero four two eight", "tool": "call", "spans": {"number": "nine nine zero six three two zero four two eight"}, "result": "dialler opened"}
+{"msg": "please turn the volume up and also note down milk", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "please turn the volume up and also note down milk", "tool": "add_note", "spans": {"text": "milk"}, "result": "note saved"}
+{"msg": "Can you wake me on Friday at eleven ten in the evening and please dial +91 90778 26903", "tool": "set_alarm", "spans": {"time": "eleven ten in the evening", "date": "on Friday"}, "result": "alarm 23:10"}
+{"msg": "Can you wake me on Friday at eleven ten in the evening and please dial +91 90778 26903", "tool": "call", "spans": {"number": "+91 90778 26903"}, "result": "dialler opened"}
+{"msg": "hey anulm count down 1 hour 30 minutes and then call 7034149209", "tool": "set_timer", "spans": {"duration": "1 hour 30 minutes"}, "result": "timer 5400 s"}
+{"msg": "hey anulm count down 1 hour 30 minutes and then call 7034149209", "tool": "call", "spans": {"number": "7034149209"}, "result": "dialler opened"}
+{"msg": "anulm lower the volume, then remind me at 8:45 to water the plants", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm lower the volume, then remind me at 8:45 to water the plants", "tool": "set_reminder", "spans": {"text": "water the plants", "time": "8:45"}, "result": "reminder saved 08:45"}
+{"msg": "torch off, then don't let me forget to recharge my phone tonight", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "torch off, then don't let me forget to recharge my phone tonight", "tool": "set_reminder", "spans": {"text": "recharge my phone", "date": "tonight"}, "result": "reminder saved"}
+{"msg": "Count down 45 seconds and also don't let me forget to pay the rent this Sunday", "tool": "set_timer", "spans": {"duration": "45 seconds"}, "result": "timer 45 s"}
+{"msg": "Count down 45 seconds and also don't let me forget to pay the rent this Sunday", "tool": "set_reminder", "spans": {"text": "pay the rent", "date": "this Sunday"}, "result": "reminder saved"}
+{"msg": "Flashlight on please and then save a note that the parcel has arrived", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Flashlight on please and then save a note that the parcel has arrived", "tool": "add_note", "spans": {"text": "the parcel has arrived"}, "result": "note saved"}
+{"msg": "hey anulm make a call to 94037 92635, then flashlight on please now", "tool": "call", "spans": {"number": "94037 92635"}, "result": "dialler opened"}
+{"msg": "hey anulm make a call to 94037 92635, then flashlight on please now", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "hey anulm lower the volume, then don't let me forget to submit the form today", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "hey anulm lower the volume, then don't let me forget to submit the form today", "tool": "set_reminder", "spans": {"text": "submit the form", "date": "today"}, "result": "reminder saved"}
+{"msg": "Mute the phone and also phone bhaiya now now", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "Mute the phone and also phone bhaiya now now", "tool": "call", "spans": {"contact": "bhaiya"}, "result": "dialler opened"}
+{"msg": "please ring Ankit and then don't let me forget to take my medicine tomorrow", "tool": "call", "spans": {"contact": "Ankit"}, "result": "dialler opened"}
+{"msg": "please ring Ankit and then don't let me forget to take my medicine tomorrow", "tool": "set_reminder", "spans": {"text": "take my medicine", "date": "tomorrow"}, "result": "reminder saved"}
+{"msg": "could you flashlight on please and then note down sugar", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "could you flashlight on please and then note down sugar", "tool": "add_note", "spans": {"text": "sugar"}, "result": "note saved"}
+{"msg": "can you flashlight on please and then call Rahul", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "can you flashlight on please and then call Rahul", "tool": "call", "spans": {"contact": "Rahul"}, "result": "dialler opened"}
+{"msg": "Flashlight on please and then make a note: pick me up from the station", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "Flashlight on please and then make a note: pick me up from the station", "tool": "add_note", "spans": {"text": "pick me up from the station"}, "result": "note saved"}
+{"msg": "Can you wake me tonight at 10:45 and then SMS 77982 09959: I will be late", "tool": "set_alarm", "spans": {"time": "10:45", "date": "tonight"}, "result": "alarm 22:45"}
+{"msg": "Can you wake me tonight at 10:45 and then SMS 77982 09959: I will be late", "tool": "send_sms", "spans": {"number": "77982 09959", "text": "I will be late"}, "result": "sms draft opened"}
+{"msg": "hey anulm count down forty five minutes and also alarm for 8 a.m. this Sunday", "tool": "set_timer", "spans": {"duration": "forty five minutes"}, "result": "timer 2700 s"}
+{"msg": "hey anulm count down forty five minutes and also alarm for 8 a.m. this Sunday", "tool": "set_alarm", "spans": {"time": "8 a.m.", "date": "this Sunday"}, "result": "alarm 08:00"}
+{"msg": "could you 7 plus 8, then note it down please", "tool": "calculator", "spans": {}, "result": "15"}
+{"msg": "could you 7 plus 8, then note it down please", "tool": "add_note", "spans": {"text": "15"}, "result": "note saved"}
+{"msg": "What is 125 times 30, then note it down", "tool": "calculator", "spans": {}, "result": "3750"}
+{"msg": "What is 125 times 30, then note it down", "tool": "add_note", "spans": {"text": "3750"}, "result": "note saved"}
+{"msg": "What is 7 percent of 1500, then note it down", "tool": "calculator", "spans": {}, "result": "105"}
+{"msg": "What is 7 percent of 1500, then note it down", "tool": "add_note", "spans": {"text": "105."}, "result": "note saved"}
+{"msg": "What is 15 percent of 1500, then note it down", "tool": "calculator", "spans": {}, "result": "225"}
+{"msg": "What is 15 percent of 1500, then note it down", "tool": "add_note", "spans": {"text": "225"}, "result": "note saved"}
+{"msg": "What is 250 percent of 30, then note it down", "tool": "calculator", "spans": {}, "result": "75"}
+{"msg": "What is 250 percent of 30, then note it down", "tool": "add_note", "spans": {"text": "75"}, "result": "note saved"}
+{"msg": "could you 15 plus 12, then note it down", "tool": "calculator", "spans": {}, "result": "27"}
+{"msg": "could you 15 plus 12, then note it down", "tool": "add_note", "spans": {"text": "27"}, "result": "note saved"}
+{"msg": "What is 9 percent of 12, then note it down", "tool": "calculator", "spans": {}, "result": "1.08"}
+{"msg": "What is 9 percent of 12, then note it down", "tool": "add_note", "spans": {"text": "1.08"}, "result": "note saved"}
+{"msg": "250 plus 2400, then note it down quickly", "tool": "calculator", "spans": {}, "result": "2650"}
+{"msg": "250 plus 2400, then note it down quickly", "tool": "add_note", "spans": {"text": "2650"}, "result": "note saved"}
+{"msg": "What is 40 times 200, then note it down", "tool": "calculator", "spans": {}, "result": "8000"}
+{"msg": "What is 40 times 200, then note it down", "tool": "add_note", "spans": {"text": "8000"}, "result": "note saved"}
+{"msg": "What is 125 times 2400, then note it down", "tool": "calculator", "spans": {}, "result": "300000"}
+{"msg": "What is 125 times 2400, then note it down", "tool": "add_note", "spans": {"text": "300000"}, "result": "note saved"}
+{"msg": "could you 7 plus 64, then note it down now", "tool": "calculator", "spans": {}, "result": "71"}
+{"msg": "could you 7 plus 64, then note it down now", "tool": "add_note", "spans": {"text": "71"}, "result": "note saved"}
+{"msg": "What is 250 percent of 8, then note it down", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "What is 250 percent of 8, then note it down", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "18 plus 12, then note it down", "tool": "calculator", "spans": {}, "result": "30"}
+{"msg": "18 plus 12, then note it down", "tool": "add_note", "spans": {"text": "30"}, "result": "note saved"}
+{"msg": "What is 18 times 1500, then note it down", "tool": "calculator", "spans": {}, "result": "27000"}
+{"msg": "What is 18 times 1500, then note it down", "tool": "add_note", "spans": {"text": "27000"}, "result": "note saved"}
+{"msg": "ज़रा फ्लैशलाइट चालू करो, फिर डेढ़ घंटे का टाइमर सेट कर दो अभी", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "ज़रा फ्लैशलाइट चालू करो, फिर डेढ़ घंटे का टाइमर सेट कर दो अभी", "tool": "set_timer", "spans": {"duration": "डेढ़ घंटे"}, "result": "timer 5400 s"}
+{"msg": "कृपया सुनीता को फोन लगाओ, फिर मकान मालिक को मैसेज भेजो कि मीटिंग 5 बजे है", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "कृपया सुनीता को फोन लगाओ, फिर मकान मालिक को मैसेज भेजो कि मीटिंग 5 बजे है", "tool": "send_sms", "spans": {"contact": "मकान मालिक", "text": "मीटिंग 5 बजे है"}, "result": "sms draft opened"}
+{"msg": "कृपया वॉल्यूम थोड़ा कम कर दो और फ्लैशलाइट चालू करो अभी", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "कृपया वॉल्यूम थोड़ा कम कर दो और फ्लैशलाइट चालू करो अभी", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "आवाज़ कम करो और फिर सुबह 5:30 बजे का अलार्म सेट करो ना", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करो और फिर सुबह 5:30 बजे का अलार्म सेट करो ना", "tool": "set_alarm", "spans": {"time": "सुबह 5:30 बजे"}, "result": "alarm 05:30"}
+{"msg": "फ़ोन म्यूट कर दो और इमरान को संदेश भेज दो कि फ्री हो तो कॉल करना", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "फ़ोन म्यूट कर दो और इमरान को संदेश भेज दो कि फ्री हो तो कॉल करना", "tool": "send_sms", "spans": {"contact": "इमरान", "text": "फ्री हो तो कॉल करना"}, "result": "sms draft opened"}
+{"msg": "टाइमर पंद्रह मिनट और फ्लैशलाइट चालू करो", "tool": "set_timer", "spans": {"duration": "पंद्रह मिनट"}, "result": "timer 900 s"}
+{"msg": "टाइमर पंद्रह मिनट और फ्लैशलाइट चालू करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "अनुलम आवाज़ कम करो और साथ में आज रात 3 बजे बैंक को फोन करने की याद दिलाना", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो और साथ में आज रात 3 बजे बैंक को फोन करने की याद दिलाना", "tool": "set_reminder", "spans": {"text": "बैंक को फोन करने", "time": "3 बजे", "date": "आज रात"}, "result": "reminder saved 03:00"}
+{"msg": "कृपया सुनीता को फोन लगाओ और फिर सोमवार को साढ़े आठ बजे दवा लेने की याद दिलाना", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "कृपया सुनीता को फोन लगाओ और फिर सोमवार को साढ़े आठ बजे दवा लेने की याद दिलाना", "tool": "set_reminder", "spans": {"text": "दवा लेने", "time": "साढ़े आठ बजे", "date": "सोमवार को"}, "result": "reminder saved 08:30"}
+{"msg": "फ़ोन म्यूट कर दो और साथ में पापा को फोन लगाओ", "tool": "volume", "spans": {"direction": "mute"}, "result": "volume mute"}
+{"msg": "फ़ोन म्यूट कर दो और साथ में पापा को फोन लगाओ", "tool": "call", "spans": {"contact": "पापा"}, "result": "dialler opened"}
+{"msg": "अनुलम आवाज़ कम करो और फिर काव्या को एसएमएस करो: रिपोर्ट भेज दो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो और फिर काव्या को एसएमएस करो: रिपोर्ट भेज दो", "tool": "send_sms", "spans": {"contact": "काव्या", "text": "रिपोर्ट भेज दो"}, "result": "sms draft opened"}
+{"msg": "फ्लैशलाइट चालू करो और 72258 54801 पर कॉल करो प्लीज़", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करो और 72258 54801 पर कॉल करो प्लीज़", "tool": "call", "spans": {"number": "72258 54801"}, "result": "dialler opened"}
+{"msg": "ज़रा एक मिनट का टाइमर लगाओ, फिर डॉक्टर साहब को संदेश भेज दो कि मीटिंग 5 बजे है", "tool": "set_timer", "spans": {"duration": "एक मिनट"}, "result": "timer 60 s"}
+{"msg": "ज़रा एक मिनट का टाइमर लगाओ, फिर डॉक्टर साहब को संदेश भेज दो कि मीटिंग 5 बजे है", "tool": "send_sms", "spans": {"contact": "डॉक्टर साहब", "text": "मीटिंग 5 बजे है"}, "result": "sms draft opened"}
+{"msg": "आवाज़ कम करो और साथ में 7096712570 पर मैसेज करो कि मीटिंग 5 बजे है", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करो और साथ में 7096712570 पर मैसेज करो कि मीटिंग 5 बजे है", "tool": "send_sms", "spans": {"number": "7096712570", "text": "मीटिंग 5 बजे है"}, "result": "sms draft opened"}
+{"msg": "फ्लैशलाइट चालू करो और साथ में सुनीता को फोन लगाओ अभी", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "फ्लैशलाइट चालू करो और साथ में सुनीता को फोन लगाओ अभी", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "अनुलम आवाज़ कम करो, फिर लिख लो ब्रेड", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो, फिर लिख लो ब्रेड", "tool": "add_note", "spans": {"text": "ब्रेड"}, "result": "note saved"}
+{"msg": "ज़रा नेहा को फोन लगाओ और 45 मिनट का टाइमर लगाओ", "tool": "call", "spans": {"contact": "नेहा"}, "result": "dialler opened"}
+{"msg": "ज़रा नेहा को फोन लगाओ और 45 मिनट का टाइमर लगाओ", "tool": "set_timer", "spans": {"duration": "45 मिनट"}, "result": "timer 2700 s"}
+{"msg": "अनुलम आवाज़ कम करो, फिर लिख लो चावल", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "अनुलम आवाज़ कम करो, फिर लिख लो चावल", "tool": "add_note", "spans": {"text": "चावल"}, "result": "note saved"}
+{"msg": "प्रिया को फोन लगाओ और फ्लैशलाइट चालू करो", "tool": "call", "spans": {"contact": "प्रिया"}, "result": "dialler opened"}
+{"msg": "प्रिया को फोन लगाओ और फ्लैशलाइट चालू करो", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "शुक्रवार को दोपहर 5:10 बजे का अलार्म लगा दो और साथ में भैया को फोन लगाओ", "tool": "set_alarm", "spans": {"time": "दोपहर 5:10 बजे", "date": "शुक्रवार को"}, "result": "alarm 17:10"}
+{"msg": "शुक्रवार को दोपहर 5:10 बजे का अलार्म लगा दो और साथ में भैया को फोन लगाओ", "tool": "call", "spans": {"contact": "भैया"}, "result": "dialler opened"}
+{"msg": "आवाज़ कम करो और मुझे शाम सवा छह बजे उठा देना", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "आवाज़ कम करो और मुझे शाम सवा छह बजे उठा देना", "tool": "set_alarm", "spans": {"time": "शाम सवा छह बजे"}, "result": "alarm 18:15"}
+{"msg": "टॉर्च बंद करो और आवाज़ कम करो प्लीज़", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "टॉर्च बंद करो और आवाज़ कम करो प्लीज़", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "ज़रा फ्लैशलाइट चालू करो और फिर लिख लो चीनी", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "ज़रा फ्लैशलाइट चालू करो और फिर लिख लो चीनी", "tool": "add_note", "spans": {"text": "चीनी"}, "result": "note saved"}
+{"msg": "कृपया डॉक्टर साहब को फोन लगाओ और फिर 5 मिनट का टाइमर लगाओ", "tool": "call", "spans": {"contact": "डॉक्टर साहब"}, "result": "dialler opened"}
+{"msg": "कृपया डॉक्टर साहब को फोन लगाओ और फिर 5 मिनट का टाइमर लगाओ", "tool": "set_timer", "spans": {"duration": "5 मिनट"}, "result": "timer 300 s"}
+{"msg": "कृपया फ्लैशलाइट चालू करो और फिर आवाज़ कम करो प्लीज़", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "कृपया फ्लैशलाइट चालू करो और फिर आवाज़ कम करो प्लीज़", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "ज़रा 2 मिनट का टाइमर सेट कर दो और फिर अंकित को फोन लगाओ अभी", "tool": "set_timer", "spans": {"duration": "2 मिनट"}, "result": "timer 120 s"}
+{"msg": "ज़रा 2 मिनट का टाइमर सेट कर दो और फिर अंकित को फोन लगाओ अभी", "tool": "call", "spans": {"contact": "अंकित"}, "result": "dialler opened"}
+{"msg": "ज़रा सुनीता को कॉल कर दो और साथ में फ्लैशलाइट चालू करो ना", "tool": "call", "spans": {"contact": "सुनीता"}, "result": "dialler opened"}
+{"msg": "ज़रा सुनीता को कॉल कर दो और साथ में फ्लैशलाइट चालू करो ना", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "अनुलम फ्लैशलाइट चालू करो और फिर आवाज़ बढ़ाओ प्लीज़", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "अनुलम फ्लैशलाइट चालू करो और फिर आवाज़ बढ़ाओ प्लीज़", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "कृपया कल रात 1:30 बजे का अलार्म लगा दो और फिर आवाज़ कम करो", "tool": "set_alarm", "spans": {"time": "रात 1:30 बजे", "date": "कल"}, "result": "alarm 01:30 tomorrow"}
+{"msg": "कृपया कल रात 1:30 बजे का अलार्म लगा दो और फिर आवाज़ कम करो", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "30 का 18 प्रतिशत कितना है, फिर नतीजा सुरेश को भेज दो", "tool": "calculator", "spans": {}, "result": "5.4"}
+{"msg": "30 का 18 प्रतिशत कितना है, फिर नतीजा सुरेश को भेज दो", "tool": "send_sms", "spans": {"contact": "सुरेश", "text": "5.4"}, "result": "sms draft opened"}
+{"msg": "125 गुणा 30 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "3750"}
+{"msg": "125 गुणा 30 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "3750"}, "result": "note saved"}
+{"msg": "अनुलम 8 का 12 प्रतिशत कितना है और जवाब अंकित को मैसेज कर दो", "tool": "calculator", "spans": {}, "result": "0.96"}
+{"msg": "अनुलम 8 का 12 प्रतिशत कितना है और जवाब अंकित को मैसेज कर दो", "tool": "send_sms", "spans": {"contact": "अंकित", "text": "0.96"}, "result": "sms draft opened"}
+{"msg": "अनुलम 30 का 25 प्रतिशत कितना है और जवाब पापा को मैसेज कर दो", "tool": "calculator", "spans": {}, "result": "7.5"}
+{"msg": "अनुलम 30 का 25 प्रतिशत कितना है और जवाब पापा को मैसेज कर दो", "tool": "send_sms", "spans": {"contact": "पापा", "text": "7.5"}, "result": "sms draft opened"}
+{"msg": "2400 का 12 प्रतिशत कितना है, फिर नतीजा लक्ष्मी को भेज दो अभी", "tool": "calculator", "spans": {}, "result": "288"}
+{"msg": "2400 का 12 प्रतिशत कितना है, फिर नतीजा लक्ष्मी को भेज दो अभी", "tool": "send_sms", "spans": {"contact": "लक्ष्मी", "text": "288"}, "result": "sms draft opened"}
+{"msg": "अनुलम 8 का 7 प्रतिशत कितना है और जवाब काव्या को मैसेज कर दो", "tool": "calculator", "spans": {}, "result": "0.56"}
+{"msg": "अनुलम 8 का 7 प्रतिशत कितना है और जवाब काव्या को मैसेज कर दो", "tool": "send_sms", "spans": {"contact": "काव्या", "text": "0.56"}, "result": "sms draft opened"}
+{"msg": "ज़रा 8 का 9 प्रतिशत कितना है, फिर नतीजा माँ को भेज दो", "tool": "calculator", "spans": {}, "result": "0.72"}
+{"msg": "ज़रा 8 का 9 प्रतिशत कितना है, फिर नतीजा माँ को भेज दो", "tool": "send_sms", "spans": {"contact": "माँ", "text": "0.72"}, "result": "sms draft opened"}
+{"msg": "ज़रा 64 का 250 प्रतिशत कितना है, फिर नतीजा अमित को भेज दो ना", "tool": "calculator", "spans": {}, "result": "160"}
+{"msg": "ज़रा 64 का 250 प्रतिशत कितना है, फिर नतीजा अमित को भेज दो ना", "tool": "send_sms", "spans": {"contact": "अमित", "text": "160"}, "result": "sms draft opened"}
+{"msg": "8 का 9 प्रतिशत कितना है और जवाब पूजा को मैसेज कर दो ना", "tool": "calculator", "spans": {}, "result": "0.72"}
+{"msg": "8 का 9 प्रतिशत कितना है और जवाब पूजा को मैसेज कर दो ना", "tool": "send_sms", "spans": {"contact": "पूजा", "text": "0.72"}, "result": "sms draft opened"}
+{"msg": "अनुलम 8 का 125 प्रतिशत कितना है और जवाब अंकित को मैसेज कर दो प्लीज़", "tool": "calculator", "spans": {}, "result": "10"}
+{"msg": "अनुलम 8 का 125 प्रतिशत कितना है और जवाब अंकित को मैसेज कर दो प्लीज़", "tool": "send_sms", "spans": {"contact": "अंकित", "text": "10"}, "result": "sms draft opened"}
+{"msg": "12 का 15 प्रतिशत कितना है, फिर नतीजा हरप्रीत को भेज दो", "tool": "calculator", "spans": {}, "result": "1.8"}
+{"msg": "12 का 15 प्रतिशत कितना है, फिर नतीजा हरप्रीत को भेज दो", "tool": "send_sms", "spans": {"contact": "हरप्रीत", "text": "1.8"}, "result": "sms draft opened"}
+{"msg": "12 का 25 प्रतिशत कितना है, फिर नतीजा माँ को भेज दो", "tool": "calculator", "spans": {}, "result": "3"}
+{"msg": "12 का 25 प्रतिशत कितना है, फिर नतीजा माँ को भेज दो", "tool": "send_sms", "spans": {"contact": "माँ", "text": "3"}, "result": "sms draft opened"}
+{"msg": "कृपया 30 का 25 प्रतिशत कितना है, फिर नतीजा पूजा को भेज दो प्लीज़", "tool": "calculator", "spans": {}, "result": "7.5"}
+{"msg": "कृपया 30 का 25 प्रतिशत कितना है, फिर नतीजा पूजा को भेज दो प्लीज़", "tool": "send_sms", "spans": {"contact": "पूजा", "text": "7.5"}, "result": "sms draft opened"}
+{"msg": "ज़रा 12 का 25 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "3"}
+{"msg": "ज़रा 12 का 25 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "3"}, "result": "note saved"}
+{"msg": "कृपया 12 का 12 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "कृपया 12 का 12 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "1.44"}, "result": "note saved"}
+{"msg": "अनुलम 8 का 18 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "अनुलम 8 का 18 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1.44"}, "result": "note saved"}
+{"msg": "कृपया 12 का 12 प्रतिशत कितना है और जवाब सुनीता को मैसेज कर दो अभी", "tool": "calculator", "spans": {}, "result": "1.44"}
+{"msg": "कृपया 12 का 12 प्रतिशत कितना है और जवाब सुनीता को मैसेज कर दो अभी", "tool": "send_sms", "spans": {"contact": "सुनीता", "text": "1.44"}, "result": "sms draft opened"}
+{"msg": "अनुलम 200 का 250 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "500"}
+{"msg": "अनुलम 200 का 250 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "500"}, "result": "note saved"}
+{"msg": "कृपया 64 का 125 प्रतिशत कितना है, फिर नतीजा मकान मालिक को भेज दो अभी", "tool": "calculator", "spans": {}, "result": "80"}
+{"msg": "कृपया 64 का 125 प्रतिशत कितना है, फिर नतीजा मकान मालिक को भेज दो अभी", "tool": "send_sms", "spans": {"contact": "मकान मालिक", "text": "80"}, "result": "sms draft opened"}
+{"msg": "2400 का 250 प्रतिशत कितना है, फिर नतीजा पत्नी को भेज दो", "tool": "calculator", "spans": {}, "result": "6000"}
+{"msg": "2400 का 250 प्रतिशत कितना है, फिर नतीजा पत्नी को भेज दो", "tool": "send_sms", "spans": {"contact": "पत्नी", "text": "6000"}, "result": "sms draft opened"}
+{"msg": "कृपया 1500 का 40 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "600"}
+{"msg": "कृपया 1500 का 40 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "600"}, "result": "note saved"}
+{"msg": "64 का 7 प्रतिशत कितना है और जवाब मकान मालिक को मैसेज कर दो ना", "tool": "calculator", "spans": {}, "result": "4.48"}
+{"msg": "64 का 7 प्रतिशत कितना है और जवाब मकान मालिक को मैसेज कर दो ना", "tool": "send_sms", "spans": {"contact": "मकान मालिक", "text": "4.48"}, "result": "sms draft opened"}
+{"msg": "ज़रा 125 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1000"}
+{"msg": "ज़रा 125 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1000"}, "result": "note saved"}
+{"msg": "12 गुणा 1500 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "18000"}
+{"msg": "12 गुणा 1500 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "18000"}, "result": "note saved"}
+{"msg": "कृपया 64 का 15 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "9.6"}
+{"msg": "कृपया 64 का 15 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "9.6"}, "result": "note saved"}
+{"msg": "ज़रा 15 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "120"}
+{"msg": "ज़रा 15 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "120"}, "result": "note saved"}
+{"msg": "अनुलम 250 गुणा 64 कितना होता है और जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "16000"}
+{"msg": "अनुलम 250 गुणा 64 कितना होता है और जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "16000"}, "result": "note saved"}
+{"msg": "अनुलम 2400 का 40 प्रतिशत कितना है और जवाब रोहन को मैसेज कर दो अभी", "tool": "calculator", "spans": {}, "result": "960"}
+{"msg": "अनुलम 2400 का 40 प्रतिशत कितना है और जवाब रोहन को मैसेज कर दो अभी", "tool": "send_sms", "spans": {"contact": "रोहन", "text": "960"}, "result": "sms draft opened"}
+{"msg": "ज़रा 18 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "144"}
+{"msg": "ज़रा 18 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "144"}, "result": "note saved"}
+{"msg": "कृपया 8 का 7 प्रतिशत कितना है और जवाब पूजा को मैसेज कर दो ना", "tool": "calculator", "spans": {}, "result": "0.56"}
+{"msg": "कृपया 8 का 7 प्रतिशत कितना है और जवाब पूजा को मैसेज कर दो ना", "tool": "send_sms", "spans": {"contact": "पूजा", "text": "0.56"}, "result": "sms draft opened"}
+{"msg": "कृपया 15 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "120"}
+{"msg": "कृपया 15 गुणा 8 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "120"}, "result": "note saved"}
+{"msg": "ज़रा 25 गुणा 64 कितना होता है और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "1600"}
+{"msg": "ज़रा 25 गुणा 64 कितना होता है और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "1600"}, "result": "note saved"}
+{"msg": "30 का 25 प्रतिशत कितना है, फिर नतीजा बॉस को भेज दो", "tool": "calculator", "spans": {}, "result": "7.5"}
+{"msg": "30 का 25 प्रतिशत कितना है, फिर नतीजा बॉस को भेज दो", "tool": "send_sms", "spans": {"contact": "बॉस", "text": "7.5"}, "result": "sms draft opened"}
+{"msg": "12 का 15 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "1.8"}
+{"msg": "12 का 15 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "1.8"}, "result": "note saved"}
+{"msg": "1500 का 40 प्रतिशत कितना है, फिर नतीजा माँ को भेज दो प्लीज़", "tool": "calculator", "spans": {}, "result": "600"}
+{"msg": "1500 का 40 प्रतिशत कितना है, फिर नतीजा माँ को भेज दो प्लीज़", "tool": "send_sms", "spans": {"contact": "माँ", "text": "600"}, "result": "sms draft opened"}
+{"msg": "64 का 12 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "7.68"}
+{"msg": "64 का 12 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "7.68"}, "result": "note saved"}
+{"msg": "ज़रा 2400 का 40 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "960"}
+{"msg": "ज़रा 2400 का 40 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "960"}, "result": "note saved"}
+{"msg": "ज़रा 64 का 125 प्रतिशत कितना है और जवाब सुनीता को मैसेज कर दो ना", "tool": "calculator", "spans": {}, "result": "80"}
+{"msg": "ज़रा 64 का 125 प्रतिशत कितना है और जवाब सुनीता को मैसेज कर दो ना", "tool": "send_sms", "spans": {"contact": "सुनीता", "text": "80"}, "result": "sms draft opened"}
+{"msg": "ज़रा 1500 का 125 प्रतिशत कितना है और जवाब इमरान को मैसेज कर दो", "tool": "calculator", "spans": {}, "result": "1875"}
+{"msg": "ज़रा 1500 का 125 प्रतिशत कितना है और जवाब इमरान को मैसेज कर दो", "tool": "send_sms", "spans": {"contact": "इमरान", "text": "1875"}, "result": "sms draft opened"}
+{"msg": "अनुलम 25 गुणा 8 कितना होता है और जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "200"}
+{"msg": "अनुलम 25 गुणा 8 कितना होता है और जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "200"}, "result": "note saved"}
+{"msg": "15 गुणा 12 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "180"}
+{"msg": "15 गुणा 12 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "180"}, "result": "note saved"}
+{"msg": "40 गुणा 64 कितना होता है और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "2560"}
+{"msg": "40 गुणा 64 कितना होता है और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "2560"}, "result": "note saved"}
+{"msg": "12 का 25 प्रतिशत कितना है और जवाब राहुल को मैसेज कर दो अभी", "tool": "calculator", "spans": {}, "result": "3"}
+{"msg": "12 का 25 प्रतिशत कितना है और जवाब राहुल को मैसेज कर दो अभी", "tool": "send_sms", "spans": {"contact": "राहुल", "text": "3"}, "result": "sms draft opened"}
+{"msg": "ज़रा 12 गुणा 12 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "144"}
+{"msg": "ज़रा 12 गुणा 12 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "144"}, "result": "note saved"}
+{"msg": "25 गुणा 64 कितना होता है और जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "1600"}
+{"msg": "25 गुणा 64 कितना होता है और जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "1600"}, "result": "note saved"}
+{"msg": "30 का 15 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "4.5"}
+{"msg": "30 का 15 प्रतिशत कितना है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "4.5"}, "result": "note saved"}
+{"msg": "2400 का 9 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "216"}
+{"msg": "2400 का 9 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "216"}, "result": "note saved"}
+{"msg": "30 का 12 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "3.6"}
+{"msg": "30 का 12 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "3.6"}, "result": "note saved"}
+{"msg": "अनुलम 1500 का 9 प्रतिशत कितना है, फिर नतीजा मीना को भेज दो अभी", "tool": "calculator", "spans": {}, "result": "135"}
+{"msg": "अनुलम 1500 का 9 प्रतिशत कितना है, फिर नतीजा मीना को भेज दो अभी", "tool": "send_sms", "spans": {"contact": "मीना", "text": "135"}, "result": "sms draft opened"}
+{"msg": "ज़रा 9 गुणा 30 कितना होता है और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "270"}
+{"msg": "ज़रा 9 गुणा 30 कितना होता है और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "270"}, "result": "note saved"}
+{"msg": "12 का 250 प्रतिशत कितना है और जवाब सुरेश को मैसेज कर दो अभी", "tool": "calculator", "spans": {}, "result": "30"}
+{"msg": "12 का 250 प्रतिशत कितना है और जवाब सुरेश को मैसेज कर दो अभी", "tool": "send_sms", "spans": {"contact": "सुरेश", "text": "30"}, "result": "sms draft opened"}
+{"msg": "कृपया 12 का 18 प्रतिशत कितना है, फिर नतीजा नेहा को भेज दो", "tool": "calculator", "spans": {}, "result": "2.16"}
+{"msg": "कृपया 12 का 18 प्रतिशत कितना है, फिर नतीजा नेहा को भेज दो", "tool": "send_sms", "spans": {"contact": "नेहा", "text": "2.16"}, "result": "sms draft opened"}
+{"msg": "1500 का 7 प्रतिशत कितना है, फिर नतीजा बॉस को भेज दो", "tool": "calculator", "spans": {}, "result": "105"}
+{"msg": "1500 का 7 प्रतिशत कितना है, फिर नतीजा बॉस को भेज दो", "tool": "send_sms", "spans": {"contact": "बॉस", "text": "105."}, "result": "sms draft opened"}
+{"msg": "ज़रा 1500 का 15 प्रतिशत कितना है और जवाब पापा को मैसेज कर दो", "tool": "calculator", "spans": {}, "result": "225"}
+{"msg": "ज़रा 1500 का 15 प्रतिशत कितना है और जवाब पापा को मैसेज कर दो", "tool": "send_sms", "spans": {"contact": "पापा", "text": "225"}, "result": "sms draft opened"}
+{"msg": "7 गुणा 12 कितना होता है और जवाब नोट कर लो", "tool": "calculator", "spans": {}, "result": "84"}
+{"msg": "7 गुणा 12 कितना होता है और जवाब नोट कर लो", "tool": "add_note", "spans": {"text": "84"}, "result": "note saved"}
+{"msg": "2400 का 15 प्रतिशत कितना है, फिर नतीजा भैया को भेज दो", "tool": "calculator", "spans": {}, "result": "360"}
+{"msg": "2400 का 15 प्रतिशत कितना है, फिर नतीजा भैया को भेज दो", "tool": "send_sms", "spans": {"contact": "भैया", "text": "360"}, "result": "sms draft opened"}
+{"msg": "कृपया 200 का 7 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "calculator", "spans": {}, "result": "14"}
+{"msg": "कृपया 200 का 7 प्रतिशत कितना है और जवाब नोट कर लो अभी", "tool": "add_note", "spans": {"text": "14."}, "result": "note saved"}
+{"msg": "8 का 9 प्रतिशत कितना है और जवाब पापा को मैसेज कर दो ना", "tool": "calculator", "spans": {}, "result": "0.72"}
+{"msg": "8 का 9 प्रतिशत कितना है और जवाब पापा को मैसेज कर दो ना", "tool": "send_sms", "spans": {"contact": "पापा", "text": "0.72"}, "result": "sms draft opened"}
+{"msg": "2400 का 7 प्रतिशत कितना है और जवाब अंकित को मैसेज कर दो", "tool": "calculator", "spans": {}, "result": "168"}
+{"msg": "2400 का 7 प्रतिशत कितना है और जवाब अंकित को मैसेज कर दो", "tool": "send_sms", "spans": {"contact": "अंकित", "text": "168."}, "result": "sms draft opened"}
+{"msg": "8 का 250 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "8 का 250 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "30 का 9 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "calculator", "spans": {}, "result": "2.7"}
+{"msg": "30 का 9 प्रतिशत कितना है और जवाब नोट कर लो प्लीज़", "tool": "add_note", "spans": {"text": "2.7"}, "result": "note saved"}
+{"msg": "60 minute ka timer laga do aur awaaz kam karo abhi", "tool": "set_timer", "spans": {"duration": "60 minute"}, "result": "timer 3600 s"}
+{"msg": "60 minute ka timer laga do aur awaaz kam karo abhi", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "62392 46024 pe call lagao aur aaj raat 2 baje kiraya dena yaad dilana", "tool": "call", "spans": {"number": "62392 46024"}, "result": "dialler opened"}
+{"msg": "62392 46024 pe call lagao aur aaj raat 2 baje kiraya dena yaad dilana", "tool": "set_reminder", "spans": {"text": "kiraya dena", "time": "raat 2 baje", "date": "aaj"}, "result": "reminder saved 02:00"}
+{"msg": "anulm Pooja ko call karo, phir 15 minute ka timer laga do na", "tool": "call", "spans": {"contact": "Pooja"}, "result": "dialler opened"}
+{"msg": "anulm Pooja ko call karo, phir 15 minute ka timer laga do na", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "aaj raat 6 baje ka alarm laga do aur saath mein note kar lo main raste mein hoon", "tool": "set_alarm", "spans": {"time": "raat 6 baje", "date": "aaj"}, "result": "alarm 18:00"}
+{"msg": "aaj raat 6 baje ka alarm laga do aur saath mein note kar lo main raste mein hoon", "tool": "add_note", "spans": {"text": "main raste mein hoon"}, "result": "note saved"}
+{"msg": "anulm volume badhao aur kal raat 3 baje kiraya dena yaad dilana", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "anulm volume badhao aur kal raat 3 baje kiraya dena yaad dilana", "tool": "set_reminder", "spans": {"text": "kiraya dena", "time": "raat 3 baje", "date": "kal"}, "result": "reminder saved 03:00 tomorrow"}
+{"msg": "please torch band kar do aur saath mein 3 ghante ka timer laga do na", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "please torch band kar do aur saath mein 3 ghante ka timer laga do na", "tool": "set_timer", "spans": {"duration": "3 ghante"}, "result": "timer 10800 s"}
+{"msg": "please torch on karo aur saath mein kal 8:10 baje ka alarm laga do", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "please torch on karo aur saath mein kal 8:10 baje ka alarm laga do", "tool": "set_alarm", "spans": {"time": "8:10 baje", "date": "kal"}, "result": "alarm 08:10 tomorrow"}
+{"msg": "aaj raat 8 baje ka alarm laga do aur phir kal raat 1:30 baje recharge karna yaad dilana", "tool": "set_alarm", "spans": {"time": "raat 8 baje", "date": "aaj"}, "result": "alarm 20:00"}
+{"msg": "aaj raat 8 baje ka alarm laga do aur phir kal raat 1:30 baje recharge karna yaad dilana", "tool": "set_reminder", "spans": {"text": "recharge karna", "time": "raat 1:30 baje", "date": "kal"}, "result": "reminder saved 01:30 tomorrow"}
+{"msg": "zara kal raat 2 baje ka alarm laga do, phir torch band kar do please", "tool": "set_alarm", "spans": {"time": "raat 2 baje", "date": "kal"}, "result": "alarm 02:00 tomorrow"}
+{"msg": "zara kal raat 2 baje ka alarm laga do, phir torch band kar do please", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "anulm mummy ko call karo aur saath mein kal dopahar 3 baje kiraya dena yaad dilana", "tool": "call", "spans": {"contact": "mummy"}, "result": "dialler opened"}
+{"msg": "anulm mummy ko call karo aur saath mein kal dopahar 3 baje kiraya dena yaad dilana", "tool": "set_reminder", "spans": {"text": "kiraya dena", "time": "dopahar 3 baje", "date": "kal"}, "result": "reminder saved 15:00 tomorrow"}
+{"msg": "zara +91 72046 60459 pe call lagao aur parso shaam 7 baje recharge karna yaad dilana", "tool": "call", "spans": {"number": "+91 72046 60459"}, "result": "dialler opened"}
+{"msg": "zara +91 72046 60459 pe call lagao aur parso shaam 7 baje recharge karna yaad dilana", "tool": "set_reminder", "spans": {"text": "recharge karna", "time": "shaam 7 baje", "date": "parso"}, "result": "reminder saved 19:00"}
+{"msg": "anulm kal subah 6 baje ka alarm laga do aur 6479573297 pe msg karo main late aaunga", "tool": "set_alarm", "spans": {"time": "subah 6 baje", "date": "kal"}, "result": "alarm 06:00 tomorrow"}
+{"msg": "anulm kal subah 6 baje ka alarm laga do aur 6479573297 pe msg karo main late aaunga", "tool": "send_sms", "spans": {"number": "6479573297", "text": "main late aaunga"}, "result": "sms draft opened"}
+{"msg": "dedh ghante ka timer laga do aur saath mein awaaz kam karo please", "tool": "set_timer", "spans": {"duration": "dedh ghante"}, "result": "timer 5400 s"}
+{"msg": "dedh ghante ka timer laga do aur saath mein awaaz kam karo please", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "zara dedh ghante ka timer laga do aur saath mein note kar lo main raste mein hoon", "tool": "set_timer", "spans": {"duration": "dedh ghante"}, "result": "timer 5400 s"}
+{"msg": "zara dedh ghante ka timer laga do aur saath mein note kar lo main raste mein hoon", "tool": "add_note", "spans": {"text": "main raste mein hoon"}, "result": "note saved"}
+{"msg": "zara 2 ghante ka timer laga do aur bhaiya ko call karo", "tool": "set_timer", "spans": {"duration": "2 ghante"}, "result": "timer 7200 s"}
+{"msg": "zara 2 ghante ka timer laga do aur bhaiya ko call karo", "tool": "call", "spans": {"contact": "bhaiya"}, "result": "dialler opened"}
+{"msg": "aaj 6:30 baje ka alarm laga do, phir note kar lo main late aaunga", "tool": "set_alarm", "spans": {"time": "6:30 baje", "date": "aaj"}, "result": "alarm 06:30"}
+{"msg": "aaj 6:30 baje ka alarm laga do, phir note kar lo main late aaunga", "tool": "add_note", "spans": {"text": "main late aaunga"}, "result": "note saved"}
+{"msg": "6214040345 pe call lagao aur saath mein 7625984258 pe msg karo main late aaunga", "tool": "call", "spans": {"number": "6214040345"}, "result": "dialler opened"}
+{"msg": "6214040345 pe call lagao aur saath mein 7625984258 pe msg karo main late aaunga", "tool": "send_sms", "spans": {"number": "7625984258", "text": "main late aaunga"}, "result": "sms draft opened"}
+{"msg": "please 15 minute ka timer laga do aur saath mein Sunita ko call karo", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "please 15 minute ka timer laga do aur saath mein Sunita ko call karo", "tool": "call", "spans": {"contact": "Sunita"}, "result": "dialler opened"}
+{"msg": "3 minute ka timer laga do aur saath mein didi ko call karo", "tool": "set_timer", "spans": {"duration": "3 minute"}, "result": "timer 180 s"}
+{"msg": "3 minute ka timer laga do aur saath mein didi ko call karo", "tool": "call", "spans": {"contact": "didi"}, "result": "dialler opened"}
+{"msg": "please aaj 9 baje ka alarm laga do aur torch on karo", "tool": "set_alarm", "spans": {"time": "9 baje", "date": "aaj"}, "result": "alarm 09:00"}
+{"msg": "please aaj 9 baje ka alarm laga do aur torch on karo", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "aaj dopahar 8 baje ka alarm laga do, phir 6203352415 pe call lagao", "tool": "set_alarm", "spans": {"time": "dopahar 8 baje", "date": "aaj"}, "result": "alarm 20:00"}
+{"msg": "aaj dopahar 8 baje ka alarm laga do, phir 6203352415 pe call lagao", "tool": "call", "spans": {"number": "6203352415"}, "result": "dialler opened"}
+{"msg": "zara torch band kar do aur saath mein ek ghante ka timer laga do please", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "zara torch band kar do aur saath mein ek ghante ka timer laga do please", "tool": "set_timer", "spans": {"duration": "ek ghante"}, "result": "timer 3600 s"}
+{"msg": "dopahar 7 baje utha dena, phir 2 ghante ka timer laga do abhi", "tool": "set_alarm", "spans": {"time": "dopahar 7 baje"}, "result": "alarm 19:00"}
+{"msg": "dopahar 7 baje utha dena, phir 2 ghante ka timer laga do abhi", "tool": "set_timer", "spans": {"duration": "2 ghante"}, "result": "timer 7200 s"}
+{"msg": "anulm 7789817888 pe call lagao aur saath mein torch band kar do", "tool": "call", "spans": {"number": "7789817888"}, "result": "dialler opened"}
+{"msg": "anulm 7789817888 pe call lagao aur saath mein torch band kar do", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "anulm awaaz kam karo aur phir 6083032407 pe call lagao abhi", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm awaaz kam karo aur phir 6083032407 pe call lagao abhi", "tool": "call", "spans": {"number": "6083032407"}, "result": "dialler opened"}
+{"msg": "somvar ko raat 6:15 baje ka alarm laga do, phir 30 minute ka timer laga do please", "tool": "set_alarm", "spans": {"time": "raat 6:15 baje", "date": "somvar ko"}, "result": "alarm 18:15"}
+{"msg": "somvar ko raat 6:15 baje ka alarm laga do, phir 30 minute ka timer laga do please", "tool": "set_timer", "spans": {"duration": "30 minute"}, "result": "timer 1800 s"}
+{"msg": "kal 10:05 baje ka alarm laga do aur phir ration list mein chawal add karo", "tool": "set_alarm", "spans": {"time": "10:05 baje", "date": "kal"}, "result": "alarm 10:05 tomorrow"}
+{"msg": "kal 10:05 baje ka alarm laga do aur phir ration list mein chawal add karo", "tool": "add_note", "spans": {"text": "chawal", "list": "ration"}, "result": "note saved"}
+{"msg": "kal 6:30 baje ka alarm laga do aur saath mein torch on karo please", "tool": "set_alarm", "spans": {"time": "6:30 baje", "date": "kal"}, "result": "alarm 06:30 tomorrow"}
+{"msg": "kal 6:30 baje ka alarm laga do aur saath mein torch on karo please", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "aadhe ghante ka timer laga do, phir ration list mein aata add karo", "tool": "set_timer", "spans": {"duration": "aadhe ghante"}, "result": "timer 1800 s"}
+{"msg": "aadhe ghante ka timer laga do, phir ration list mein aata add karo", "tool": "add_note", "spans": {"text": "aata", "list": "ration"}, "result": "note saved"}
+{"msg": "volume badhao aur saath mein 77290 53452 pe call lagao abhi", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "volume badhao aur saath mein 77290 53452 pe call lagao abhi", "tool": "call", "spans": {"number": "77290 53452"}, "result": "dialler opened"}
+{"msg": "zara 15 minute ka timer laga do aur saath mein volume badhao na", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "zara 15 minute ka timer laga do aur saath mein volume badhao na", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "parso 9 baje ka alarm laga do, phir awaaz kam karo abhi", "tool": "set_alarm", "spans": {"time": "9 baje", "date": "parso"}, "result": "alarm 09:00"}
+{"msg": "parso 9 baje ka alarm laga do, phir awaaz kam karo abhi", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "zara Manoj ko call karo aur parso dopahar 3 baje ka alarm laga do na", "tool": "call", "spans": {"contact": "Manoj"}, "result": "dialler opened"}
+{"msg": "zara Manoj ko call karo aur parso dopahar 3 baje ka alarm laga do na", "tool": "set_alarm", "spans": {"time": "dopahar 3 baje", "date": "parso"}, "result": "alarm 15:00"}
+{"msg": "anulm 90 minute ka timer laga do aur saath mein mujhe dawai lene ka reminder do raat 10 baje", "tool": "set_timer", "spans": {"duration": "90 minute"}, "result": "timer 5400 s"}
+{"msg": "anulm 90 minute ka timer laga do aur saath mein mujhe dawai lene ka reminder do raat 10 baje", "tool": "set_reminder", "spans": {"text": "dawai lene", "time": "raat 10 baje"}, "result": "reminder saved 22:00"}
+{"msg": "zara torch on karo aur phir 10 minute ka timer laga do", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "zara torch on karo aur phir 10 minute ka timer laga do", "tool": "set_timer", "spans": {"duration": "10 minute"}, "result": "timer 600 s"}
+{"msg": "dopahar 10 baje utha dena, phir 81068 77883 pe call lagao", "tool": "set_alarm", "spans": {"time": "dopahar 10 baje"}, "result": "alarm 22:00"}
+{"msg": "dopahar 10 baje utha dena, phir 81068 77883 pe call lagao", "tool": "call", "spans": {"number": "81068 77883"}, "result": "dialler opened"}
+{"msg": "torch band kar do aur aaj 6:05 baje dawai lena yaad dilana", "tool": "flashlight", "spans": {"state": "off"}, "result": "torch off"}
+{"msg": "torch band kar do aur aaj 6:05 baje dawai lena yaad dilana", "tool": "set_reminder", "spans": {"text": "dawai lena", "time": "6:05 baje", "date": "aaj"}, "result": "reminder saved 06:05"}
+{"msg": "anulm subah 2 baje utha dena, phir somvar ko subah 9 baje dawai lena yaad dilana", "tool": "set_alarm", "spans": {"time": "subah 2 baje"}, "result": "alarm 02:00"}
+{"msg": "anulm subah 2 baje utha dena, phir somvar ko subah 9 baje dawai lena yaad dilana", "tool": "set_reminder", "spans": {"text": "dawai lena", "time": "subah 9 baje", "date": "somvar ko"}, "result": "reminder saved 09:00"}
+{"msg": "anulm 60 second ka timer laga do aur Pooja ko call karo please", "tool": "set_timer", "spans": {"duration": "60 second"}, "result": "timer 60 s"}
+{"msg": "anulm 60 second ka timer laga do aur Pooja ko call karo please", "tool": "call", "spans": {"contact": "Pooja"}, "result": "dialler opened"}
+{"msg": "anulm volume badhao, phir aaj raat 11 baje ka alarm laga do na", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "anulm volume badhao, phir aaj raat 11 baje ka alarm laga do na", "tool": "set_alarm", "spans": {"time": "raat 11 baje", "date": "aaj"}, "result": "alarm 23:00"}
+{"msg": "anulm ek ghante ka timer laga do, phir 6664815481 pe call lagao", "tool": "set_timer", "spans": {"duration": "ek ghante"}, "result": "timer 3600 s"}
+{"msg": "anulm ek ghante ka timer laga do, phir 6664815481 pe call lagao", "tool": "call", "spans": {"number": "6664815481"}, "result": "dialler opened"}
+{"msg": "8765911573 pe call lagao aur saath mein ration list mein sabzi add karo", "tool": "call", "spans": {"number": "8765911573"}, "result": "dialler opened"}
+{"msg": "8765911573 pe call lagao aur saath mein ration list mein sabzi add karo", "tool": "add_note", "spans": {"text": "sabzi", "list": "ration"}, "result": "note saved"}
+{"msg": "anulm torch on karo, phir kal shaam 12 baje dawai lena yaad dilana", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "anulm torch on karo, phir kal shaam 12 baje dawai lena yaad dilana", "tool": "set_reminder", "spans": {"text": "dawai lena", "time": "shaam 12 baje", "date": "kal"}, "result": "reminder saved 12:00 tomorrow"}
+{"msg": "please volume badhao aur 3 ghante ka timer laga do abhi", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "please volume badhao aur 3 ghante ka timer laga do abhi", "tool": "set_timer", "spans": {"duration": "3 ghante"}, "result": "timer 10800 s"}
+{"msg": "zara 20 minute ka timer laga do aur phir torch on karo na", "tool": "set_timer", "spans": {"duration": "20 minute"}, "result": "timer 1200 s"}
+{"msg": "zara 20 minute ka timer laga do aur phir torch on karo na", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "anulm torch on karo aur saath mein 5 minute ka timer laga do na", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "anulm torch on karo aur saath mein 5 minute ka timer laga do na", "tool": "set_timer", "spans": {"duration": "5 minute"}, "result": "timer 300 s"}
+{"msg": "anulm somvar ko raat 4:40 baje ka alarm laga do aur phir ration list mein doodh add karo", "tool": "set_alarm", "spans": {"time": "raat 4:40 baje", "date": "somvar ko"}, "result": "alarm 04:40"}
+{"msg": "anulm somvar ko raat 4:40 baje ka alarm laga do aur phir ration list mein doodh add karo", "tool": "add_note", "spans": {"text": "doodh", "list": "ration"}, "result": "note saved"}
+{"msg": "torch on karo aur saath mein 7212429634 pe call lagao please", "tool": "flashlight", "spans": {"state": "on"}, "result": "torch on"}
+{"msg": "torch on karo aur saath mein 7212429634 pe call lagao please", "tool": "call", "spans": {"number": "7212429634"}, "result": "dialler opened"}
+{"msg": "zara 82699 17861 pe call lagao aur 6800447405 pe msg karo ghar pahunch gaya", "tool": "call", "spans": {"number": "82699 17861"}, "result": "dialler opened"}
+{"msg": "zara 82699 17861 pe call lagao aur 6800447405 pe msg karo ghar pahunch gaya", "tool": "send_sms", "spans": {"number": "6800447405", "text": "ghar pahunch gaya"}, "result": "sms draft opened"}
+{"msg": "anulm somvar ko shaam 2 baje ka alarm laga do aur phir mujhe bill bharne ka reminder do 6:30 baje", "tool": "set_alarm", "spans": {"time": "shaam 2 baje", "date": "somvar ko"}, "result": "alarm 14:00"}
+{"msg": "anulm somvar ko shaam 2 baje ka alarm laga do aur phir mujhe bill bharne ka reminder do 6:30 baje", "tool": "set_reminder", "spans": {"text": "bill bharne", "time": "6:30 baje"}, "result": "reminder saved 06:30"}
+{"msg": "15 minute ka timer laga do, phir kal raat 10 baje ka alarm laga do", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "15 minute ka timer laga do, phir kal raat 10 baje ka alarm laga do", "tool": "set_alarm", "spans": {"time": "raat 10 baje", "date": "kal"}, "result": "alarm 22:00 tomorrow"}
+{"msg": "anulm 5 minute ka timer laga do aur saath mein somvar ko shaam 7 baje kiraya dena yaad dilana", "tool": "set_timer", "spans": {"duration": "5 minute"}, "result": "timer 300 s"}
+{"msg": "anulm 5 minute ka timer laga do aur saath mein somvar ko shaam 7 baje kiraya dena yaad dilana", "tool": "set_reminder", "spans": {"text": "kiraya dena", "time": "shaam 7 baje", "date": "somvar ko"}, "result": "reminder saved 19:00"}
+{"msg": "please 9621930729 pe call lagao aur timer set karo 90 minute", "tool": "call", "spans": {"number": "9621930729"}, "result": "dialler opened"}
+{"msg": "please 9621930729 pe call lagao aur timer set karo 90 minute", "tool": "set_timer", "spans": {"duration": "90 minute"}, "result": "timer 5400 s"}
+{"msg": "5 second ka timer laga do, phir shaam 7 baje utha dena na", "tool": "set_timer", "spans": {"duration": "5 second"}, "result": "timer 5 s"}
+{"msg": "5 second ka timer laga do, phir shaam 7 baje utha dena na", "tool": "set_alarm", "spans": {"time": "shaam 7 baje"}, "result": "alarm 19:00"}
+{"msg": "7239459215 pe call lagao aur phir awaaz kam karo abhi", "tool": "call", "spans": {"number": "7239459215"}, "result": "dialler opened"}
+{"msg": "7239459215 pe call lagao aur phir awaaz kam karo abhi", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "parso raat 11 baje ka alarm laga do aur 90 second ka timer laga do", "tool": "set_alarm", "spans": {"time": "raat 11 baje", "date": "parso"}, "result": "alarm 23:00"}
+{"msg": "parso raat 11 baje ka alarm laga do aur 90 second ka timer laga do", "tool": "set_timer", "spans": {"duration": "90 second"}, "result": "timer 90 s"}
+{"msg": "anulm awaaz kam karo aur kal raat 10 baje ka alarm laga do", "tool": "volume", "spans": {"direction": "down"}, "result": "volume down"}
+{"msg": "anulm awaaz kam karo aur kal raat 10 baje ka alarm laga do", "tool": "set_alarm", "spans": {"time": "raat 10 baje", "date": "kal"}, "result": "alarm 22:00 tomorrow"}
+{"msg": "7418657892 pe call lagao aur saath mein volume badhao", "tool": "call", "spans": {"number": "7418657892"}, "result": "dialler opened"}
+{"msg": "7418657892 pe call lagao aur saath mein volume badhao", "tool": "volume", "spans": {"direction": "up"}, "result": "volume up"}
+{"msg": "zara timer set karo 15 minute aur 7232956433 pe call lagao na", "tool": "set_timer", "spans": {"duration": "15 minute"}, "result": "timer 900 s"}
+{"msg": "zara timer set karo 15 minute aur 7232956433 pe call lagao na", "tool": "call", "spans": {"number": "7232956433"}, "result": "dialler opened"}
+{"msg": "please 9 plus 12 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "21"}
+{"msg": "please 9 plus 12 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "21"}, "result": "note saved"}
+{"msg": "anulm 9 plus 30 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "39"}
+{"msg": "anulm 9 plus 30 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "39"}, "result": "note saved"}
+{"msg": "zara 12 plus 64 kitna hota hai aur answer note kar lo na", "tool": "calculator", "spans": {}, "result": "76"}
+{"msg": "zara 12 plus 64 kitna hota hai aur answer note kar lo na", "tool": "add_note", "spans": {"text": "76"}, "result": "note saved"}
+{"msg": "18 plus 30 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "48"}
+{"msg": "18 plus 30 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "48"}, "result": "note saved"}
+{"msg": "15 plus 1500 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "1515"}
+{"msg": "15 plus 1500 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "1515"}, "result": "note saved"}
+{"msg": "please 12 plus 64 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "76"}
+{"msg": "please 12 plus 64 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "76"}, "result": "note saved"}
+{"msg": "please 12 plus 12 kitna hota hai aur answer note kar lo na", "tool": "calculator", "spans": {}, "result": "24"}
+{"msg": "please 12 plus 12 kitna hota hai aur answer note kar lo na", "tool": "add_note", "spans": {"text": "24"}, "result": "note saved"}
+{"msg": "please 7 plus 1500 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "1507"}
+{"msg": "please 7 plus 1500 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "1507"}, "result": "note saved"}
+{"msg": "please 9 plus 30 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "39"}
+{"msg": "please 9 plus 30 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "39"}, "result": "note saved"}
+{"msg": "anulm 15 plus 64 kitna hota hai aur answer note kar lo na", "tool": "calculator", "spans": {}, "result": "79"}
+{"msg": "anulm 15 plus 64 kitna hota hai aur answer note kar lo na", "tool": "add_note", "spans": {"text": "79"}, "result": "note saved"}
+{"msg": "zara 9 plus 8 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "17"}
+{"msg": "zara 9 plus 8 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "17"}, "result": "note saved"}
+{"msg": "zara 25 plus 8 kitna hota hai aur answer note kar lo abhi", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "zara 25 plus 8 kitna hota hai aur answer note kar lo abhi", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "250 plus 200 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "450"}
+{"msg": "250 plus 200 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "450"}, "result": "note saved"}
+{"msg": "25 plus 12 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "37"}
+{"msg": "25 plus 12 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "37"}, "result": "note saved"}
+{"msg": "25 plus 8 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "25 plus 8 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "please 250 plus 1500 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "1750"}
+{"msg": "please 250 plus 1500 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "1750"}, "result": "note saved"}
+{"msg": "7 plus 2400 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "2407"}
+{"msg": "7 plus 2400 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "2407"}, "result": "note saved"}
+{"msg": "zara 250 plus 30 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "280"}
+{"msg": "zara 250 plus 30 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "280"}, "result": "note saved"}
+{"msg": "25 plus 8 kitna hota hai aur answer note kar lo na", "tool": "calculator", "spans": {}, "result": "33"}
+{"msg": "25 plus 8 kitna hota hai aur answer note kar lo na", "tool": "add_note", "spans": {"text": "33"}, "result": "note saved"}
+{"msg": "anulm 18 plus 1500 kitna hota hai aur answer note kar lo abhi", "tool": "calculator", "spans": {}, "result": "1518"}
+{"msg": "anulm 18 plus 1500 kitna hota hai aur answer note kar lo abhi", "tool": "add_note", "spans": {"text": "1518"}, "result": "note saved"}
+{"msg": "please 250 plus 200 kitna hota hai aur answer note kar lo abhi", "tool": "calculator", "spans": {}, "result": "450"}
+{"msg": "please 250 plus 200 kitna hota hai aur answer note kar lo abhi", "tool": "add_note", "spans": {"text": "450"}, "result": "note saved"}
+{"msg": "9 plus 200 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "209"}
+{"msg": "9 plus 200 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "209"}, "result": "note saved"}
+{"msg": "250 plus 12 kitna hota hai aur answer note kar lo please", "tool": "calculator", "spans": {}, "result": "262"}
+{"msg": "250 plus 12 kitna hota hai aur answer note kar lo please", "tool": "add_note", "spans": {"text": "262"}, "result": "note saved"}
+{"msg": "250 plus 2400 kitna hota hai aur answer note kar lo abhi", "tool": "calculator", "spans": {}, "result": "2650"}
+{"msg": "250 plus 2400 kitna hota hai aur answer note kar lo abhi", "tool": "add_note", "spans": {"text": "2650"}, "result": "note saved"}
+{"msg": "12 plus 8 kitna hota hai aur answer note kar lo na", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "12 plus 8 kitna hota hai aur answer note kar lo na", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "15 plus 2400 kitna hota hai aur answer note kar lo na", "tool": "calculator", "spans": {}, "result": "2415"}
+{"msg": "15 plus 2400 kitna hota hai aur answer note kar lo na", "tool": "add_note", "spans": {"text": "2415"}, "result": "note saved"}
+{"msg": "12 plus 8 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "20"}
+{"msg": "12 plus 8 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "20"}, "result": "note saved"}
+{"msg": "anulm 18 plus 64 kitna hota hai aur answer note kar lo na", "tool": "calculator", "spans": {}, "result": "82"}
+{"msg": "anulm 18 plus 64 kitna hota hai aur answer note kar lo na", "tool": "add_note", "spans": {"text": "82"}, "result": "note saved"}
+{"msg": "zara 12 plus 200 kitna hota hai aur answer note kar lo abhi", "tool": "calculator", "spans": {}, "result": "212"}
+{"msg": "zara 12 plus 200 kitna hota hai aur answer note kar lo abhi", "tool": "add_note", "spans": {"text": "212"}, "result": "note saved"}
+{"msg": "please 7 plus 1500 kitna hota hai aur answer note kar lo", "tool": "calculator", "spans": {}, "result": "1507"}
+{"msg": "please 7 plus 1500 kitna hota hai aur answer note kar lo", "tool": "add_note", "spans": {"text": "1507"}, "result": "note saved"}
+{"msg": "125 plus 12 kitna hota hai aur answer note kar lo abhi", "tool": "calculator", "spans": {}, "result": "137"}
+{"msg": "125 plus 12 kitna hota hai aur answer note kar lo abhi", "tool": "add_note", "spans": {"text": "137"}, "result": "note saved"}
+{"msg": "25 plus 200 kitna hota hai aur answer note kar lo abhi", "tool": "calculator", "spans": {}, "result": "225"}
+{"msg": "25 plus 200 kitna hota hai aur answer note kar lo abhi", "tool": "add_note", "spans": {"text": "225"}, "result": "note saved"}

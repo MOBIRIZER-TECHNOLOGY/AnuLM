@@ -57,6 +57,45 @@ def test_extra_traces_are_whole_traces_ending_in_done():
         assert [r["step"] for r in steps] == list(range(1, len(steps) + 1))
         assert steps[-1]["answer"] == "done"
 
+# ---- fresh check traces (--fresh): new messages from the held-out side only, none used before
+
+def _fresh(exclude=frozenset()):
+    return C.compose_fresh(seed=103, n_pairs=40, n_ref=20, exclude=set(exclude))
+
+
+def test_fresh_traces_each_touch_something_held_out():
+    rows, _ = _fresh()
+    assert rows
+    for r in rows:
+        m = re.match(r"pair-t(\d+)-t(\d+)-c(\d+)", r["src"])
+        if m:
+            i1, i2, _ci = map(int, m.groups())
+            assert C.held(i1) or C.held(i2), r["src"]
+        else:
+            m = re.match(r"ref(\d+)-t(\d+)", r["src"])
+            assert m, r["src"]
+            j, i1 = map(int, m.groups())
+            assert j in C.REF_HELD or C.held(i1), r["src"]
+
+
+def test_fresh_traces_skip_messages_already_used():
+    rows, _ = _fresh()
+    used = {rows[0]["message"]}
+    again, stats = _fresh(used)
+    assert used.isdisjoint(r["message"] for r in again)
+    assert stats["skip already used"] >= 1
+
+
+def test_fresh_traces_are_whole_traces_ending_in_done():
+    rows, _ = _fresh()
+    by = {}
+    for r in rows:
+        by.setdefault(r["message"], []).append(r)
+    for steps in by.values():
+        steps.sort(key=lambda r: r["step"])
+        assert [r["step"] for r in steps] == list(range(1, len(steps) + 1))
+        assert steps[-1]["answer"] == "done"
+
 
 def main():
     import traceback

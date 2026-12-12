@@ -9,7 +9,7 @@ package ai.anulm.mobile
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
 class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>,
-                val toolCalls: Boolean = false) {
+                val toolCalls: Boolean = false, val multiStep: Boolean = false) {
     enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK, ACT }
 
     data class Answer(
@@ -41,7 +41,19 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         return ToolCall.parse(engine.constrainedGreedy(engine.tok.encode(ToolCall.prompt(q)), 48) { ToolCall.state(it, msg) })
     }
 
-    val agent = Agent(::intent, { kb.plan(it).mode }, { Calc.solve(it) }, if (toolCalls) ::toolCall else null)
+    /** One step of the multi-step loop (MultiStep.runLoop): [question] is the trace so far ("फ़ोन टूल कॉल: …"
+     *  and its "नतीजा i: …" lines), wrapped as in training (make_qa.PROMPTS: Hindi for Hindi and Hinglish);
+     *  values may be copied from the message or from [results]; `done` ends the trace. */
+    fun stepCall(question: String, msg: String, results: List<String>): String {
+        val hi = ToolCall.prompt(msg).startsWith("प्रश्न")
+        val p = if (hi) "प्रश्न: $question\nउत्तर:" else "Question: $question\nAnswer:"
+        val m = msg.trim().toByteArray()
+        val rs = results.map { it.toByteArray() }
+        return engine.constrainedGreedy(engine.tok.encode(p), 48) { ToolCall.state(it, m, rs) }
+    }
+
+    val agent = Agent(::intent, { kb.plan(it).mode }, { Calc.solve(it) }, if (toolCalls) ::toolCall else null,
+                      if (toolCalls && multiStep) ::stepCall else null)
 
     data class Seen(val text: String, val prepMs: Long, val encMs: Long, val decMs: Long, val tokens: Int)
 
