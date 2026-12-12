@@ -126,19 +126,19 @@
 {"id": "compare-en-5", "kind": "compare", "lang": "en", "q": "Is 523 greater than 256? Answer yes or no.", "answer": "yes", "options": ["yes", "no"]}
 {"id": "compare-en-6", "kind": "compare", "lang": "en", "q": "Is 792 greater than 610? Answer yes or no.", "answer": "yes", "options": ["yes", "no"]}
 {"id": "compare-en-7", "kind": "compare", "lang": "en", "q": "Is 343 greater than 275? Answer yes or no.", "answer": "yes", "options": ["yes", "no"]}
-{"id": "compare-hi-0", "kind": "compare", "lang": "hi", "q": "क्या 567, 439 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hi-1", "kind": "compare", "lang": "hi", "q": "क्या 864, 144 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hi-2", "kind": "compare", "lang": "hi", "q": "क्या 72, 941 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "नहीं", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hi-3", "kind": "compare", "lang": "hi", "q": "क्या 767, 372 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hi-4", "kind": "compare", "lang": "hi", "q": "क्या 929, 479 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hi-5", "kind": "compare", "lang": "hi", "q": "क्या 688, 607 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hi-6", "kind": "compare", "lang": "hi", "q": "क्या 844, 935 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "नहीं", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hi-7", "kind": "compare", "lang": "hi", "q": "क्या 539, 440 से बड़ा है? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
-{"id": "compare-hl-0", "kind": "compare", "lang": "hl", "q": "Kya 856 949 se bada hai? Haan ya nahi mein jawab do.", "answer": "nahi", "options": ["haan", "nahi"]}
-{"id": "compare-hl-1", "kind": "compare", "lang": "hl", "q": "Kya 909 523 se bada hai? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
-{"id": "compare-hl-2", "kind": "compare", "lang": "hl", "q": "Kya 143 554 se bada hai? Haan ya nahi mein jawab do.", "answer": "nahi", "options": ["haan", "nahi"]}
-{"id": "compare-hl-3", "kind": "compare", "lang": "hl", "q": "Kya 165 546 se bada hai? Haan ya nahi mein jawab do.", "answer": "nahi", "options": ["haan", "nahi"]}
-{"id": "compare-hl-4", "kind": "compare", "lang": "hl", "q": "Kya 532 29 se bada hai? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
-{"id": "compare-hl-5", "kind": "compare", "lang": "hl", "q": "Kya 903 460 se bada hai? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
-{"id": "compare-hl-6", "kind": "compare", "lang": "hl", "q": "Kya 805 197 se bada hai? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
-{"id": "compare-hl-7", "kind": "compare", "lang": "hl", "q": "Kya 633 14 se bada hai? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
+{"id": "compare-hi-0", "kind": "compare", "lang": "hi", "q": "क्या 567 बड़ा है 439 से? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hi-1", "kind": "compare", "lang": "hi", "q": "क्या 864 बड़ा है 144 से? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hi-2", "kind": "compare", "lang": "hi", "q": "क्या 72 बड़ा है 941 से? हाँ या नहीं में जवाब दें।", "answer": "नहीं", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hi-3", "kind": "compare", "lang": "hi", "q": "क्या 767 बड़ा है 372 से? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hi-4", "kind": "compare", "lang": "hi", "q": "क्या 929 बड़ा है 479 से? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hi-5", "kind": "compare", "lang": "hi", "q": "क्या 688 बड़ा है 607 से? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hi-6", "kind": "compare", "lang": "hi", "q": "क्या 844 बड़ा है 935 से? हाँ या नहीं में जवाब दें।", "answer": "नहीं", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hi-7", "kind": "compare", "lang": "hi", "q": "क्या 539 बड़ा है 440 से? हाँ या नहीं में जवाब दें।", "answer": "हाँ", "options": ["हाँ", "नहीं"]}
+{"id": "compare-hl-0", "kind": "compare", "lang": "hl", "q": "Kya 856 bada hai 949 se? Haan ya nahi mein jawab do.", "answer": "nahi", "options": ["haan", "nahi"]}
+{"id": "compare-hl-1", "kind": "compare", "lang": "hl", "q": "Kya 909 bada hai 523 se? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
+{"id": "compare-hl-2", "kind": "compare", "lang": "hl", "q": "Kya 143 bada hai 554 se? Haan ya nahi mein jawab do.", "answer": "nahi", "options": ["haan", "nahi"]}
+{"id": "compare-hl-3", "kind": "compare", "lang": "hl", "q": "Kya 165 bada hai 546 se? Haan ya nahi mein jawab do.", "answer": "nahi", "options": ["haan", "nahi"]}
+{"id": "compare-hl-4", "kind": "compare", "lang": "hl", "q": "Kya 532 bada hai 29 se? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
+{"id": "compare-hl-5", "kind": "compare", "lang": "hl", "q": "Kya 903 bada hai 460 se? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
+{"id": "compare-hl-6", "kind": "compare", "lang": "hl", "q": "Kya 805 bada hai 197 se? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}
+{"id": "compare-hl-7", "kind": "compare", "lang": "hl", "q": "Kya 633 bada hai 14 se? Haan ya nahi mein jawab do.", "answer": "haan", "options": ["haan", "nahi"]}

@@ -37,6 +37,11 @@ ALIASES = [["yes", "हाँ", "हां", "haan", "han"], ["no", "नही�
 
 
 # ------------------------------------------------------------------ script grading
+def final(reply: str) -> str:
+    """The answer part of a reply: Ollama can return qwen3's reasoning ending in a bare </think>."""
+    return reply.rsplit("</think>", 1)[-1].strip() or reply
+
+
 def grade(row: dict, reply: str) -> bool:
     """Right when the reply's final answer is the item's answer.
 
@@ -44,7 +49,7 @@ def grade(row: dict, reply: str) -> bool:
     Words (days, names, yes/no): the option mentioned last, since a reply often repeats
     "today is Monday" before the answer; for yes/no and names the first one, which is where
     a short answer puts it."""
-    text = reply.translate(DEV)
+    text = final(reply).translate(DEV)
     if "options" not in row:
         nums = re.findall(r"-?\d+", text.replace(",", ""))
         return bool(nums) and nums[-1] == row["answer"]
@@ -137,7 +142,7 @@ def judge(a):
             continue
         # Reasoning models think aloud before the verdict even when asked not to: let them finish
         # and take the last CORRECT or WRONG they write. No verdict counts as wrong, and is logged.
-        v = ollama_chat(a.judge, JUDGE.format(q=r["q"], answer=r["answer"], reply=r["reply"] or "(empty)"), a.cpu, 1024)
+        v = ollama_chat(a.judge, JUDGE.format(q=r["q"], answer=r["answer"], reply=final(r["reply"]) or "(empty)"), a.cpu, 1024)
         verdicts = re.findall(r"\b(CORRECT|WRONG)\b", v.upper())
         r["judge"], r["judge_ok"], r["judge_verdict"] = a.judge, bool(verdicts) and verdicts[-1] == "CORRECT", \
             verdicts[-1] if verdicts else "none"

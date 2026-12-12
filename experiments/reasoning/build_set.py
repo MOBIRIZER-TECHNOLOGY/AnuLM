@@ -76,8 +76,8 @@ def compare(r, lang):
     a, b = r.sample(range(10, 999), 2)
     yes = {"en": ("yes", "no"), "hi": ("हाँ", "नहीं"), "hl": ("haan", "nahi")}[lang]
     q = {"en": f"Is {a} greater than {b}? Answer yes or no.",
-         "hi": f"क्या {a}, {b} से बड़ा है? हाँ या नहीं में जवाब दें।",
-         "hl": f"Kya {a} {b} se bada hai? Haan ya nahi mein jawab do."}[lang]
+         "hi": f"क्या {a} बड़ा है {b} से? हाँ या नहीं में जवाब दें।",   # "{a}, {b}" read as one number
+         "hl": f"Kya {a} bada hai {b} se? Haan ya nahi mein jawab do."}[lang]
     return q, yes[0] if a > b else yes[1], list(yes)
 
 
