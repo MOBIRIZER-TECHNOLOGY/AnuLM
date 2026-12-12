@@ -306,6 +306,7 @@ class Omni:
         fit_memory(self.model)
         if args.grad_ckpt:          # reading rows run to 1,024 tokens; chat v3 needed this at batch 4
             self.model.enable_gradient_checkpointing()
+        setup_lora(self.model, args)
         self.args = args
         self.tasks = [Task(s) for s in args.task]
         self.distill = set(getattr(args, "distill", None) or [])
@@ -464,7 +465,7 @@ class Omni:
         if qa_templates is None and any(t.kind == "text" for t in self.tasks):
             from anulm.data.make_qa import PROMPTS
             qa_templates = PROMPTS
-        st = {"model": self.model.state_dict(), "cfg": replace(self.cfg, moe_impl=self.ck["cfg"].moe_impl),
+        st = {**weights_to_save(self.model), "cfg": replace(self.cfg, moe_impl=self.ck["cfg"].moe_impl),
               "speech_text_vocab": self.ck["speech_text_vocab"], "step": step, "val_loss": score,
               "task_losses": losses, "tasks": [t.name for t in self.tasks], "base_ckpt": a.ckpt,
               "qa_templates": qa_templates}
@@ -473,6 +474,62 @@ class Omni:
         if self.vl is not None:
             st.update(vision_proj=self.vl.proj.state_dict(), tower=a.tower, pool=a.pool)
         return st
+
+
+# ---------------------------------------------------------------- LoRA (--lora-r)
+# Every full tool-training round so far pushed chat held-out past its 3.30 gate, so the multi-step
+# agent run (mobile/AGENT_DISTILL_PLAN.md, Phase 4) trains adapters on attention only: the base
+# weights and the audio and vision projectors stay frozen. What is saved is still an ordinary
+# merged model (weights_to_save), so the gates, the export and the phone need no change.
+# tests/test_omni_lora.py.
+
+def _is_adapted(model) -> bool:
+    from anulm.lora import LoRALinear
+    return any(isinstance(m, LoRALinear) for m in model.modules())
+
+
+def setup_lora(model, args) -> int:
+    """Wrap the targets in adapters when --lora-r is set; 0 (the default) leaves the model alone."""
+    if not getattr(args, "lora_r", 0):
+        return 0
+    from anulm.lora import DEFAULT_TARGETS, apply_lora, summarise
+    targets = tuple(t.strip() for t in args.lora_targets.split(",")) if getattr(args, "lora_targets", None) \
+        else DEFAULT_TARGETS
+    n = apply_lora(model, r=args.lora_r, alpha=args.lora_alpha, targets=targets)
+    print(f"{n} adapters on {', '.join(targets)} | {summarise(model)}", flush=True)
+    return n
+
+
+def optimizer_groups(model, projectors, args) -> list[dict]:
+    """AdamW groups: the adapters alone under LoRA (projectors frozen), else the whole backbone at
+    --lr and each projector at --proj-lr, as before."""
+    if _is_adapted(model):
+        from anulm.lora import lora_parameters
+        for proj in projectors:
+            proj.requires_grad_(False)
+        return [{"params": lora_parameters(model), "lr": args.lr}]
+    groups = [{"params": list(model.parameters()), "lr": args.lr}]
+    for proj in projectors:
+        groups.append({"params": list(proj.parameters()), "lr": args.proj_lr})
+    return groups
+
+
+def weights_to_save(model) -> dict:
+    """{"model": a plain state dict} and, under LoRA, {"lora": the adapters} for a resume."""
+    if not _is_adapted(model):
+        return {"model": model.state_dict()}
+    from anulm.lora import lora_state_dict, merged_state_dict
+    return {"model": merged_state_dict(model), "lora": lora_state_dict(model)}
+
+
+def restore_weights(model, st: dict) -> None:
+    """Resume: the adapters (and the router bias, which keeps moving) under LoRA, else every weight."""
+    if "lora" in st and _is_adapted(model):
+        from anulm.lora import load_lora
+        load_lora(model, st["lora"])
+        model.load_state_dict({k: v for k, v in st["model"].items() if k.endswith("expert_bias")}, strict=False)
+    else:
+        model.load_state_dict(st["model"])
 
 
 def recipe_of(args, tasks) -> dict:
@@ -484,7 +541,8 @@ def recipe_of(args, tasks) -> dict:
             "tasks": [[t.name, float(t.weight), int(t.batch)] for t in tasks],
             **({"distill": sorted(args.distill), "distill_alpha": args.distill_alpha}
                if getattr(args, "distill", None) else {}),
-            **({"max_ratio": sorted(args.max_ratio)} if getattr(args, "max_ratio", None) else {})}
+            **({"max_ratio": sorted(args.max_ratio)} if getattr(args, "max_ratio", None) else {}),
+            **({"lora": [args.lora_r, args.lora_alpha, args.lora_targets]} if getattr(args, "lora_r", 0) else {})}
 
 
 def train(args) -> None:
@@ -497,10 +555,7 @@ def train(args) -> None:
     om = Omni(args)
     recipe = recipe_of(args, om.tasks)
     model, dev = om.model, om.dev
-    groups = [{"params": model.parameters(), "lr": args.lr}]
-    for m in (om.sm, om.vl):
-        if m is not None:
-            groups.append({"params": m.proj.parameters(), "lr": args.proj_lr})
+    groups = optimizer_groups(model, [m.proj for m in (om.sm, om.vl) if m is not None], args)
     opt = torch.optim.AdamW(groups, weight_decay=0.1, betas=(0.9, 0.95), fused=dev.startswith("cuda"))
     base_lrs = [g["lr"] for g in opt.param_groups]
     autocast = (torch.autocast("cuda", dtype=torch.bfloat16)
@@ -534,7 +589,7 @@ def train(args) -> None:
             changed = sorted(k for k in recipe if st["recipe"].get(k) != recipe[k])
             raise SystemExit(f"{last} was written with a different recipe ({', '.join(changed)}): "
                              "resume with the original settings, or train to a new --out")
-        model.load_state_dict(st["model"])
+        restore_weights(model, st)
         if om.sm is not None:
             om.sm.proj.load_state_dict(st["proj"])
         if om.vl is not None:
@@ -650,6 +705,10 @@ def main() -> None:
                    help="ln: projectors emit their LayerNorm's own scale; embed: start them at the "
                         "text embeddings' norm")
     p.add_argument("--accum", type=int, default=1, help="batches summed into each optimizer step")
+    p.add_argument("--lora-r", type=int, default=0,
+                   help="train rank-r adapters on attention only (base and projectors frozen); 0: full training")
+    p.add_argument("--lora-alpha", type=float, default=32.0)
+    p.add_argument("--lora-targets", help="comma-separated Linear name suffixes (default: anulm.lora.DEFAULT_TARGETS)")
     p.add_argument("--stop-after", type=int, default=0,
                    help="stop at this step (keeping --steps' LR schedule), for short A/B probes")
     p.add_argument("--distill", action="append",

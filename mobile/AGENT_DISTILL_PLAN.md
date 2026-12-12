@@ -206,6 +206,48 @@ Run the tests: `python -X utf8 -m tests.test_toolcall_decode`, `python -X utf8 -
 tests.test_reword_checks` (training Python, no pytest), and in `mobile/android`
 `gradlew testDebugUnitTest` (JDK17, see mobile/README or the app notes).
 
+## Phase 3c: baselines and the multi-step target (before training)
+
+**Why.** A target set after seeing the trained model's score would be chosen to pass. So the bar
+is measured first, on the 292 held-out test traces (876 rows; templates, reference templates and
+a joining word not in training), and the target is fixed here before Phase 4.
+
+**How** (`mobile/agent/distill/eval_multistep.py`, tests in `tests/test_eval_multistep.py`, written
+first and seen failing):
+- *rules*: agent.plan alone (split on and/phir, a rule per part), no model. The floor.
+- *phone*: what the app does today: split, a rule where one fires, else the current model's
+  single-step tool call for that part (Agent.kt planOne). **The bar to beat.**
+- *model*: a checkpoint on the multi-step format (each step asked with the earlier results
+  shown, decoded in the grammar of Phase 3b, ending in `done`). How Phase 5 scores the new model.
+- Right = the same actions as the gold trace as typed values after the phone's parsers (alarm
+  time, seconds, number, contact, text), every step, no step added or dropped. `tools` counts
+  the tools only. Caveat: reminder and note text must match exactly after trimming, so a rule
+  that keeps "5:30 to pay the bill" as the text is wrong. That is strict, and the same for all.
+- Test set mix: 148 "sum, then send or note the answer" traces, 144 two-action traces;
+  English 100, Hindi 120, Hinglish 72.
+
+**Results** (2026-12-12; JSON in `logs/agent_distill/`):
+- rules: 30.1% full (55.8% tools). Answer-copy 2.0%, two-action 59.0%. English 43.0%,
+  Hindi 25.8%, Hinglish 19.4%. Misses read by hand: real ones (reminder text holding the
+  time, a dropped second command, "write it down" after a sum not understood).
+- phone (the bar): **41.1% full** (70.9% tools). Answer-copy 10.8%, two-action 72.2%.
+  English 71.0%, Hindi 29.2%, Hinglish 19.4%. Misses: the rules' reminder and note texts,
+  a second command dropped, and the model's single-step call cannot copy a sum's result.
+- model `ckpt_omni_tools.pt` on the multi-step format: 0% full; step 1 right 47.3%, step 2
+  6.2%, `done` 0% (it has never seen the format: it writes one call, often for the second
+  command, and repeats it). Some outputs stop mid-call: when none of the top 256 tokens fits
+  the grammar, the decoder stops (existing behaviour, noted, not blocking).
+
+**Target, fixed 2026-12-12 before any training** (filled in at Phase 5 below):
+- **multi-step full ≥ 70%** on the 292 test traces (stretch 80%). 70% is about what the phone
+  gets right on *tool choice alone* (70.9%): the model must get the whole action right as
+  often as the phone even picks the tools.
+- **and no worse than the phone in any group**: answer-copy ≥ 10.8%, two-action ≥ 72.2%,
+  English ≥ 71.0%, Hindi ≥ 29.2%, Hinglish ≥ 19.4%. A model that wins on sums but loses plain
+  two-action commands does not pass.
+- Chosen by Claude under the user's instruction to decide unless a question is necessary; the
+  user can change it before Phase 5 reads the result.
+
 ## Phase 4: train
 
 - [ ] **Train a LoRA adapter on the kept examples**, not the whole model, so chat is protected.
@@ -221,7 +263,7 @@ tests.test_reword_checks` (training Python, no pytest), and in `mobile/android`
 - [ ] All existing Omni release gates still pass. Chat held-out must stay **≤ 3.30**
       (the last run reached 3.292).
 - [ ] Single-step right tool does not fall below 91.7%.
-- [ ] New: multi-step task success on held-out examples. Target ____%  Result ____%
+- [ ] New: multi-step task success on held-out examples. Target ≥ 70% full and ≥ phone in every group (Phase 3c)  Result ____%
 - [ ] The hand-written gold traces from Phase 1 all pass.
 
 ## Phase 6: the app
@@ -256,6 +298,7 @@ tests.test_reword_checks` (training Python, no pytest), and in `mobile/android`
 |---|---|
 | 2026-12-11 | Plan written. Nothing started; GPU blocked by Smart App Control. |
 | 2026-12-11 | Teacher chosen: Qwen3-30B-A3B through Ollama (RTX 5070 Ti 16 GB, so part of it stays in RAM). Download started. |
+| 2026-12-12 | Phase 3c: baselines on 292 test traces: rules 30.1%, phone today 41.1%, current model 0% (format unseen). Target fixed: ≥ 70% full and ≥ phone per group. LoRA added to omni_train.py (test-first). |
 | 2026-12-12 | Phase 3b done, test-first: both decoders accept values from tool results and `done`; old word-bound bug (`:` `।` quotes) fixed on PC and phone; filter uses the decoder. Python 16+4 tests, Android 32 tests pass. Train 973 / test 292. |
 | 2026-12-12 | Work on branch `agent-distill` (cacb773). Phase 3b started: decoders must accept values from tool results and allow `done`, test-first. |
 | 2026-12-12 | Round-2 review by the person: 6% wrong. तब, wake-word and recipient checks added (4 of 6 caught, about 2% left). Train 974 / test 292 rewordings kept. Data ready for Phase 4. |

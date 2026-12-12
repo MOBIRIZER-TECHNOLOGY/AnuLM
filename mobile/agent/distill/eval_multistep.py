@@ -1,0 +1,290 @@
+"""Score two-step commands on the held-out traces: the baselines a trained model must beat
+(AGENT_DISTILL_PLAN.md, Phase 3c), and later the trained model itself (Phase 5).
+
+Three ways of doing a two-step command, on the same test traces (data/omni/multistep_reworded_test.jsonl):
+
+  rules   the phone planner alone (agent.plan: split on "and/phir", a rule per part), no model.
+          The floor.
+  phone   what the app does today: split, a rule where one fires, else the model's own
+          single-step tool call for that part (Agent.kt planOne with a tool-call model).
+          The bar to beat.
+  model   a checkpoint on the multi-step format itself: each step asked with the earlier results
+          shown ("नतीजा 1: calculator = 27000"), decoded inside the tool grammar, ending with `done`.
+          This is how a trained model is scored; the current one has never seen the format.
+
+Right means the same actions as the gold trace, as typed values after the phone's own parsers (the
+same alarm time, number, contact and text), not the same words. `tools` counts only the tools.
+A trace is right only if every step is: a plan that adds or drops a step is wrong.
+
+    python -X utf8 mobile/agent/distill/eval_multistep.py --ckpt ckpt_omni_tools.pt [--limit 0]
+        [--out logs/agent_distill/baseline_omni_tools.json] [--no-model] [--device cuda]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(ROOT))
+import agent as P                                          # noqa: E402
+from anulm.inference.toolcall_decode import result_values  # noqa: E402
+
+TOOL_Q = "फ़ोन टूल कॉल: {t}"          # mobile/agent/toolcall_data.py TOOL_Q: the training prompt
+TEST = ROOT / "data" / "omni" / "multistep_reworded_test.jsonl"
+OFF = re.compile(r"\boff\b|बंद|बुझा|band", re.I)
+
+
+# ------------------------------------------------------------------ typed values
+def clean(s) -> str:
+    return re.sub(r"[\s.,!?।]+$", "", str(s or "").strip()).casefold()
+
+
+def split_answer(ans: str):
+    """`tool {json}` -> (tool, spans); spans None when the text is not a call."""
+    name, _, rest = ans.strip().partition(" ")
+    if not rest:
+        return name, {}
+    try:
+        v = json.loads(rest)
+        return name, v if isinstance(v, dict) else None
+    except json.JSONDecodeError:
+        return name, None
+
+
+def norm_spans(tool: str, s: dict) -> dict:
+    """Copied spans -> typed values, with the parsers agent.py's rules use."""
+    g = lambda k: str(s.get(k) or "").strip()      # noqa: E731
+    if tool in ("set_alarm", "set_reminder"):
+        w = P.spoken(f"{g('time')} {g('date')}".strip())
+        t = P.find_time(w) if w else None
+        if not t and re.search(r"\btomorrow\b|कल|\bkal\b", P.fold(g("date"))):
+            t = {"day": 1}
+        return {"time": t} if tool == "set_alarm" else {"text": clean(g("text")), "when": t}
+    if tool == "set_timer":
+        return {"seconds": P.find_seconds(P.spoken(g("duration")))}
+    if tool in ("call", "send_sms"):
+        out = {"number": P.find_number(P.spoken(g("number"))) if g("number") else None,
+               "contact": clean(g("contact")) or None}
+        if tool == "send_sms":
+            out["text"] = clean(g("text"))
+        return out
+    if tool == "add_note":
+        return {"text": clean(g("text"))}
+    if tool == "flashlight":
+        return {"on": not OFF.search(P.fold(g("state")))}
+    if tool == "volume":
+        d = P.fold(g("direction"))
+        return {"direction": "mute" if re.search(r"mute|silent|म्यूट", d) else
+                "down" if re.search(r"down|lower|decrease|reduce|कम|धीम|धीरे", d) else "up"}
+    return {}
+
+
+def norm_rule(tool: str, a: dict) -> dict:
+    """agent.args_for's arguments -> the same typed values as norm_spans."""
+    if tool == "set_alarm":
+        return {"time": a.get("time")}
+    if tool == "set_reminder":
+        return {"text": clean(a.get("text")), "when": a.get("when")}
+    if tool == "set_timer":
+        return {"seconds": a.get("seconds")}
+    if tool in ("call", "send_sms"):
+        out = {"number": a.get("number") or None, "contact": clean(a.get("contact")) or None}
+        if tool == "send_sms":
+            out["text"] = clean(a.get("text"))
+        return out
+    if tool == "add_note":
+        return {"text": clean(a.get("text"))}
+    if tool == "flashlight":
+        return {"on": bool(a.get("on"))}
+    if tool == "volume":
+        return {"direction": a.get("direction")}
+    return {}
+
+
+# ------------------------------------------------------------------ gold
+def gold_steps(rows: list[dict]) -> list[dict]:
+    """The trace's actions: tool, typed values, its result, and which values copy an earlier result."""
+    rows = sorted(rows, key=lambda r: r["step"])
+    results = result_values(rows[-1]["question"])
+    out = []
+    for k, r in enumerate(rows):
+        if r["answer"] == "done":
+            continue
+        tool, spans = split_answer(r["answer"])
+        earlier = results[:k]
+        ref = {key for key, v in (spans or {}).items() if v in earlier}
+        out.append({"tool": tool, "spans": spans or {}, "norm": norm_spans(tool, spans or {}),
+                    "result": results[k] if k < len(results) else None, "ref": ref,
+                    "ref_step": {key: earlier.index(v) for key, v in (spans or {}).items() if v in earlier}})
+    return out
+
+
+# ------------------------------------------------------------------ plans
+def _stub_intent(q: str) -> str:
+    return "general_quirky"           # a label that maps to "answer": no model
+
+
+def rules_plan(msg: str) -> list[dict]:
+    return P.plan(msg, _stub_intent, None, P.calc)
+
+
+def phone_plan(msg: str, model) -> list[dict]:
+    """agent.plan with the app's model fallback (Agent.kt planOne, toolCall set): where no rule or
+    sum reads a part, model(part) writes a single-step call. The split rule is agent.plan's."""
+    def one(part: str) -> dict:
+        s = P.plan_one(part, _stub_intent, None, P.calc)
+        if s["kind"] == "answer" and s.get("why") == "model":
+            tool, spans = split_answer(model(part))
+            if tool in P.TOOLS and spans is not None:
+                args = {"expr": P.words_to_ops(P.spoken(part))} if tool == "calculator" else {}
+                return {"kind": "tool", "tool": tool, "args": args, "norm": norm_spans(tool, spans),
+                        "why": "model", "q": part}
+            if tool == "unsupported":
+                return {"kind": "unsupported", "why": "model", "q": part}
+        return s
+
+    parts = [p.strip() for p in P.SPLIT.split(msg.strip()) if p.strip()]
+    if len(parts) > 1:
+        steps = [one(p) for p in parts]
+        # agent.plan's acceptance, unchanged: split only when every part is a command.
+        if all(s["kind"] == "tool" or P.REFER.search(s["q"]) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
+                and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps) \
+                and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") and s.get("args") == steps[0].get("args")
+                            and "norm" not in s for s in steps):
+            for i, s in enumerate(steps):
+                if i and P.REFER.search(s["q"]):
+                    s["uses"] = i - 1
+            return steps
+    return [one(msg)]
+
+
+def judge(plan: list[dict], gold: list[dict]) -> dict:
+    tools = [s.get("tool") if s.get("kind") == "tool" else None for s in plan]
+    tools_ok = tools == [g["tool"] for g in gold]
+    if not tools_ok:
+        return {"tools": False, "full": False}
+    for s, g in zip(plan, gold):
+        if g["tool"] == "calculator":
+            if P.calc(s.get("args", {}).get("expr") or "") != g["result"]:
+                return {"tools": True, "full": False}
+            continue
+        got = s["norm"] if "norm" in s else norm_rule(g["tool"], s.get("args") or {})
+        for key, want in g["norm"].items():
+            if key in g["ref"]:
+                if s.get("uses") == g["ref_step"][key] or got.get(key) == clean(g["spans"][key]):
+                    continue
+                return {"tools": True, "full": False}
+            if got.get(key) != want:
+                return {"tools": True, "full": False}
+    return {"tools": True, "full": True}
+
+
+# ------------------------------------------------------------------ the model on the multi-step format
+def row_ok(gold_row: dict, answer: str) -> bool:
+    if gold_row["answer"] == "done":
+        return answer.strip() == "done"
+    gt, gs = split_answer(gold_row["answer"])
+    ht, hs = split_answer(answer)
+    return hs is not None and ht == gt and norm_spans(ht, hs) == norm_spans(gt, gs or {})
+
+
+def model_trace(rows: list[dict], decode) -> dict:
+    steps = [row_ok(r, decode(r)) for r in sorted(rows, key=lambda r: r["step"])]
+    return {"steps": steps, "full": all(steps)}
+
+
+# ------------------------------------------------------------------ run
+def traces(path: Path) -> list[list[dict]]:
+    by = defaultdict(list)
+    for line in open(path, encoding="utf-8"):
+        r = json.loads(line)
+        by[r["message"]].append(r)
+    return [sorted(v, key=lambda r: r["step"]) for v in by.values()]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ckpt", default="ckpt_omni_tools.pt")
+    ap.add_argument("--test", default=str(TEST))
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--out")
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--no-model", action="store_true", help="the rules only: no checkpoint loaded")
+    a = ap.parse_args()
+
+    ts = traces(Path(a.test))
+    if a.limit:
+        ts = ts[: a.limit]
+    decode_row = single = None
+    if not a.no_model:
+        from anulm.data.make_qa import PROMPT, PROMPTS
+        from anulm.inference.toolcall_decode import constrained_call
+        from anulm.multimodal.omni_eval import load
+        m, tok, tv = load(str(ROOT / a.ckpt) if not Path(a.ckpt).is_absolute() else a.ckpt, a.device)
+
+        def decode_row(r):
+            p = tok.encode(PROMPTS.get(r["lang"], PROMPT).format(q=r["question"]))
+            return constrained_call(m, tok, p, r["message"], tv, device=a.device,
+                                    results=result_values(r["question"]))
+
+        def single_for(lang):
+            def single(part):
+                p = tok.encode(PROMPTS.get(lang, PROMPT).format(q=TOOL_Q.format(t=part)))
+                return constrained_call(m, tok, p, part, tv, device=a.device)
+            return single
+
+    t0 = time.time()
+    tot, groups = Counter(), defaultdict(Counter)
+    misses = defaultdict(list)
+    for rows in ts:
+        gold = gold_steps(rows)
+        msg, lang = rows[0]["message"], rows[0]["lang"]
+        kind = "answer-copy" if any(g["ref"] for g in gold) else "two-actions"
+        c = Counter(n=1)
+        rp = rules_plan(msg)
+        r = judge(rp, gold)
+        c.update(rules_tools=r["tools"], rules_full=r["full"])
+        if not r["full"] and len(misses["rules"]) < 40:
+            misses["rules"].append({"message": msg, "gold": [x["tool"] for x in gold],
+                                    "plan": [(s.get("kind"), s.get("tool"), s.get("args")) for s in rp]})
+        if decode_row:
+            single = single_for(lang)
+            pp = phone_plan(msg, single)
+            r = judge(pp, gold)
+            c.update(phone_tools=r["tools"], phone_full=r["full"])
+            if not r["full"] and len(misses["phone"]) < 40:
+                misses["phone"].append({"message": msg, "gold": [x["tool"] for x in gold],
+                                        "plan": [(s.get("kind"), s.get("tool"), s.get("norm") or s.get("args")) for s in pp]})
+            hyps = {}
+            mt = model_trace(rows, lambda row: hyps.setdefault(row["step"], decode_row(row)))
+            c.update(model_full=mt["full"], **{f"model_step{i + 1}": ok for i, ok in enumerate(mt["steps"])})
+            if not mt["full"] and len(misses["model"]) < 40:
+                misses["model"].append({"message": msg, "gold": [x["answer"] for x in rows],
+                                        "model": [hyps.get(x["step"]) for x in rows]})
+        tot.update(c)
+        for g in (f"lang={lang}", f"kind={kind}"):
+            groups[g].update(c)
+
+    def pct(cn):
+        return {k: round(100 * v / cn["n"], 1) for k, v in sorted(cn.items()) if k != "n"} | {"n": cn["n"]}
+
+    res = {"ckpt": None if a.no_model else a.ckpt, "test": str(a.test), "all": pct(tot),
+           "groups": {g: pct(cn) for g, cn in sorted(groups.items())}, "seconds": round(time.time() - t0),
+           "misses": misses}
+    print(json.dumps({k: res[k] for k in ("ckpt", "all", "seconds")}, ensure_ascii=False))
+    for g, v in res["groups"].items():
+        print(f"  {g:22s} {v}")
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

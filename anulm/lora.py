@@ -148,6 +148,27 @@ def load_lora(model: nn.Module, state: dict, strict: bool = True) -> None:
 
 
 @torch.no_grad()
+def merged_state_dict(model: nn.Module) -> dict:
+    """The state dict of the merged model, without merging: the plain model's keys, each adapted
+    weight replaced by W + scale * B @ A, the adapters left in place and still training.
+
+    omni_train.py saves this at every evaluation, so the checkpoint on disk is always an ordinary
+    model (the gates, export_omni.py and the phone load it unchanged) while training goes on."""
+    wrapped = {n: m for n, m in model.named_modules() if isinstance(m, LoRALinear)}
+    out = {}
+    for k, v in model.state_dict().items():
+        owner, _, leaf = k.rpartition(".")
+        if owner in wrapped and leaf in ("lora_a", "lora_b"):
+            continue
+        prefix, sep, rest = k.partition(".base.") if ".base." in k else (k, "", "")
+        if sep and prefix in wrapped:
+            out[f"{prefix}.{rest}"] = (wrapped[prefix].merged_weight() if rest == "weight" else v).detach().clone()
+        else:
+            out[k] = v
+    return out
+
+
+@torch.no_grad()
 def merge_lora(model: nn.Module) -> int:
     """Fold every adapter into its base weight and put the plain Linear back.
 
