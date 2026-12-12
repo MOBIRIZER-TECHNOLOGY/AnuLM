@@ -11,6 +11,9 @@ Three ways of doing a two-step command, on the same test traces (data/omni/multi
   model   a checkpoint on the multi-step format itself: each step asked with the earlier results
           shown ("नतीजा 1: calculator = 27000"), decoded inside the tool grammar, ending with `done`.
           This is how a trained model is scored; the current one has never seen the format.
+  mixed   the phone's plan when it splits a command into tool steps that use no earlier result
+          (plain two-action commands), else the model's trace (mixed_route). The route is chosen
+          from the phone's plan only, never from the gold trace, so the app can do the same.
 
 Right means the same actions as the gold trace, as typed values after the phone's own parsers (the
 same alarm time, number, contact and text), not the same words. `tools` counts only the tools.
@@ -169,6 +172,18 @@ def phone_plan(msg: str, model) -> list[dict]:
     return [one(msg)]
 
 
+def mixed_route(plan: list[dict]) -> str:
+    """Which planner the mixed app uses for a command, from the phone's own plan of it: "phone" when
+    the phone split it into two or more tool steps and none uses an earlier result (plain
+    two-action commands, where the phone is strongest), else "model" (the multi-step format).
+    A calculator step also goes to the model: it makes a result that a later step is there to use,
+    and the phone's splitter misses many such references ("note the answer", Hindi pronouns)."""
+    if len(plan) > 1 and all(s.get("kind") == "tool" for s in plan) and not any("uses" in s for s in plan) \
+            and not any(s.get("tool") == "calculator" for s in plan):
+        return "phone"
+    return "model"
+
+
 def judge(plan: list[dict], gold: list[dict]) -> dict:
     tools = [s.get("tool") if s.get("kind") == "tool" else None for s in plan]
     tools_ok = tools == [g["tool"] for g in gold]
@@ -272,6 +287,11 @@ def main():
             if not mt["full"] and len(misses["model"]) < 40:
                 misses["model"].append({"message": msg, "gold": [x["answer"] for x in rows],
                                         "model": [hyps.get(x["step"]) for x in rows]})
+            route = mixed_route(pp)
+            mixed_ok = r["full"] if route == "phone" else mt["full"]
+            c.update(mixed_full=mixed_ok, **{f"mixed_to_{route}": 1})
+            if not mixed_ok and len(misses["mixed"]) < 40:
+                misses["mixed"].append({"message": msg, "route": route, "gold": [x["answer"] for x in rows]})
         tot.update(c)
         for g in (f"lang={lang}", f"kind={kind}"):
             groups[g].update(c)

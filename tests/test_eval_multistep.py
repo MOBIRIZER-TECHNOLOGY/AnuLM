@@ -126,6 +126,39 @@ def test_model_trace_needs_every_row():
     assert E.model_trace(ALARM, lambda r: answers[r["step"]])["full"] is False
 
 
+# ---- mixed: the phone's plan for plain two-action commands, the model for the rest
+
+def test_mixed_keeps_the_phone_plan_for_two_independent_actions():
+    plan = [{"kind": "tool", "tool": "volume", "args": {"direction": "down"}},
+            {"kind": "tool", "tool": "set_alarm", "args": {"time": {"h": 8, "m": 45}}}]
+    assert E.mixed_route(plan) == "phone"
+
+
+def test_mixed_asks_the_model_when_a_step_uses_a_result():
+    plan = [{"kind": "tool", "tool": "calculator", "args": {"expr": "125 * 30"}},
+            {"kind": "tool", "tool": "add_note", "args": {"text": ""}, "uses": 0}]
+    assert E.mixed_route(plan) == "model"
+
+
+def test_mixed_asks_the_model_when_the_phone_did_not_split():
+    assert E.mixed_route([{"kind": "tool", "tool": "volume", "args": {"direction": "down"}}]) == "model"
+    assert E.mixed_route([{"kind": "answer"}]) == "model"
+
+
+def test_mixed_asks_the_model_when_a_split_part_is_not_a_tool():
+    plan = [{"kind": "tool", "tool": "flashlight", "args": {"on": True}},
+            {"kind": "answer", "why": "model"}]
+    assert E.mixed_route(plan) == "model"
+
+
+def test_mixed_asks_the_model_when_a_step_computes_a_result():
+    # "work out 125 times 30 and note the answer": the phone's splitter can miss "the answer",
+    # but a calculator step makes a result that a later step is there to use.
+    plan = [{"kind": "tool", "tool": "calculator", "args": {"expr": "125 * 30"}},
+            {"kind": "tool", "tool": "add_note", "args": {"text": "the answer"}}]
+    assert E.mixed_route(plan) == "model"
+
+
 def main():
     import traceback
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
