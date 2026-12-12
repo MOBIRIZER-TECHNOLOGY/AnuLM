@@ -252,6 +252,32 @@ def compose_fresh(seed: int, n_pairs: int, n_ref: int, exclude: set[str]) -> tup
     return out, stats
 
 
+def one_step_traces(single: list[dict], n: int, seed: int) -> list[dict]:
+    """Whole one-step traces from single-step tool-call rows (data/omni/toolcall_train.jsonl, already
+    reviewed): the call, then the prompt with its result and the answer `done`. The first full run's
+    model never saw one, so on a single command it wrote the same call twice instead of stopping
+    (logs/agent_distill/single_split_noguard.json). Rows with no tool call or no result are skipped;
+    at most n traces, sampled with seed. tests/test_compose_extra.py."""
+    ok = []
+    for r in single:
+        c = M.parse(r["answer"])
+        if c is None or c[0] not in A.TOOLS:
+            continue
+        msg = r.get("message") or r["question"].split(TD.TOOL_Q.format(t=""), 1)[-1]
+        res = M.step_result(c[0], c[1], msg)
+        if res is not None:
+            ok.append((r, msg, c[0], res))
+    random.Random(seed).shuffle(ok)
+    out = []
+    for r, msg, tool, res in ok[:n]:
+        q = TD.TOOL_Q.format(t=msg)
+        base = {"lang": r["lang"], "src": "onestep|" + r.get("src", ""), "message": msg}
+        out.append({"question": q, "answer": r["answer"], "tool": tool, "step": 1, **base})
+        out.append({"question": q + "\n" + RESULT.format(i=1, tool=tool, value=res), "answer": "done",
+                    "tool": "done", "step": 2, **base})
+    return out
+
+
 def _emit(msg, steps, lang, src, is_test, train, test, seen, stats):
     msg = re.sub(r"\s+", " ", msg).strip()
     if msg in seen:
@@ -281,6 +307,16 @@ def _emit(msg, steps, lang, src, is_test, train, test, seen, stats):
 
 
 def main():
+    if "--one-step" in sys.argv:       # --one-step N: one-step traces from the single-step training rows
+        n = int(sys.argv[sys.argv.index("--one-step") + 1])
+        single = [json.loads(l) for l in open(OUT / "toolcall_train.jsonl", encoding="utf-8")]
+        rows = one_step_traces(single, n, seed=7)
+        name = OUT / "multistep_onestep.jsonl"
+        with open(name, "w", encoding="utf-8") as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"rows: {len(rows)} ({len(rows) // 2} traces) -> {name}")
+        return
     if "--fresh" in sys.argv:          # --fresh SEED: new held-out check traces (compose_fresh)
         seed = int(sys.argv[sys.argv.index("--fresh") + 1])
         used = set()                   # rows carry "message"; the rewording logs carry "was"

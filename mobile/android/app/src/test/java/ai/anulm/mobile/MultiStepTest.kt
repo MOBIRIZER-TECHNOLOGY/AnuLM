@@ -132,6 +132,14 @@ class MultiStepTest {
         assertEquals("phone" to phone, MultiStep.choose("q", phone) { failed })
     }
 
+    @Test fun chooseRefusesALoopPlanThatRepeatsATool() {
+        val phone = listOf(tool("call"))
+        for (tools in listOf(listOf("call", "call"), listOf("set_timer", "volume", "set_timer"))) {
+            val loop = MultiStep.Loop(true, tools.map { MultiStep.LoopStep(it, emptyMap(), "r") }, "")
+            assertEquals("phone" to phone, MultiStep.choose("q", phone) { loop })
+        }
+    }
+
     @Test fun anAgentWithoutAMultiStepModelPlansAsBefore() {
         val a = Agent({ "general_quirky" }, null, { Calc.solve(it) })
         assertEquals(a.phonePlan(two), a.plan(two))

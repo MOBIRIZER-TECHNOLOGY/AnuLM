@@ -114,7 +114,10 @@ def choose(phone_plan: list[dict], loop) -> tuple[str, list]:
     if mixed_route(phone_plan) == "phone":
         return "phone", phone_plan
     out = loop()
-    if out["ok"] and len(out["steps"]) >= 2:
+    tools = [s["tool"] for s in out["steps"]]
+    # A tool used twice is never in the training traces (compose skips same-tool pairs): it is the
+    # model failing to stop after one step ("call Papa" -> call, call), so the rules' plan stands.
+    if out["ok"] and len(tools) >= 2 and len(set(tools)) == len(tools):
         return "loop", out["steps"]
     return "phone", phone_plan
 

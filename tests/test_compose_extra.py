@@ -96,6 +96,36 @@ def test_fresh_traces_are_whole_traces_ending_in_done():
         assert [r["step"] for r in steps] == list(range(1, len(steps) + 1))
         assert steps[-1]["answer"] == "done"
 
+# ---- one-step traces (--one-step): a single call, then `done` (the model must learn to stop)
+
+SINGLE = [
+    {"question": "फ़ोन टूल कॉल: पापा को कॉल कर दो", "answer": 'call {"contact": "पापा"}', "lang": "hi",
+     "src": "s1", "tool": "call", "message": "पापा को कॉल कर दो"},
+    {"question": "फ़ोन टूल कॉल: wake me at 7 am", "answer": 'set_alarm {"time": "7 am"}', "lang": "en",
+     "src": "s2", "tool": "set_alarm", "message": "wake me at 7 am"},
+    {"question": "फ़ोन टूल कॉल: order a pizza", "answer": "unsupported", "lang": "en",
+     "src": "s3", "tool": "unsupported", "message": "order a pizza"},
+    {"question": "फ़ोन टूल कॉल: set an alarm", "answer": "set_alarm", "lang": "en",
+     "src": "s4", "tool": "set_alarm", "message": "set an alarm"},
+]
+
+
+def test_one_step_traces_are_the_call_then_done_with_its_result():
+    rows = C.one_step_traces(SINGLE, n=10, seed=0)
+    by = {}
+    for r in rows:
+        by.setdefault(r["message"], []).append(r)
+    assert set(by) == {"पापा को कॉल कर दो", "wake me at 7 am"}      # no tool, or no result: skipped
+    alarm = sorted(by["wake me at 7 am"], key=lambda r: r["step"])
+    assert [r["answer"] for r in alarm] == ['set_alarm {"time": "7 am"}', "done"]
+    assert alarm[0]["question"] == "फ़ोन टूल कॉल: wake me at 7 am"
+    assert alarm[1]["question"] == "फ़ोन टूल कॉल: wake me at 7 am\nनतीजा 1: set_alarm = alarm 07:00"
+    assert all(r["src"].startswith("onestep|") for r in rows)
+
+
+def test_one_step_traces_sample_at_most_n():
+    assert len({r["message"] for r in C.one_step_traces(SINGLE, n=1, seed=0)}) == 1
+
 
 def main():
     import traceback

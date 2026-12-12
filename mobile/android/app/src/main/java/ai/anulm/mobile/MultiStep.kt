@@ -103,6 +103,10 @@ object MultiStep {
     fun choose(q: String, phonePlan: List<Agent.Step>, loop: () -> Loop): Pair<String, List<Agent.Step>> {
         if (mixedRoute(phonePlan) == "phone") return "phone" to phonePlan
         val out = loop()
-        return if (out.ok && out.steps.size >= 2) "loop" to toSteps(q, out.steps) else "phone" to phonePlan
+        val tools = out.steps.map { it.tool }
+        // A tool used twice is never in the training traces: the model failing to stop after one
+        // step ("call Papa" -> call, call), so the rules' plan stands (multistep.choose).
+        return if (out.ok && tools.size >= 2 && tools.toSet().size == tools.size) "loop" to toSteps(q, out.steps)
+               else "phone" to phonePlan
     }
 }

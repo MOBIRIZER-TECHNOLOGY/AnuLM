@@ -142,6 +142,14 @@ def test_choose_keeps_the_phone_plan_when_the_loop_has_one_step_or_fails():
         assert M.choose(PHONE_ONE, lambda: loop) == ("phone", PHONE_ONE)
 
 
+def test_choose_refuses_a_loop_plan_that_repeats_a_tool():
+    # "पापा को कॉल कर दो" -> call, call: the model never learned to stop after one step. No training
+    # trace uses a tool twice (compose skips same-tool pairs), so a repeat is always a mistake.
+    for tools in (["call", "call"], ["set_timer", "volume", "set_timer"]):
+        loop = {"ok": True, "steps": [{"tool": t} for t in tools], "why": ""}
+        assert M.choose(PHONE_ONE, lambda: loop) == ("phone", PHONE_ONE)
+
+
 def main():
     import traceback
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]

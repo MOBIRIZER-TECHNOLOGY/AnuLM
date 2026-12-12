@@ -51,12 +51,16 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("sources", nargs="+", help="file stems under data/omni")
     a = ap.parse_args()
-    test = {r["message"] for name in ("multistep_test", "multistep_reworded_test") for r in read(name)}
+    # the fixed test set and every fresh check set (compose_traces.py --fresh) stay out of training
+    names = ["multistep_test", "multistep_reworded_test"] + sorted(p.stem for p in DATA.glob("multistep*fresh*.jsonl")
+                                                               if not p.stem.endswith(".log"))
+    test = {r["message"] for name in names for r in read(name)}
     rows, stats = merge([read(s) for s in a.sources], test)
     with open(a.out, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    kinds = Counter(("copy" if r["src"].startswith("ref") else "two") for r in rows if r["step"] == 1)
+    kinds = Counter(("one" if r["src"].startswith("onestep") else "copy" if r["src"].startswith("ref") else "two")
+                    for r in rows if r["step"] == 1)
     print(dict(stats), dict(kinds), f"{len(rows)} rows -> {a.out}")
 
 

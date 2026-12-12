@@ -30,16 +30,31 @@
 #   bash experiments/run_agent_multistep.sh probe    # 120 steps, no --max-ratio: a measurement only,
 #                                                    # never released (how much chat moves per unit learned)
 #   bash experiments/run_agent_multistep.sh          # the run
+#   bash experiments/run_agent_multistep.sh v3       # round 2 (below)
+#
+# Round 2 (v3), after the full run's step-200 checkpoint (the only one inside --max-ratio):
+# - English ASR failed its gate (WER 9.5 > 9.0; phone model 8.6): asr_en drifted +0.6% in held-out
+#   loss and nothing limited it. Now --max-ratio asr_en=1.003 and asr_en's share 0.05 -> 0.08
+#   (from multistep 0.30 -> 0.27).
+# - On single commands the model wrote the same call twice (16% of 600 single-step validation
+#   commands taken over by the loop; logs/agent_distill/single_split_noguard.json): it never saw a
+#   one-step trace. v3 = v2 + 2,500 one-step traces (compose_traces.py --one-step: a reviewed
+#   single-step row, its result, `done`). The app also refuses a loop plan that repeats a tool.
+# - 600 steps, eval every 50: the full run's last usable point was step 200 of 1,200.
 cd /c/workspace/AnuLM-clean
 P=/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe
 MODE=${1:-full}
-MULTI=data/omni/multistep_train_v2.jsonl; MW=0.30; CW=0.36
+MULTI=data/omni/multistep_train_v2.jsonl; MW=0.30; CW=0.36; AW=0.05
 LIMITS="--max-ratio chat=1.002 --max-ratio vqa=1.01 --max-ratio read=1.02 --max-ratio intent=1.05"
 if [ "$MODE" = smoke ]; then
   OUT=ckpt_agent_multistep_smoke2.pt; STEPS=600; EXTRA="--stop-after 60 --eval-every 30 --log-every 10"
 elif [ "$MODE" = probe ]; then
   MULTI=data/omni/multistep_reworded_train.jsonl; MW=0.22; CW=0.40     # probe 2 as it ran
   OUT=ckpt_agent_multistep_probe2.pt; STEPS=600; EXTRA="--stop-after 240 --eval-every 60 --log-every 20"; LIMITS=""
+elif [ "$MODE" = v3 ]; then
+  MULTI=data/omni/multistep_train_v3.jsonl; MW=0.27; AW=0.08
+  LIMITS="$LIMITS --max-ratio asr_en=1.003"
+  OUT=ckpt_agent_multistep_v3.pt; STEPS=600; EXTRA="--eval-every 50 --log-every 25 --resume"
 else
   OUT=ckpt_agent_multistep.pt; STEPS=1200; EXTRA="--eval-every 100 --log-every 25 --resume"
 fi
@@ -54,7 +69,7 @@ PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omn
   --task chat=text:data/chat_train_v6.jsonl:$CW:8 \
   --task read=text:data/rc_train_v2.jsonl:0.06:4 \
   --task intent=text:data/omni/intent_train.jsonl:0.06:8 \
-  --task asr_en=asr:data/speech_ls460:0.05:4 \
+  --task asr_en=asr:data/speech_ls460:$AW:4 \
   --task asr_hi=asr:data/omni/hindi_train:0.07:4 \
   --task caption=image:data/omni/caption_train_v2.jsonl:0.02:8 \
   --task vqa=image:data/omni/vqa_train_v2.jsonl:0.04:8 \
