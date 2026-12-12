@@ -29,6 +29,11 @@ HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 OLLAMA = "http://localhost:11434"
 DEV = str.maketrans("०१२३४५६७८९", "0123456789")
+# The same answer in the other two languages: a Hindi question answered "yes" is still right.
+ALIASES = [["yes", "हाँ", "हां", "haan", "han"], ["no", "नहीं", "nahi", "nahin"],
+           ["Monday", "सोमवार", "Somvar"], ["Tuesday", "मंगलवार", "Mangalvar"], ["Wednesday", "बुधवार", "Budhvar"],
+           ["Thursday", "गुरुवार", "Guruvar"], ["Friday", "शुक्रवार", "Shukravar"], ["Saturday", "शनिवार", "Shanivar"],
+           ["Sunday", "रविवार", "Ravivar"]]
 
 
 # ------------------------------------------------------------------ script grading
@@ -46,9 +51,10 @@ def grade(row: dict, reply: str) -> bool:
     low = text.lower()
     hits = []
     for o in row["options"]:
-        pat = re.escape(o.lower())
-        pat = r"\b" + pat + r"\b" if o.isascii() else pat
-        hits += [(m.start(), o) for m in re.finditer(pat, low)]
+        for w in next((g for g in ALIASES if o in g), [o]):
+            pat = re.escape(w.lower())
+            pat = r"\b" + pat + r"\b" if w.isascii() else pat
+            hits += [(m.start(), o) for m in re.finditer(pat, low)]
     if not hits:
         return False
     hits.sort()
@@ -66,7 +72,7 @@ def ollama_local(name: str) -> None:
         sys.exit(f"{name} runs on a remote host; only local models are allowed here")
 
 
-def ollama_chat(name: str, prompt: str, cpu: bool, max_tokens: int = 200) -> str:
+def ollama_chat(name: str, prompt: str, cpu: bool, max_tokens: int) -> str:
     body = {"model": name, "stream": False, "think": False,
             "messages": [{"role": "user", "content": prompt}],
             "options": {"temperature": 0, "num_predict": max_tokens, **({"num_gpu": 0} if cpu else {})}}
@@ -95,7 +101,9 @@ def answer(a):
         ask = lambda q: eng.generate(q, 160, 0.0, 0, 0, mode="question", repetition_penalty=1.1)["completion"]
     elif kind == "ollama":
         ollama_local(name)
-        ask = lambda q: ollama_chat(name, q + "\nGive the final answer in one short sentence.", a.cpu)
+        # qwen3 reasons aloud even with think off: a short cap cuts it mid-sum and the last number
+        # is then a partial result, so let it finish.
+        ask = lambda q: ollama_chat(name, q + "\nGive the final answer in one short sentence.", a.cpu, a.max_tokens)
     else:
         sys.exit("--model is anulm:<ckpt> or ollama:<name>")
     with open(out, "a", encoding="utf-8") as f:
@@ -140,6 +148,8 @@ def judge(a):
 def report(a):
     for p in a.answers:
         rows = load(Path(p))
+        for r in rows:  # re-grade, so a grader fix applies to old answer files too
+            r["script_ok"] = grade(r, r["reply"])
         print(f"\n## {rows[0]['model']}  ({len(rows)} items, median {sorted(r['seconds'] for r in rows)[len(rows)//2]} s)")
         judged = [r for r in rows if "judge_ok" in r]
         for key in ("kind", "lang"):
@@ -165,6 +175,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("answer"); s.add_argument("--model", required=True); s.add_argument("--set", default=str(HERE / "reasoning_set.jsonl"))
     s.add_argument("--out"); s.add_argument("--device"); s.add_argument("--cpu", action="store_true")
+    s.add_argument("--max-tokens", type=int, default=2048, help="Ollama models only")
     s = sub.add_parser("judge"); s.add_argument("--answers", required=True); s.add_argument("--judge", default="qwen3:30b-a3b"); s.add_argument("--cpu", action="store_true")
     s = sub.add_parser("report"); s.add_argument("answers", nargs="+")
     a = ap.parse_args()

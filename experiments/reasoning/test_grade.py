@@ -48,3 +48,11 @@ def test_set_is_fixed_and_answers_are_right():
             assert r["answer"] in r["options"]
     m = next(r for r in a if r["id"] == "money-en-0")
     assert m["answer"] == "590"                          # 710 - 40 - 80
+
+
+def test_answer_in_another_language_counts():
+    hi = row("compare", "हाँ", ["हाँ", "नहीं"])
+    assert grade(hi, "yes")
+    assert not grade(hi, "no, it is smaller")
+    hl = row("weekday", "Guruvar", ["Somvar", "Mangalvar", "Budhvar", "Guruvar", "Shukravar", "Shanivar", "Ravivar"])
+    assert grade(hl, "Aaj Monday hai, to teen din baad Thursday hoga.")
