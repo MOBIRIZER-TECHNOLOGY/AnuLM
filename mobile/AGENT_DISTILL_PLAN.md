@@ -315,6 +315,17 @@ first and seen failing):
       already used, and never rewrites the test file (its checksum unchanged): seed 23 gave
       1,467 traces (4,401 rows). Next: reword them through the same checked pipeline, then
       train on reworded + composed originals + extra.
+- [x] **Rewording of the extra traces** (same teacher and checks, 33 min): 1,947 of 4,395
+      kept (44%, as for the reviewed batch at 45%). Not separately reviewed by a person: same
+      pipeline, same checks, so the ~2% error estimate from round 2 is taken to hold; a review
+      sheet can be made with `review_sample.py --split train_extra_s23` if wanted.
+- [x] **Merged training file** `data/omni/multistep_train_v2.jsonl` (`merge_train.py`,
+      test-first): 5,113 traces, 15,339 rows; two-action 3,164 (was 606), answer-copy 1,949.
+      No test message; every answer fits the phone's grammar (checked); 2 broken traces and
+      1 duplicate dropped.
+- [ ] **Full run** (`run_agent_multistep.sh`): 1,200 steps, multistep 0.30 of the mix, chat
+      0.36 distilled, router bias kept, --max-ratio chat=1.002. Started 2026-12-12 evening;
+      `logs/agent_multistep/full.log`, then scored automatically (`logs/agent_distill/full*`).
 
 ## Phase 5: release gates (PC)
 
