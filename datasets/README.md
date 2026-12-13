@@ -55,6 +55,19 @@ Whatever post-training teaches us goes back into a builder, not into a one-off f
     chat_heldout, intent 195 into intent_test, intent 144 into toolcall_test.
   - **The chat gate (`chat_heldout ≤ 3.30`) has been measured on questions that were also in
     training. Its past numbers are optimistic.**
+  - **Measured 2026-12-13:** 191 of chat_heldout's 300 questions are also in a training set.
+    The other 109 (48 en, 61 hi) are `data/chat_heldout_clean.jsonl`. Chat held-out loss, all / clean:
+
+    | checkpoint | all 300 | clean 109 | vs released, clean |
+    |---|---|---|---|
+    | ckpt_omni.pt (released) | 3.2538 | 3.3353 | |
+    | ckpt_omni_tools.pt (phone now) | 3.2915 | 3.3779 | +1.28% |
+    | ckpt_agent_multistep_v3.pt | 3.2993 | 3.3857 | +1.51% |
+    | ckpt_reasoning_probe.pt (not released) | 3.3287 | 3.4146 | +2.38% |
+
+    The order is the same, so past decisions stand. But the gate's room is a little smaller than
+    it looked: 3.30 is +1.42% over the released model, and on the clean set v3 is +1.51%.
+    109 rows is small; a larger clean held-out set is still to build.
 
 ## Still open (from the 2026-12-12 review)
 
