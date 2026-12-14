@@ -35,10 +35,13 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     fun intent(q: String): String =
         Agent.LABELS[engine.chooseSequence(engine.tok.encode(Agent.INTENT_PROMPT.replace("{m}", q.trim())), labelSeqs)]
 
-    /** The model's own tool call (ToolCall.kt), decoded inside the tool grammar; null if it is not one. */
+    /** The model's own tool call (ToolCall.kt), decoded inside the tool grammar; null if it is not one.
+     *  A one-file model writes it with its adapter on (AdapterGate); everything else runs with it off. */
     fun toolCall(q: String): Pair<String, Map<String, String>>? {
         val msg = q.trim().toByteArray()
-        return ToolCall.parse(engine.constrainedGreedy(engine.tok.encode(ToolCall.prompt(q)), 48) { ToolCall.state(it, msg) })
+        return ToolCall.parse(engine.withAdapter(true) {
+            engine.constrainedGreedy(engine.tok.encode(ToolCall.prompt(q)), 48) { ToolCall.state(it, msg) }
+        })
     }
 
     /** One step of the multi-step loop (MultiStep.runLoop): [question] is the trace so far ("फ़ोन टूल कॉल: …"
@@ -49,7 +52,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val p = if (hi) "प्रश्न: $question\nउत्तर:" else "Question: $question\nAnswer:"
         val m = msg.trim().toByteArray()
         val rs = results.map { it.toByteArray() }
-        return engine.constrainedGreedy(engine.tok.encode(p), 48) { ToolCall.state(it, m, rs) }
+        return engine.withAdapter(true) { engine.constrainedGreedy(engine.tok.encode(p), 48) { ToolCall.state(it, m, rs) } }
     }
 
     val agent = Agent(::intent, { kb.plan(it).mode }, { Calc.solve(it) }, if (toolCalls) ::toolCall else null,

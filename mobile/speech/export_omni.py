@@ -12,6 +12,18 @@ same "mixed" quantization the text app ships (4-bit experts, 8-bit the rest).
     python mobile/speech/export_omni.py --eval          # WER of the quantized eager modules
     python mobile/speech/export_omni.py --out mobile/out/anulm_omni_speech.pte
     python mobile/speech/export_omni.py --check mobile/out/anulm_omni_speech.pte
+
+One file, switchable adapter (--adapter CKPT, a checkpoint with a "lora" dict, e.g.
+ckpt_agent_multistep_v3.pt): the decoder keeps the base weights of ANULM_EXPORT_SRC, quantised
+exactly as without it, and every adapted Linear gets a float side branch
+y = W x + g * s * B (A x). text_decoder then takes a third input, g (1,) float: 0 = the base
+model (chat, reading, speech, photos, intent labels), 1 = the adapter's model (tool calls,
+multi-step). The sidecar says "adapter": true.
+
+    ANULM_EXPORT_SRC=ckpt_omni_tools.pt python mobile/speech/export_omni.py \
+        --adapter ckpt_agent_multistep_v3.pt --out mobile/out/anulm_omni_onefile.pte
+    ANULM_EXPORT_SRC=ckpt_omni_tools.pt python mobile/speech/export_omni.py \
+        --adapter ckpt_agent_multistep_v3.pt --parity mobile/out/anulm_omni_onefile.pte
 """
 
 from __future__ import annotations
@@ -25,6 +37,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -73,13 +86,89 @@ class TokenEmbedding(nn.Module):
         return self.emb(tokens)[None] if tokens.dim() == 1 else self.emb(tokens)
 
 
+class GatedLoRA(nn.Module):
+    """base(x) + g * (x A^T) (s B)^T: anulm.lora.LoRALinear with a runtime switch. The base keeps
+    whatever quantisation it has; A (r, in) and s * B (out, r) stay float32. g = 0 adds an exact
+    zero, so the output is the base layer's to the bit; g = 1 is W + s B A to float rounding."""
+
+    def __init__(self, base: nn.Module, a: torch.Tensor, b: torch.Tensor, scale: float):
+        super().__init__()
+        self.base = base
+        self.lora_a = nn.Parameter(a.float().contiguous(), requires_grad=False)
+        self.lora_b = nn.Parameter((b.float() * scale).contiguous(), requires_grad=False)
+        self.gate = None                  # set by AdapterDecoder for the length of one call
+
+    def forward(self, x):
+        h = F.linear(x, self.lora_a) * self.gate         # (.., r): the gate on the narrow side
+        return self.base(x) + F.linear(h, self.lora_b)
+
+
+class AdapterDecoder(nn.Module):
+    """text_decoder(embeds, pos, gate (1,) float) -> logits; gate None means 0 (the base model)."""
+
+    def __init__(self, dec):
+        super().__init__()
+        self.dec = dec
+        self.loras = [m for m in dec.modules() if isinstance(m, GatedLoRA)]   # a plain list: not registered twice
+
+    def forward(self, embeds, pos, gate=None):
+        g = torch.zeros(1) if gate is None else gate
+        for m in self.loras:
+            m.gate = g
+        try:
+            return self.dec(embeds, pos)
+        finally:
+            for m in self.loras:
+                m.gate = None
+
+    def reset(self):
+        self.dec.reset()
+
+
+def load_adapter(path, base_sd: dict) -> dict:
+    """The "lora" dict of an adapter checkpoint, checked against the base it is meant for: every
+    weight the adapter does not touch must equal the base's (router biases included), and base +
+    s * B @ A must give the adapter checkpoint's merged weights. s (alpha / r, not stored in the
+    checkpoint) is fitted on the first layer and then checked on all of them."""
+    from anulm.model import load_checkpoint
+    ad = load_checkpoint(str(path), "cpu")
+    lora = ad["lora"]
+    pre = sorted({k.rsplit(".", 1)[0] for k in lora}, key=lambda p: (int(p.split(".")[1]), p))
+    adapted = {p + ".weight" for p in pre}
+    other = [k for k in ad["model"] if k not in adapted and not torch.equal(ad["model"][k].float(), base_sd[k])]
+    if other:
+        raise SystemExit(f"{path}: {len(other)} weights besides the adapted ones differ from the base "
+                         f"({other[:3]}...): this adapter was not trained on this base")
+    d = (ad["model"][pre[0] + ".weight"].float() - base_sd[pre[0] + ".weight"]).flatten()
+    ba = (lora[pre[0] + ".lora_b"].float() @ lora[pre[0] + ".lora_a"].float()).flatten()
+    scale = float(round(float(d @ ba / (ba @ ba)) * 1e4) / 1e4)
+    worst = max((base_sd[p + ".weight"] + scale * lora[p + ".lora_b"].float() @ lora[p + ".lora_a"].float()
+                 - ad["model"][p + ".weight"].float()).abs().max().item() for p in pre)
+    if worst > 1e-5:
+        raise SystemExit(f"{path}: base + {scale} * B @ A misses the merged weights by {worst:.2e}")
+    r = lora[pre[0] + ".lora_a"].shape[0]
+    print(f"adapter {Path(path).name}: {len(pre)} layers, r {r}, scale {scale:g}, "
+          f"merge check max |diff| {worst:.1e}, {sum(v.numel() for v in lora.values()) / 1e6:.2f}M params")
+    return {"lora": lora, "prefixes": pre, "scale": scale, "r": r, "ck": ad}
+
+
+def attach_adapter(dec, adapter: dict) -> int:
+    """Wrap each adapted Linear of a (quantised) MobileAnuLM in a GatedLoRA."""
+    lora, s = adapter["lora"], adapter["scale"]
+    for p in adapter["prefixes"]:
+        owner, _, leaf = p.rpartition(".")
+        mod = dec.get_submodule(owner)
+        setattr(mod, leaf, GatedLoRA(getattr(mod, leaf), lora[p + ".lora_a"], lora[p + ".lora_b"], s))
+    return len(adapter["prefixes"])
+
+
 def trim8(feats: np.ndarray) -> np.ndarray:
     """The phone's audio_encoder takes a multiple of 8 mel frames (4 stacked states x conv
     stride 2): drop the last 0-7 frames (at most 70 ms)."""
     return feats[:, : feats.shape[1] // 8 * 8]
 
 
-def build(quant_audio: bool = True, fast: bool = True):
+def build(quant_audio: bool = True, fast: bool = True, adapter_path: str = ""):
     import export_pte
     from anulm.model import load_checkpoint
     from anulm.multimodal.speech_vocab import vocab_of
@@ -91,6 +180,14 @@ def build(quant_audio: bool = True, fast: bool = True):
     export_pte.quantize(dec, "mixed", 32, "int8")
     tok = TokenEmbedding(dec.embed_tokens).eval()
     dec.embed_tokens = None
+    if adapter_path:
+        ad = load_adapter(adapter_path, sd)
+        attach_adapter(dec, ad)
+        dec = AdapterDecoder(dec).eval()
+        ck["adapter"] = {"source": Path(adapter_path).name, "r": ad["r"], "scale": ad["scale"],
+                         "targets": sorted({p.split(".", 2)[2] for p in ad["prefixes"]}),
+                         "tasks": ad["ck"].get("tasks", "")}
+        del ad
     proj = pc_asr.AudioProjector().eval()
     proj.load_state_dict({k: v.float() for k, v in ck["proj"].items()})
     v = vocab_of(ck)
@@ -205,12 +302,18 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--check", default="")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--adapter", default="", help="a checkpoint with a 'lora' dict: one file, switchable adapter")
+    ap.add_argument("--parity", nargs="?", const="-", default="",
+                    help="with --adapter: logits of g=0 / g=1 against the base and the adapter's merged model "
+                         "(eager); given the exported .pte, also through the ExecuTorch runtime")
     args = ap.parse_args()
     torch.set_num_threads(8)
 
+    if args.parity:
+        return parity(args.adapter, "" if args.parity == "-" else args.parity)
     if args.check:
         return check(Path(args.check), args.limit)
-    dec, tok, front, eye, tk, ck = build(fast=not args.eval)
+    dec, tok, front, eye, tk, ck = build(fast=not args.eval, adapter_path=args.adapter)
     if args.eval:
         look_set("eager_int8", eye, lambda e, p: dec(e, p), tok, dec.reset, tk)
         run_set("eager_int8", front, lambda e, p: dec(e, p), tok, dec.reset, tk, args.limit)
@@ -225,9 +328,13 @@ def main():
     from executorch.backends.xnnpack.partition.xnnpack_partitioner import XnnpackPartitioner
     dec.reset()
     t0 = time.time()
+    seq = Dim("seq", min=1, max=128)
     progs = {
-        "text_decoder": export(dec, (torch.zeros(1, 2, 1024), torch.tensor([0])),
-                               dynamic_shapes=({1: Dim("seq", min=1, max=128)}, None), strict=False),
+        # with an adapter: a third input, the gate g (1,) float
+        "text_decoder": export(dec, (torch.zeros(1, 2, 1024), torch.tensor([0]), torch.zeros(1)),
+                               dynamic_shapes=({1: seq}, None, None), strict=False) if args.adapter else
+                        export(dec, (torch.zeros(1, 2, 1024), torch.tensor([0])),
+                               dynamic_shapes=({1: seq}, None), strict=False),
         "token_embedding": export(tok, (torch.zeros(1, 2, dtype=torch.long),),
                                   dynamic_shapes=({1: Dim("tseq", min=1, max=1024)},), strict=False),
         "image_encoder": export(eye, (torch.zeros(1, 3, 224, 224),), strict=False),
@@ -255,8 +362,178 @@ def main():
             "toolcall": "toolcall" in json.dumps(ck.get("tasks", ""), default=str),
             # and on the multi-step traces (AGENT_DISTILL_PLAN.md): the app may run its loop (MultiStep.kt)
             "multistep": "multistep" in json.dumps(ck.get("tasks", ""), default=str)}
+    if args.adapter:
+        a = ck["adapter"]
+        tasks = json.dumps(a.pop("tasks"), default=str)
+        # the adapter's model writes the tool calls and the multi-step steps (the app sets g = 1 there)
+        meta["toolcall"] = meta["toolcall"] or "toolcall" in tasks
+        meta["multistep"] = meta["multistep"] or "multistep" in tasks
+        meta["adapter"] = True
+        meta["adapter_info"] = {**a, "gate_input": "text_decoder input 3, (1,) float: 0 off, 1 on"}
     out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size / 1e6:.0f} MB)")
+
+
+PARITY_PROMPTS = ["Question: What is the capital of India?\nAnswer:",
+                  "प्रश्न: भारत की राजधानी क्या है?\nउत्तर:",
+                  "Question: फ़ोन टूल कॉल: set an alarm for 6 am and remind me at 9 pm to take medicine\nAnswer:",
+                  "प्रश्न: फ़ोन टूल कॉल: पापा को कॉल करो\nउत्तर:"]
+
+
+@torch.no_grad()
+def parity(adapter_path: str, pte: str, n_new: int = 16):
+    """g = 0 against the base, g = 1 against the adapter's merged model, on PARITY_PROMPTS: each
+    model is teacher-forced on the fp32 reference's greedy continuation (n_new tokens) and its
+    logits compared at every position. The quantisation noise of today's exports (the base and
+    the merged model each quantised whole) is printed beside, as the yardstick."""
+    import export_pte
+    from anulm.model import load_checkpoint
+    from anulm_mobile import MobileAnuLM
+    from tokenizers import Tokenizer
+    if not adapter_path:
+        raise SystemExit("--parity needs --adapter")
+    tk = Tokenizer.from_file(str(pc_asr.TOKENIZER))
+    ck = load_checkpoint(str(SRC), "cpu")
+    cfg = ck["cfg"]
+    base_sd = {k: v.float() for k, v in ck["model"].items()}
+    ad = load_adapter(adapter_path, base_sd)
+    on_sd = {k: v.float() for k, v in ad["ck"]["model"].items()}
+
+    def mk(sd, quant):
+        m = MobileAnuLM.from_anulm_state(cfg, sd, TEXT_VOCAB, max_len=1024, fast=quant, embeds_in=True).eval()
+        if quant:
+            export_pte.quantize(m, "mixed", 32, "int8")
+        return m
+
+    def eager(m, gate=None):
+        dec = m if gate is None else m.dec
+        emb = dec.embed_tokens
+
+        def run(ids):
+            m.reset()
+            kw = () if gate is None else (torch.tensor([float(gate)]),)
+            out = [m(emb(torch.tensor([ids[:-n_new]])), torch.tensor([0]), *kw)[0]]
+            for i in range(len(ids) - n_new, len(ids)):
+                out.append(m(emb(torch.tensor([[ids[i]]])), torch.tensor([i]), *kw)[0])
+            return torch.stack(out)
+        return run
+
+    def greedy_ids(m, prompt):
+        ids = list(prompt)
+        m.reset()
+        lg = m(m.embed_tokens(torch.tensor([ids])), torch.tensor([0]))[0]
+        for _ in range(n_new):
+            ids.append(int(lg.argmax()))
+            lg = m(m.embed_tokens(torch.tensor([[ids[-1]]])), torch.tensor([len(ids) - 1]))[0]
+        return ids
+
+    t0 = time.time()
+    base32, on32 = mk(base_sd, False), mk(on_sd, False)
+    baseq, onq = mk(base_sd, True), mk(on_sd, True)
+    one = mk(base_sd, True)
+    one_emb = one.embed_tokens
+    attach_adapter(one, ad)
+    one = AdapterDecoder(one).eval()
+    one.dec.embed_tokens = one_emb
+    print(f"models built in {time.time() - t0:.0f}s")
+    seqs = {}
+    for i, p in enumerate(PARITY_PROMPTS):
+        pid = tk.encode(p).ids
+        seqs[("off", i)] = greedy_ids(base32, pid)
+        seqs[("on", i)] = greedy_ids(on32, pid)
+        print(f"prompt {i}: off -> {tk.decode(seqs[('off', i)][len(pid):])!r}\n          on  -> "
+              f"{tk.decode(seqs[('on', i)][len(pid):])!r}")
+
+    runs = {"base_fp32": ("off", eager(base32)), "base_q (today's anulm_omni_tools export)": ("off", eager(baseq)),
+            "onefile g=0": ("off", eager(one, 0)),
+            "v3_fp32": ("on", eager(on32)), "v3_q (today's anulm_omni_agent_v3 export)": ("on", eager(onq)),
+            "onefile g=1": ("on", eager(one, 1))}
+    # The graph torch.export captures (what the .pte is lowered from): the gate must be a live input.
+    from torch.export import Dim, export
+    one.reset()
+    ep = export(one, (torch.zeros(1, 2, 1024), torch.tensor([0]), torch.zeros(1)),
+                dynamic_shapes=({1: Dim("seq", min=1, max=128)}, None, None), strict=False)
+    gm = ep.module()
+
+    def exported(gate):
+        def run(ids):
+            with torch.no_grad():
+                for k, b in gm.named_buffers():
+                    if "cache" in k:
+                        b.zero_()
+            g = torch.tensor([float(gate)])
+            out = [gm(one_emb(torch.tensor([ids[:-n_new]])), torch.tensor([0]), g)[0]]
+            for i in range(len(ids) - n_new, len(ids)):
+                out.append(gm(one_emb(torch.tensor([[ids[i]]])), torch.tensor([i]), g)[0])
+            return torch.stack(out)
+        return run
+    runs["exported graph g=0"] = ("off", exported(0))
+    runs["exported graph g=1"] = ("on", exported(1))
+    if pte:
+        import et_llama_ops
+        et_llama_ops.register()
+        try:
+            from executorch.runtime import Runtime
+            rt = Runtime.get()
+        except ImportError as e:      # Smart App Control blocks the pybind runtime's _C DLL on this PC
+            print(f"ExecuTorch runtime unavailable, .pte not run on the PC: {e}")
+            pte = ""
+    if pte:
+
+        def runtime(path, gate):
+            prog = rt.load_program(str(path))
+            emb_m = prog.load_method("token_embedding")
+
+            def run(ids):
+                dec = prog.load_method("text_decoder")                   # fresh method = zeroed cache
+                g = [] if gate is None else [torch.tensor([float(gate)])]
+                emb = lambda t: emb_m.execute([torch.tensor([t])])[0]   # noqa: E731
+                out = [dec.execute([emb(ids[:-n_new]), torch.tensor([0]), *g])[0][0]]
+                for i in range(len(ids) - n_new, len(ids)):
+                    out.append(dec.execute([emb([ids[i]]), torch.tensor([i]), *g])[0][0])
+                return torch.stack(out)
+            return run
+        outdir = ROOT / "mobile" / "out"
+        runs["pte onefile g=0"] = ("off", runtime(pte, 0))
+        runs["pte onefile g=1"] = ("on", runtime(pte, 1))
+        for name, mode, f in (("pte anulm_omni_tools", "off", "anulm_omni_tools.pte"),
+                              ("pte anulm_omni_agent_v3", "on", "anulm_omni_agent_v3.pte")):
+            if (outdir / f).exists():
+                runs[name] = (mode, runtime(outdir / f, None))
+    logits = {}
+    for name, (mode, run) in runs.items():
+        t0 = time.time()
+        logits[name] = [run(seqs[(mode, i)]) for i in range(len(PARITY_PROMPTS))]
+        print(f"ran {name} in {time.time() - t0:.0f}s", flush=True)
+
+    def cmp(a, b):
+        la, lb = torch.cat(logits[a]), torch.cat(logits[b])
+        d = (la - lb).abs()
+        agree = (la.argmax(-1) == lb.argmax(-1)).float().mean().item()
+        return {"a": a, "b": b, "max_abs": round(d.max().item(), 5), "mean_abs": round(d.mean().item(), 6),
+                "argmax_agree": round(agree, 4), "positions": la.shape[0]}
+
+    pairs = [("onefile g=0", "base_q (today's anulm_omni_tools export)"), ("onefile g=0", "base_fp32"),
+             ("base_q (today's anulm_omni_tools export)", "base_fp32"),
+             ("onefile g=1", "v3_fp32"), ("v3_q (today's anulm_omni_agent_v3 export)", "v3_fp32"),
+             ("onefile g=1", "v3_q (today's anulm_omni_agent_v3 export)"),
+             ("exported graph g=0", "onefile g=0"), ("exported graph g=1", "onefile g=1")]
+    if pte:
+        pairs += [("pte onefile g=0", "onefile g=0"), ("pte onefile g=1", "onefile g=1"),
+                  ("pte onefile g=0", "base_fp32"), ("pte onefile g=1", "v3_fp32")]
+        if "pte anulm_omni_tools" in logits:
+            pairs += [("pte onefile g=0", "pte anulm_omni_tools"), ("pte anulm_omni_tools", "base_fp32")]
+        if "pte anulm_omni_agent_v3" in logits:
+            pairs += [("pte onefile g=1", "pte anulm_omni_agent_v3"), ("pte anulm_omni_agent_v3", "v3_fp32")]
+    rows = [cmp(a, b) for a, b in pairs]
+    # how far apart the two models are, so the numbers above have a scale
+    off_on = torch.cat([logits["base_fp32"][i] - eager(on32)(seqs[("off", i)]) for i in range(len(PARITY_PROMPTS))])
+    print(f"\nscale: |base_fp32 - v3_fp32| on the same tokens: max {off_on.abs().max():.3f}, "
+          f"mean {off_on.abs().mean():.4f}")
+    for r in rows:
+        print(f"{r['a']:>42} vs {r['b']:<42} max {r['max_abs']:8.5f}  mean {r['mean_abs']:.6f}  "
+              f"argmax agree {100 * r['argmax_agree']:.1f}% ({r['positions']} positions)")
+    return rows
 
 
 def check(pte: Path, limit: int):
@@ -277,7 +554,9 @@ def check(pte: Path, limit: int):
 
     reset()
     embed = lambda t: emb_m.execute([t])[0]                 # noqa: E731
-    step = lambda e, p: state["dec"].execute([e, p])[0]     # noqa: E731
+    side = pte.with_suffix(".json")
+    gate = [torch.zeros(1)] if side.exists() and json.loads(side.read_text(encoding="utf-8")).get("adapter") else []
+    step = lambda e, p: state["dec"].execute([e, p, *gate])[0]     # noqa: E731  (adapter off)
     gold = json.loads((ROOT / "mobile/out/anulm_fast_mixed_golden.json").read_text(encoding="utf-8"))
     same = 0
     for g in gold:

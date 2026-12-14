@@ -15,14 +15,21 @@ import kotlin.random.Random
  * repetition penalty 1.15 over every token already in the sequence (CTRL rule).
  */
 class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
-                  private val maxLen: Int = 1024, private val maxChunk: Int = 128) {
+                  private val maxLen: Int = 1024, private val maxChunk: Int = 128,
+                  adapter: Boolean = false) {
     private val module: Module = Module.load(ptePath, Module.LOAD_MODE_MMAP)
 
     /** The speech build (mobile/speech/export_omni.py) has three methods instead of forward:
      *  token_embedding, text_decoder (embeddings in) and audio_encoder. Text then goes through
      *  token_embedding + text_decoder, so it answers exactly as before. */
     val multimodal: Boolean = module.getMethods().contains("text_decoder")
+    /** One file, switchable adapter (anulm.json "adapter": true): text_decoder's third input,
+     *  0 unless a call is wrapped in [withAdapter]. Without it nothing extra is passed. */
+    val gate = AdapterGate(adapter && multimodal)
     private var audioLoaded = false
+
+    /** Runs [block] (one or more engine calls) with the adapter on or off; off is the default. */
+    fun <T> withAdapter(on: Boolean, block: () -> T): T = gate.with(on, block)
 
     init {
         if (multimodal) { module.loadMethod("token_embedding"); module.loadMethod("text_decoder") }
@@ -42,9 +49,13 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
         return out[0].toTensor().dataAsFloatArray
     }
 
-    private fun stepEmbeds(e: FloatArray, n: Int, pos: Int): FloatArray =
-        module.execute("text_decoder", EValue.from(Tensor.fromBlob(e, longArrayOf(1, n.toLong(), HIDDEN.toLong()))),
-            posT(pos))[0].toTensor().dataAsFloatArray
+    private fun stepEmbeds(e: FloatArray, n: Int, pos: Int): FloatArray {
+        val x = EValue.from(Tensor.fromBlob(e, longArrayOf(1, n.toLong(), HIDDEN.toLong())))
+        val g = gate.input()
+        val out = if (g == null) module.execute("text_decoder", x, posT(pos))
+                  else module.execute("text_decoder", x, posT(pos), EValue.from(Tensor.fromBlob(g, longArrayOf(1))))
+        return out[0].toTensor().dataAsFloatArray
+    }
 
     /** log-mel (80 x frames, frames a multiple of 8, row-major) -> the decoder prefix
      *  <|speech|> + projected audio + <|text|>, as (positions, 1024) row-major. */

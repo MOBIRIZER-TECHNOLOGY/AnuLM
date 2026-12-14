@@ -207,15 +207,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             var templates = mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:")
             var toolCalls = false               // a model trained to write tool calls (anulm.json "toolcall": true)
             var multiStep = false               // and multi-step traces (anulm.json "multistep": true; MultiStep.kt)
+            var adapter = false                 // one file, switchable adapter (anulm.json "adapter": true; AdapterGate.kt)
             File(f.parentFile, "anulm.json").takeIf { it.exists() }?.let {
                 val meta = JSONObject(it.readText())
                 val t = meta.getJSONObject("templates")
                 templates = mapOf("en" to t.getString("en"), "hi" to t.getString("hi"))
                 toolCalls = meta.optBoolean("toolcall", false)
                 multiStep = meta.optBoolean("multistep", false)
+                adapter = meta.optBoolean("adapter", false)
             }
             val t0 = System.currentTimeMillis()
-            val a = Assistant(AnuLMEngine(f.absolutePath, tok), kb, templates, toolCalls, multiStep)
+            val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
             val ms = System.currentTimeMillis() - t0
             assistant = a
             set {

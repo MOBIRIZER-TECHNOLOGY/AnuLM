@@ -48,6 +48,27 @@ argument. `agent/agent.py` is the reference, `Agent.kt` its port:
     python mobile/agent/agent.py                       # plans 220 golden messages, writes the app's golden file
     cd mobile/android && gradlew testDebugUnitTest     # Agent.kt against them (no phone needed)
 
+**One file, switchable adapter**: `anulm_omni_onefile.pte` is the tools model (`ckpt_omni_tools.pt`,
+quantised exactly as `anulm_omni_tools.pte`) plus the multi-step adapter of `ckpt_agent_multistep_v3.pt`
+(LoRA r 32, scale 2, on `attn.query_key_value` and `attn.dense` of all 20 layers) kept beside it in
+float32: each adapted layer computes `W x + g * s * B (A x)`. `g` is text_decoder's third input, (1,)
+float. At `g = 0` the program is the base model to the bit (chat, reading, speech, photos, intent
+labels); at `g = 1` it is v3 (`Assistant.toolCall` and the multi-step step decode, which wrap their
+decode in `engine.withAdapter(true)`, see `AdapterGate.kt`). The sidecar says `"adapter": true`; a
+sidecar without it gets no third input, so older files run as before. 508 MB (508,447,872 bytes): `anulm_omni_tools.pte` + 11.8 MB, the
+2.95M adapter weights in float32. PC parity (`--parity`, eager and the torch.export graph; the
+ExecuTorch pybind runtime is blocked by Smart App Control here, so the `.pte` itself is checked on the
+phone): g = 0 equals today's quantised tools model exactly (max |logit diff| 0); g = 1 is as close to
+fp32 v3 (mean |diff| 0.614, argmax 95.6%) as today's v3 export is (0.608, 92.7%).
+
+    ANULM_EXPORT_SRC=ckpt_omni_tools.pt python mobile/speech/export_omni.py \
+        --adapter ckpt_agent_multistep_v3.pt --out mobile/out/anulm_omni_onefile.pte
+    ANULM_EXPORT_SRC=ckpt_omni_tools.pt python mobile/speech/export_omni.py \
+        --adapter ckpt_agent_multistep_v3.pt --parity mobile/out/anulm_omni_onefile.pte
+    adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk   # the app that passes g
+    adb push mobile/out/anulm_omni_onefile.pte /sdcard/Android/data/ai.anulm.mobile/files/anulm.pte
+    adb push mobile/out/anulm_omni_onefile.json /sdcard/Android/data/ai.anulm.mobile/files/anulm.json
+
 **Runaway repeats**: the phone's decoder stops a reply stuck on one id (more than 12 in a row) or on
 one sentence (the same 8-token window a 3rd time) exactly as the PC server does: `RepeatGuard.kt` is
 `serve.py`'s `RepeatGuard`, same defaults, same test streams (`RepeatGuardTest.kt`); captions get the
