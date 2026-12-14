@@ -426,6 +426,15 @@ class Agent(private val intent: (String) -> String,
         return MultiStep.choose(q, phone) { MultiStep.runLoop(q, ms) }.second
     }
 
+    /** An unsupported part keeps the split only when it names something with no offline tool (an ONLINE
+     *  word) that none of the command parts names too: "torch on karo aur phir music band karo" splits,
+     *  "add new email address and send email" is one email command. agent.py names_other_thing(). */
+    private fun namesOtherThing(s: Step, steps: List<Step>): Boolean {
+        val words = ONLINE.findAll(fold(s.q)).map { it.value }.toSet()
+        val others = steps.filter { it.kind == "tool" }.joinToString(" ") { fold(it.q) }
+        return words.isNotEmpty() && words.none { it in others }
+    }
+
     /** Two names, one verb: "mummy aur papa ko call karo", "call mummy and papa". One part is a bare
      *  name, the other a call or message whose contact is the other name: one step per name, in the
      *  order spoken. agent.py shared_contact(). */
@@ -452,7 +461,8 @@ class Agent(private val intent: (String) -> String,
         val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size > 1) {
             val steps = parts.map { planOne(it) }.toMutableList()
-            val allCommands = steps.all { it.kind == "tool" || it.kind == "unsupported" || REFER.containsMatchIn(it.q) }
+            val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) ||
+                (it.kind == "unsupported" && namesOtherThing(it, steps)) }
             val allNotes = steps.all { it.kind == "tool" && it.tool == "add_note" }
             // "the time and the time zone": one step, not the same one twice
             val allSame = steps.all { it.kind == "tool" && it.tool == steps[0].tool && it.args == steps[0].args }

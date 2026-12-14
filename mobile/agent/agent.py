@@ -678,6 +678,14 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
     return step
 
 
+def names_other_thing(s: dict, steps: list[dict]) -> bool:
+    """An unsupported part keeps the split only when it names something with no offline tool (an
+    ONLINE word) that none of the command parts names too."""
+    words = {m.group(0) for m in ONLINE.finditer(fold(s["q"]))}
+    others = " ".join(fold(t["q"]) for t in steps if t["kind"] == "tool")
+    return bool(words) and not any(w in others for w in words)
+
+
 def shared_contact(parts: list[str], steps: list[dict]) -> list[dict] | None:
     """Two names, one verb: "mummy aur papa ko call karo", "call mummy and papa". One part is a bare
     name, the other a call or message whose contact is the other name: one step per name, in the
@@ -702,8 +710,12 @@ def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
         # Split only when every part is a command, a reference to the previous result, or something
         # named that has no offline tool: "milk and eggs" or "salt and sugar" stay whole, but in
         # "torch on karo aur phir music band karo" the torch goes on and music is reported as
-        # unsupported (whole, "band" would have switched the torch off).
-        if all(s["kind"] in ("tool", "unsupported") or REFER.search(s["q"]) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
+        # unsupported (whole, "band" would have switched the torch off). An unsupported part counts
+        # only when it names such a thing (music, taxi) that the command parts do not also name:
+        # "add new email address and send email" is one email command, and a part the model alone
+        # called unsupported ("find all names starting with A and make a list") stays with the whole.
+        if all(s["kind"] == "tool" or REFER.search(s["q"]) or (s["kind"] == "unsupported" and names_other_thing(s, steps))
+               for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps) \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") and s.get("args") == steps[0].get("args")
                             for s in steps):   # "the time and the time zone": one step, not the same one twice
