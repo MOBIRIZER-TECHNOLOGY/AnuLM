@@ -182,3 +182,35 @@ encoder (for text in photos) are separate fixes and apply in step 6. The Omni
 pipeline, gates, demo, site and book need only the new base path. The chat
 data (`chat_train_v6.jsonl`) and the run-2 data (`data/next`) are already clean
 and ready.
+
+## The decay phase: a math slice (from the 400M pilot of 2026-12-14)
+
+The pilot (`experiments/pilot_math/RESULTS.md`) showed that 0.3B tokens with 28% math teach a
+400M model to set up arithmetic ("5 x 12 = 60") but not to compute it, and that the mix brought
+two habits: long digit runs and drift into Hindi film text. The analysis of that mix
+(`experiments/pilot_math/MIX_NOTES.md`) found that Hindi word problems were 0.44% of the shard
+against 30% Hindi prose, and that nearly all long digit runs and loops came from FineMath tables.
+The decay phase of the 1B run should use this slice, built with the digit tokenizer
+(`data/multi32k_digits.json` was made from multi32k; the 1B tokenizer needs the same `digits`
+flag from the start, or its decay data re-encoded):
+
+| part | share | source | preparation |
+|---|---|---|---|
+| FineMath-4+ | 35% | `data/pilot_math/raw/finemath-4plus`, 64 shards, 18.4 GB | drop documents with a number of 20+ digits or 30%+ digit tokens (~2% of windows), with a line repeated 3+ times or a non-trivial 8-gram repeated 8+ times (tables), strip forum chrome |
+| worked solutions | 8% | `data/pilot_math/worked_v2` (35,567 examples, 4.6M tokens, every one ends "Answer: N" + EOS), repeated to weight | `experiments/pilot_math/build_worked_v2.py` |
+| Orca-Math English | 7% | `microsoft/orca-math-word-problems-200k` (MIT) | drop the 10 rows sharing a 13-gram with GSM8K test; dedupe the 9,038 exact GSM8K-train questions if GSM8K is also in; derive a final-answer line from the last sentence |
+| Hindi word problems | 5% or more | `therajasekhar/gsm8k-indic` hi train (MIT, 7,473), `bingbangboom/gsm8k-hindi` train (MIT, 7,473 ×2 forms), `GenVRadmin/Aryabhatta-Orca-Maths-Hindi` (MIT, 200k, answer derived through the row-aligned English set) | never their test files; keep the `#### N` form as "उत्तर: N" |
+| English general | 25% | fineweb-edu part of `data/v2` | as is |
+| Hindi general | 12–15% | fineweb-2 Hindi part of `data/v2` | filter film and entertainment text (removes ~13% of Hindi web tokens), adult text (2%), chrome (1%); cap Hindi at a third of general |
+| Python | 5% | `data/v2` python part | as is |
+
+Evaluation of the decay checkpoint, all held out of training: GSM8K test (English), `nvidia/GSM8K-Hi`
+(CC-BY 4.0, the same 1,319 problems in Hindi), `ai4bharat/indic-gsm8k` Hindi and romanised Hindi
+columns, and the 144-item reasoning test. Decode with the repeat guard on (`anulm/inference/serve.py`
+`RepeatGuard`: 12 identical tokens, or an 8-token window seen 3 times, end the reply). Provenance for
+every set, with pinned revisions and checksums, is in `data/pilot_math/raw/DOWNLOADS.md` and
+`datasets/registry.json`.
+
+Size: the schedule is warmup-stable-decay, so the decay can take the last ~10% of tokens, about 1B
+on the full run or 0.8B on the 8B option; a 400M pilot on this exact slice (one GPU day) would show
+whether the cleaned mix removes the two habits before the 1B spends its decay on it.
