@@ -37,6 +37,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 CHUNK_RE = re.compile(r"\s*\S+|\s+")
+# With digits isolated, a chunk is further split so that every digit (any Unicode Nd: ASCII,
+# Devanagari, ...) is a piece of its own, leading whitespace staying on the first piece.
+# " 710" -> " 7", "1", "0". The merges are unchanged: a merge simply never spans two digits.
+DIGIT_RE = re.compile(r"\s*\d|\s*[^\s\d]+|\s+")
 # Document separator in corpus .txt files. fetch_hindi.py writes one article
 # per document; `encode` turns each boundary into EOS so the model learns
 # where documents end and `generate` has something to stop on. Three
@@ -64,8 +68,9 @@ def complete_utf8(data: bytes) -> str:
 class BPE:
     """A trained byte-level BPE: its merge list, the id -> bytes vocabulary and
     an EOS id one past the last merge. Build one with `train` or `load`."""
-    def __init__(self, merges: list[tuple[int, int]]):
+    def __init__(self, merges: list[tuple[int, int]], digits: bool = False):
         self.merges = merges
+        self.digits = digits
         # rank = priority at encode time = order the merge was learned
         self.ranks = {tuple(p): 256 + i for i, p in enumerate(merges)}
         self.vocab = {i: bytes([i]) for i in range(256)}
@@ -192,7 +197,11 @@ class BPE:
         """Token ids for `text`, with no EOS. Lossless: decode(encode(x)) == x."""
         ids: list[int] = []
         for c in CHUNK_RE.findall(text):
-            ids.extend(self._encode_chunk(c.encode("utf-8")))
+            if self.digits and any(ch.isdigit() for ch in c):
+                for piece in DIGIT_RE.findall(c):
+                    ids.extend(self._encode_chunk(piece.encode("utf-8")))
+            else:
+                ids.extend(self._encode_chunk(c.encode("utf-8")))
         return ids
 
     def encode_documents(self, text: str) -> list[int]:
@@ -224,10 +233,10 @@ class BPE:
 
     def save(self, path: str | Path):
         """Write the merge list as JSON, the format `load` reads."""
-        Path(path).write_text(json.dumps({
-            "type": self.TYPE, "version": 1,
-            "merges": [list(p) for p in self.merges],
-        }), encoding="utf-8")
+        d = {"type": self.TYPE, "version": 1, "merges": [list(p) for p in self.merges]}
+        if self.digits:
+            d["digits"] = "isolated"
+        Path(path).write_text(json.dumps(d), encoding="utf-8")
 
     @classmethod
     def load(cls, path: str | Path) -> "BPE":
@@ -237,7 +246,7 @@ class BPE:
             raise ValueError(
                 f"{path}: not an AnuLM tokenizer (type {d.get('type')!r}, "
                 f"expected one of {cls.TYPES})")
-        return cls([tuple(p) for p in d["merges"]])
+        return cls([tuple(p) for p in d["merges"]], digits=d.get("digits") == "isolated")
 
 
 # ---------------- CLI ----------------

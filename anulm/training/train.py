@@ -612,6 +612,9 @@ def main():
                    help="end this invocation once this step is reached, after an eval "
                         "and a <out>.last save, so a multi-day run proceeds in phases "
                         "between which the machine may sleep; rerun with --resume to continue")
+    p.add_argument("--init-from", type=str, default=None,
+                   help="start from this checkpoint's weights only (continued pretraining); "
+                        "ignored when --resume finds <out>.last")
     p.add_argument("--rewarmup", type=int, default=0,
                    help="on --resume, ramp the lr from 0 back to the schedule over "
                         "this many steps -- for extending a finished run with a "
@@ -847,6 +850,13 @@ def main():
             torch.cuda.empty_cache()
     elif args.resume:
         print(f"--resume given but {last_path} does not exist; starting fresh")
+    if args.init_from and start_step == 0:
+        # Continued pretraining: another run's weights, a fresh optimizer, sampler and schedule
+        # (e.g. a re-warm and anneal on a new mix). A resume, when there is one, wins.
+        ck = safe_load(args.init_from, map_location="cpu")
+        raw_model.load_state_dict(ck["model"])
+        print(f"weights from {args.init_from} (its step {ck.get('step')}); optimizer and schedule start fresh")
+        del ck
 
     # --- loop ---------------------------------------------------------------
     real_data_preflight(model, train_data, args)
