@@ -41,8 +41,9 @@
 #   one-step trace. v3 = v2 + 2,500 one-step traces (compose_traces.py --one-step: a reviewed
 #   single-step row, its result, `done`). The app also refuses a loop plan that repeats a tool.
 # - 600 steps, eval every 50: the full run's last usable point was step 200 of 1,200.
-cd /c/workspace/AnuLM-clean
-P=/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe
+export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
+cd "$(dirname "$0")/.." || exit 1
+P=${ANULM_PY:-/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe}   # ANULM_PY overrides the training interpreter
 MODE=${1:-full}
 MULTI=data/omni/multistep_train_v2.jsonl; MW=0.30; CW=0.36; AW=0.05
 LIMITS="--max-ratio chat=1.002 --max-ratio vqa=1.01 --max-ratio read=1.02 --max-ratio intent=1.05"

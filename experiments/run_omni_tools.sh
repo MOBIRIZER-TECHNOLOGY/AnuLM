@@ -1,7 +1,8 @@
 #!/bin/bash
 # Omni + tool calls: continue the released Omni (ckpt_omni.pt) on its seven tasks plus toolcall.
-cd /c/workspace/AnuLM-clean
-P=/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe
+export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
+cd "$(dirname "$0")/.." || exit 1
+P=${ANULM_PY:-/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe}   # ANULM_PY overrides the training interpreter
 PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omni.pt --out ckpt_omni_tools.pt \
   --steps 1500 --accum 8 --warmup 30 --lr 2e-5 --proj-lr 2e-5 --eval-every 300 --eval-n 200 --log-every 50 \
   --resume --grad-ckpt --max-ratio chat=1.03 --max-ratio intent=1.15 \

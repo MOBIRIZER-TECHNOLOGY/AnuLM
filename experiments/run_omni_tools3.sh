@@ -1,7 +1,8 @@
 #!/bin/bash
 # Omni + tool calls, round 3: round 2 failed the chat and VQA gates, so this one leans on chat and VQA (more weight, lower lr, fewer steps).
-cd /c/workspace/AnuLM-clean
-P=/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe
+export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
+cd "$(dirname "$0")/.." || exit 1
+P=${ANULM_PY:-/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe}   # ANULM_PY overrides the training interpreter
 PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omni_tools_v1.pt --out ckpt_omni_tools3.pt \
   --steps 400 --accum 8 --warmup 30 --lr 8e-6 --proj-lr 8e-6 --eval-every 200 --eval-n 200 --log-every 50 \
   --resume --grad-ckpt --max-ratio chat=1.005 --max-ratio intent=1.15 \

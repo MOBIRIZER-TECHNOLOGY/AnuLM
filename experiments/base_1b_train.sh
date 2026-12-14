@@ -20,6 +20,7 @@
 # Plan: 2,770,000 steps x 4 x 1,024 = 11.3B tokens, one pass over data/v3, ~24 days.
 # The schedule is warmup-stable-decay, so the run can be shortened by restarting with a
 # smaller --steps any time before the decay (the last 16%) begins.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

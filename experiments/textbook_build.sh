@@ -33,6 +33,7 @@
 # reports pass@1 on had their reference solution or tests in the tuning
 # data. Training on that and then quoting pass@1 measures memorisation,
 # which is the criticism phi-1 attracted.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

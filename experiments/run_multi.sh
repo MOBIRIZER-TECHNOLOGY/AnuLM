@@ -3,6 +3,7 @@
 # Same recipe, preset, budget and batch as ckpt_hindi_mixed36k (the control),
 # so the changes are tokenizer, data and the fp32 router fix. Then score
 # both checkpoints on all four benchmarks.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

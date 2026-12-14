@@ -2,6 +2,7 @@
 # bias_update_rate for the fine-grained preset: 24 experts finished at 1.76x
 # imbalance against 1.42x for 12. Same 2000-step budget as the section-10
 # ablations, combo preset, full corpus, three rates.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

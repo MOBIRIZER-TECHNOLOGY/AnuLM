@@ -2,6 +2,7 @@
 # The register gap: train on Wikipedia + Wikisource (interleaved), combo
 # preset, same 6000-step budget; score on BOTH benchmarks against the
 # Wikipedia-only combo and full checkpoints.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

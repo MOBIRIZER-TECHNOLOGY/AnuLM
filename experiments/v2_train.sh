@@ -17,6 +17,7 @@
 # Shortened 2026-10-15 to 1,900,000 steps (7.8B tokens, 0.69 of an epoch): the run
 # lost 6-15 Oct to a shutdown and a disabled task, and the final linear decay now
 # starts at the resume point, 1,900,000 x (1 - 0.1631579) = 1,590,000.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

@@ -1,6 +1,7 @@
 #!/bin/bash
 # A/B: old training recipe vs the new one, same corpus text, same trunk, same
 # compute. Then score everything on the shared benchmark.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

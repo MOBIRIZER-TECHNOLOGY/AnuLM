@@ -2,6 +2,7 @@
 # The ablation winners together: fine-grained experts, top-4, no shared expert,
 # window on the lower half. v4 recipe, full corpus, same 6000-step budget as
 # ckpt_hindi_full, which is the control.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

@@ -2,6 +2,7 @@
 # More steps on more data: the mixed corpus at 3x the budget (18k steps, ~0.5
 # epochs of 140.6M tokens). Fresh schedule, so it is a clean 3x-compute
 # comparison against ckpt_hindi_mixed (6k). Combo preset + bias rate 3e-3.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

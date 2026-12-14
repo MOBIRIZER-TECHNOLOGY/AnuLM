@@ -19,6 +19,7 @@
 # 250,000 steps is ~1.02B tokens, ~28 h on one RTX 5070 Ti. Resumable: each
 # call picks up from ckpt_textbook.pt.last, so a crash or a sleep costs at
 # most one --eval-every interval.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

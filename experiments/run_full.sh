@@ -1,6 +1,7 @@
 #!/bin/bash
 # The data lever: v4 recipe, same 6000-step budget, on the whole dump (3.3x the
 # text, 0.4 epochs instead of 1.4) -- then scored beside ckpt_hindi_v4.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

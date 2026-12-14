@@ -8,6 +8,7 @@
 # 8 (~8 hours). Each call resumes from ckpt_translate.pt.last if it exists
 # and stops at the step given after an eval and a save, so the machine can
 # sleep between calls; a killed call loses at most --eval-every steps.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

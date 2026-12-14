@@ -10,6 +10,7 @@
 # and stops at the step given, after an eval and a save, so the machine can
 # sleep between calls. If a call dies mid-way (sleep, crash), just call it
 # again: at most --eval-every steps (~35 min) are lost.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

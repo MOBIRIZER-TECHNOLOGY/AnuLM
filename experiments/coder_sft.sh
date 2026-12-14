@@ -10,6 +10,7 @@
 # OpenCodeInstruct and glaive answers reduced to their Python block, plus the
 # docstring pairs from make_qa_py.py. One epoch, then pass@1 on HumanEval
 # and MBPP for base and tuned.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

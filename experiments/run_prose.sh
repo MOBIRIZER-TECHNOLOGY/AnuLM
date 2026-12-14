@@ -1,6 +1,7 @@
 #!/bin/bash
 # Data-quality lever: the prose-filtered full corpus, same tokenizer, same
 # recipe and budget as ckpt_hindi_full (the control).
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8

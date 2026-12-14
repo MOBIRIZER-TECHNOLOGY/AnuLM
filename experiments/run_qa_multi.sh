@@ -3,6 +3,7 @@
 # base checkpoint. Builds the English and Python pair sets (the Hindi one is
 # make_qa.py's, already built), merges them with Hindi capped so no language
 # dominates, fine-tunes once, and scores base vs tuned per language.
+set -o pipefail   # a python that fails is not hidden by the grep/tail/head after it
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
 export PYTHONIOENCODING=utf-8
