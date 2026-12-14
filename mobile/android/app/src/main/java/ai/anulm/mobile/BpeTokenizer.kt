@@ -13,6 +13,9 @@ import java.util.regex.Pattern
  *  - pre-tokenize on `\s*\S+|\s+` (a word with its leading whitespace, or a run
  *    of whitespace); merges never cross a chunk. Java's \s is ASCII-only unless
  *    UNICODE_CHARACTER_CLASS is set; Rust's (the HF library) is Unicode.
+ *  - a tokenizer whose Split regex names `\p{Nd}` (hf_tokenizer.py SPLIT_DIGITS, from a
+ *    BPE saved with digits isolated) cuts every digit, ASCII or Devanagari, into a chunk of
+ *    its own, the whitespace before a number staying on its first digit: " 710" -> " 7" "1" "0".
  *  - bytes are spelled with GPT-2's bytes-to-unicode table;
  *  - merges are applied lowest rank first.
  * The app's self-test checks prompt ids against the PC tokenizer.
@@ -27,12 +30,17 @@ class BpeTokenizer(json: String) {
     // Rust's (HF tokenizers) \s is Unicode White_Space. Android's ICU regex rejects
     // UNICODE_CHARACTER_CLASS and its own \s omits U+000B and U+0085, so spell the set out.
     private val ws = "\\t\\n\\u000B\\f\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000"
-    private val split = Pattern.compile("[$ws]*[^$ws]+|[$ws]+")
+    private val split: Pattern
+    /** True when the tokenizer.json isolates digits (one token per digit). */
+    val digits: Boolean
     val eosId: Int
 
     init {
         val root = JSONObject(json)
         val model = root.getJSONObject("model")
+        digits = splitRegexes(root).any { it.contains("\\p{Nd}") }
+        split = if (digits) Pattern.compile("[$ws]*\\p{Nd}|[$ws]*[^$ws\\p{Nd}]+|[$ws]+")
+                else Pattern.compile("[$ws]*[^$ws]+|[$ws]+")
         val v = model.getJSONObject("vocab")
         var maxId = 0
         for (k in v.keys()) { val id = v.getInt(k); vocab[k] = id; if (id > maxId) maxId = id }
@@ -57,6 +65,15 @@ class BpeTokenizer(json: String) {
         for (b in 0 until 256) if (b !in printable) { printable.add(b); chars.add(256 + n); n++ }
         for (i in printable.indices) { byteToChar[printable[i]] = chars[i].toChar(); charToByte[chars[i].toChar()] = printable[i] }
         eosId = vocab["<|endoftext|>"] ?: error("tokenizer has no <|endoftext|>")
+    }
+
+    /** The Regex patterns of the json's Split pre-tokenizers, one or a Sequence of them. */
+    private fun splitRegexes(root: JSONObject): List<String> {
+        val pre = root.optJSONObject("pre_tokenizer") ?: return emptyList()
+        val parts = pre.optJSONArray("pretokenizers")
+        val items = if (parts != null) (0 until parts.length()).map { parts.getJSONObject(it) } else listOf(pre)
+        return items.filter { it.optString("type") == "Split" }
+            .mapNotNull { it.optJSONObject("pattern")?.optString("Regex", null) }
     }
 
     fun encode(text: String): IntArray {

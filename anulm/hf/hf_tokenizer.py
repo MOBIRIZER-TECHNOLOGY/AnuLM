@@ -24,6 +24,8 @@ What has to line up:
   * **Merge order.** Our rank is the order a merge was learned, which is
     exactly the priority `tokenizers` gives a merges list.
   * **EOS.** Ours sits one past the last merge, as `<|endoftext|>`.
+  * **Digits.** A tokenizer saved with `"digits": "isolated"` (bpe.py's
+    DIGIT_RE) gets a Split regex with `\\p{Nd}` instead, one digit per chunk.
 """
 
 from __future__ import annotations
@@ -47,6 +49,9 @@ PROBES = [
     "English: Where is the hospital?\nHindi: अस्पताल कहाँ है?",
     "  leading and   internal   spaces\tand a tab\n\n\nand three newlines",
     "punctuation!!! ... ???  numbers 1234567890 and 3.14159",
+    "Ravi had 710 rupees; 8 x 11 = 88, at 12:30, total 1,500.25",
+    "उसके पास ५९० रुपये बचे, 1970 - 110 = 1860। ६ बजे",
+    "x1y 2a3 ४क५  7\t8\n9",
     "mixed देवनागरी and ASCII in one line, plus emoji-free bytes: \x00\x01\xff",
     "",
     " ",
@@ -88,6 +93,14 @@ def as_token(raw: bytes) -> str:
     return "".join(B2U[b] for b in raw)
 
 
+# bpe.py's two splits as one regex: a chunk is a word with its leading whitespace or a run of
+# whitespace; with digits isolated (BPE.digits), every Unicode digit is a chunk of its own and
+# the whitespace before a number stays on its first digit. The same regex, spelled with
+# \p{Nd}, is what the phone's BpeTokenizer.kt reads to switch its own split.
+SPLIT_WORDS = r"\s*\S+|\s+"
+SPLIT_DIGITS = r"\s*\p{Nd}|\s*[^\s\p{Nd}]+|\s+"
+
+
 def build(tok: BPE) -> dict:
     """The tokenizer.json structure, filled from our merges."""
     vocab = {as_token(tok.vocab[i]): i for i in range(256 + len(tok.merges))}
@@ -111,7 +124,7 @@ def build(tok: BPE) -> dict:
             "type": "Sequence",
             "pretokenizers": [
                 {"type": "Split",
-                 "pattern": {"Regex": r"\s*\S+|\s+"},
+                 "pattern": {"Regex": SPLIT_DIGITS if tok.digits else SPLIT_WORDS},
                  "behavior": "Isolated",
                  "invert": False},
                 {"type": "ByteLevel", "add_prefix_space": False,
