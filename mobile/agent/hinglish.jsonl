@@ -25,3 +25,7 @@
 {"id":"hl25","q":"aata aur daal note karo","tool":"add_note","args":{"text":"aata aur daal"}}
 {"id":"hl26","q":"volume aur badhao","tool":"volume","args":{"direction":"up"}}
 {"id":"hl27","q":"Add a note: buy milk","tool":"add_note","args":{"text":"buy milk"}}
+{"id":"hl28","q":"torch on karo aur phir music band karo","tool":"flashlight+unsupported","args":{"on":true}}
+{"id":"hl29","q":"mummy aur papa ko call karo","tool":"call+call","args":{"contact":"mummy"}}
+{"id":"hl30","q":"मम्मी और पापा को कॉल करो","tool":"call+call","args":{"contact":"मम्मी"}}
+{"id":"hl31","q":"call mummy and papa","tool":"call+call","args":{"contact":"mummy"}}

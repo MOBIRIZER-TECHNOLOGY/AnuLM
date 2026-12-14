@@ -426,13 +426,33 @@ class Agent(private val intent: (String) -> String,
         return MultiStep.choose(q, phone) { MultiStep.runLoop(q, ms) }.second
     }
 
-    /** The rules' plan: split on "and/then/और/phir" when every part is a command, a rule (or the
-     *  single-step model) per part. agent.py plan(). */
+    /** Two names, one verb: "mummy aur papa ko call karo", "call mummy and papa". One part is a bare
+     *  name, the other a call or message whose contact is the other name: one step per name, in the
+     *  order spoken. agent.py shared_contact(). */
+    private fun sharedContact(parts: List<String>, steps: List<Step>): List<Step>? {
+        if (parts.size != 2) return null
+        for (i in 0..1) {
+            val name = parts[i].trim(' ', ','); val s = steps[1 - i]
+            val words = name.split(Regex("""\s+""")).filter { it.isNotEmpty() }
+            if (s.kind == "tool" && (s.tool == "call" || s.tool == "send_sms") && !(s.args["contact"] as? String).isNullOrEmpty()
+                && steps[i].kind != "tool" && words.size in 1..2 && name.none { it.isDigit() }
+                && words.last().lowercase() !in NOT_A_NAME) {
+                val mine = s.copy(args = s.args + ("contact" to name), q = name)
+                return if (i == 0) listOf(mine, s) else listOf(s, mine)
+            }
+        }
+        return null
+    }
+
+    /** The rules' plan: split on "and/then/और/phir" when every part is a command, a reference to the
+     *  previous result, or something named that has no offline tool ("torch on karo aur phir music
+     *  band karo": the torch goes on, music is reported as unsupported); a rule (or the single-step
+     *  model) per part. agent.py plan(). */
     fun phonePlan(q: String): List<Step> {
         val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size > 1) {
             val steps = parts.map { planOne(it) }.toMutableList()
-            val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) }
+            val allCommands = steps.all { it.kind == "tool" || it.kind == "unsupported" || REFER.containsMatchIn(it.q) }
             val allNotes = steps.all { it.kind == "tool" && it.tool == "add_note" }
             // "the time and the time zone": one step, not the same one twice
             val allSame = steps.all { it.kind == "tool" && it.tool == steps[0].tool && it.args == steps[0].args }
@@ -444,6 +464,7 @@ class Agent(private val intent: (String) -> String,
                 }
                 return steps
             }
+            sharedContact(parts, steps)?.let { return it }
         }
         return listOf(planOne(q))
     }

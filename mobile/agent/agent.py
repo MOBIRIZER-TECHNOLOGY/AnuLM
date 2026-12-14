@@ -678,12 +678,32 @@ def plan_one(q: str, intent, kb_plan=None, calc=None) -> dict:
     return step
 
 
+def shared_contact(parts: list[str], steps: list[dict]) -> list[dict] | None:
+    """Two names, one verb: "mummy aur papa ko call karo", "call mummy and papa". One part is a bare
+    name, the other a call or message whose contact is the other name: one step per name, in the
+    order spoken. Whole, the command reached only the last name."""
+    if len(parts) != 2:
+        return None
+    for i in (0, 1):
+        name, s = parts[i].strip(" ,"), steps[1 - i]
+        words = name.split()
+        if (s["kind"] == "tool" and s.get("tool") in ("call", "send_sms") and s["args"].get("contact")
+                and steps[i]["kind"] != "tool" and 0 < len(words) <= 2 and not any(c.isdigit() for c in name)
+                and words[-1].lower() not in NOT_A_NAME):
+            mine = {**s, "args": {**s["args"], "contact": name}, "q": name}
+            return [mine, s] if i == 0 else [s, mine]
+    return None
+
+
 def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
     parts = [p.strip() for p in SPLIT.split(q.strip()) if p.strip()]
     if len(parts) > 1:
         steps = [plan_one(p, intent, kb_plan, calc) for p in parts]
-        # Split only when every part is a command: "milk and eggs" or "salt and sugar" stay whole.
-        if all(s["kind"] == "tool" or REFER.search(s["q"]) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
+        # Split only when every part is a command, a reference to the previous result, or something
+        # named that has no offline tool: "milk and eggs" or "salt and sugar" stay whole, but in
+        # "torch on karo aur phir music band karo" the torch goes on and music is reported as
+        # unsupported (whole, "band" would have switched the torch off).
+        if all(s["kind"] in ("tool", "unsupported") or REFER.search(s["q"]) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps) \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") and s.get("args") == steps[0].get("args")
                             for s in steps):   # "the time and the time zone": one step, not the same one twice
@@ -694,6 +714,9 @@ def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
                         s["args"]["text"] = ""
                         s.pop("missing", None)
             return steps
+        two = shared_contact(parts, steps)
+        if two:
+            return two
     return [plan_one(q, intent, kb_plan, calc)]
 
 
