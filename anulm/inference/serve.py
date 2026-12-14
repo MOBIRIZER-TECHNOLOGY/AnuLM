@@ -7,9 +7,11 @@ A tiny web UI for talking to an AnuLM checkpoint.
 Stdlib only (http.server + json), no Flask. Loads the checkpoint once (a .pt
 or a folder from export_hf.py), serves web/index.html at /, model facts at
 /info, and generation at POST /generate with a JSON body
-{prompt, max_tokens, temperature, top_k, seed, mode, repetition_penalty};
-mode is "continue", "question" or "translate", and one the checkpoint has no
-template for falls back to "continue" and says so in the reply.
+{prompt, max_tokens, temperature, top_k, seed, mode, repetition_penalty,
+max_same_run, max_repeat_ngram}; mode is "continue", "question" or
+"translate", and one the checkpoint has no template for falls back to
+"continue" and says so in the reply. The last two are the loop guard
+(RepeatGuard below): on by default, null to switch either off.
 
 What to expect depends on the checkpoint, and the page adapts from /info:
 
@@ -31,6 +33,7 @@ import threading
 import time
 import traceback
 import uuid
+from collections import deque
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -42,14 +45,90 @@ from anulm.model import AnuLM, load_checkpoint
 
 HERE = Path(__file__).resolve().parents[2]
 INDEX = HERE / "web" / "index.html"
-# A /generate body is a prompt and five numbers; the prompt is cut to the
+# A /generate body is a prompt and a few numbers; the prompt is cut to the
 # context (at most 2,048 tokens) anyway, so 1 MB is generous.
 MAX_BODY_BYTES = 1 << 20
+# The loop guard's defaults (RepeatGuard): the same id more than 12 times in
+# a row, or the same 8-token window a 3rd time, ends a reply. None turns one
+# off. A legitimate repeat stays well under both: "no no no" is a run of 3,
+# ten billion is nine zeros with the digit tokenizer, a sentence said twice
+# is allowed and only the third copy is cut.
+MAX_SAME_RUN = 12
+MAX_REPEAT_NGRAM = (8, 3)
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (AttributeError, ValueError):
     pass
+
+
+class RepeatGuard:
+    """Ends a decode loop that has started repeating itself.
+
+    Greedy decoding of a small model, even with a repetition penalty, falls
+    into two loops the penalty does not break: one id over and over (the
+    digit-isolating tokenizer makes "0" a token, and the math pilot once
+    answered with ~2,000 of them) and a sentence said again and again ("He
+    sold 24 * 2 = 48 CDs on Monday." several times in a GSM8K reply). The
+    guard sees each generated id as it is sampled and says when to stop:
+
+      * `max_same_run`: stop once the same id has come more than this many
+        times in a row. Runs of identical ids only; "0 1 0 1" is not a run.
+      * `max_repeat_ngram`: a pair (n, times): stop once the same n-token
+        window has appeared `times` times in the generated text. Copies are
+        counted without overlap, so a run of identical ids is the first
+        rule's business (eight zeros nine times over would otherwise be
+        "three 8-grams" at ten zeros), and a sentence that loops is cut in
+        the copy that makes `times`. An int alone is n with the default
+        number of times.
+
+    None or 0 switches a rule off; with both off `enabled` is False and a
+    caller need not install the hook at all, which is exactly the old
+    behaviour. `push(id)` is O(1): one counter for the run and one dict
+    update, keyed by the current window, for the n-grams.
+    """
+
+    def __init__(self, max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM):
+        self.max_same_run = max(0, int(max_same_run or 0))
+        if isinstance(max_repeat_ngram, (list, tuple)):
+            n, times = (int(v) for v in max_repeat_ngram)     # not a pair: a ValueError, like a bad number
+        else:
+            n, times = int(max_repeat_ngram or 0), MAX_REPEAT_NGRAM[1]
+        self.n, self.times = (n, times) if n > 0 and times > 0 else (0, 0)
+        self.tripped: str | None = None          # "same_run" or "ngram" once the guard has stopped a reply
+        self.pushed = 0
+        self._last, self._run = None, 0
+        self._window: deque = deque(maxlen=self.n or 1)
+        self._seen: dict = {}                    # window -> (copies counted, where the last one ended)
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.max_same_run or self.n)
+
+    def push(self, token_id: int) -> bool:
+        """Record one generated id; True means stop here (this id included)."""
+        t = int(token_id)
+        self.pushed += 1
+        if self.max_same_run:
+            if t == self._last:
+                self._run += 1
+            else:
+                self._last, self._run = t, 1
+            if self._run > self.max_same_run:
+                self.tripped = "same_run"
+                return True
+        if self.n:
+            self._window.append(t)
+            if len(self._window) == self.n:
+                key = tuple(self._window)
+                count, end = self._seen.get(key, (0, 0))
+                if self.pushed - self.n >= end:          # a fresh copy, not one overlapping the last
+                    count += 1
+                    self._seen[key] = (count, self.pushed)
+                    if count >= self.times:
+                        self.tripped = "ngram"
+                        return True
+        return False
 
 
 class Engine:
@@ -137,12 +216,16 @@ class Engine:
         return complete_utf8(bytes(i for i in ids if i < 256))
 
     def generate(self, prompt: str, max_tokens: int, temperature: float, top_k: int, seed: int,
-                 mode: str = "continue", repetition_penalty: float = 1.0):
+                 mode: str = "continue", repetition_penalty: float = 1.0,
+                 max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM):
         """Sample a completion of `prompt` under the lock, with `seed` set first.
         "question" and "translate" wrap the prompt in the checkpoint's
         template; without one they fall back to "continue", and the returned
-        `mode` says which ran. Returns {prompt, completion, tokens, seconds,
-        stopped_at_eos, mode}."""
+        `mode` says which ran. `max_same_run` and `max_repeat_ngram` are the
+        loop guard (RepeatGuard), on by default; None switches one off.
+        Returns {prompt, completion, tokens, seconds, stopped_at_eos,
+        stopped_by_guard, mode}; `stopped_by_guard` is "same_run", "ngram"
+        or None."""
         if mode == "translate" and self.qa_templates and "en-hi" in self.qa_templates and not self.coder:
             prompt = self.qa_templates[translation_lang(prompt)].format(q=" ".join(prompt.split()))
         elif mode == "question" and self.qa_templates:
@@ -151,13 +234,17 @@ class Engine:
             mode = "continue"                       # no template: report what actually ran
         ids = self.encode(prompt)[-(self.cfg.block_size - 1):]
         x = torch.tensor([ids], dtype=torch.long, device=self.device)
+        guard = RepeatGuard(max_same_run, max_repeat_ngram)
+        # One row, so the (B, 1) tensor the model hands on_token is one id.
+        # With both rules off no hook is installed and the loop is as before.
+        on_token = (lambda nxt: guard.push(int(nxt[0, 0]))) if guard.enabled else None
         with self.lock:
             torch.manual_seed(seed)
             t0 = time.time()
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.device.startswith("cuda")):
                 out = self.model.generate(x, max_tokens, temperature=temperature,   # 0 = exact greedy
                                           top_k=top_k or None, eos_id=self.eos_id,
-                                          repetition_penalty=repetition_penalty)
+                                          repetition_penalty=repetition_penalty, on_token=on_token)
             dt = time.time() - t0
         new = out[0, len(ids):].tolist()
         stopped = self.eos_id is not None and self.eos_id in new
@@ -173,7 +260,8 @@ class Engine:
         elif mode == "question":
             text = text.strip("\n")                  # code spans lines: keep all of it
         return {"prompt": prompt, "completion": text, "tokens": len(new),
-                "seconds": round(dt, 2), "stopped_at_eos": stopped, "mode": mode}
+                "seconds": round(dt, 2), "stopped_at_eos": stopped,
+                "stopped_by_guard": guard.tripped, "mode": mode}
 
 
 def make_handler(engine: Engine):
@@ -226,10 +314,14 @@ def make_handler(engine: Engine):
                           top_k=int(req.get("top_k", 50)),
                           seed=int(req.get("seed", 1337)),
                           mode=req.get("mode") if req.get("mode") in ("question", "translate") else "continue",
-                          repetition_penalty=float(req.get("repetition_penalty", 1.0)))
+                          repetition_penalty=float(req.get("repetition_penalty", 1.0)),
+                          max_same_run=req.get("max_same_run", MAX_SAME_RUN),
+                          max_repeat_ngram=req.get("max_repeat_ngram", MAX_REPEAT_NGRAM))
+                RepeatGuard(kw["max_same_run"], kw["max_repeat_ngram"])     # checks the two guard values
             except (TypeError, ValueError):
                 return self._json({"error": "max_tokens, temperature, top_k, seed and repetition_penalty "
-                                            "must be numbers"}, 400)
+                                            "must be numbers; max_same_run an integer or null and "
+                                            "max_repeat_ngram an integer, an [n, times] pair or null"}, 400)
             try:
                 self._json(engine.generate(prompt, **kw))
             except Exception:                            # report, don't die
