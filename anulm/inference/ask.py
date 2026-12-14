@@ -11,7 +11,9 @@ template for its language, picked by `make_qa.template_for` exactly as
 serve.py picks it, and is decoded with a repetition penalty -- the setting
 the web page uses, and the one these models need. A base checkpoint has no
 templates, so the prompt goes in raw and the model continues it; that
-contrast is the point of `--mode continue` on a tuned checkpoint.
+contrast is the point of `--mode continue` on a tuned checkpoint. The loop
+guard serve.py runs (repeat_guard.RepeatGuard, the same defaults) ends an
+answer stuck on one id or one sentence, and the status line says so.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from dataclasses import replace
 
 import torch
 
+from anulm.inference.repeat_guard import RepeatGuard
 from anulm.model import AnuLM, load_checkpoint
 
 QUESTIONS = {
@@ -92,10 +95,12 @@ def main() -> None:
         ids = tok.encode(prompt) or tok.encode(" ")
         x = torch.tensor([ids], dtype=torch.long, device=args.device)
         t0 = time.time()
+        guard = RepeatGuard()                   # the loop guard, serve.py's defaults
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16,
                             enabled=args.device.startswith("cuda")):
             out = model.generate(x, args.tokens, temperature=args.temperature, top_k=args.top_k,
-                                 eos_id=eos_id, use_cache=True, repetition_penalty=args.rep)
+                                 eos_id=eos_id, use_cache=True, repetition_penalty=args.rep,
+                                 on_token=guard.hook())
         new = out[0, len(ids):].tolist()
         stopped = eos_id is not None and eos_id in new
         # Only what came before EOS: a HF tokenizer would write "<|endoftext|>".
@@ -105,7 +110,8 @@ def main() -> None:
         print("=" * 72)
         print(f"Q: {raw}")
         print(f"A: {answer.strip()}")
-        print(f"   [{len(new)} tokens, {time.time() - t0:.1f}s{', stopped at EOS' if stopped else ''}]")
+        print(f"   [{len(new)} tokens, {time.time() - t0:.1f}s{', stopped at EOS' if stopped else ''}"
+              f"{f', stopped by the loop guard ({guard.tripped})' if guard.tripped else ''}]")
         print()
 
 

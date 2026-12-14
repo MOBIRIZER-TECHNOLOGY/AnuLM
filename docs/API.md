@@ -118,7 +118,9 @@ for chunk in client.chat.completions.create(model="anulm-chat", stream=True,
 | `tools`, `tool_choice` | | the 12 phone tools only; see [Tool calling](#tool-calling) |
 | `response_format` other than text | | rejected with 400 |
 
-`finish_reason` is `stop` (end of answer or a stop sequence) or `length`.
+`finish_reason` is `stop` (end of answer, a stop sequence, or the loop guard ending a reply
+stuck on one id or one sentence -- `RepeatGuard` in `anulm/inference/repeat_guard.py`, the
+same rules as `serve.py`) or `length`.
 
 ### Facts: `model="anulm-answer"`
 

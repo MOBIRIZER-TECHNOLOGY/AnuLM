@@ -12,7 +12,9 @@ shape the benchmark actually asks for. Code prompts decode at temperature
 0.2, prose at 0.7, which is where each reads best.
 
 Same decode path as sample.py: grouped dispatch on CUDA, KV cache on, EOS
-honoured when the checkpoint's vocab carries the slot.
+honoured when the checkpoint's vocab carries the slot, and serve.py's loop
+guard (repeat_guard.RepeatGuard) ending a sample stuck on one id or one
+sentence -- the header line says when it did.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from dataclasses import replace
 
 import torch
 
+from anulm.inference.repeat_guard import RepeatGuard
 from anulm.model import AnuLM, load_checkpoint
 
 PROMPTS = [
@@ -76,17 +79,19 @@ def main() -> None:
         ids = tok.encode(prompt) if tok is not None else list(prompt.encode("utf-8"))
         x = torch.tensor([ids or [10]], dtype=torch.long, device=args.device)
         t0 = time.time()
+        guard = RepeatGuard()               # the loop guard, serve.py's defaults
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16,
                             enabled=args.device.startswith("cuda")):
             out = model.generate(x, args.tokens, temperature=temp if args.temp is None else args.temp, top_k=args.top_k,
                                  eos_id=eos_id, use_cache=True,
-                                 repetition_penalty=args.rep)
+                                 repetition_penalty=args.rep, on_token=guard.hook())
         n_new = out.shape[1] - x.shape[1]
         text = (tok.decode(out[0].tolist()) if tok is not None
                 else bytes(i for i in out[0].tolist() if i < 256).decode("utf-8", errors="replace"))
+        why = (f", stopped by the loop guard ({guard.tripped})" if guard.tripped
+               else ", stopped at EOS" if n_new < args.tokens else "")
         print("=" * 72)
-        print(f"[{group}, temperature {temp if args.temp is None else args.temp}, rep {args.rep}, {n_new} tokens in {time.time() - t0:.1f}s"
-              f"{', stopped at EOS' if n_new < args.tokens else ''}]")
+        print(f"[{group}, temperature {temp if args.temp is None else args.temp}, rep {args.rep}, {n_new} tokens in {time.time() - t0:.1f}s{why}]")
         print(text)
         print()
 

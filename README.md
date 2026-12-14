@@ -362,8 +362,16 @@ A stdlib HTTP server (no Flask) that loads one checkpoint and serves
 `web/index.html`: a prompt box, sliders for length and temperature, a seed,
 and example prompts. `GET /info` returns the model facts the page shows;
 `POST /generate` takes `{prompt, max_tokens, temperature, top_k, seed, mode,
-repetition_penalty}` and returns the completion, so anything else can call
-it too. The MoE dispatch is chosen by device, not by what the checkpoint
+repetition_penalty, max_same_run, max_repeat_ngram}` and returns the completion, so anything else can call
+it too. The last two are the loop guard (`anulm/inference/repeat_guard.py`, `RepeatGuard`): a reply
+stuck on one id (more than 12 in a row) or one sentence (an 8-token window a 3rd time) ends there,
+`null` switches a rule off, and the reply says `stopped_by_guard`. The same guard, same defaults, runs
+in every PC decode path that bypasses the server's Engine: the API's `Generation` (`api.py`, finish
+`stop`), `ask.py`, `sample.py`, `sample_many.py`, the tool-call decoder (`toolcall_decode.constrained_call`),
+the reader (`rag.RagQA.read`), `omni_eval.greedy`, `eval_speech.SpeechModel.transcribe` and the `score()`
+loops of `eval_code`, `eval_golden`, `eval_qa` and `eval_translate`; the library functions take
+`max_same_run` / `max_repeat_ngram` (0 or None off). `voice.py` and the apps' chat go through the Engine.
+The MoE dispatch is chosen by device, not by what the checkpoint
 was trained with — the grouped GEMM on CUDA, the portable `sparse` path on
 CPU — so any checkpoint serves anywhere. The page shows the modes the
 checkpoint supports: every checkpoint *continues the text*; one that

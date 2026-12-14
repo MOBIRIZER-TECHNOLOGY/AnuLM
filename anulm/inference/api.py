@@ -53,6 +53,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from anulm.apps import app_omni as A
 from anulm.apps.app import is_loopback
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
 
 HERE = Path(__file__).resolve().parents[2]
 CREATED = int(time.time())
@@ -397,16 +398,24 @@ def stops_of(stop) -> list[str]:
 class Generation:
     """Token-by-token generation with the chat model. Text is released as it
     becomes safe to show: never half a Devanagari character, never the start
-    of a stop sequence."""
+    of a stop sequence.
+
+    `max_same_run` and `max_repeat_ngram` are the loop guard serve.Engine runs
+    (repeat_guard.RepeatGuard), on by default; 0 or None switches one off. A
+    reply it ends has `finish` "stop" and `stopped_by_guard` "same_run" or
+    "ngram"."""
 
     def __init__(self, prompt: str, max_tokens: int, temperature: float, top_k: int,
-                 repetition_penalty: float, seed: int | None, stops: list[str]):
+                 repetition_penalty: float, seed: int | None, stops: list[str],
+                 max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM):
         with GPU:                          # a first call loads the model onto the device
             self.eng = models.brain()
         self.ids = self.eng.encode(prompt)[-(self.eng.cfg.block_size - 1):]
         self.max_tokens = max(1, min(max_tokens, self.eng.cfg.block_size - len(self.ids)))
         self.temperature, self.top_k, self.rep = temperature, top_k, repetition_penalty
         self.seed, self.stops = seed, stops
+        self.guard = RepeatGuard(max_same_run, max_repeat_ngram)
+        self.stopped_by_guard: str | None = None
         self.new: list[int] = []
         self.sent, self.text, self.finish = "", "", "length"
         self.cancelled = False
@@ -441,6 +450,8 @@ class Generation:
                 self.finish = "stop"
                 return True
             self.new.append(t)
+            if self.guard.push(t):         # a run of one id or a looping sentence: end here, this id kept
+                self.finish, self.stopped_by_guard = "stop", self.guard.tripped
             delta = self._release(final=False)
             if delta and emit:
                 emit(delta)

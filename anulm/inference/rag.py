@@ -38,6 +38,8 @@ from pathlib import Path
 
 import numpy as np
 
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
+
 HERE = Path(__file__).resolve().parents[2]
 RAG = HERE / "data" / "rag"
 WIKI = RAG / "wiki" / "20231101.{lang}"
@@ -480,15 +482,20 @@ class RagQA:
         return self.templates[f"rc-{lang}"].format(q=f"{body}\n\n{qword}: {question}"), lang
 
     @torch_no_grad()
-    def read(self, prompt: str, max_tokens: int = 32) -> str:
+    def read(self, prompt: str, max_tokens: int = 32,
+             max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> str:
         """Greedy answer to `prompt`, at most `max_tokens` tokens, first line only.
-        The prompt is cut from the left to leave room for the answer."""
+        The prompt is cut from the left to leave room for the answer. The last
+        two are serve.py's loop guard (repeat_guard.RepeatGuard), on by default;
+        0 or None switches a rule off."""
         import torch
         ids = self.tok.encode(prompt)[-(self.model.cfg.block_size - max_tokens):]
         x = torch.tensor([ids], device=self.device)
         ac = torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.device.startswith("cuda"))
+        guard = RepeatGuard(max_same_run, max_repeat_ngram)
         with ac:
-            out = self.model.generate(x, max_tokens, temperature=1.0, top_k=1, eos_id=self.tok.eos_id)
+            out = self.model.generate(x, max_tokens, temperature=1.0, top_k=1, eos_id=self.tok.eos_id,
+                                      on_token=guard.hook())
         new = [t for t in out[0, len(ids):].tolist() if t != self.tok.eos_id]
         return self.tok.decode(new).strip().split("\n")[0]
 

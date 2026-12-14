@@ -43,6 +43,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
 from anulm.multimodal.audio_codec import AUDIO_VOCAB, FRAME_SLOTS, SnacCodec
 from anulm.multimodal.speech_vocab import vocab_of
 
@@ -101,13 +102,17 @@ class SpeechModel:
         self.model.load_state_dict(ck["model"])
 
     def _generate(self, ids: list[int], max_tokens: int, eos: int | None,
-                  temperature: float, top_k: int) -> list[int]:
+                  temperature: float, top_k: int, max_same_run=0, max_repeat_ngram=None) -> list[int]:
+        """New ids after `ids`. The loop guard (repeat_guard.RepeatGuard) is off
+        unless asked for: `transcribe` turns it on, `speak` must not -- a steady
+        sound or a silence is the same audio codes again and again."""
         ids = ids[-(self.cfg.block_size - 1):]
         x = torch.tensor([ids], dtype=torch.long, device=self.device)
+        guard = RepeatGuard(max_same_run, max_repeat_ngram)
         with torch.inference_mode(), torch.autocast(
                 "cuda", dtype=torch.bfloat16, enabled=self.device.startswith("cuda")):
             out = self.model.generate(x, max_tokens, temperature=temperature,   # 0 = exact greedy
-                                      top_k=top_k or None, eos_id=eos)
+                                      top_k=top_k or None, eos_id=eos, on_token=guard.hook())
         return out[0, len(ids):].tolist()
 
     def speak(self, text: str, max_seconds: float = 12.0,
@@ -120,11 +125,13 @@ class SpeechModel:
         audio = [i - v.audio_base for i in new if v.audio_base <= i < v.audio_base + AUDIO_VOCAB]
         return audio, len(new) - len(audio)
 
-    def transcribe(self, audio_ids, max_tokens: int = 64) -> str:
-        """SNAC flat ids -> text the model thinks it heard."""
+    def transcribe(self, audio_ids, max_tokens: int = 64,
+                   max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> str:
+        """SNAC flat ids -> text the model thinks it heard. The last two are
+        serve.py's loop guard, on by default; 0 or None switches a rule off."""
         v = self.vocab
         prompt = ([v.speech_bos] + [int(i) + v.audio_base for i in audio_ids] + [v.text_bos])
-        new = self._generate(prompt, max_tokens, self.tok.eos_id, 0.0, 0)
+        new = self._generate(prompt, max_tokens, self.tok.eos_id, 0.0, 0, max_same_run, max_repeat_ngram)
         text = self.tok.decode([i for i in new if i < v.text])
         return text.strip().split("\n")[0]
 

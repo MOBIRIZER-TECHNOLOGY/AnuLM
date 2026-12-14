@@ -34,6 +34,7 @@ import torch
 
 from anulm.bpe import BPE
 from anulm.data.make_qa import PROMPTS
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
 from anulm.model import AnuLM, load_checkpoint
 
 
@@ -63,12 +64,15 @@ def chrf(hyps: list[str], refs: list[str], n: int = 6, beta: float = 2.0) -> flo
 
 
 @torch.no_grad()
-def score(ckpt: str, items: list[dict], device: str, max_new: int, show: int) -> dict:
+def score(ckpt: str, items: list[dict], device: str, max_new: int, show: int,
+          max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> dict:
     """Load `ckpt` and greedy-translate every item (rows with `lang` en-hi or hi-en),
     keeping the first line of each output.
 
     Returns corpus chrF per direction under its `lang`, chrF++ per direction under
-    "chrf++" when sacrebleu is installed, and up to `show` samples.
+    "chrf++" when sacrebleu is installed, up to `show` samples, and `guard_stops`:
+    how many decodes serve.py's loop guard (repeat_guard.RepeatGuard, the last two
+    parameters, on by default; 0 or None switches a rule off) ended.
     """
     ck = load_checkpoint(ckpt, "cpu")
     cfg = ck["cfg"]
@@ -82,13 +86,15 @@ def score(ckpt: str, items: list[dict], device: str, max_new: int, show: int) ->
     bs = cfg.block_size
     out = {"en-hi": ([], []), "hi-en": ([], [])}
     samples = []
-    t0 = time.time()
+    t0, guard_stops = time.time(), 0
     for i, it in enumerate(items):
         text = templates[it["lang"]].format(q=it["question"])
         ids = tok.encode(text)[-(bs - max_new):]
         x = torch.tensor([ids], dtype=torch.long, device=device)
+        guard = RepeatGuard(max_same_run, max_repeat_ngram)
         with ac:
-            gen = m.generate(x, max_new, temperature=1.0, top_k=1, eos_id=tok.eos_id)
+            gen = m.generate(x, max_new, temperature=1.0, top_k=1, eos_id=tok.eos_id, on_token=guard.hook())
+        guard_stops += bool(guard.tripped)
         hyp = tok.decode(gen[0, len(ids):].tolist()).strip().split("\n")[0].strip()
         out[it["lang"]][0].append(hyp)
         out[it["lang"]][1].append(it["answer"])
@@ -96,7 +102,9 @@ def score(ckpt: str, items: list[dict], device: str, max_new: int, show: int) ->
             samples.append((it["lang"], it["question"], hyp, it["answer"]))
         print(f"\r  {Path(ckpt).name}: {i + 1}/{len(items)}  ({time.time() - t0:.0f}s)", end="", flush=True)
     print()
-    res = {"ckpt": ckpt, "samples": samples,
+    if guard_stops:
+        print(f"  the loop guard ended {guard_stops} of {len(items)} decodes")
+    res = {"ckpt": ckpt, "samples": samples, "guard_stops": guard_stops,
            **{d: chrf(h, r) for d, (h, r) in out.items() if h}}
     pp = chrf_pp(out)
     if pp:

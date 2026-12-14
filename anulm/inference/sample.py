@@ -13,6 +13,7 @@ from dataclasses import replace
 
 import torch
 
+from anulm.inference.repeat_guard import RepeatGuard
 from anulm.model import AnuLM, load_checkpoint
 
 # Windows consoles default to cp1252, which cannot encode Devanagari (or Tamil,
@@ -72,12 +73,14 @@ def main():
         eos_id = 257
     ids = torch.tensor([prompt_ids], dtype=torch.long, device=args.device)
     t0 = time.time()
+    guard = RepeatGuard()           # serve.py's loop guard: 12 of one id, or an 8-token window a 3rd time
     with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=args.device.startswith("cuda")):
         out = model.generate(ids, args.tokens, temperature=args.temperature, top_k=args.top_k,
-                             eos_id=eos_id, use_cache=not args.no_cache)
+                             eos_id=eos_id, use_cache=not args.no_cache, on_token=guard.hook())
     n_new = out.shape[1] - ids.shape[1]
-    print(f"[{n_new} tokens in {time.time()-t0:.1f}s, {n_new/max(time.time()-t0,1e-9):.0f} tok/s"
-          f"{', stopped at EOS' if n_new < args.tokens else ''}]\n")
+    why = (f", stopped by the loop guard ({guard.tripped})" if guard.tripped
+           else ", stopped at EOS" if n_new < args.tokens else "")
+    print(f"[{n_new} tokens in {time.time()-t0:.1f}s, {n_new/max(time.time()-t0,1e-9):.0f} tok/s{why}]\n")
 
     if tok is not None:
         print(tok.decode(out[0].tolist()))

@@ -38,6 +38,8 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (AttributeError, ValueError):
@@ -58,8 +60,14 @@ def load(ckpt: str, device: str):
 
 
 @torch.no_grad()
-def greedy(m, tok, prompt_ids, text_vocab, max_new=32, device="cuda"):
+def greedy(m, tok, prompt_ids, text_vocab, max_new=32, device="cuda",
+           max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM):
+    """Greedy text after `prompt_ids`, at most `max_new` ids, EOS dropped. The
+    last two are serve.py's loop guard (repeat_guard.RepeatGuard), on by
+    default: an answer stuck on one id or one phrase ends there, that id
+    kept; 0 or None switches a rule off."""
     ids = torch.tensor([prompt_ids[-(m.cfg.block_size - max_new):]], device=device)
+    guard = RepeatGuard(max_same_run, max_repeat_ngram)
     out = []
     for _ in range(max_new):
         logits, _ = m(ids)
@@ -68,6 +76,8 @@ def greedy(m, tok, prompt_ids, text_vocab, max_new=32, device="cuda"):
         if t == tok.eos_id:
             break
         out.append(t)
+        if guard.push(t):
+            break
         ids = torch.cat([ids, torch.tensor([[t]], device=device)], 1)
     return tok.decode(out).strip()
 

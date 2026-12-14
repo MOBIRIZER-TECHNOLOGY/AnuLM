@@ -56,6 +56,7 @@ import torch.nn.functional as F
 
 from anulm.bpe import BPE
 from anulm.data.make_qa import PROMPT, PROMPTS, template_for
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
 from anulm.model import AnuLM, load_checkpoint
 
 _PUNCT = re.compile(r"[\"'()\[\]“”‘’,;:।.!?\-]")
@@ -81,12 +82,16 @@ def f1(pred: str, gold: str) -> float:
 
 
 @torch.no_grad()
-def score(ckpt: str, items: list[dict], device: str, n_gen: int, seed: int = 0) -> dict:
+def score(ckpt: str, items: list[dict], device: str, n_gen: int, seed: int = 0,
+          max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> dict:
     """Load `ckpt` and score it on held-out QA `items` (question, answer, title).
 
     Returns MC accuracy over every item, mean F1 and the subject-mention rate
     over greedy decodes of the first `n_gen`, up to six (question, decoded,
     gold) samples, and the seconds taken. `seed` fixes the distractor draw.
+    `max_same_run` and `max_repeat_ngram` are serve.py's loop guard
+    (repeat_guard.RepeatGuard), on by default; 0 or None switches a rule off,
+    and `guard_stops` counts the decodes it ended.
     """
     ck = load_checkpoint(ckpt, "cpu")
     cfg = ck["cfg"]
@@ -127,12 +132,14 @@ def score(ckpt: str, items: list[dict], device: str, n_gen: int, seed: int = 0) 
 
     # --- generation: F1 and subject mention --------------------------------
     gen_items = items[:n_gen]
-    f1s, subj_hits, samples = [], 0, []
+    f1s, subj_hits, samples, guard_stops = [], 0, [], 0
     for it in gen_items:
         prompt = tok.encode(template_for(it["question"], templates).format(q=it["question"]))[-(bs - 96):]
         x = torch.tensor([prompt], dtype=torch.long, device=device)
+        guard = RepeatGuard(max_same_run, max_repeat_ngram)
         with ac:
-            out = m.generate(x, 96, temperature=1.0, top_k=1, eos_id=tok.eos_id)
+            out = m.generate(x, 96, temperature=1.0, top_k=1, eos_id=tok.eos_id, on_token=guard.hook())
+        guard_stops += bool(guard.tripped)
         text = tok.decode(out[0, len(prompt):].tolist()).strip()
         text = text.split("\n")[0].strip()          # the base model runs on into a new line
         f1s.append(f1(text, it["answer"]))
@@ -141,9 +148,11 @@ def score(ckpt: str, items: list[dict], device: str, n_gen: int, seed: int = 0) 
         if len(samples) < 6:
             samples.append((it["question"], text, it["answer"]))
 
+    if guard_stops:
+        print(f"  {Path(ckpt).name}: the loop guard ended {guard_stops} of {len(gen_items)} decodes")
     return {"ckpt": ckpt, "mc": mc_hits / len(items), "f1": sum(f1s) / max(len(f1s), 1),
             "subj": subj_hits / max(len(gen_items), 1), "n_mc": len(items), "n_gen": len(gen_items),
-            "samples": samples, "seconds": time.time() - t0}
+            "samples": samples, "seconds": time.time() - t0, "guard_stops": guard_stops}
 
 
 def main():

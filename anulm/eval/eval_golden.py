@@ -30,6 +30,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
 from anulm.model import AnuLM, load_checkpoint
 
 STRIP_PUNCT = re.compile(r"^[\"'(\[“‘]+|[\"')\]”’,;:।.!?]+$")
@@ -56,13 +57,16 @@ class Codec:
 
 
 @torch.no_grad()
-def score(ckpt: str, items: list[dict], device: str, max_gen: int = 12) -> dict:
+def score(ckpt: str, items: list[dict], device: str, max_gen: int = 12,
+          max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> dict:
     """Load `ckpt` and score it on the golden `items`.
 
     Returns the seconds taken and, under `cells`, EM and MC accuracy and the item
     count for "all", each source, each type and each source/type pair.
     `max_gen` is the greedy decode budget in tokens, multiplied by 4 for a byte
-    model.
+    model. `max_same_run` and `max_repeat_ngram` are serve.py's loop guard
+    (repeat_guard.RepeatGuard), on by default; 0 or None switches a rule off,
+    and `guard_stops` counts the decodes it ended.
     """
     ck = load_checkpoint(ckpt, "cpu")
     cfg = ck["cfg"]
@@ -79,7 +83,7 @@ def score(ckpt: str, items: list[dict], device: str, max_gen: int = 12) -> dict:
     ac = torch.autocast("cuda", dtype=torch.bfloat16, enabled=device.startswith("cuda"))
 
     hits = defaultdict(lambda: [0, 0, 0])          # key -> [em, mc, n]
-    t0 = time.time()
+    t0, guard_stops = time.time(), 0
     for it in items:
         prefix = codec.encode(it["prefix"])
         # --- multiple choice: one batch, the 4 choices right-padded ------
@@ -104,8 +108,10 @@ def score(ckpt: str, items: list[dict], device: str, max_gen: int = 12) -> dict:
         # --- generative exact match ---------------------------------------
         pre = prefix[-(bs - max_gen):]
         ids = torch.tensor([pre], dtype=torch.long, device=device)
+        guard = RepeatGuard(max_same_run, max_repeat_ngram)
         with ac:
-            out = m.generate(ids, max_gen, temperature=1.0, top_k=1)
+            out = m.generate(ids, max_gen, temperature=1.0, top_k=1, on_token=guard.hook())
+        guard_stops += bool(guard.tripped)
         text = codec.decode(out[0, len(pre):].tolist())
         word = text.strip().split()[0] if text.strip() else ""
         em = int(STRIP_PUNCT.sub("", word) == it["answer"])
@@ -114,7 +120,9 @@ def score(ckpt: str, items: list[dict], device: str, max_gen: int = 12) -> dict:
             hits[key][0] += em
             hits[key][1] += mc
             hits[key][2] += 1
-    return {"ckpt": ckpt, "seconds": time.time() - t0,
+    if guard_stops:
+        print(f"  {Path(ckpt).name}: the loop guard ended {guard_stops} of {len(items)} decodes")
+    return {"ckpt": ckpt, "seconds": time.time() - t0, "guard_stops": guard_stops,
             "cells": {k: {"em": v[0] / v[2], "mc": v[1] / v[2], "n": v[2]} for k, v in hits.items()}}
 
 

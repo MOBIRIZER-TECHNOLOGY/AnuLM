@@ -60,6 +60,7 @@ import torch
 
 from anulm.bpe import BPE
 from anulm.data.make_qa import PROMPTS
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
 from anulm.model import AnuLM, load_checkpoint
 
 HUMANEVAL = "data/raw/openai__openai_humaneval/openai_humaneval/test-00000-of-00001.parquet"
@@ -219,7 +220,12 @@ def cut_at_stops(text: str) -> str:
 
 @torch.no_grad()
 def score(ckpt: str, problems: list[dict], device: str, max_new: int, workdir: str, verbose: int,
-          mode_override: str | None = None) -> dict:
+          mode_override: str | None = None,
+          max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> dict:
+    """pass@1 of `ckpt` on `problems`. `max_same_run` and `max_repeat_ngram` are
+    serve.py's loop guard (repeat_guard.RepeatGuard), on by default: a program
+    stuck on one id or one line ends there instead of at `max_new`; 0 or None
+    switches a rule off. `guard_stops` in the result counts the programs it ended."""
     ck = load_checkpoint(ckpt, "cpu")
     cfg = ck["cfg"]
     if device.startswith("cuda"):
@@ -239,7 +245,7 @@ def score(ckpt: str, problems: list[dict], device: str, max_new: int, workdir: s
     mode = mode_override or ("question" if templates else "continue")
     ac = torch.autocast("cuda", dtype=torch.bfloat16, enabled=device.startswith("cuda"))
     bs = cfg.block_size
-    passed, t0, per_problem = 0, time.time(), []
+    passed, t0, per_problem, guard_stops = 0, time.time(), [], 0
     TIMEOUTS["n"] = 0
     for i, pr in enumerate(problems):
         if mode == "question":
@@ -250,8 +256,10 @@ def score(ckpt: str, problems: list[dict], device: str, max_new: int, workdir: s
             text = pr["prompt"]
         ids = tok.encode(text)[-(bs - max_new):]
         x = torch.tensor([ids], dtype=torch.long, device=device)
+        guard = RepeatGuard(max_same_run, max_repeat_ngram)
         with ac:
-            out = m.generate(x, max_new, temperature=1.0, top_k=1, eos_id=tok.eos_id)
+            out = m.generate(x, max_new, temperature=1.0, top_k=1, eos_id=tok.eos_id, on_token=guard.hook())
+        guard_stops += bool(guard.tripped)
         gen = tok.decode(out[0, len(ids):].tolist())
         if mode == "question":
             body = gen.strip()
@@ -268,9 +276,11 @@ def score(ckpt: str, problems: list[dict], device: str, max_new: int, workdir: s
     if TIMEOUTS["n"]:
         print(f"  {TIMEOUTS['n']} of {len(problems)} programs hit the {10.0:.0f}s wall-clock "
               f"timeout; on a busy machine some of those are the machine, not the model")
+    if guard_stops:
+        print(f"  the loop guard ended {guard_stops} of {len(problems)} programs (one id or one line repeating)")
     return {"ckpt": ckpt, "mode": mode, "n": len(problems), "pass": passed,
             "pass_at_1": passed / len(problems), "problems": per_problem,
-            "timeouts": TIMEOUTS["n"]}
+            "timeouts": TIMEOUTS["n"], "guard_stops": guard_stops}
 
 
 def main():

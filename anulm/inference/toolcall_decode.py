@@ -26,6 +26,8 @@ import re
 
 import torch
 
+from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
+
 TOP = 256
 KEYS = {
     "set_alarm": ("time", "date"), "set_reminder": ("text", "time", "date"), "set_timer": ("duration",),
@@ -156,14 +158,18 @@ def _state(g: bytes, msg: bytes, results=()) -> str:
 
 @torch.no_grad()
 def constrained_call(model, tok, prompt_ids: list[int], message: str, text_vocab: int,
-                     device: str = "cuda", max_new: int = 48, results: list[str] | tuple = ()) -> str:
+                     device: str = "cuda", max_new: int = 48, results: list[str] | tuple = (),
+                     max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> str:
     """The model's tool call for `message`, kept inside the grammar above.
 
-    results: the tool results so far in a multi-step trace (result_values(prompt)); empty for one step."""
+    results: the tool results so far in a multi-step trace (result_values(prompt)); empty for one step.
+    max_same_run, max_repeat_ngram: serve.py's loop guard (repeat_guard.RepeatGuard), on by default,
+    for a free-text slot the model fills with one id over and over; 0 or None switches a rule off."""
     msg = message.encode("utf-8")
     res = [r.encode("utf-8") for r in results]
     vocab = tok.vocab
     ids = torch.tensor([prompt_ids[-(model.cfg.block_size - max_new):]], device=device)
+    guard = RepeatGuard(max_same_run, max_repeat_ngram)
     g = b""
     for _ in range(max_new):
         logits, _ = model(ids)
@@ -182,5 +188,7 @@ def constrained_call(model, tok, prompt_ids: list[int], message: str, text_vocab
         if pick is None or pick == tok.eos_id:
             break
         g += vocab[pick]
+        if guard.push(pick):                        # stuck on one id or one phrase: stop here, this id kept
+            break
         ids = torch.cat([ids, torch.tensor([[pick]], device=device)], 1)
     return g.decode("utf-8", "replace").strip()

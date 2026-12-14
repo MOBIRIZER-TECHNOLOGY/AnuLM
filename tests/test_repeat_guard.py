@@ -1,8 +1,15 @@
-"""The decode loop guard (serve.RepeatGuard): a run of one id or a sentence said
-again and again ends the reply, a normal answer is untouched, and with the
-guard off the old length comes back. CPU only; no checkpoint."""
+"""The decode loop guard (repeat_guard.RepeatGuard, re-exported by serve): a run
+of one id or a sentence said again and again ends the reply, a normal answer is
+untouched, and with the guard off the old length comes back. Then every decode
+path that bypasses serve.Engine and runs the same guard: the API's Generation,
+the tool-call decoder, omni_eval's greedy loop, speech transcription, the RAG
+reader, ask.py / sample.py / sample_many.py and an eval script's score().
+CPU only; no checkpoint."""
+import contextlib
 import http.client
+import io
 import json
+import sys
 import threading
 import unittest
 from types import SimpleNamespace
@@ -241,6 +248,248 @@ class ServeBodyTests(unittest.TestCase):
             self.assertEqual(status, 400, body)
             self.assertIn("max_repeat_ngram", text)
         self.assertEqual(self.calls, [])                      # none of them reached the engine
+
+
+# ---------------------------------------------------------------------------
+# The other decode paths. Each gets the fake model that always returns the same
+# token and must stop at 13; with both rules off it runs to its old length.
+# ---------------------------------------------------------------------------
+
+ZEROS = [ord("0")] * 200
+STUB_TOK = SimpleNamespace(encode=lambda s: [5, 6, 7], eos_id=255,
+                           decode=lambda ids: bytes(i for i in ids if i < 256).decode("utf-8", "replace"))
+
+
+def scripted_with_cfg(script, block_size=512) -> ScriptedModel:
+    """A ScriptedModel that also looks like a loaded AnuLM: cfg, .to(), .eval(), load_state_dict."""
+    m = ScriptedModel(script)
+    m.cfg = SimpleNamespace(block_size=block_size)
+    m.to, m.eval, m.load_state_dict = (lambda dev: m), (lambda: m), (lambda sd: None)
+    return m
+
+
+class HookTests(unittest.TestCase):
+    def test_the_hook_reads_the_one_id_of_a_row_and_is_none_when_off(self):
+        g = RepeatGuard()
+        m = ScriptedModel(ZEROS)
+        out = m.generate(torch.tensor([[1, 2]]), 100, on_token=g.hook())
+        self.assertEqual((out.shape[1] - 2, g.tripped), (13, "same_run"))
+        self.assertIsNone(RepeatGuard(max_same_run=None, max_repeat_ngram=None).hook())
+        self.assertIsNone(RepeatGuard(0, 0).hook())
+
+
+class ApiGenerationGuardTests(unittest.TestCase):
+    """api.Generation.run: the streaming loop behind /v1/chat/completions and /v1/completions."""
+
+    def setUp(self):
+        try:
+            from anulm.inference import api
+        except ImportError as e:                    # fastapi absent in this environment
+            self.skipTest(f"API dependency unavailable: {e}")
+        self.api = api
+
+    def engine(self, ids):
+        from anulm.bpe import complete_utf8
+        eng = SimpleNamespace(device="cpu", eos_id=255, cfg=SimpleNamespace(block_size=128))
+        eng.encode = lambda text: list(text.encode()) or [10]
+        eng.decode = lambda ids: bytes(i for i in ids if i < 256).decode("utf-8", errors="replace")
+        eng.decode_complete = lambda ids: complete_utf8(bytes(i for i in ids if i < 256))
+        eng.model = ScriptedModel(ids)
+        return eng
+
+    def run_gen(self, ids, **kw):
+        eng = self.engine(ids)
+        with patch.object(self.api, "models", SimpleNamespace(brain=lambda: eng)):
+            gen = self.api.Generation("Q", 100, 0.0, 0, 1.0, None, [], **kw)
+            chunks = []
+            text = gen.run(chunks.append)
+        self.assertEqual("".join(chunks), text)            # what was streamed is what came back
+        return text, gen
+
+    def test_a_run_of_zeros_is_cut_at_thirteen_with_finish_stop(self):
+        text, gen = self.run_gen(ZEROS)
+        self.assertEqual((text, len(gen.new), gen.finish, gen.stopped_by_guard), ("0" * 13, 13, "stop", "same_run"))
+
+    def test_a_looping_sentence_is_cut_in_its_third_copy(self):
+        text, gen = self.run_gen(SENTENCE * 5)
+        self.assertEqual((len(gen.new), gen.stopped_by_guard), (2 * len(SENTENCE) + 8, "ngram"))
+        self.assertEqual(text, bytes(SENTENCE * 2 + SENTENCE[:8]).decode())
+
+    def test_off_gives_the_old_length_and_a_normal_reply_is_untouched(self):
+        text, gen = self.run_gen(ZEROS, max_same_run=None, max_repeat_ngram=None)
+        self.assertEqual((len(gen.new), gen.finish, gen.stopped_by_guard), (100, "length", None))
+        reply = "Ravi had 710 rupees and spent 25, so 685 are left."
+        text, gen = self.run_gen(list(reply.encode()) + [255])
+        self.assertEqual((text, gen.finish, gen.stopped_by_guard), (reply, "stop", None))
+
+
+class ConstrainedCallGuardTests(unittest.TestCase):
+    """toolcall_decode.constrained_call: a free-text slot the model fills with one id over and over."""
+
+    PIECES = [b" flashlight", b' {"', b"state", b'": "', b"0"]      # flashlight.state is a FREE slot
+
+    def tok(self):
+        vocab = {i: p for i, p in enumerate(self.PIECES)}
+        for i in range(len(self.PIECES), 299):
+            vocab[i] = b"\x01"
+        return SimpleNamespace(vocab=vocab, eos_id=299)
+
+    def model(self):
+        pieces = len(self.PIECES)
+
+        class Scripted(torch.nn.Module):
+            cfg = SimpleNamespace(block_size=512)
+
+            def forward(self, ids):                 # the next piece, then "0" for ever
+                k = ids.shape[1] - 1
+                logits = torch.zeros(1, ids.shape[1], 300)
+                logits[0, -1, min(k, pieces - 1)] = 10.0
+                return logits, None
+        return Scripted()
+
+    def test_the_slot_is_cut_at_thirteen_zeros_and_runs_to_max_new_when_off(self):
+        from anulm.inference.toolcall_decode import constrained_call
+        head = 'flashlight {"state": "'
+        out = constrained_call(self.model(), self.tok(), [0], "torch on", 300, device="cpu")
+        self.assertEqual(out, head + "0" * 13)
+        out = constrained_call(self.model(), self.tok(), [0], "torch on", 300, device="cpu",
+                               max_same_run=None, max_repeat_ngram=None)
+        self.assertEqual(out, head + "0" * (48 - 4))
+
+
+class OmniGreedyGuardTests(unittest.TestCase):
+    """omni_eval.greedy: the hand-written argmax loop of the joint model's report card."""
+
+    def model(self, favourite=5):
+        class Constant(torch.nn.Module):
+            cfg = SimpleNamespace(block_size=512)
+
+            def forward(self, ids):
+                logits = torch.zeros(1, ids.shape[1], 300)
+                logits[0, -1, favourite] = 10.0
+                return logits, None
+        return Constant()
+
+    def test_a_constant_stream_stops_at_thirteen(self):
+        from anulm.multimodal.omni_eval import greedy
+        tok = SimpleNamespace(eos_id=299, decode=lambda ids: "".join(chr(48 + i) for i in ids))
+        self.assertEqual(greedy(self.model(), tok, [1, 2, 3], 300, max_new=40, device="cpu"), "5" * 13)
+        self.assertEqual(greedy(self.model(), tok, [1, 2, 3], 300, max_new=40, device="cpu",
+                                max_same_run=None, max_repeat_ngram=None), "5" * 40)
+        self.assertEqual(greedy(self.model(299), tok, [1, 2, 3], 300, max_new=40, device="cpu"), "")   # EOS first
+
+
+class SpeechTranscribeGuardTests(unittest.TestCase):
+    """eval_speech.SpeechModel: transcription is guarded, speech is not (a steady sound repeats its codes)."""
+
+    def speech_model(self, script):
+        from anulm.eval.eval_speech import SpeechModel
+        sm = SpeechModel.__new__(SpeechModel)
+        sm.cfg, sm.device, sm.model, sm.tok = SimpleNamespace(block_size=4096), "cpu", ScriptedModel(script), STUB_TOK
+        sm.vocab = SimpleNamespace(speech_bos=300, speech_eos=301, text_bos=302, text=256, audio_base=400)
+        return sm
+
+    def test_transcription_is_cut_at_thirteen_and_speech_installs_no_hook(self):
+        sm = self.speech_model(ZEROS)
+        self.assertEqual(sm.transcribe([1, 2, 3]), "0" * 13)
+        self.assertIsNotNone(sm.model.calls[-1]["on_token"])
+        self.assertEqual(sm.transcribe([1, 2, 3], max_same_run=None, max_repeat_ngram=None), "0" * 64)
+        sm = self.speech_model(ZEROS)
+        audio, stray = sm.speak("hello")
+        self.assertIsNone(sm.model.calls[-1]["on_token"])          # the old loop, exactly
+        self.assertEqual((audio, stray), ([], len(ZEROS)))
+
+
+class RagReadGuardTests(unittest.TestCase):
+    """rag.RagQA.read: the greedy reader behind anulm-answer."""
+
+    def reader(self, script):
+        from anulm.inference.rag import RagQA
+        qa = RagQA.__new__(RagQA)
+        qa.model, qa.tok, qa.device = scripted_with_cfg(script), STUB_TOK, "cpu"
+        return qa
+
+    def test_a_run_of_zeros_is_cut_at_thirteen(self):
+        qa = self.reader(ZEROS)
+        self.assertEqual(qa.read("Q"), "0" * 13)
+        self.assertEqual(qa.read("Q", max_same_run=None, max_repeat_ngram=None), "0" * 32)
+        qa = self.reader(list(b"Shakespeare\nmore") + [255])
+        self.assertEqual(qa.read("Q"), "Shakespeare")
+
+
+class _Stdout(io.StringIO):
+    def reconfigure(self, **kw):            # the scripts force UTF-8 on sys.stdout
+        pass
+
+
+def run_script(module, argv, script):
+    """`module.main()` with the checkpoint, the model and the tokenizer replaced by
+    stand-ins (a ScriptedModel replaying `script`); returns what it printed."""
+    cfg = AnuLMConfig(vocab_size=512, block_size=64, n_layer=1, hidden_size=32, n_head=4, head_dim=8,
+                      n_kv_head=2, num_experts=4, num_experts_per_tok=2, moe_intermediate_size=16,
+                      intermediate_size=64, n_group=1, topk_group=1, tokenizer_path="stub.model")
+    ck = {"cfg": cfg, "model": {}, "step": 0, "val_loss": None}
+    model = scripted_with_cfg(script)
+    out = _Stdout()
+    with patch.object(module, "load_checkpoint", lambda *a, **k: ck), \
+            patch.object(module, "AnuLM", lambda cfg: model), \
+            patch("anulm.hf_tok.load_tokenizer", lambda path: STUB_TOK), \
+            patch.object(sys, "argv", [module.__name__] + argv), \
+            contextlib.redirect_stdout(out):
+        module.main()
+    return out.getvalue(), model
+
+
+class ScriptGuardTests(unittest.TestCase):
+    """ask.py, sample.py, sample_many.py: the guard is on and the status line says when it fired."""
+
+    def test_ask(self):
+        from anulm.inference import ask
+        out, model = run_script(ask, ["--ckpt", "x.pt", "--device", "cpu", "--tokens", "100", "hello"], ZEROS)
+        self.assertIn("A: " + "0" * 13 + "\n", out)
+        self.assertIn("[13 tokens, ", out)
+        self.assertIn("stopped by the loop guard (same_run)]", out)
+        self.assertIsNotNone(model.calls[0]["on_token"])
+        out, _ = run_script(ask, ["--ckpt", "x.pt", "--device", "cpu", "hello"], list(b"Namaste") + [255])
+        self.assertIn("A: Namaste\n", out)
+        self.assertIn("[8 tokens, ", out)
+        self.assertIn("stopped at EOS]", out)
+        self.assertNotIn("loop guard", out)
+
+    def test_sample(self):
+        from anulm.inference import sample
+        out, _ = run_script(sample, ["--ckpt", "x.pt", "--device", "cpu", "--tokens", "100", "--prompt", "x"], ZEROS)
+        self.assertIn("[13 tokens in ", out)
+        self.assertIn("stopped by the loop guard (same_run)]", out)
+        self.assertNotIn("stopped at EOS", out)                  # a guard stop is not called EOS
+
+    def test_sample_many(self):
+        from anulm.inference import sample_many
+        out, _ = run_script(sample_many, ["--ckpt", "x.pt", "--device", "cpu", "--tokens", "100", "--only", "hindi"], ZEROS)
+        self.assertIn("[hindi, temperature 0.7, rep 1.0, 13 tokens in ", out)
+        self.assertIn("stopped by the loop guard (same_run)]", out)
+
+
+class EvalTranslateGuardTests(unittest.TestCase):
+    """eval_translate.score(): one of the four eval loops, all written the same way."""
+
+    def score(self, script, **kw):
+        from anulm.eval import eval_translate as ET
+        cfg = SimpleNamespace(block_size=512, tokenizer_path="stub.model")
+        ck = {"cfg": cfg, "model": {}}
+        model = scripted_with_cfg(script)
+        items = [{"lang": "en-hi", "question": "Good morning.", "answer": "सुप्रभात"}]
+        with patch.object(ET, "load_checkpoint", lambda *a, **k: ck), \
+                patch.object(ET, "AnuLM", lambda cfg: model), \
+                patch.object(ET, "BPE", SimpleNamespace(load=lambda path: STUB_TOK)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return ET.score("x.pt", items, "cpu", 100, 1, **kw)
+
+    def test_a_run_of_zeros_is_cut_at_thirteen_and_counted(self):
+        r = self.score(ZEROS)
+        self.assertEqual((r["samples"][0][2], r["guard_stops"]), ("0" * 13, 1))
+        r = self.score(ZEROS, max_same_run=None, max_repeat_ngram=None)
+        self.assertEqual((r["samples"][0][2], r["guard_stops"]), ("0" * 100, 0))
 
 
 if __name__ == "__main__":
