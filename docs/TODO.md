@@ -255,10 +255,13 @@ In order. Details for the data and retrain items are in `datasets/README.md`.
    - One token per digit.
    - Math and worked-step data in Hindi, English and Hinglish.
    - A math anneal: first as a 400M pilot (7–9 h), then in the 1B decay.
-     **Running 2026-12-14:** `experiments/pilot_math/run_pilot.sh` (ckpt_base_v2 re-warmed on a
-     0.3B-token mix, 28% math, digit tokenizer `data/multi32k_digits.json`, 73k steps, ~9 h).
-     `after_pilot.sh` then runs the same chat SFT on the pilot and on ckpt_base_v2, the reasoning
-     test and GSM8K on both. The phone's tokenizer already reads the digit split (ee95f82).
+     **Pilot done 2026-12-14** (`experiments/pilot_math/RESULTS.md`): ckpt_base_v2 re-warmed 73k
+     steps on a 0.3B-token mix, 28% math, digit tokenizer `data/multi32k_digits.json`, 9.0 h. After
+     the same chat SFT as the control: reasoning test 13.9% vs 9.7% (judge), multiply 17% vs 0%,
+     GSM8K 2.4% vs 1.2%; it writes an arithmetic expression in 300 of 1,319 GSM8K replies against
+     31 but still computes wrongly. Carry the digit tokenizer and a math slice into the 1B decay
+     with a smaller general share and worked solutions that end in an answer line; do not ship the
+     400M pilot to the phone. The phone's tokenizer already reads the digit split (ee95f82).
 5. **Multi-step agent:** finish the LoRA run in `mobile/AGENT_DISTILL_PLAN.md`; the app then runs the steps in a loop.
 6. **Photo answers in Hindi**, and training data for them (none today).
 7. **Offline QR scanning** from the camera.
