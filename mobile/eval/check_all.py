@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -40,15 +41,15 @@ HERE = Path(__file__).resolve().parent
 MOBILE = HERE.parent
 ROOT = MOBILE.parent
 OUT = HERE / "out"
-ADB = r"C:\Users\mobirizer\Android\Sdk\platform-tools\adb.exe"
+sys.path.insert(0, str(HERE))
+from paths import find_adb, find_et_python, gradle_env  # noqa: E402  (ANULM_ADB, ANULM_ET_PY, ANULM_JDK17)
+
+ADB = find_adb()
 PHONE_DIR = "/sdcard/Android/data/ai.anulm.mobile/files"
 APP = "ai.anulm.mobile"
-# The ExecuTorch venv has the PyTorch the planner's PC model path needs (see mobile/README).
-ET_PY = Path(os.environ.get("ANULM_ET_PY", r"C:\Users\mobirizer\AppData\Local\Temp\claude\s\761647331995\scratchpad\et151_venv\Scripts\python.exe"))
-GRADLE_ENV = {
-    "JAVA_HOME": r"C:\Users\mobirizer\Android\jdk17",
-    "JAVA_TOOL_OPTIONS": r"-Djdk.net.unixdomain.tmpdir=C:\Users\mobirizer\Android\tmp -Djava.io.tmpdir=C:\Users\mobirizer\Android\tmp",
-}
+# The ExecuTorch 1.5.1 venv has the PyTorch the planner's PC model path needs (see mobile/README):
+# set ANULM_ET_PY to its python.exe, or run this script with it.
+ET_PY = find_et_python()
 
 LIMITS = {
     "wer_en": 16.0,          # measured 13.5% on the 25 English demo clips
@@ -80,8 +81,8 @@ def adb(*a, timeout=120):
 
 
 def phone_ready() -> str | None:
-    if not Path(ADB).exists():
-        return "adb not found"
+    if not (Path(ADB).exists() or shutil.which(ADB)):
+        return f"adb not found ({ADB}; set ANULM_ADB or ANDROID_HOME)"
     devs = [l for l in adb("devices").splitlines()[1:] if l.strip().endswith("device")]
     if not devs:
         return "no phone on USB"
@@ -119,7 +120,7 @@ def pull_jsonl(name: str) -> list[dict]:
 
 # ------------------------------------------------------------------ suites
 def suite_plans(a):
-    if not ET_PY.exists():
+    if not ET_PY.exists() or run([str(ET_PY), "-c", "import torch"], timeout=120)[0] != 0:
         return Result("plans", "SKIP", f"no Python with the model's PyTorch at {ET_PY} (set ANULM_ET_PY)")
     sets = ["commands.jsonl", "heldout.jsonl", "questions.jsonl", "safety.jsonl", "spoken.jsonl", "hinglish.jsonl", "gaps.jsonl"]
     code, out = run([str(ET_PY), "-X", "utf8", str(MOBILE / "agent/agent.py"), *sets], timeout=3600,
@@ -140,7 +141,7 @@ def suite_plans(a):
 
 def suite_unit(a):
     gradlew = MOBILE / "android/gradlew.bat"
-    code, out = run([str(gradlew), "-q", "testDebugUnitTest"], timeout=1800, env=GRADLE_ENV, cwd=MOBILE / "android")
+    code, out = run([str(gradlew), "-q", "testDebugUnitTest"], timeout=1800, env=gradle_env(), cwd=MOBILE / "android")
     tests = fails = 0
     details = []
     for x in (MOBILE / "android/app/build/test-results/testDebugUnitTest").glob("*.xml"):
@@ -332,7 +333,7 @@ def main():
     names = a.only.split(",") if a.only else [n for n in SUITES if n != "api" or a.api]
     OUT.mkdir(exist_ok=True)
     if a.install:
-        code, out = run([str(MOBILE / "android/gradlew.bat"), "-q", "assembleDebug"], env=GRADLE_ENV, cwd=MOBILE / "android")
+        code, out = run([str(MOBILE / "android/gradlew.bat"), "-q", "assembleDebug"], env=gradle_env(), cwd=MOBILE / "android")
         print(adb("install", "-r", str(MOBILE / "android/app/build/outputs/apk/debug/app-debug.apk"), timeout=600).strip()[-200:])
     why_not = phone_ready() if PHONE & set(names) else None
     results = []

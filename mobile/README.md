@@ -63,6 +63,10 @@ On this PC Gradle needs this, or it fails with a loopback error. Also, don't set
 
     JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<dir> -Djava.io.tmpdir=<dir>
 
+`eval/check_all.py` and `eval/phone_run.py` find the tools themselves (`eval/paths.py`): `ANULM_ADB`
+(else `ANDROID_HOME`/`ANDROID_SDK_ROOT`, adb on PATH, `~/Android/Sdk`), `ANULM_JDK17` (else `JAVA_HOME`,
+`~/Android/jdk17`) and `ANULM_ET_PY` (the ExecuTorch 1.5.1 Python; else the running interpreter) override.
+
 **About -> Run on-device self-test** runs both checks: the model (teacher-forced against the PC's golden
 answers) and the knowledge pack (every plan must match `knowledge.py`).
 

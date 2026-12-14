@@ -275,7 +275,8 @@ In order. Details for the data and retrain items are in `datasets/README.md`.
     - pin dataset revisions and the environment; **environment done 2026-12-14:**
       `requirements-train.lock.txt` (7df3355);
     - remove machine-specific paths; **mostly done 2026-12-14:** `ANULM_PY` overrides the
-      interpreter and scripts find the repo from their own path (c4fc442); the two `data/next`
-      defaults in `make_chat_v6.py` / `make_omni_v2_data.py` and the ADB/JDK paths in
-      `mobile/eval` remain;
+      interpreter and scripts find the repo from their own path (c4fc442); the ADB/JDK/ExecuTorch
+      paths in `mobile/eval` are overridable since 2026-12-14 (`ANULM_ADB`, `ANULM_JDK17`,
+      `ANULM_ET_PY`, see `mobile/eval/paths.py`); the two `data/next` defaults in
+      `make_chat_v6.py` / `make_omni_v2_data.py` remain;
     - keep `datasets/` current with every new dataset.

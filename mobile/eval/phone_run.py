@@ -21,9 +21,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MOBILE = HERE.parent
 sys.path.insert(0, str(MOBILE / "knowledge"))
+sys.path.insert(0, str(HERE))
 from knowledge import Pack  # noqa: E402
+from paths import find_adb  # noqa: E402  (ANULM_ADB, else the SDK's platform-tools)
 
-ADB = r"C:\Users\mobirizer\Android\Sdk\platform-tools\adb.exe"
+ADB = find_adb()
 DIR = "/sdcard/Android/data/ai.anulm.mobile/files"
 
 EDGE = [
