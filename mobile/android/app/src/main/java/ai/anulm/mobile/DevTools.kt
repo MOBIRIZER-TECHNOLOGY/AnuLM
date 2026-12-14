@@ -136,6 +136,7 @@ object DevTools {
         val rows = ctx.assets.open("agent_golden.jsonl").bufferedReader().readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
         Log.i(TAG, "AGENT START ${rows.size}")
         var same = 0
+        var liveSame = 0
         for (r in rows) {
             val labels = JSONObject()
             var ms = 0L
@@ -152,9 +153,18 @@ object DevTools {
                 o.put("same", ok).put("intents", labels).put("pc_intents", r.optJSONObject("intents") ?: JSONObject())
                     .put("plan", org.json.JSONArray(steps.map { AgentCheck.toJson(it) }))
                     .put("intent_ms", ms).put("ms", (System.nanoTime() - t0) / 1_000_000)
+                // The path the app really uses when the model writes its own tool calls (anulm.json
+                // "toolcall": true): the same golden plans through Assistant's agent, reported beside.
+                if (a.toolCalls) {
+                    val live = Agent(a::intent, { a.kb.plan(it).mode }, { Calc.solve(it) }, a::toolCall).plan(r.getString("q"))
+                    val liveOk = live.map { AgentCheck.stepKey(AgentCheck.toJson(it)) } == want
+                    if (liveOk) liveSame++
+                    o.put("live_same", liveOk).put("live_plan", org.json.JSONArray(live.map { AgentCheck.toJson(it) }))
+                }
             } catch (e: Throwable) { o.put("error", e.toString()) }
             outF.appendText(o.toString() + "\n")
         }
+        if (a.toolCalls) Log.i(TAG, "AGENT LIVE same $liveSame/${rows.size}")
         Log.i(TAG, "AGENT DONE same $same/${rows.size}")
     }
 

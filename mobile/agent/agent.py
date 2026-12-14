@@ -281,22 +281,37 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
 # a passage on the topic (a monsoon passage is not today's weather). Without the word it is a
 # question: "Why is the sky blue?" gets weather_query from the model.
 OFFLINE_NO = [  # (label prefix, words that confirm it)
-    ("weather_", r"weather|rain|forecast|temperature|humid|मौसम|बारिश|तापमान"),
+    # Short English words are whole words: "rain" is not in "drains", "bus" not in "business",
+    # "book" not in "facebook", "post" not in "postpone", "ola" not in "cola".
+    ("weather_", r"weather|\brain(s|y|ing|ed)?\b|forecast|temperature|humid|मौसम|बारिश|तापमान"),
     ("play_", r"\bplay\b|music|song|radio|podcast|audiobook|गाना|गाने|रेडियो|बजाओ|चलाओ"),
     ("music_", r"music|song|गाना|गाने"),
-    ("takeaway_", r"order|deliver|pizza|food|swiggy|zomato|ऑर्डर|मंगा"),
-    ("transport_", r"taxi|cab|uber|ola|ticket|book|train|bus|flight|traffic|टैक्सी|टिकट|बुक|ट्रेन|बस"),
+    ("takeaway_", r"\border(s|ed|ing)?\b|deliver|pizza|\bfood\b|swiggy|zomato|ऑर्डर|मंगा"),
+    ("transport_", r"taxi|\bcabs?\b|\buber\b|\bola\b|ticket|\bbook(ing|ed)?\b|\btrains?\b|\bbus(es)?\b|flight|traffic|टैक्सी|टिकट|बुक|ट्रेन|बस"),
     ("iot_coffee", r"coffee|कॉफी"), ("iot_cleaning", r"vacuum|clean|सफाई"),
-    ("social_", r"facebook|twitter|instagram|whatsapp|post"), ("email_query", r"e-?mail|inbox|ईमेल"),
-    ("news_", r"news|headline|खबर|समाचार"), ("qa_stock", r"stock|share price|sensex|nifty|शेयर"),
+    ("social_", r"facebook|twitter|instagram|whatsapp|\bpost(s|ed|ing)?\b"), ("email_query", r"e-?mail|inbox|ईमेल"),
+    ("news_", r"news|headline|खबर|समाचार"), ("qa_stock", r"\bstocks?\b|share price|sensex|nifty|शेयर"),
 ]
 ONLINE = re.compile("|".join(w for _, w in OFFLINE_NO) + r"|wi-?fi|bluetooth|camera|selfie|youtube|navigat|directions?\s+to|\bgps\b|recharge|\bpay\b|upi|thermostat|pandora|spotify|gaana|saavn|audible|netflix|prime video|hotstar|zomato|swiggy|amazon|flipkart|\bac\b|\btv\b|लाइट|कैमरा|रिचार्ज")
-def model_unsupported_stands(q: str) -> bool:
+# Writing the model can do offline: a poem, a story, a joke, a letter or an application. Such a
+# request is answered even when the model's own tool call says "unsupported".
+WRITING = re.compile(r"\b(write|draft|compose|tell me|recite|poem|poetry|story|stories|joke|jokes|essay|letter|application|"
+                     r"speech|shayari|kavita|kahani|chutkula|nibandh|likho|likh do|sunao|suna do|bolo)\b"
+                     r"|कविता|कहानी|चुटकुला|चुटकुले|शायरी|निबंध|पत्र|आवेदन|भाषण|लिखो|लिख दो|सुनाओ|सुना दो")
+
+
+def model_unsupported_stands(q: str, kb_mode: str | None = None) -> bool:
     """The model said "unsupported": believe it for a command ("delete my dinner tomorrow"), not for
     a question ("where is New Zealand on a map") or a bare word ("ट्रम्प"), unless it names something
-    that needs the internet or another app ("pandora")."""
+    that needs the internet or another app ("pandora"). It never stands when the knowledge pack
+    answers the message (kb_mode "read" or "card": "write a leave application", "my battery drains
+    fast") or when the message asks for writing the model can do ("मुझे एक कविता सुनाओ")."""
     f = fold(q)
-    return bool(ONLINE.search(f)) or not (ASKS.search(f) or len(f.split()) == 1)
+    if ONLINE.search(f):
+        return True
+    if kb_mode in ("read", "card") or WRITING.search(f):
+        return False
+    return not (ASKS.search(f) or len(f.split()) == 1)
 
 
 QUESTION = re.compile(r"\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए")
@@ -604,9 +619,16 @@ def rule_tool(q: str) -> str | None:
     return None
 
 
+# The torch is the only light the phone has: a smart-home label counts as the torch only when the
+# message names a light; "set the thermostat to 22" or "turn on the AC" is not the torch.
+LIGHT = re.compile(r"\b(light|lights|lamp|torch|flashlight|flash light|bulb|batti)\b|लाइट|बत्ती|बल्ब|टॉर्च|फ्लैशलाइट|रोशनी")
+
+
 def label_tool(label: str, q: str = "") -> str:
     if label == "email_sendemail" and re.search(r"e-?mail|\bmail\b|ईमेल|मेल", fold(q)):
         return "send_email"
+    if label.startswith(("iot_hue_light", "iot_wemo_")) and not LIGHT.search(fold(q)):
+        return "unsupported" if ONLINE.search(fold(q)) else "answer"
     if label in LABEL_TOOL:
         return LABEL_TOOL[label]
     for prefix, words in OFFLINE_NO:

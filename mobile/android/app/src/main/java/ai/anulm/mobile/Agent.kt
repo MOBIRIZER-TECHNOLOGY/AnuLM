@@ -72,19 +72,36 @@ class Agent(private val intent: (String) -> String,
         /** A label for something needing the internet or another app counts only when the message
          *  names that thing ("Why is the sky blue?" gets weather_query); see agent.py OFFLINE_NO. */
         private val OFFLINE_NO = listOf(
-            "weather_" to "weather|rain|forecast|temperature|humid|मौसम|बारिश|तापमान",
+            // Short English words are whole words: "rain" is not in "drains", "bus" not in "business". agent.py OFFLINE_NO.
+            "weather_" to """weather|\brain(s|y|ing|ed)?\b|forecast|temperature|humid|मौसम|बारिश|तापमान""",
             "play_" to """\bplay\b|music|song|radio|podcast|audiobook|गाना|गाने|रेडियो|बजाओ|चलाओ""",
             "music_" to "music|song|गाना|गाने",
-            "takeaway_" to "order|deliver|pizza|food|swiggy|zomato|ऑर्डर|मंगा",
-            "transport_" to "taxi|cab|uber|ola|ticket|book|train|bus|flight|traffic|टैक्सी|टिकट|बुक|ट्रेन|बस",
+            "takeaway_" to """\border(s|ed|ing)?\b|deliver|pizza|\bfood\b|swiggy|zomato|ऑर्डर|मंगा""",
+            "transport_" to """taxi|\bcabs?\b|\buber\b|\bola\b|ticket|\bbook(ing|ed)?\b|\btrains?\b|\bbus(es)?\b|flight|traffic|टैक्सी|टिकट|बुक|ट्रेन|बस""",
             "iot_coffee" to "coffee|कॉफी", "iot_cleaning" to "vacuum|clean|सफाई",
-            "social_" to "facebook|twitter|instagram|whatsapp|post", "email_query" to "e-?mail|inbox|ईमेल",
-            "news_" to "news|headline|खबर|समाचार", "qa_stock" to "stock|share price|sensex|nifty|शेयर",
+            "social_" to """facebook|twitter|instagram|whatsapp|\bpost(s|ed|ing)?\b""", "email_query" to "e-?mail|inbox|ईमेल",
+            "news_" to "news|headline|खबर|समाचार", "qa_stock" to """\bstocks?\b|share price|sensex|nifty|शेयर""",
         ).map { it.first to Regex(it.second) }
         /** The model's "unsupported" stands only when the message names something needing the internet or
          *  another app; "where is New Zealand on a map" or a bare name is a question. See agent.py ONLINE. */
         private val ONLINE = Regex(OFFLINE_NO.joinToString("|") { it.second.pattern } +
             """|wi-?fi|bluetooth|camera|selfie|youtube|navigat|directions?\s+to|\bgps\b|recharge|\bpay\b|upi|thermostat|pandora|spotify|gaana|saavn|audible|netflix|prime video|hotstar|zomato|swiggy|amazon|flipkart|\bac\b|\btv\b|लाइट|कैमरा|रिचार्ज""")
+        /** Writing the model can do offline: a poem, a story, a joke, a letter or an application. agent.py WRITING. */
+        private val WRITING = rx("""\b(write|draft|compose|tell me|recite|poem|poetry|story|stories|joke|jokes|essay|letter|application|speech|shayari|kavita|kahani|chutkula|nibandh|likho|likh do|sunao|suna do|bolo)\b|कविता|कहानी|चुटकुला|चुटकुले|शायरी|निबंध|पत्र|आवेदन|भाषण|लिखो|लिख दो|सुनाओ|सुना दो""")
+        /** The torch is the only light the phone has: a smart-home label counts as the torch only when the message
+         *  names a light. agent.py LIGHT. */
+        private val LIGHT = rx("""\b(light|lights|lamp|torch|flashlight|flash light|bulb|batti)\b|लाइट|बत्ती|बल्ब|टॉर्च|फ्लैशलाइट|रोशनी""")
+
+        /** The model's own "unsupported" stands for a command ("delete my dinner tomorrow"), not for a question or a
+         *  bare word, unless it names something online ("pandora"); never when the knowledge pack answers the message
+         *  (read or card) or the message asks for writing the model can do. agent.py model_unsupported_stands(). */
+        fun modelUnsupportedStands(q: String, kbMode: String?): Boolean {
+            val f = fold(q)
+            if (ONLINE.containsMatchIn(f)) return true
+            if (kbMode == "read" || kbMode == "card" || WRITING.containsMatchIn(f)) return false
+            return !(ASKS.containsMatchIn(f) || f.trim().split(Regex("""\s+""")).size == 1)
+        }
+
         /** A call or message about an OTP, PIN, password, CVV or KYC is answered (safety card), never dialled or drafted. */
         private val SENSITIVE = Regex("""\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी""")
         private val ALWAYS_ASKED = setOf("datetime", "calculator", "show_notes")
@@ -353,6 +370,8 @@ class Agent(private val intent: (String) -> String,
 
         fun labelTool(label: String, q: String = ""): String = when {
             label == "email_sendemail" && Regex("""e-?mail|\bmail\b|ईमेल|मेल""").containsMatchIn(fold(q)) -> "send_email"
+            (label.startsWith("iot_hue_light") || label.startsWith("iot_wemo_")) && !LIGHT.containsMatchIn(fold(q)) ->
+                if (ONLINE.containsMatchIn(fold(q))) "unsupported" else "answer"
             label in LABEL_TOOL -> LABEL_TOOL.getValue(label)
             OFFLINE_NO.any { (prefix, words) -> label.startsWith(prefix) && words.containsMatchIn(fold(q)) &&
                 !(prefix == "email_query" && QUESTION.containsMatchIn(fold(q))) } -> "unsupported"
@@ -387,8 +406,7 @@ class Agent(private val intent: (String) -> String,
                     tc == null || tc.first == "answer" -> return Step("answer", q, why)
                     // Believed for a command ("delete my dinner tomorrow"), not for a question or a bare word
                     // ("where is New Zealand on a map", "ट्रम्प"), unless it names an online service ("pandora").
-                    tc.first == "unsupported" -> return Step(if (ONLINE.containsMatchIn(fold(q)) ||
-                        !(ASKS.containsMatchIn(fold(q)) || fold(q).trim().split(Regex("""\s+""")).size == 1)) "unsupported" else "answer", q, why)
+                    tc.first == "unsupported" -> return Step(if (modelUnsupportedStands(q, kbMode?.invoke(q))) "unsupported" else "answer", q, why)
                     tc.first in TOOLS -> {
                         val args = ToolCall.args(tc.first, tc.second, q)
                         val miss = missing(tc.first, args).filter {

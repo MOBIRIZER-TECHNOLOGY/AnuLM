@@ -162,7 +162,15 @@ def suite_agent(a):
     ok, n = int(m.group(1)), int(m.group(2))
     rows = pull_jsonl("agent.out.jsonl")
     bad = [f"{r.get('id')}: {r.get('q')}" for r in rows if r.get("same") is False][:20]
-    return Result("agent", "PASS" if ok == n else "FAIL", f"{ok}/{n} plans match the PC", bad)
+    # With a model that writes its own tool calls, the phone also plans every golden message the
+    # way the app really does; those misses are listed (the gate stays on the label path for now).
+    live = re.search(r"AGENT LIVE same (\d+)/(\d+)", log)
+    summary = f"{ok}/{n} plans match the PC"
+    if live:
+        summary += f"; live tool-call path {live.group(1)}/{live.group(2)}"
+        bad += [f"live: {r.get('id')}: {r.get('q')} -> {[s.get('tool') or s.get('kind') for s in r.get('live_plan', [])]}"
+                for r in rows if r.get("live_same") is False][:20]
+    return Result("agent", "PASS" if ok == n else "FAIL", summary, bad)
 
 
 def suite_answers(a):
