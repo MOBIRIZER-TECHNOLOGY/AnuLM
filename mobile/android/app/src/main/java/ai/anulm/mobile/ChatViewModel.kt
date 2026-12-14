@@ -86,6 +86,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         get() = langState.value
         set(v) { langState.value = v; prefs.edit().putString("lang", v).apply() }
     var selfTest by mutableStateOf<String?>(null); private set
+    /** The tutorial (Tutorial.kt) over the chat: once on the first launch, then from the menu or `--es open tutorial`. */
+    var showTutorial by mutableStateOf(false); private set
+    val tutorialSeen: Boolean get() = prefs.getBoolean(Tutorial.PREF_SEEN, false)
+    fun openTutorial() { showTutorial = true }
+    fun closeTutorial() { showTutorial = false; prefs.edit().putBoolean(Tutorial.PREF_SEEN, true).apply() }
     /** The person's rules for the agent (agent settings). */
     val agentPrefs = AgentPrefs(app)
     /** Set when the app is opened to listen (the Quick Settings tile, the launcher shortcut). */

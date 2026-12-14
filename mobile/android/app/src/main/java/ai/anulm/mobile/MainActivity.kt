@@ -26,12 +26,18 @@ class MainActivity : ComponentActivity() {
         // extras, so no other app can start a benchmark or write test files through this activity.
         val dev = BuildConfig.DEBUG
         val bench = if (dev) intent.getStringExtra("bench") else null
+        val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") ||
+            intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
+            intent.hasExtra("remindcheck"))
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
-        // flag above holds and the phone does not throttle or freeze the run.
-        if (dev) if (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") ||
-            intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale")) {
+        // flag above holds and the phone does not throttle or freeze the run. So does
+        // `--es open tutorial`, which checks the tutorial by screenshot.
+        if (dev) if (devRun || intent.hasExtra(Tutorial.EXTRA_OPEN)) {
             if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         }
+        // The tutorial: the first launch, or asked for by the intent; never over a developer run.
+        if (savedInstanceState == null && Tutorial.showOnStart(vm.tutorialSeen, intent.getStringExtra(Tutorial.EXTRA_OPEN), devRun))
+            vm.openTutorial()
         when {
             bench != null -> Executors.newSingleThreadExecutor().execute {
                 DevTools.benchmark(this, bench, intent.getIntExtra("threads", 0)) }
@@ -59,5 +65,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra("voice", false)) vm.autoListen = true
+        if (intent.getStringExtra(Tutorial.EXTRA_OPEN) == Tutorial.EXTRA_TUTORIAL) vm.openTutorial()
     }
 }

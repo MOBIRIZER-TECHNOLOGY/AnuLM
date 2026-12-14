@@ -75,6 +75,16 @@ On this PC Gradle needs this, or it fails with a loopback error. Also, don't set
 **About -> Run on-device self-test** runs both checks: the model (teacher-forced against the PC's golden
 answers) and the knowledge pack (every plan must match `knowledge.py`).
 
+**Tutorial** (`Tutorial.kt`): six swipeable pages, in English and Hindi after the app's own language
+switch: Welcome (offline, nothing leaves the phone), Ask anything (three sample questions, Hindi,
+English and Hinglish, tap one to ask it), Get things done (the phone tools, five sample commands that
+land in the input box), Voice and photos, What it cannot do (the needs-internet list and the "can't do
+this offline" card), Privacy and tips. It opens once on the first launch (`tutorial_seen` in the "ui"
+preferences), and again from the ⋮ menu -> Tutorial / ट्यूटोरियल or the button at the foot of Agent
+settings. From adb, `adb shell am start -n ai.anulm.mobile/.MainActivity --es open tutorial` opens it
+(in a debug build, over the lock screen too). `TutorialTest` checks the pages and the first-run rule
+on the JVM.
+
 ## Numbers (OPPO CPH2681, Dimensity 6300, 4 threads, screen on)
 
 - 4-bit experts, 8-bit everything else (`mixed`): 284 MB, loads in ~3.6 s, ~19.5 tok/s in chat.

@@ -83,7 +83,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
 // ------------------------------------------------------------------ words on screen
-private data class L(val en: String, val hi: String) { fun of(lang: String) = if (lang == "hi") hi else en }
+internal data class L(val en: String, val hi: String) { fun of(lang: String) = if (lang == "hi") hi else en }
 
 private object S {
     val tagline = L("Offline · India-first", "ऑफ़लाइन · भारत के लिए")
@@ -166,6 +166,7 @@ private object S {
     val noCamera = L("No camera app found", "कैमरा ऐप नहीं मिला")
     val english = L("English", "अंग्रेज़ी")
     val hindi = L("Hindi", "हिंदी")
+    val tutorial = Tutorial.title
 }
 
 private val TOOL_NAMES = mapOf(
@@ -220,10 +221,12 @@ fun AnuApp(vm: ChatViewModel) {
     var showHistory by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     val lang = vm.lang
+    Box {
     Scaffold(
         topBar = { TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it }, onInfo = { showAbout = true },
             onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy,
-            onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy, onSettings = { showSettings = true }) },
+            onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy, onSettings = { showSettings = true },
+            onTutorial = { vm.openTutorial() }) },
         bottomBar = {
             if (vm.load is ChatViewModel.Load.Ready)
                 InputBar(lang, vm, onSend = { vm.ask(it) }, onStop = { vm.stop() })
@@ -244,9 +247,16 @@ fun AnuApp(vm: ChatViewModel) {
             }
         }
     }
+    // The tutorial (first launch, the menu, or `--es open tutorial`) sits over the chat, which keeps its state.
+    if (vm.showTutorial) TutorialScreen(lang, onLang = { vm.lang = it },
+        // A sample question is asked at once; while the model is still loading it waits in the box instead.
+        onAsk = { vm.closeTutorial(); if (vm.load is ChatViewModel.Load.Ready) vm.ask(it) else vm.editQuestion(it) },
+        onDraft = { vm.closeTutorial(); vm.editQuestion(it) }, onClose = { vm.closeTutorial() })
+    }
     if (showAbout) About(vm, onDismiss = { showAbout = false })
     if (showHistory) History(vm, lang, onDismiss = { showHistory = false })
-    if (showSettings) AgentSettings(vm.agentPrefs, lang, onDismiss = { showSettings = false })
+    if (showSettings) AgentSettings(vm.agentPrefs, lang, onDismiss = { showSettings = false },
+        onTutorial = { showSettings = false; vm.openTutorial() })
 }
 
 @Composable
@@ -260,7 +270,8 @@ private fun Logo(size: Int = 38) {
 
 @Composable
 private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInfo: () -> Unit,
-                   onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean, onSettings: () -> Unit) {
+                   onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean, onSettings: () -> Unit,
+                   onTutorial: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -287,6 +298,8 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
                         leadingIcon = { Icon(Icons.Rounded.History, null) })
                     DropdownMenuItem(text = { Text(S.agentSettings.of(lang)) }, onClick = { menu = false; onSettings() },
                         leadingIcon = { Icon(Icons.Rounded.Tune, null) })
+                    DropdownMenuItem(text = { Text(S.tutorial.of(lang)) }, onClick = { menu = false; onTutorial() },
+                        leadingIcon = { Icon(Icons.Rounded.School, null) })
                     DropdownMenuItem(text = { Text(S.about.of(lang)) }, onClick = { menu = false; onInfo() },
                         leadingIcon = { Icon(Icons.Rounded.Info, null) })
                 }
@@ -296,7 +309,7 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
 }
 
 @Composable
-private fun LangToggle(lang: String, onLang: (String) -> Unit) {
+internal fun LangToggle(lang: String, onLang: (String) -> Unit) {
     // Each half is a 48 dp touch target around a smaller pill, and TalkBack reads it as a tab.
     Row(Modifier.selectableGroup().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -1125,7 +1138,7 @@ private fun Fact(icon: ImageVector, title: String, body: String) {
 /** The person's rules for the agent: a template, each tool Allow / Ask / Off, and the most steps. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun AgentSettings(p: AgentPrefs, lang: String, onDismiss: () -> Unit) {
+private fun AgentSettings(p: AgentPrefs, lang: String, onDismiss: () -> Unit, onTutorial: () -> Unit) {
     val c = MaterialTheme.colorScheme
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.surfaceContainerLowest) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
@@ -1165,6 +1178,10 @@ private fun AgentSettings(p: AgentPrefs, lang: String, onDismiss: () -> Unit) {
                 IconButton(onClick = { p.maxSteps = p.maxSteps - 1 }, enabled = p.maxSteps > 1) { Icon(Icons.Rounded.Remove, S.fewer.of(lang)) }
                 Text("${p.maxSteps}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.widthIn(min = 32.dp), textAlign = TextAlign.Center)
                 IconButton(onClick = { p.maxSteps = p.maxSteps + 1 }, enabled = p.maxSteps < AgentPrefs.MAX_LIMIT) { Icon(Icons.Rounded.Add, S.moreSteps.of(lang)) }
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = onTutorial, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.School, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(S.tutorial.of(lang))
             }
         }
     }
