@@ -238,15 +238,27 @@ In order. Details for the data and retrain items are in `datasets/README.md`.
 1. **Phone check of the Hinglish "aur/phir" planner fix** (d742c2a), once the phone is connected.
 2. **Release gates:**
    - Re-measure the chat gate on a held-out set that is not in training; see `datasets/README.md`.
+     **Done 2026-12-13:** 191 of chat_heldout's 300 questions are in training. On the other 109
+     (`data/chat_heldout_clean.jsonl`) the checkpoints keep their order, but agent v3 is +1.51%
+     over the released model where the gate allows +1.42%. A larger clean set is still to build.
    - Keep checkpoint selection and the gate on separate sets.
 3. **Reasoning:**
    - Run the reasoning tests with the local judge (`qwen3:30b-a3b`) and a local reference model.
+     **Done 2026-12-13:** `experiments/reasoning/`, 144 items. AnuLM (agent v3) 7.6%, script and
+     judge agree on 140/144; qwen3:30b-a3b 100%, so the items are fair.
    - Then a LoRA on `data/omni/reasoning_train.jsonl` with chat replay.
-   - Baseline: 6.9% (10/144).
+     **Tried 2026-12-13, not released:** 7.6% -> 13.2%, all from yes/no and order; money and
+     multiply stay 0% ("8 x 11 = 122"): the format is learned, the arithmetic is not, and chat
+     drifts +0.88% where v3 has no room (`experiments/run_reasoning_lora.sh`).
+   - Baseline: 6.9% (10/144); 7.6% after the grader fixes.
 4. **Pretraining for reasoning:**
    - One token per digit.
    - Math and worked-step data in Hindi, English and Hinglish.
    - A math anneal: first as a 400M pilot (7–9 h), then in the 1B decay.
+     **Running 2026-12-14:** `experiments/pilot_math/run_pilot.sh` (ckpt_base_v2 re-warmed on a
+     0.3B-token mix, 28% math, digit tokenizer `data/multi32k_digits.json`, 73k steps, ~9 h).
+     `after_pilot.sh` then runs the same chat SFT on the pilot and on ckpt_base_v2, the reasoning
+     test and GSM8K on both. The phone's tokenizer already reads the digit split (ee95f82).
 5. **Multi-step agent:** finish the LoRA run in `mobile/AGENT_DISTILL_PLAN.md`; the app then runs the steps in a loop.
 6. **Photo answers in Hindi**, and training data for them (none today).
 7. **Offline QR scanning** from the camera.
@@ -260,6 +272,10 @@ In order. Details for the data and retrain items are in `datasets/README.md`.
 10. **A 2–3 minute demo script**, checked on the phone.
 11. **Reproducibility for an outside retrain:**
     - commit the `data/next` builders;
-    - pin dataset revisions and the environment;
-    - remove machine-specific paths;
+    - pin dataset revisions and the environment; **environment done 2026-12-14:**
+      `requirements-train.lock.txt` (7df3355);
+    - remove machine-specific paths; **mostly done 2026-12-14:** `ANULM_PY` overrides the
+      interpreter and scripts find the repo from their own path (c4fc442); the two `data/next`
+      defaults in `make_chat_v6.py` / `make_omni_v2_data.py` and the ADB/JDK paths in
+      `mobile/eval` remain;
     - keep `datasets/` current with every new dataset.
