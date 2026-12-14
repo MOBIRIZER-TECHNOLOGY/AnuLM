@@ -9,7 +9,7 @@ model, went from 44.5% to 84.0%. Nothing is committed.
 | Step | Result |
 |---|---|
 | Research: how others build mobile/edge agents | `C:\workspace\AnuLM\reports\Agentic AI on mobile and edge.md` (4 research tracks, roadmap, evaluation bar) |
-| Training | `ckpt_omni_tools.pt`: the released Omni continued on its 7 tasks + the new tool-call task, 1,500 steps × 8 batches, 4.7 h on the RTX 5070 Ti (`logs/omni_tools/run.sh`, `train.log`) |
+| Training | `ckpt_omni_tools.pt`: Omni run 2 (`ckpt_omni.pt`; the Hub holds run 1, see `datasets/PROVENANCE.md`) continued on its 7 tasks + the new tool-call task, 1,500 steps × 8 batches, 4.7 h on the RTX 5070 Ti (`logs/omni_tools/run.sh`, `train.log`) |
 | Constrained decoding | `anulm/inference/toolcall_decode.py` and its Kotlin port `ToolCall.kt`. Only a known tool name, only that tool's slots, and argument values must be whole words copied from the message |
 | API | `/v1/chat/completions` with `ANULM_MODEL_TOOLS=1`: rules first, then the model's constrained call, which is converted to typed arguments; the response says `anulm.chosen_by` |
 | App | `Agent.kt` uses the model's call instead of the intent label when no rule fires, only if the model's `anulm.json` says `"toolcall": true`. The old model keeps the old behaviour |
