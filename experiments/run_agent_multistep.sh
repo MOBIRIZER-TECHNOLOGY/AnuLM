@@ -45,7 +45,7 @@ export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no
 cd "$(dirname "$0")/.." || exit 1
 P=${ANULM_PY:-/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe}   # ANULM_PY overrides the training interpreter
 MODE=${1:-full}
-MULTI=data/omni/multistep_train_v2.jsonl; MW=0.30; CW=0.36; AW=0.05
+MULTI=data/omni/multistep_train_v2.jsonl; MW=0.30; CW=0.36; AW=0.05; LR=1e-4
 LIMITS="--max-ratio chat=1.002 --max-ratio vqa=1.01 --max-ratio read=1.02 --max-ratio intent=1.05"
 if [ "$MODE" = smoke ]; then
   OUT=ckpt_agent_multistep_smoke2.pt; STEPS=600; EXTRA="--stop-after 60 --eval-every 30 --log-every 10"
@@ -56,11 +56,18 @@ elif [ "$MODE" = v3 ]; then
   MULTI=data/omni/multistep_train_v3.jsonl; MW=0.27; AW=0.08
   LIMITS="$LIMITS --max-ratio asr_en=1.003"
   OUT=ckpt_agent_multistep_v3.pt; STEPS=600; EXTRA="--eval-every 50 --log-every 25 --resume"
+elif [ "$MODE" = v4 ]; then
+  # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
+  # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
+  # replay (0.40 of the mix), twice the steps so the adapter still gets v3's amount of movement.
+  MULTI=data/omni/multistep_train_v3.jsonl; MW=0.27; CW=0.40; AW=0.07; LR=5e-5
+  LIMITS="$LIMITS --max-ratio asr_en=1.003"
+  OUT=ckpt_agent_multistep_v4.pt; STEPS=1200; EXTRA="--eval-every 50 --log-every 25 --resume"
 else
   OUT=ckpt_agent_multistep.pt; STEPS=1200; EXTRA="--eval-every 100 --log-every 25 --resume"
 fi
 PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omni_tools.pt --out $OUT \
-  --steps $STEPS --accum 8 --warmup 30 --lr 1e-4 --eval-n 200 --grad-ckpt $EXTRA \
+  --steps $STEPS --accum 8 --warmup 30 --lr $LR --eval-n 200 --grad-ckpt $EXTRA \
   --distill chat --distill toolcall \
   --lora-r 32 --lora-alpha 64 \
   $LIMITS \
