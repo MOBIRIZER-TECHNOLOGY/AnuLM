@@ -236,6 +236,10 @@ input-side items come first; they are the likely wins.
 In order. Details for the data and retrain items are in `datasets/README.md`.
 
 1. **Phone check of the Hinglish "aur/phir" planner fix** (d742c2a), once the phone is connected.
+   **Done 2026-12-14** in the deep test (`mobile/eval/DEEP_TEST_2026-12-14.md`): 342/342 golden
+   plans equal on the phone; the test found the phone's live tool-call path refusing three everyday
+   questions, fixed in b6eb5cd; left to test by hand: typing in the app (phone locked), live mic,
+   photo picker, torch and volume, finishing an alarm, SMS or call in the system app.
 2. **Release gates:**
    - Re-measure the chat gate on a held-out set that is not in training; see `datasets/README.md`.
      **Done 2026-12-13:** 191 of chat_heldout's 300 questions are in training. On the other 109
@@ -263,6 +267,13 @@ In order. Details for the data and retrain items are in `datasets/README.md`.
      with a smaller general share and worked solutions that end in an answer line; do not ship the
      400M pilot to the phone. The phone's tokenizer already reads the digit split (ee95f82).
 5. **Multi-step agent:** finish the LoRA run in `mobile/AGENT_DISTILL_PLAN.md`; the app then runs the steps in a loop.
+   **v4 started 2026-12-15 00:06** (`experiments/run_agent_multistep.sh v4`: v3's data, half the
+   learning rate, chat replay 0.40, 1,200 steps; `logs/agent_multistep/v4.log`). The owner's
+   question stays: v3 is +1.51% over the released model on the 109 clean held-out questions where
+   the gate allows +1.42%; ship v3, wait for v4, or widen the gate to about 1.6% for a set this small.
+   **Decoding guard** (343e9ea): the PC engine ends a reply after 12 identical tokens or a third
+   copy of an 8-token window; rerunning the reasoning test with it changes the scores by under a
+   point (script 10.4% vs 9.7% control, 9.7% vs 9.0% pilot), so the gap is the model, not decoding.
 6. **Photo answers in Hindi**, and training data for them (none today).
 7. **Offline QR scanning** from the camera.
 8. **Phone numbers:**
