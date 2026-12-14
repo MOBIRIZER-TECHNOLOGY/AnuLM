@@ -21,6 +21,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from anulm.model import AnuLM, load_checkpoint  # noqa: E402
+from anulm.inference.repeat_guard import RepeatGuard  # noqa: E402
 
 DEFAULT_T = {"en": "Question: {q}\nAnswer:", "hi": "प्रश्न: {q}\nउत्तर:"}
 
@@ -83,8 +84,9 @@ def main():
         t0 = time.time()
         stop_q = ("\nQuestion:", "\nप्रश्न:")
         with torch.no_grad():
+            guard = RepeatGuard()            # same loop stop as serve.py and the phone (RepeatGuard.kt)
             y = model.generate(ids, args.max_new, temperature=temp, top_k=40,
-                               eos_id=eos, repetition_penalty=rep)
+                               eos_id=eos, repetition_penalty=rep, on_token=guard.hook())
         new = y[0, ids.shape[1]:].tolist()
         if eos in new:
             new = new[:new.index(eos)]
@@ -93,6 +95,8 @@ def main():
             text = text.split(s)[0]
         text = text.strip()
         r.update(answer=text, tokens=len(new), seconds=round(time.time() - t0, 1), ckpt=args.ckpt)
+        if guard.tripped:
+            r["stopped_by_guard"] = guard.tripped
         if pack:
             r.update(mode=mode, passages=[p["id"] for p in cards], model_answer=text)
             if mode == "read":            # the app shows the source passage under the answer,
