@@ -78,7 +78,7 @@ internal object Tutorial {
             L("Give a command and the model writes the phone action itself: alarms, timers, reminders, notes and lists, calculator, torch, volume, time and date.",
               "आदेश दें, और मॉडल खुद फ़ोन का काम लिखता है: अलार्म, टाइमर, याद दिलाना, नोट और लिस्ट, कैलकुलेटर, टॉर्च, आवाज़, समय और तारीख।"),
             L("Calls, messages and email open the phone's own app, filled in, for you to send.",
-              "कॉल, मैसेज और ईमेल फ़ोन का अपना ऐप खोलते हैं, भरा हुआ; भेजते आप हैं।"),
+              "कॉल, मैसेज और ईमेल के लिए फ़ोन का अपना ऐप खुलता है, सब भरा हुआ; भेजते आप ही हैं।"),
             L("Tap a command to put it in the box:", "किसी आदेश पर टैप करें, वह लिखने की जगह आ जाएगा:")),
             listOf(
                 TutorialExample(L("Set an alarm for 6 tomorrow morning", "कल सुबह 6 बजे का अलार्म लगाओ"), send = false),
@@ -97,7 +97,7 @@ internal object Tutorial {
             L("Anything that needs the internet: weather, news, ordering food, booking tickets or taxis, stock prices, your email inbox, social apps, music and video streaming.",
               "जिसके लिए इंटरनेट चाहिए: मौसम, खबरें, खाना ऑर्डर करना, टिकट या टैक्सी बुक करना, शेयर भाव, आपका ईमेल इनबॉक्स, सोशल ऐप, गाने या वीडियो स्ट्रीमिंग।"),
             L("AnuLM says so plainly: the card reads \"Can't do this offline\" and names what was asked.",
-              "AnuLM साफ़ बता देता है: कार्ड पर \"यह ऑफ़लाइन नहीं हो सकता\" लिखा आता है, और जो माँगा गया था उसका नाम।"),
+              "AnuLM साफ़ बता देता है: कार्ड पर लिखा आता है \"यह ऑफ़लाइन नहीं हो सकता\", साथ में उस चीज़ का नाम जो माँगी गई थी।"),
             L("Answers outside the knowledge pack come from a small model and can be wrong: the badge on each card says how far to trust it.",
               "ज्ञान पैक से बाहर के जवाब एक छोटे मॉडल से आते हैं और गलत हो सकते हैं: हर कार्ड का बैज बताता है कि उस पर कितना भरोसा करें।"))),
         TutorialPage("privacy", L("Privacy and tips", "निजता और सुझाव"), listOf(
@@ -106,7 +106,7 @@ internal object Tutorial {
             L("Speak naturally. One request can hold several things: \"set a timer for 10 minutes and remind me to call Ravi\".",
               "अपनी बोली में बोलें। एक ही बात में कई काम कह सकते हैं: \"10 मिनट का टाइमर लगाओ और रवि को कॉल करने की याद दिलाना\"।"),
             L("In Agent settings (⋮ menu) each tool can be set to Allow, Ask or Off. This tutorial is in the same menu.",
-              "एजेंट सेटिंग्स (⋮ मेन्यू) में हर काम को करने दें, पूछें या बंद पर रखा जा सकता है। यह ट्यूटोरियल भी उसी मेन्यू में है।"))),
+              "एजेंट सेटिंग्स (⋮ मेन्यू) में हर काम के लिए चुनें: करने दें, पूछें या बंद। यह ट्यूटोरियल भी उसी मेन्यू में है।"))),
     )
 
     val title = L("Tutorial", "ट्यूटोरियल")
