@@ -81,8 +81,12 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
         greedyFromEmbeds(prefix, n, maxNew, noRepeat, 1f)
 
     /** Greedy decoding after an embeddings prefix (model.decode_from_embeds): [noRepeat] > 0 blocks
-     *  repeated n-grams (speech), [rep] != 1 is the CTRL penalty over emitted tokens (images). */
-    fun greedyFromEmbeds(prefix: FloatArray, n: Int, maxNew: Int, noRepeat: Int, rep: Float): List<Int> {
+     *  repeated n-grams (speech), [rep] != 1 is the CTRL penalty over emitted tokens (images).
+     *  [maxSameRun] is the loop guard's run rule alone (RepeatGuard; 0 off): a caption stuck on one
+     *  id ends after 12 of them, the id kept. The PC's decode_from_embeds has no guard, so only this
+     *  one rule, which a trigram block (speech) never reaches, keeps the two paths closest. */
+    fun greedyFromEmbeds(prefix: FloatArray, n: Int, maxNew: Int, noRepeat: Int, rep: Float,
+                         maxSameRun: Int = RepeatGuard.MAX_SAME_RUN): List<Int> {
         var logits = FloatArray(0)
         var p = 0
         while (p < n) {
@@ -90,6 +94,7 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
             logits = stepEmbeds(prefix.copyOfRange(p * HIDDEN, e * HIDDEN), e - p, p)
             p = e
         }
+        val guard = RepeatGuard(maxSameRun, null)
         val out = ArrayList<Int>()
         while (out.size < maxNew && p < maxLen) {
             val l = logits.copyOf()
@@ -102,6 +107,7 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
             for (i in 1 until l.size) if (l[i] > l[b]) b = i
             if (b == tok.eosId) break
             out.add(b)
+            if (guard.push(b)) break                    // the run rule: stop here, this id kept
             logits = step(intArrayOf(b), 0, 1, p)
             p++
         }
@@ -110,18 +116,25 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
 
     companion object { const val HIDDEN = 1024 }
 
-    data class Stats(val promptTokens: Int, val prefillMs: Long, val genTokens: Int, val decodeMs: Long) {
+    /** [stoppedByGuard] is serve.py's stopped_by_guard: "same_run", "ngram" or null (RepeatGuard). */
+    data class Stats(val promptTokens: Int, val prefillMs: Long, val genTokens: Int, val decodeMs: Long,
+                     val stoppedByGuard: String? = null) {
         val tokPerSec get() = if (decodeMs > 0) genTokens * 1000.0 / decodeMs else 0.0
     }
 
     /**
      * Generate after [promptIds]. temperature <= 0 is exact greedy (the self-test uses it).
-     * [onToken] gets the token list so far; return true to stop.
+     * [onToken] gets the token list so far; return true to stop. [maxSameRun] and [maxRepeatNgram]
+     * are the loop guard (RepeatGuard), on by default like the PC server's: a reply stuck on one id
+     * or on one sentence ends on the tripping token, which is kept; 0 / null switch a rule off.
      */
     fun generate(promptIds: IntArray, maxNew: Int, temperature: Float = 0.3f, topK: Int = 40,
                  repPenalty: Float = 1.15f, seed: Long = System.nanoTime(),
+                 maxSameRun: Int = RepeatGuard.MAX_SAME_RUN,
+                 maxRepeatNgram: Pair<Int, Int>? = RepeatGuard.MAX_REPEAT_NGRAM,
                  onToken: (List<Int>) -> Boolean = { false }): Pair<List<Int>, Stats> {
         val rnd = Random(seed)
+        val guard = RepeatGuard(maxSameRun, maxRepeatNgram)
         val budget = maxLen - maxNew
         val prompt = if (promptIds.size > budget) promptIds.copyOfRange(promptIds.size - budget, promptIds.size) else promptIds
         val t0 = System.nanoTime()
@@ -141,11 +154,14 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
             val next = pick(logits, seen, temperature, topK, repPenalty, rnd)
             if (next == tok.eosId) break
             gen.add(next); seen.add(next)
+            // The guard runs first after the append, as serve.py's on_token hook does: a trip keeps
+            // this token and ends the reply before the app's own hook sees it.
+            if (guard.push(next)) break
             if (onToken(gen)) break
             logits = step(intArrayOf(next), 0, 1, pos)
             pos++
         }
-        return gen to Stats(prompt.size, prefillMs, gen.size, (System.nanoTime() - t1) / 1_000_000)
+        return gen to Stats(prompt.size, prefillMs, gen.size, (System.nanoTime() - t1) / 1_000_000, guard.tripped)
     }
 
     private fun pick(raw: FloatArray, seen: Set<Int>, temp: Float, topK: Int, rep: Float, rnd: Random): Int {

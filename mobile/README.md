@@ -48,6 +48,11 @@ argument. `agent/agent.py` is the reference, `Agent.kt` its port:
     python mobile/agent/agent.py                       # plans 220 golden messages, writes the app's golden file
     cd mobile/android && gradlew testDebugUnitTest     # Agent.kt against them (no phone needed)
 
+**Runaway repeats**: the phone's decoder stops a reply stuck on one id (more than 12 in a row) or on
+one sentence (the same 8-token window a 3rd time) exactly as the PC server does: `RepeatGuard.kt` is
+`serve.py`'s `RepeatGuard`, same defaults, same test streams (`RepeatGuardTest.kt`); captions get the
+run rule, and the tripping token is kept.
+
 Production readiness, and what is still needed before a store release: `PRODUCTION.md`. The store
 bundle carries the model in an install-time asset pack:
 
