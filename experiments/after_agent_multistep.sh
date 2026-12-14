@@ -20,7 +20,7 @@ echo "--- training summary"; grep -E "done in|<- saved" logs/agent_multistep/$V.
 
 echo "--- 1. chat gate, all 300 held-out and the 109 clean (released, v3, $V)"
 [ -f logs/reasoning/chat_gate_clean.json ] && cp -n logs/reasoning/chat_gate_clean.json logs/reasoning/chat_gate_clean_before_$V.json
-"$P" -X utf8 "$GATE" ckpt_omni.pt ckpt_agent_multistep_v3.pt "$CK" > logs/agent_multistep/${V}_chat_gate_clean.log 2>&1 || echo "GATE FAILED"
+"$P" -P -X utf8 "$GATE" ckpt_omni.pt ckpt_agent_multistep_v3.pt "$CK" > logs/agent_multistep/${V}_chat_gate_clean.log 2>&1 || echo "GATE FAILED"
 grep -E "^ckpt|clean" logs/agent_multistep/${V}_chat_gate_clean.log | tail -4
 
 echo "--- 2. multi-step: 292 test traces, then the fresh seed-41 set (as the phone runs it)"
