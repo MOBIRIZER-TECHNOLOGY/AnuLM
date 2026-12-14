@@ -21,6 +21,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -142,7 +143,14 @@ def judge(a):
             continue
         # Reasoning models think aloud before the verdict even when asked not to: let them finish
         # and take the last CORRECT or WRONG they write. No verdict counts as wrong, and is logged.
-        v = ollama_chat(a.judge, JUDGE.format(q=r["q"], answer=r["answer"], reply=final(r["reply"]) or "(empty)"), a.cpu, 1024)
+        # A reply is cut at 800 characters: a model that writes two thousand zeros in a row
+        # has no answer to grade, and such a reply made the Ollama server fail (HTTP 500) on
+        # every retry. A server error on one item is logged and counts as wrong, like no verdict.
+        try:
+            v = ollama_chat(a.judge, JUDGE.format(q=r["q"], answer=r["answer"], reply=final(r["reply"])[:800] or "(empty)"), a.cpu, 1024)
+        except urllib.error.HTTPError as e:
+            print(f"!! {r['id']}: judge server error {e.code}; counted as wrong", flush=True)
+            v = ""
         verdicts = re.findall(r"\b(CORRECT|WRONG)\b", v.upper())
         r["judge"], r["judge_ok"], r["judge_verdict"] = a.judge, bool(verdicts) and verdicts[-1] == "CORRECT", \
             verdicts[-1] if verdicts else "none"
