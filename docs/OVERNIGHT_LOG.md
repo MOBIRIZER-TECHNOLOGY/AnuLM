@@ -59,3 +59,9 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   83.9% / 84.9%). Fresh: English 96.4%, Hindi 89.8%, Hinglish 85.7%; two-action 85.6%, answer-copy
   97.3%. v6 is the candidate. Caveat: its extra data (`compose_extra_v6.py`) is uncommitted until the
   owner reviews it, as the dataset rule requires. One-file export of v6 running.
+- 10:45 **The owner chose v6 for the demo** (relayed: "v6 चुनो"). Plan row added. The v6 one-file export
+  passes the same checks as v5 (adapter off bit-identical; graph equals eager; adapter on argmax 95.6%
+  vs fp32). The v5 agent suite on the emulator was stuck at its first command after 2 h and was stopped;
+  v6 is now on the emulator (model_tools, then agent, 12x time limits). v6's extra-data script stays
+  uncommitted: choosing the model is not the data review.
+- 10:45 v7 started on the GPU: v6's data and settings trained to 2,500 steps.
