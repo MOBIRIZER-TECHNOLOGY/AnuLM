@@ -29,3 +29,7 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   the phone plan's) is being built test-first in both ports; estimated +2.5 to +3 points.
 - Only new wording (needs the owner's review) can teach Hindi/Hinglish "note the answer" and Hindi
   "फ्लैशलाइट": proposals in the analysis, not generated.
+- 06:30 Route fix committed (93e3e87): on the phone route the model's loop plan is taken when its tools
+  equal the phone plan's, every step parses and no value is empty; both ports, 44 Python and 75 Android
+  tests pass. The evaluator now logs every miss and every trace; `rescore_route.py` gives the old-rule
+  and new-rule scores from one run, so v5 and v6 are reported both ways.
