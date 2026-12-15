@@ -155,9 +155,10 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 
 ## 2026-12-15 — multi-request rules, fresh check, reasoning with calculator steps
 
-- Multi-request commands (v10, same model answers, app's rules): fixed set **86% full / 98% tools**
-  (was 81.4% full). Hand-written fresh set, 72 commands never used for tuning:
-  **97% tools** (71% before today's general rules). Two-question commands: 95% (was 30.4%).
+- Multi-request commands (v10, same model answers, app path): main set (591) **94% fully right, 97% right
+  tools** (was 81.4% / -). Rules alone (no model): 59% full, 66% tools. Hand-written fresh set, 72 commands
+  never used for tuning (tools-only gold): **96% right tools** (71% before today's general rules).
+  Two-question commands: right tools 100% (the gate's 30.4% was the old split rule).
   Rules (both ports, 072b67f): commas, one reminder/list item about two things, "bolo/tell" after a call,
   two timers in one unit, "when I reach…" conditionals.
 - Reasoning: AnuLM 7.6% on the 144-item set. New: calculator steps (<<expr=result>>), the model picks
