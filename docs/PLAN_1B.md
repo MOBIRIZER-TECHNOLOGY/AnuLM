@@ -197,7 +197,7 @@ flag from the start, or its decay data re-encoded):
 | part | share | source | preparation |
 |---|---|---|---|
 | FineMath-4+ | 35% | `data/pilot_math/raw/finemath-4plus`, 64 shards, 18.4 GB | drop documents with a number of 20+ digits or 30%+ digit tokens (~2% of windows), with a line repeated 3+ times or a non-trivial 8-gram repeated 8+ times (tables), strip forum chrome |
-| worked solutions | 8% | `data/pilot_math/worked_v2` (35,567 examples, 4.6M tokens, every one ends "Answer: N" + EOS), repeated to weight | `experiments/pilot_math/build_worked_v2.py` |
+| worked solutions | 8% | `data/pilot_math/worked_v2_clean` (21,593 examples, 3.25M tokens after the 2026-12-15 review, every one ends "Answer: N" + EOS; see `experiments/pilot_math/REVIEW.md`), repeated to weight | `experiments/pilot_math/build_worked_v2.py` |
 | Orca-Math English | 7% | `microsoft/orca-math-word-problems-200k` (MIT) | drop the 10 rows sharing a 13-gram with GSM8K test; dedupe the 9,038 exact GSM8K-train questions if GSM8K is also in; derive a final-answer line from the last sentence |
 | Hindi word problems | 5% or more | `therajasekhar/gsm8k-indic` hi train (MIT, 7,473), `bingbangboom/gsm8k-hindi` train (MIT, 7,473 ×2 forms), `GenVRadmin/Aryabhatta-Orca-Maths-Hindi` (MIT, 200k, answer derived through the row-aligned English set) | never their test files; keep the `#### N` form as "उत्तर: N" |
 | English general | 25% | fineweb-edu part of `data/v2` | as is |
