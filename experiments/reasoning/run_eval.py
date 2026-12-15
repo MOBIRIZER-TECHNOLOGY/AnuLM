@@ -105,6 +105,16 @@ def answer(a):
         dev = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
         eng = Engine(str(ROOT / name), dev)
         ask = lambda q: eng.generate(q, 160, 0.0, 0, 0, mode="question", repetition_penalty=1.1)["completion"]
+        if a.calc:
+            # Calculator steps (anulm/inference/calc_steps.py), as the app runs them: the model writes
+            # "<<710 - 40 - 80=", the calculator the result, the model the answer. One line, as in question mode.
+            from anulm.data.make_qa import template_for
+            from anulm.inference import calc_steps
+
+            def ask(q):
+                prompt = template_for(q.strip(), eng.qa_templates).format(q=q.strip())
+                cont = lambda t: eng.generate(t, 80, 0.0, 0, 0, mode="continue", repetition_penalty=1.1)["completion"]
+                return calc_steps.generate(cont, prompt).strip().split("\n")[0]
     elif kind == "ollama":
         ollama_local(name)
         # qwen3 reasons aloud even with think off: a short cap cuts it mid-sum and the last number
@@ -189,6 +199,7 @@ def main():
     s = sub.add_parser("answer"); s.add_argument("--model", required=True); s.add_argument("--set", default=str(HERE / "reasoning_set.jsonl"))
     s.add_argument("--out"); s.add_argument("--device"); s.add_argument("--cpu", action="store_true")
     s.add_argument("--max-tokens", type=int, default=2048, help="Ollama models only")
+    s.add_argument("--calc", action="store_true", help="AnuLM with calculator steps (<<expr=result>>), as the app")
     s = sub.add_parser("judge"); s.add_argument("--answers", required=True); s.add_argument("--judge", default="qwen3:30b-a3b"); s.add_argument("--cpu", action="store_true")
     s = sub.add_parser("report"); s.add_argument("answers", nargs="+")
     a = ap.parse_args()

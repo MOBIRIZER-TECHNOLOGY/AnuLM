@@ -92,6 +92,14 @@ elif [ "$MODE" = v10 ]; then
   # v8 lost 16 fresh calc->note commands to send_sms; training had add_note after a sum only in English.
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   OUT=ckpt_agent_multistep_v10.pt; STEPS=1800; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v11 ]; then
+  # v10's agent data + reasoning with calculator steps (experiments/reasoning/build_calc_train.py:
+  # 10,229 rows, 9 kinds x 3 languages, made and computed by code, checked against the 144-item test
+  # set). The adapter also answers word problems on the phone: the model writes "<<710 - 40 - 80=",
+  # the calculator the result (anulm/inference/calc_steps.py). A fresh adapter on ckpt_omni_tools.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.47; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc/train.jsonl:0.12:8 --held reasoning=data/reasoning/calc/validation.jsonl"
+  OUT=ckpt_agent_multistep_v11.pt; STEPS=2000; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
@@ -118,4 +126,4 @@ PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omn
   --task caption=image:data/omni/caption_train_v2.jsonl:0.02:8 \
   --task vqa=image:data/omni/vqa_train_v2.jsonl:0.04:8 \
   --held chat=data/chat_heldout.jsonl --held read=data/rc_heldout.jsonl \
-  --held toolcall=data/omni/toolcall_validation.jsonl
+  --held toolcall=data/omni/toolcall_validation.jsonl $REASON
