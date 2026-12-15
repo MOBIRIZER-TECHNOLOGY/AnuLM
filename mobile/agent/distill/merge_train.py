@@ -54,7 +54,8 @@ def main():
     # the fixed test set and every fresh check set (compose_traces.py --fresh) stay out of training
     names = ["multistep_test", "multistep_reworded_test"] + sorted(p.stem for p in DATA.glob("multistep*fresh*.jsonl")
                                                                if not p.stem.endswith(".log"))
-    test = {r["message"] for name in names for r in read(name)}
+    names += sorted(p.stem for p in DATA.glob("multiquery_eval_*.jsonl"))   # eval only (eval_multiquery.py)
+    test ={r["message"] for name in names for r in read(name)}
     rows, stats = merge([read(s) for s in a.sources], test)
     with open(a.out, "w", encoding="utf-8") as f:
         for r in rows:
