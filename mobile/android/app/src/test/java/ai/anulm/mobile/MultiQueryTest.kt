@@ -1,6 +1,7 @@
 package ai.anulm.mobile
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -79,7 +80,8 @@ class MultiQueryTest {
         assertEquals(listOf("answer", "call"), tools("UPI kya hota hai aur papa ko call karo"))
         assertEquals(listOf("answer", "set_alarm"), tools("यूपीआई क्या है और शाम 7 बजे का अलार्म लगा दो"))
         assertEquals(listOf("call"), tools("papa ko phone lagao aur unse poocho kab aayenge"))
-        assertEquals(listOf("answer"), tools("what is the capital of France and who wrote the national anthem"))
+        assertEquals(listOf("answer", "answer"), tools("what is the capital of France and who wrote the national anthem"))   // an answer each (2026-12-15)
+        assertEquals(listOf("answer"), tools("How does dengue spread and how can I prevent it?"))
     }
 
     @Test fun aQuestionForTheMessageIsItsText() {   // phone model_tools m19
@@ -87,5 +89,23 @@ class MultiQueryTest {
         assertEquals(listOf("send_email"), w.phonePlan("माँ को ईमेल करें और पूछें कि मौसम कैसा है").map { it.tool ?: it.kind })
         assertEquals(listOf("send_sms"), w.phonePlan("Ravi ko message karo aur pucho ki kab aayega").map { it.tool ?: it.kind })
         assertEquals(listOf("set_alarm", "flashlight"), w.phonePlan("set an alarm for 6 am and turn on the torch").map { it.tool ?: it.kind })
+    }
+
+    @Test fun multiQueryRules20261215() {   // agent.py test_multi_query_rules_2026_12_15
+        val w = Agent({ "general_quirky" }, { kb.plan(it).mode }, { Calc.solve(it) })
+        fun p(q: String) = w.phonePlan(q).map { it.tool ?: it.kind }
+        assertEquals(listOf("datetime", "unsupported"), p("time kya hua hai aur kal mausam kaisa rahega"))
+        assertEquals(listOf("set_timer"), p("15 मिनट का काउंटडाउन लगा दो"))
+        assertEquals(listOf("set_timer", "set_timer"), p("2 minute aur 7 minute ke timer laga do"))
+        assertEquals(listOf("answer", "answer"), p("what is GST and who is the finance minister"))
+        assertEquals(listOf("answer"), p("how does malaria spread and how do I stop it"))
+        assertEquals(listOf("call"), p("call Sunil and tell him the meeting moved"))
+        assertEquals("buy milk", Agent.reminderText("remind me to buy milk next Monday at seven o'clock"))
+    }
+
+    @Test fun aLoopWithAContactThatIsNoPersonIsNotTaken() {
+        assertTrue(MultiStep.oddContact(listOf(MultiStep.LoopStep("send_sms", mapOf("contact" to "आज की"), "r"))))
+        assertTrue(MultiStep.oddContact(listOf(MultiStep.LoopStep("send_sms", mapOf("contact" to "9 times 1500"), "r"))))
+        assertFalse(MultiStep.oddContact(listOf(MultiStep.LoopStep("send_sms", mapOf("contact" to "Neha"), "r"))))
     }
 }

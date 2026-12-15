@@ -162,8 +162,9 @@ def test_a_knowledge_question_next_to_an_action_is_kept():
     assert _tools("यूपीआई क्या है और शाम 7 बजे का अलार्म लगा दो") == ["answer", "set_alarm"]
     # asking someone else on the call is not a question for the phone
     assert _tools("papa ko phone lagao aur unse poocho kab aayenge") == ["call"]
-    # two knowledge questions and no action stay one answer
-    assert _tools("what is the capital of France and who wrote the national anthem") == ["answer"]
+    # two knowledge questions: an answer each (multi-query two_questions, 2026-12-15); a follow-up stays one
+    assert _tools("what is the capital of France and who wrote the national anthem") == ["answer", "answer"]
+    assert _tools("How does dengue spread and how can I prevent it?") == ["answer"]
 
 
 if __name__ == "__main__":

@@ -272,7 +272,7 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     ("save_contact", MEM.SAVE_CONTACT),
     ("search_chats", MEM.CHATS),
     ("add_note", MEM.REMEMBER),
-    ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b"),
+    ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b|काउंटडाउन|उल्टी\s*गिनती|\bulti\s+ginti\b"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"),
     ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"),
     ("send_email", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b|" + LEAD + r"((send|write|draft|compose)\s+(an?\s+|the\s+)?([\w-]+\s+){0,3}?(e-?mail|mail)(?!\s*(address|id)\b)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|(ईमेल|मेल)\s*(में|का\s*(जवाब|उत्तर))\s*(कहें|कहो|कह दो|लिखें|लिखो|लिख दो|बताएं|बताएँ|बताओ|दें|दो|दे दो|भेजें|भेजो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"),
@@ -284,7 +284,7 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     ("show_notes", r"\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"),
     ("flashlight", r"\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"),
     ("volume", r"\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"),
-    ("datetime", r"what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)"
+    ("datetime", r"what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|(what|which) day is (it|today)"
                  r"|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din|\bis it (morning|afternoon|evening|night|noon|midnight)( yet)?\b|\bcurrent (local )?time\b|\btime ?zone\b|वर्तमान\s*(स्थानीय\s*)?समय|समय\s*क्षेत्र"),
 ]
 # A label for something that needs the internet or another app (weather, taxi, music) is believed
@@ -452,8 +452,11 @@ def message_text(q: str) -> str:
     return t
 
 
+NUM_WORDS = r"one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|forty-five|fifty|half past \w+|quarter (?:past|to) \w+"
+
+
 def reminder_text(q: str) -> str:
-    t = after(q, r"\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b")
+    t = after(q, r"\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b|^\s*reminder\s*:")
     if not t:   # Hindi: "<what> की याद दिलाना" / "याद दिलाना कि <what>"
         m = re.search(r"(.+?)\s*(?:की|का|के)\s*याद\s*दिला", q)
         t = m.group(1) if m else after(q, r"याद\s*दिला\w*\s*(कि)?")
@@ -465,6 +468,11 @@ def reminder_text(q: str) -> str:
         t = re.sub(r"\b(aaj|kal|parso|subah|dopahar|shaam|sham|raat|mujhe|please|zara|abhi)\b|\b\w+var\s+ko\b|\d{1,2}([:.]\d{2})?\s*baje\b", "", t, flags=re.I)
     t = re.sub(r"\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b", "", t, flags=re.I)
     t = re.sub(r"\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b", "", t, flags=re.I)
+    # The time and the day said in words belong to "when", not to the text: "at three o'clock", "at five
+    # ten in the morning", "this Sunday" (multi-query misses, 2026-12-15).
+    t = re.sub(r"\bat\s+(?:" + NUM_WORDS + r")(?:\s+(?:" + NUM_WORDS + r"))?(?:\s+o'?clock)?\b|\bo'?clock\b", "", t, flags=re.I)
+    t = re.sub(r"\b(?:(?:this|next|on|coming)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", "", t, flags=re.I)
+    t = re.sub(r"\bin the (?:morning|afternoon|evening|night)\b|\bat (?:night|noon|midnight)\b", "", t, flags=re.I)
     t = re.sub(r"\d+\s*(?:मिनट|घंटे)\s*(?:बाद|में)", "", t)
     t = re.sub(r"(कल|आज|सुबह|शाम|रात|दोपहर|मुझे)\s*", "", t)
     t = re.sub(r"\d{1,2}\s*बजे", "", norm_digits(t))
@@ -746,6 +754,22 @@ def names_other_thing(s: dict, steps: list[dict]) -> bool:
     return bool(words) and not any(w in others for w in words)
 
 
+BARE_DURATION = re.compile(r"^\s*(?:\d+(?:\.\d+)?|one|two|three|five|ten|fifteen|twenty|thirty|an?|ek|do|दो|एक)\s*"
+                           r"(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|minute|ghante|घंटे|घंटा|मिनट|सेकंड)\s*$", re.I)
+
+
+def shared_timer(parts: list[str], steps: list[dict]) -> list[dict] | None:
+    """Two durations, one timer: "5 मिनट और 20 मिनट के टाइमर लगाओ", "10 minute aur 30 minute ke timer laga
+    do": a timer for each, in the order spoken."""
+    if len(parts) != 2 or not BARE_DURATION.match(norm_digits(parts[0])):
+        return None
+    s = steps[1]
+    secs = find_seconds(parts[0])
+    if s["kind"] != "tool" or s.get("tool") != "set_timer" or not secs:
+        return None
+    return [{**s, "args": {"seconds": secs}, "q": parts[0], "missing": []}, s]
+
+
 def shared_contact(parts: list[str], steps: list[dict]) -> list[dict] | None:
     """Two names, one verb: "mummy aur papa ko call karo", "call mummy and papa". One part is a bare
     name, the other a call or message whose contact is the other name: one step per name, in the
@@ -780,6 +804,16 @@ ASK_START = re.compile(r"^\s*(?:ask|tell|poocho|puchho|pucho|poochho|pooch\w*|pu
 ASKS_OTHER = re.compile(r"\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ", re.I)
 
 
+# Today's or tomorrow's weather needs the internet: such a part is unsupported, said plainly ("कल का मौसम
+# कैसा रहेगा"), not a knowledge question; "what should I wear in this weather" stays a question.
+WEATHER_NOW = re.compile(r"\bweather\b|\bmausam\b|मौसम|\bforecast\b|\btemperature\b|तापमान", re.I)
+
+
+def weather_now(q: str) -> bool:
+    f = fold(q)
+    return WEATHER_NOW.search(f) is not None and not QUESTION.search(f) and rule_tool(q) is None
+
+
 def asked_part(s: dict) -> bool:
     """A knowledge question next to an action ("what is UPI and call dad"): an answer step of its own.
     A part a rule reads is not one ("how do I set an alarm" is about the tool), nor one asking someone
@@ -789,8 +823,8 @@ def asked_part(s: dict) -> bool:
         and not ASKS_OTHER.search(q) and rule_tool(q) is None
 
 
-def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
-    steps = plan_parts(q, intent, kb_plan, calc)
+def plan(q: str, intent, kb_plan=None, calc=None, one=None) -> list[dict]:
+    steps = plan_parts(q, intent, kb_plan, calc, one)
     # A conditional action runs nothing (P5): the phone cannot wait for "if it rains". A plan with no
     # action in it (a question: "what should I do if someone faints?", a sum) stays as it is.
     if conditional(q) and any(s["kind"] == "tool" and s.get("tool") not in ALWAYS_ASKED for s in steps):
@@ -802,16 +836,21 @@ def message_content(parts: list[str], steps: list[dict]) -> bool:
     """A part after a message that asks or tells something, and is no command of its own, is what the
     message says: "माँ को ईमेल करें और पूछें कि मौसम कैसा है" is one email asking about the weather, not an
     email and an unsupported weather request (phone model_tools m19, 2026-12-15)."""
-    return any(i and steps[i - 1].get("tool") in ("send_sms", "send_email") and steps[i]["kind"] != "tool"
+    return any(i and steps[i - 1].get("tool") in ("send_sms", "send_email", "call") and steps[i]["kind"] != "tool"
                and ASK_START.search(parts[i]) for i in range(len(parts)))
 
 
-def plan_parts(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
+def plan_parts(q: str, intent, kb_plan=None, calc=None, one=None) -> list[dict]:
+    """one(part) -> step, in place of plan_one (the eval passes the app's model fallback, Agent.kt planOne
+    with toolCall set), so the split rules here are the only copy."""
+    one = one or (lambda p: plan_one(p, intent, kb_plan, calc))
     parts = [p.strip() for p in SPLIT.split(q.strip()) if p.strip()]
     if len(parts) > 1:
-        steps = [plan_one(p, intent, kb_plan, calc) for p in parts]
+        steps = [one(p) for p in parts]
+        steps = [{"kind": "unsupported", "why": "online", "q": st["q"]} if st["kind"] == "answer" and weather_now(st["q"]) else st
+                 for st in steps]
         if message_content(parts, steps):
-            return [plan_one(q, intent, kb_plan, calc)]
+            return [one(q)]
         # Split only when every part is a command, a reference to the previous result, or something
         # named that has no offline tool: "milk and eggs" or "salt and sugar" stay whole, but in
         # "torch on karo aur phir music band karo" the torch goes on and music is reported as
@@ -821,11 +860,15 @@ def plan_parts(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
         # called unsupported ("find all names starting with A and make a list") stays with the whole.
         # A knowledge question keeps its own answer step next to an action (asked_part): "what is UPI
         # and call dad" is an answer and a call, not one call.
-        if all(s["kind"] == "tool" or REFER.search(s["q"]) or (s["kind"] == "unsupported" and names_other_thing(s, steps))
-               or asked_part(s) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
+        if all(s["kind"] == "tool" or REFER.search(s["q"]) or (s["kind"] == "unsupported" and (s.get("why") == "online" or names_other_thing(s, steps)))
+               or asked_part(s) for s in steps) and (sum(s["kind"] == "tool" for s in steps) >= 1
+                                                    # questions alone split only when none follows up on
+                                                    # another ("how does dengue spread and how can I prevent it")
+                                                    or (sum(asked_part(s) for s in steps) >= 1
+                                                        and not any(REFER.search(s["q"]) for s in steps[1:]))) \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps) \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") and s.get("args") == steps[0].get("args")
-                            for s in steps):   # "the time and the time zone": one step, not the same one twice
+                            and s.get("norm") == steps[0].get("norm") for s in steps):   # "the time and the time zone": one step, not the same one twice
             for i, s in enumerate(steps):
                 if i and REFER.search(s["q"]):
                     s["uses"] = i - 1                       # "add it to my notes": the previous result
@@ -833,10 +876,10 @@ def plan_parts(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
                         s["args"]["text"] = ""
                         s.pop("missing", None)
             return steps
-        two = shared_contact(parts, steps)
+        two = shared_contact(parts, steps) or shared_timer(parts, steps)
         if two:
             return two
-    return [plan_one(q, intent, kb_plan, calc)]
+    return [one(q)]
 
 
 # ------------------------------------------------------------------ the model's intent, on the PC

@@ -132,7 +132,7 @@ class Agent(private val intent: (String) -> String,
             "save_contact" to Memory.SAVE_CONTACT,
             "search_chats" to Memory.CHATS,
             "add_note" to Memory.REMEMBER,
-            "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b"""),
+            "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b|काउंटडाउन|उल्टी\s*गिनती|\bulti\s+ginti\b"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"""),
             "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"""),
             "send_email" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b)|$LEAD((send|write|draft|compose)\s+(an?\s+|the\s+)?([\w-]+\s+){0,3}?(e-?mail|mail)(?!\s*(address|id)\b)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|(ईमेल|मेल)\s*(में|का\s*(जवाब|उत्तर))\s*(कहें|कहो|कह दो|लिखें|लिखो|लिख दो|बताएं|बताएँ|बताओ|दें|दो|दे दो|भेजें|भेजो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"""),
@@ -143,7 +143,7 @@ class Agent(private val intent: (String) -> String,
             "show_notes" to rx("""\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"""),
             "flashlight" to rx("""\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"""),
             "volume" to rx("""\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"""),
-            "datetime" to rx("""what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|what day is (it|today)|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din|\bis it (morning|afternoon|evening|night|noon|midnight)( yet)?\b|\bcurrent (local )?time\b|\btime ?zone\b|वर्तमान\s*(स्थानीय\s*)?समय|समय\s*क्षेत्र"""),
+            "datetime" to rx("""what time is it|what('s| is) the time|(today'?s|what('s| is) the) date|(what|which) day is (it|today)|कितने बजे|कौन सा दिन|क्या तारीख|आज की तारीख|समय क्या|kitne\s+baje|\btime\s+kya\s+(hua|hai)|\baaj\s+(ki|kya)\s+date|kaun\s+sa\s+din|\bis it (morning|afternoon|evening|night|noon|midnight)( yet)?\b|\bcurrent (local )?time\b|\btime ?zone\b|वर्तमान\s*(स्थानीय\s*)?समय|समय\s*क्षेत्र"""),
         )
         private val QUESTION = rx("""\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए""")
         private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
@@ -163,6 +163,9 @@ class Agent(private val intent: (String) -> String,
         // Hinglish question words ASKS lacks; asking someone else ("unse poocho …") is no question for the phone.
         private val ASKS_WORDS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
         private val ASKS_HINGLISH = rxi("""\b(kya|kaise|kaun|kab|kahan|kahaan|kyon|kyun|kitna|kitni|kitne)\b""")
+        // Today's or tomorrow's weather needs the internet: such a part is unsupported. agent.py weather_now.
+        private val WEATHER_NOW = rxi("""\bweather\b|\bmausam\b|मौसम|\bforecast\b|\btemperature\b|तापमान""")
+        private val BARE_DURATION = rxi("""^\s*(?:\d+(?:\.\d+)?|one|two|three|five|ten|fifteen|twenty|thirty|an?|ek|do|दो|एक)\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|minute|ghante|घंटे|घंटा|मिनट|सेकंड)\s*$""")
         private val ASK_START = rxi("""^\s*(?:ask|tell|poocho|puchho|pucho|poochho|pooch\w*|puch\w*|batao|bata\s+do|kaho|keh\s+do)\b|^\s*(?:पूछ|बता|कह)""")
         private val ASKS_OTHER = rxi("""\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ""")
 
@@ -257,8 +260,10 @@ class Agent(private val intent: (String) -> String,
             return t
         }
 
+        private const val NUM_WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|forty-five|fifty|half past \\w+|quarter (?:past|to) \\w+"
+
         fun reminderText(q: String): String {
-            var t = after(q, """\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b""")
+            var t = after(q, """\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b|^\s*reminder\s*:""")
             if (t.isEmpty()) {
                 val m = Regex("""(.+?)\s*(?:की|का|के)\s*याद\s*दिला""").find(q)
                 t = m?.groupValues?.get(1) ?: after(q, """याद\s*दिला[\p{L}\p{M}]*\s*(कि)?""")
@@ -270,6 +275,10 @@ class Agent(private val intent: (String) -> String,
             }
             t = rxi("""\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b""").replace(t, "")
             t = rxi("""\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b""").replace(t, "")
+            // The time and the day said in words belong to "when": "at three o'clock", "this Sunday". agent.py reminder_text.
+            t = rxi("""\bat\s+(?:$NUM_WORDS)(?:\s+(?:$NUM_WORDS))?(?:\s+o'?clock)?\b|\bo'?clock\b""").replace(t, "")
+            t = rxi("""\b(?:(?:this|next|on|coming)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b""").replace(t, "")
+            t = rxi("""\bin the (?:morning|afternoon|evening|night)\b|\bat (?:night|noon|midnight)\b""").replace(t, "")
             t = Regex("""\d+\s*(?:मिनट|घंटे)\s*(?:बाद|में)""").replace(t, "")
             t = Regex("""(कल|आज|सुबह|शाम|रात|दोपहर|मुझे)\s*""").replace(t, "")
             t = Regex("""\d{1,2}\s*बजे""").replace(normDigits(t), "")
@@ -497,6 +506,20 @@ class Agent(private val intent: (String) -> String,
     /** Two names, one verb: "mummy aur papa ko call karo", "call mummy and papa". One part is a bare
      *  name, the other a call or message whose contact is the other name: one step per name, in the
      *  order spoken. agent.py shared_contact(). */
+    private fun weatherNow(q: String): Boolean {
+        val f = fold(q)
+        return WEATHER_NOW.containsMatchIn(f) && !QUESTION.containsMatchIn(f) && ruleTool(q) == null
+    }
+
+    /** Two durations, one timer: "5 मिनट और 20 मिनट के टाइमर लगाओ": a timer for each. agent.py shared_timer(). */
+    private fun sharedTimer(parts: List<String>, steps: List<Step>): List<Step>? {
+        if (parts.size != 2 || !BARE_DURATION.containsMatchIn(normDigits(parts[0]))) return null
+        val s = steps[1]
+        val secs = findSeconds(parts[0])
+        if (s.kind != "tool" || s.tool != "set_timer" || secs == null || secs == 0) return null
+        return listOf(s.copy(args = mapOf("seconds" to secs), q = parts[0], missing = emptyList()), s)
+    }
+
     private fun sharedContact(parts: List<String>, steps: List<Step>): List<Step>? {
         if (parts.size != 2) return null
         for (i in 0..1) {
@@ -535,20 +558,23 @@ class Agent(private val intent: (String) -> String,
      *  message says: "माँ को ईमेल करें और पूछें कि मौसम कैसा है" is one email (phone model_tools m19).
      *  agent.py message_content(). */
     private fun messageContent(parts: List<String>, steps: List<Step>): Boolean = (1 until parts.size).any { i ->
-        steps[i - 1].tool in setOf("send_sms", "send_email") && steps[i].kind != "tool" && ASK_START.containsMatchIn(parts[i])
+        steps[i - 1].tool in setOf("send_sms", "send_email", "call") && steps[i].kind != "tool" && ASK_START.containsMatchIn(parts[i])
     }
 
     private fun phoneParts(q: String): List<Step> {
         val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size > 1) {
-            val steps = parts.map { planOne(it) }.toMutableList()
+            val steps = parts.map { planOne(it) }.map {
+                if (it.kind == "answer" && weatherNow(it.q)) Step("unsupported", it.q, "online") else it }.toMutableList()
             if (messageContent(parts, steps)) return listOf(planOne(q))
             val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) ||
-                (it.kind == "unsupported" && namesOtherThing(it, steps)) || askedPart(it) }
+                (it.kind == "unsupported" && (it.why == "online" || namesOtherThing(it, steps))) || askedPart(it) }
+            // Questions alone split only when none follows up on another ("how does dengue spread and how can I prevent it").
+            val questions = steps.any { askedPart(it) } && steps.drop(1).none { REFER.containsMatchIn(it.q) }
             val allNotes = steps.all { it.kind == "tool" && it.tool == "add_note" }
             // "the time and the time zone": one step, not the same one twice
             val allSame = steps.all { it.kind == "tool" && it.tool == steps[0].tool && it.args == steps[0].args }
-            if (allCommands && steps.any { it.kind == "tool" } && !allNotes && !allSame) {
+            if (allCommands && (steps.any { it.kind == "tool" } || questions) && !allNotes && !allSame) {
                 for (i in 1 until steps.size) if (REFER.containsMatchIn(steps[i].q)) {
                     val s = steps[i]
                     steps[i] = if (s.tool == "add_note") s.copy(uses = i - 1, args = s.args + ("text" to ""), missing = emptyList())
@@ -556,7 +582,7 @@ class Agent(private val intent: (String) -> String,
                 }
                 return steps
             }
-            sharedContact(parts, steps)?.let { return it }
+            (sharedContact(parts, steps) ?: sharedTimer(parts, steps))?.let { return it }
         }
         return listOf(planOne(q))
     }

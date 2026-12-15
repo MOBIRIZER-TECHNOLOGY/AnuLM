@@ -133,6 +133,20 @@ object MultiStep {
         return keys.toSet().size != keys.size
     }
 
+    // Words that are never a person: a contact made of them, or with a digit, is the model copying the wrong
+    // words ("9 times 1500", "आज की"). multistep.odd_contact.
+    private val NOT_A_PERSON = setOf("today", "tomorrow", "time", "date", "day", "alarm", "timer", "answer", "result",
+        "aaj", "kal", "din", "baje", "tarikh", "आज", "कल", "दिन", "समय", "तारीख", "बजे", "अलार्म", "टाइमर", "जवाब", "नतीजा",
+        "दो", "की", "का", "के", "do")
+    private val PARTICLES = setOf("की", "का", "के", "do", "दो")
+
+    fun oddContact(steps: List<LoopStep>): Boolean = steps.any { st ->
+        val c = st.spans["contact"].orEmpty().trim()
+        val w = c.split(Regex("""\s+""")).filter { it.isNotEmpty() }.map { it.lowercase() }
+        st.tool in setOf("call", "send_sms") && c.isNotEmpty() &&
+            (c.any { it.isDigit() } || w.all { it in NOT_A_PERSON } || w.any { it in NOT_A_PERSON - PARTICLES })
+    }
+
     fun sameToolsLoop(phonePlan: List<Agent.Step>, out: Loop): Boolean {
         val tools = out.steps.map { it.tool }
         return out.ok && tools == phonePlan.map { it.tool } && !repeats(out.steps) &&
@@ -156,7 +170,7 @@ object MultiStep {
         // A list is one note: when the rules made one note, notes the loop split it into stay one ("find all
         // names starting with A and make a list" -> note, note; phone model_tools m10). multistep.choose.
         val oneNote = phonePlan.map { it.tool } == listOf("add_note") && tools.toSet() == setOf("add_note")
-        return if (out.ok && tools.size >= 2 && !repeats(out.steps) && !oneNote) "loop" to toSteps(q, out.steps)
+        return if (out.ok && tools.size >= 2 && !repeats(out.steps) && !oneNote && !oddContact(out.steps)) "loop" to toSteps(q, out.steps)
                else "phone" to phonePlan
     }
 }

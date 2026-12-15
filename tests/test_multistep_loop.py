@@ -303,3 +303,26 @@ def test_a_question_for_the_message_is_its_text():
     assert plan("माँ को ईमेल करें और पूछें कि मौसम कैसा है") == ["send_email"]       # phone model_tools m19
     assert plan("Ravi ko message karo aur pucho ki kab aayega") == ["send_sms"]
     assert plan("set an alarm for 6 am and turn on the torch") == ["set_alarm", "flashlight"]
+
+
+def test_multi_query_rules_2026_12_15():
+    import agent as A
+    plan = lambda q: [s.get("tool") or s["kind"] for s in A.plan(q, intent=lambda m: "general_quirky", calc=A.calc)]
+    assert plan("time kya hua hai aur kal mausam kaisa rahega") == ["datetime", "unsupported"]
+    assert plan("what should I wear in this weather") == ["answer"]
+    assert plan("15 मिनट का काउंटडाउन लगा दो") == ["set_timer"]
+    assert plan("2 minute aur 7 minute ke timer laga do") == ["set_timer", "set_timer"]
+    assert plan("what is GST and who is the finance minister") == ["answer", "answer"]
+    assert plan("how does malaria spread and how do I stop it") == ["answer"]       # a follow-up stays whole
+    assert plan("call Sunil and tell him the meeting moved") == ["call"]
+    t = A.plan("remind me to buy milk next Monday at seven o'clock", intent=lambda m: "general_quirky", calc=A.calc)[0]
+    assert t["args"]["text"] == "buy milk"
+
+
+def test_a_loop_with_a_contact_that_is_no_person_is_not_taken():
+    assert M.odd_contact([{"tool": "send_sms", "spans": {"contact": "आज की"}}])
+    assert M.odd_contact([{"tool": "send_sms", "spans": {"contact": "9 times 1500"}}])
+    assert not M.odd_contact([{"tool": "send_sms", "spans": {"contact": "Neha"}}])
+    phone = [{"kind": "tool", "tool": "calculator", "args": {}}, {"kind": "tool", "tool": "datetime", "args": {}}]
+    loop = {"ok": True, "why": "", "steps": [{"tool": "calculator", "spans": {}}, {"tool": "send_sms", "spans": {"contact": "time", "text": "52"}}]}
+    assert M.choose(phone, lambda: loop)[0] == "phone"

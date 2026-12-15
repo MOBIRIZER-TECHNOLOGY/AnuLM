@@ -133,6 +133,25 @@ def filled(tool: str, spans: dict) -> bool:
     return True
 
 
+# Words that are never a person: a contact made of them, or with a digit in it, is the model copying the
+# wrong words ("What is 9 times 1500, then which day is it today" -> send_sms to "9 times 1500"; Hindi
+# "... आज की तारीख" -> "आज की"; multi-query, 2026-12-15).
+NOT_A_PERSON = {"today", "tomorrow", "time", "date", "day", "alarm", "timer", "answer", "result",
+                "aaj", "kal", "din", "baje", "tarikh", "आज", "कल", "दिन", "समय", "तारीख", "बजे", "अलार्म",
+                "टाइमर", "जवाब", "नतीजा", "दो", "की", "का", "के", "do"}
+
+
+def odd_contact(steps: list[dict]) -> bool:
+    """True when a call or message names as its contact something that is not a person."""
+    for st in steps:
+        c = str((st.get("spans") or {}).get("contact") or "").strip()
+        if st.get("tool") in ("call", "send_sms") and c and (
+                any(ch.isdigit() for ch in c) or all(w.lower() in NOT_A_PERSON for w in c.split())
+                or any(w.lower() in NOT_A_PERSON - {"की", "का", "के", "do", "दो"} for w in c.split())):
+            return True
+    return False
+
+
 def _key(s: dict) -> tuple:
     """A loop step's tool and arguments, case and spacing aside: "call Papa" twice is one step twice."""
     sp = s.get("spans") or {}
@@ -176,7 +195,7 @@ def choose(phone_plan: list[dict], loop, msg: str | None = None) -> tuple[str, l
     # A list is one note: when the rules made one note, notes the loop split it into stay one ("find all
     # names starting with A and make a list" -> note, note; phone model_tools m10, 2026-12-15).
     one_note = [st.get("tool") for st in phone_plan] == ["add_note"] and set(tools) == {"add_note"}
-    if out["ok"] and len(tools) >= 2 and not repeats(out["steps"]) and not one_note:
+    if out["ok"] and len(tools) >= 2 and not repeats(out["steps"]) and not one_note and not odd_contact(out["steps"]):
         return "loop", out["steps"]
     return "phone", phone_plan
 

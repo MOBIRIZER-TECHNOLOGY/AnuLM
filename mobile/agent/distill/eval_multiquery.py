@@ -398,6 +398,14 @@ def _same_step(s: dict, g: dict) -> bool:
     return s["kind"] == "tool" and s["tool"] == g["tool"]
 
 
+def same_number(a, b) -> bool:
+    """"3750.0" and "3750" are one value (the loop's calculator result is a float's text)."""
+    try:
+        return abs(float(str(a)) - float(str(b))) < 1e-9
+    except ValueError:
+        return str(a) == str(b)
+
+
 def judge(plan: list[dict], rec: dict) -> dict:
     """split, parts, tools (the right steps in order, arguments not checked) and full (arguments too)."""
     gold, parts = rec["gold"], rec["parts"]
@@ -414,10 +422,11 @@ def judge(plan: list[dict], rec: dict) -> dict:
         if g["kind"] != "tool":
             continue
         if g["tool"] == "calculator":
-            if str(s.get("value")) != str(g["value"]):
+            if not same_number(s.get("value"), g["value"]):
                 return out
             continue
-        want, got = gold_typed(g), s.get("typed") or {}
+        # json round trip: a time given as a tuple (gold) and as a list (the plan) is the same time
+        want, got = json.loads(json.dumps(gold_typed(g))), json.loads(json.dumps(s.get("typed") or {}))
         for k, v in want.items():
             if k == "text" and "uses" in g and (s.get("uses") == g["uses"] or got.get(k) == v):
                 continue
@@ -427,22 +436,47 @@ def judge(plan: list[dict], rec: dict) -> dict:
 
 
 # ------------------------------------------------------------------ the model (needs a GPU; run later)
-def model_planner(ckpt: str, device: str):
+def model_planner(ckpt: str, device: str, cache_path: Path | None = None):
+    """The model's planner. With cache_path, every decoding is kept by its inputs (greedy decoding gives
+    the same text for the same prompt), so after a change to the rules only parts never seen before need
+    the GPU; the model loads only on the first such part."""
     from anulm.data.make_qa import PROMPT, PROMPTS
     from anulm.inference.toolcall_decode import constrained_call
-    from anulm.multimodal.omni_eval import load
-    m, tok, tv = load(str(ROOT / ckpt) if not Path(ckpt).is_absolute() else ckpt, device)
+    cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path and cache_path.exists() else {}
+    box = {}
+
+    def model():
+        if not box:
+            from anulm.multimodal.omni_eval import load
+            sys.path.insert(0, str(Path(__file__).resolve().parent)); import gpu_guard  # noqa: E702
+            gpu_guard.check(device)
+            box["m"] = load(str(ROOT / ckpt) if not Path(ckpt).is_absolute() else ckpt, device)
+        return box["m"]
+
+    def cached(key, fn):
+        k = json.dumps(key, ensure_ascii=False)
+        if k not in cache:
+            cache[k] = fn()
+            if cache_path:
+                cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        return cache[k]
 
     def plan(msg: str, lang: str) -> tuple[list[dict], dict]:
         tag = TAG[lang]
 
         def single(part):
-            p = tok.encode(PROMPTS.get(tag, PROMPT).format(q=E.TOOL_Q.format(t=part)))
-            return constrained_call(m, tok, p, part, tv, device=device)
+            def run():
+                m, tok, tv = model()
+                return constrained_call(m, tok, tok.encode(PROMPTS.get(tag, PROMPT).format(q=E.TOOL_Q.format(t=part))),
+                                        part, tv, device=device)
+            return cached(["single", tag, part], run)
 
         def decode(question, msg_, results):
-            p = tok.encode(PROMPTS.get(tag, PROMPT).format(q=question))
-            return constrained_call(m, tok, p, msg_, tv, device=device, results=results)
+            def run():
+                m, tok, tv = model()
+                return constrained_call(m, tok, tok.encode(PROMPTS.get(tag, PROMPT).format(q=question)), msg_, tv,
+                                        device=device, results=results)
+            return cached(["step", tag, question, msg_, list(results)], run)
 
         pp = E.phone_plan(msg, single)
         lo = MS.run_loop(msg, decode)
@@ -458,11 +492,12 @@ def main():
     ap.add_argument("--ckpt", default=None, help="also score the phone with this model (needs a GPU)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--cache", default="", help="keep the model's decodings here (json): reruns after rule changes need no GPU")
     ap.add_argument("--out", default=str(ROOT / "logs" / "agent_distill" / "multiquery_baseline"))
     a = ap.parse_args()
-    if getattr(a, "device", None) and not getattr(a, "no_model", False):
+    if getattr(a, "device", None) and not getattr(a, "no_model", False) and not a.cache:
         sys.path.insert(0, str(Path(__file__).resolve().parent)); import gpu_guard  # noqa: E702
-        gpu_guard.check(a.device)     # no GPU eval beside a training run
+        gpu_guard.check(a.device)     # no GPU eval beside a training run (with --cache: checked on first GPU use)
     if a.build:
         build()
         return
@@ -472,7 +507,7 @@ def main():
     planners = {"phone": lambda r: phone_no_model(r["message"])[0], "pc": lambda r: pc_plan(r["message"])}
     extra = {}
     if a.ckpt:
-        mp = model_planner(a.ckpt, a.device)
+        mp = model_planner(a.ckpt, a.device, Path(a.cache) if a.cache else None)
 
         def run_model(r):
             plan, info = mp(r["message"], r["lang"])

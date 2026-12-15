@@ -155,7 +155,7 @@ def rules_plan(msg: str) -> list[dict]:
 
 def phone_plan(msg: str, model) -> list[dict]:
     """agent.plan with the app's model fallback (Agent.kt planOne, toolCall set): where no rule or
-    sum reads a part, model(part) writes a single-step call. The split rule is agent.plan's."""
+    sum reads a part, model(part) writes a single-step call. The split rules are agent.plan's own."""
     def one(part: str) -> dict:
         s = P.plan_one(part, _stub_intent, None, P.calc)
         if s["kind"] == "answer" and s.get("why") == "model":
@@ -168,19 +168,9 @@ def phone_plan(msg: str, model) -> list[dict]:
                 return {"kind": "unsupported", "why": "model", "q": part}
         return s
 
-    parts = [p.strip() for p in P.SPLIT.split(msg.strip()) if p.strip()]
-    if len(parts) > 1:
-        steps = [one(p) for p in parts]
-        # agent.plan's acceptance, unchanged: split only when every part is a command.
-        if all(s["kind"] == "tool" or P.REFER.search(s["q"]) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
-                and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps) \
-                and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") and s.get("args") == steps[0].get("args")
-                            and "norm" not in s for s in steps):
-            for i, s in enumerate(steps):
-                if i and P.REFER.search(s["q"]):
-                    s["uses"] = i - 1
-            return steps
-    return [one(msg)]
+    # agent.plan's split rules, conditionals included: the only copy (it was copied here before, and
+    # fell behind the app: no question-next-to-an-action, "mom and dad", weather parts; 2026-12-15).
+    return P.plan(msg, _stub_intent, None, P.calc, one=one)
 
 
 def judge(plan: list[dict], gold: list[dict]) -> dict:
