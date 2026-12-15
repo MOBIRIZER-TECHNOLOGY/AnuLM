@@ -167,3 +167,16 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   (REVIEW_calc_train.md). v11 = v10 agent data + this, training now; then reasoning --calc,
   multistep and multi-query are scored by logs/agent_multistep/runcopy/z/chain_v11.sh.
 - Python 419 pass; Android 106/106; plans 342/342. Nothing pushed.
+
+## 2026-12-15 night — study tutor basics (Pawan's typed request), v11 training
+
+AnuLM is now an offline, free study tutor for CBSE / Bihar Board class 9-10 maths and science.
+All five basics are in the app as first versions (commits 10baa00..33ccb02, backup branch
+backup/edtech-2026-12-15):
+1. Hands-free voice: VAD loop, barge-in, echo canceller (Vad.kt, LiveVoice.kt).
+2. Page scan: ML Kit Devanagari OCR, page as reading context, never saved (PageText.kt, Ocr.kt).
+3. Copy check: line-by-line maths check by putting in the right answer, first mistake, marks in code (CopyCheck.kt).
+4. Read-aloud: word alignment, words per minute, pauses (ReadAloud.kt).
+5. Animation: JSON scene + JS canvas engine, 8 templates (assets/anim/engine.html, Anim.kt).
+Licences: edtech/licences.json + anulm/data/licences.py; private eval (50 items) in data/edtech/eval_private,
+hashes only in git. Not yet tried on the OPPO: install after v11.
