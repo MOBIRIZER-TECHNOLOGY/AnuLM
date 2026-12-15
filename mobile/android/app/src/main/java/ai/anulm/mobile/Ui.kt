@@ -533,6 +533,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
             }
+            m.anim?.let { AnimCard(it) }
             val again = a?.kind == Assistant.Kind.FREE && !vm.busy && vm.messages.lastOrNull()?.id == m.id
             if (a != null) Meta(a, m.ms, lang, speaking = vm.speaker.speaking == m.id, onSpeak = { vm.speak(m) },
                 onAgain = if (again) ({ vm.regenerate(m.id) }) else null)
@@ -1083,6 +1084,23 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         }
         }
     }
+}
+
+/** A live animation under an answer: the scene JSON played by the offline JS engine (assets/anim). */
+@Composable
+private fun AnimCard(scene: String) {
+    androidx.compose.ui.viewinterop.AndroidView(factory = { ctx ->
+        android.webkit.WebView(ctx).apply {
+            settings.javaScriptEnabled = true
+            settings.blockNetworkLoads = true          // the engine is one local file; nothing goes online
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun onPageFinished(v: android.webkit.WebView, url: String) {
+                    v.evaluateJavascript("play(${org.json.JSONObject.quote(scene)})", null)
+                }
+            }
+            loadUrl("file:///android_asset/anim/engine.html")
+        }
+    }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 300.dp).clip(RoundedCornerShape(16.dp)))
 }
 
 /** While listening: a pill with bars that follow the voice, in place of the text box. */

@@ -28,6 +28,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val streaming: Boolean = false,
         val ms: Long = 0,
         val actions: List<Action> = emptyList(),   // the agent's steps, when the message was a command
+        val anim: String? = null,           // a live animation scene for the answer (Anim, assets/anim/engine.html)
     )
 
     /** One agent step in a message: planned (a plan shown first, waiting for "do all"), ready
@@ -287,7 +288,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             val ms = System.currentTimeMillis() - t0
-            update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms) }
+            val anim = runCatching { Anim.forQuestion(q, res.lang) }.getOrNull()
+            update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms, anim = anim) }
             busy = false
             persist()
             if (!res.stopped) speakIfVoice(id, byVoice)
