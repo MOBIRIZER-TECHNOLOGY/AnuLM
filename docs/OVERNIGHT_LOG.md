@@ -33,3 +33,13 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   equal the phone plan's, every step parses and no value is empty; both ports, 44 Python and 75 Android
   tests pass. The evaluator now logs every miss and every trace; `rescore_route.py` gives the old-rule
   and new-rule scores from one run, so v5 and v6 are reported both ways.
+- 07:11 **v5 done (1,500 steps, 92 min).** Phone route, new rule: test **91.8%** (v3 79.1%), fresh
+  **90.3%** (v3 74.6%). Old rule: 88.0% / 85.7%. Model alone: 83.9% / 84.9%. Fresh by language
+  (new rule): English 96.4%, Hindi 87.3%, Hinglish 83.7%; two-action commands are the weak kind (83.3%).
+  The route fix gains 14 and loses 3 traces on test, 16 and 3 on fresh. Chat is unaffected by design
+  (adapter off = the tools model). The script's exit 127 came from editing it while it ran; training
+  had finished with all nine tasks loaded.
+- 07:30 v6 started on the GPU. The one-file export with v5's adapter is running on the CPU.
+- 07:30 The OPPO is being unplugged (owner, voice). Adapter tests move to the installed emulator
+  `anulm_test` (Android 15 x86_64, which runs the arm64 app). It booted in 21 s; the rebuilt app (route
+  fix included) is installed there. Every adb call sets ANDROID_SERIAL=emulator-5554, so the phone is untouched.
