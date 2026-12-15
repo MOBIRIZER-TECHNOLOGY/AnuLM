@@ -411,8 +411,59 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Microphone loudness, 0..1, while listening: the wave in the input bar. */
     var level by mutableStateOf(0f); private set
 
+    // ---------------------------------------------------------------- live voice (hands-free)
+    /** The hands-free voice loop: the microphone stays open like a call; each pause sends what was said,
+     *  the answer is read aloud, and speaking over it stops the voice (barge-in). */
+    var live by mutableStateOf(false); private set
+    /** What the loop is doing, for the screen: listening, hearing (speech to text), thinking, speaking. */
+    var liveState by mutableStateOf("listening"); private set
+    private var liveVoice: LiveVoice? = null
+
+    fun startLive() {
+        if (live || assistant?.engine?.multimodal != true) return
+        if (listening) stopListening()
+        val v = LiveVoice(
+            onStart = { viewModelScope.launch(Dispatchers.Main) {
+                // Barge-in: the person talks over the answer being read.
+                if (speaker.speaking != null) speaker.stop()
+                if (live && !busy) liveState = "listening"
+            } },
+            onUtterance = { audio -> viewModelScope.launch(Dispatchers.Main) { liveHeard(audio) } },
+            onLevel = { l -> viewModelScope.launch(Dispatchers.Main) { level = l } },
+        )
+        v.phoneTalking = { speaker.speaking != null }
+        try { v.start() } catch (e: Throwable) { voiceNote = e.message; return }
+        liveVoice = v; live = true; liveState = "listening"; voiceNote = null
+    }
+
+    fun stopLive() {
+        liveVoice?.stop(); liveVoice = null
+        live = false; level = 0f
+        speaker.stop()
+    }
+
+    private fun liveHeard(audio: FloatArray) {
+        val a = assistant ?: return
+        if (!live || busy) return                    // still answering the last one: this was dropped
+        liveVoice?.paused = true
+        busy = true; liveState = "hearing"
+        viewModelScope.launch {
+            val h = try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
+            busy = false
+            val text = h?.text?.trim().orEmpty()
+            if (text.isEmpty() || !live) { liveVoice?.paused = false; liveState = "listening"; return@launch }
+            // Hands-free: no check in the input box; the question goes straight in, the answer is read aloud.
+            voiceTurn = true; liveState = "thinking"
+            ask(text)
+            // ask() runs on; listen again once the answer is ready (it is being read aloud by then).
+            while (busy) kotlinx.coroutines.delay(50)
+            liveVoice?.paused = false
+            liveState = if (speaker.speaking != null) "speaking" else "listening"
+        }
+    }
+
     fun startListening() {
-        if (busy || listening || assistant?.engine?.multimodal != true) return
+        if (live || busy || listening || assistant?.engine?.multimodal != true) return
         // Stops by itself after a pause (the person can still tap ■ sooner).
         try {
             recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
@@ -537,6 +588,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        liveVoice?.stop()
         speaker.shutdown()
         assistant?.engine?.close()
         worker.close()

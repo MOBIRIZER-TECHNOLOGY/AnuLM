@@ -110,6 +110,12 @@ private object S {
     val calc = L("Calculated exactly", "सटीक गणना")
     val listening = L("Listening… stops when you pause", "सुन रहा है… रुकते ही बंद हो जाएगा")
     val hearing = L("Writing down what you said…", "आपकी बात लिख रहा है…")
+    val live = L("Talk hands-free", "बिना बटन बात करें")
+    val endLive = L("End hands-free talk", "बात खत्म करें")
+    val liveListening = L("Listening — just speak", "सुन रहा है — बस बोलिए")
+    val liveHearing = L("Writing it down…", "लिख रहा है…")
+    val liveThinking = L("Thinking…", "सोच रहा है…")
+    val liveSpeaking = L("Speaking — talk to interrupt", "बोल रहा है — बीच में बोल सकते हैं")
     val photoNote = L("Reading photos is experimental: the model often gets them wrong.",
         "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
     val photoQ = L("Describe this photo", "इस फ़ोटो के बारे में बताएँ")
@@ -943,6 +949,13 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
             vm.startListening() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
+    val livePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) vm.startLive() else vm.voiceNote = if (lang == "hi") "माइक की अनुमति नहीं मिली" else "Microphone permission not given"
+    }
+    val goLive = {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+            vm.startLive() else livePermission.launch(Manifest.permission.RECORD_AUDIO)
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) { vm.lookUri(uri, text); text = "" }
     }
@@ -981,7 +994,11 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(start = 24.dp, top = 6.dp)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.Bottom) {
-            if (vm.listening) VoiceWave(vm.level, S.listening.of(lang), Modifier.weight(1f).heightIn(min = 52.dp))
+            if (vm.live) VoiceWave(vm.level, when (vm.liveState) {
+                    "hearing" -> S.liveHearing; "thinking" -> S.liveThinking
+                    "speaking" -> S.liveSpeaking; else -> S.liveListening }.of(lang),
+                Modifier.weight(1f).heightIn(min = 52.dp))
+            else if (vm.listening) VoiceWave(vm.level, S.listening.of(lang), Modifier.weight(1f).heightIn(min = 52.dp))
             else TextField(
                 value = text, onValueChange = { text = it; vm.voiceNote = null },
                 placeholder = { Text(when { vm.listening -> S.listening.of(lang); vm.hearing -> S.hearing.of(lang); else -> S.hint.of(lang) }) },
@@ -1007,7 +1024,17 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
             )
             Spacer(Modifier.width(8.dp))
+            if (!vm.live && text.isBlank() && media && !busy && !vm.listening) {
+                FilledTonalIconButton(onClick = goLive, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Rounded.RecordVoiceOver, S.live.of(lang))
+                }
+                Spacer(Modifier.width(8.dp))
+            }
             when {
+                vm.live -> FilledIconButton(onClick = { vm.stopLive() }, modifier = Modifier.size(52.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.error)) {
+                    Icon(Icons.Rounded.CallEnd, S.endLive.of(lang))
+                }
                 vm.listening -> FilledIconButton(onClick = { vm.stopListening() }, modifier = Modifier.size(52.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.error)) {
                     Icon(Icons.Rounded.Stop, S.stopListening.of(lang))
