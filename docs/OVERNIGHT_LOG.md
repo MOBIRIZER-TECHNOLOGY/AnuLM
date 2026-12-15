@@ -146,3 +146,9 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - model_tools 61/65 (was 59/65): m10 and m19 fixed; left m12, m15, m33, m45 (as on the emulator).
 - answers 15/15. agent: plans 342/342 match the PC, model tool-call path 336/342 (first full run; the hang on e07 is fixed).
   Live misses: c33, c47, h24, wr-06, v05, pg15 — model-path choices, to look at with v10.
+
+## v10 results (vs v6 on the same planner code)
+- multistep test 91.1 (v6 91.8), fresh 91.4 (92.1); answer-copy fresh 98.0 = v6 (v8's drop fixed).
+- multi-query model full 81.4 vs v6 re-scored now 65.1 (+16.2): chain_plus 96.7 vs 1.7, three_parts 94.7 vs 69.3, same_tool 87.4 vs 68.0.
+- Gate FAILS on two_questions 30.4 vs 35.7 (-3 of 56: calc + date/time). Hindi two-actions -2.5 on both sets.
+- Not exported; waiting for Pawan's call. Report: logs/agent_distill/compare_v10_vs_v6_now.md
