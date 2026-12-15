@@ -28,6 +28,8 @@ import json
 import re
 from pathlib import Path
 
+import notes_search as NS     # noqa: E402  (same folder; the search of saved notes)
+
 HERE = Path(__file__).resolve().parent
 
 # Tool registry: what the app can do offline. "confirm": shown as a card the person taps.
@@ -43,7 +45,7 @@ TOOLS = {
     "datetime":     {"args": [], "confirm": False, "desc": "Tell the time and date"},
     "calculator":   {"args": ["expr"], "confirm": False, "desc": "Exact arithmetic"},
     "add_note":     {"args": ["text"], "confirm": False, "desc": "Save a note on this phone"},
-    "show_notes":   {"args": [], "confirm": False, "desc": "Show saved notes"},
+    "show_notes":   {"args": [], "confirm": False, "desc": "Show saved notes, or those that match a query"},
 }
 
 # The model's MASSIVE labels -> tools. Others: answer (questions, chat) or unsupported (needs internet).
@@ -261,6 +263,8 @@ def spoken(q: str) -> str:
 
 RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to misread.
     # Matched against `fold(q)`: lower case, Devanagari digits as 0-9, the nukta dropped (फ़ोन = फोन).
+    # A search of the notes first: "find my note about the timer" is not a timer (notes_search.py).
+    ("show_notes", NS.FIND.pattern),
     ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"),
     ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"),
@@ -619,6 +623,9 @@ def args_for(tool: str, q: str) -> dict:
         return {"expr": words_to_ops(qs)}
     if tool == "add_note":
         return {"text": note_text(q)}
+    if tool == "show_notes":     # a search ("find my note about …") carries its words; "show my list" shows all
+        qw = NS.query(q) if NS.FIND.search(fold(q)) else []
+        return {"query": " ".join(qw)} if qw else {}
     return {}
 
 

@@ -62,7 +62,8 @@ object Tools {
             "datetime" -> if (h) "समय और तारीख" else "Time and date"
             "calculator" -> if (h) "हिसाब" else "Calculate"
             "add_note" -> (a["text"] as String).let { t -> if (t.isEmpty()) (if (h) "नोट" else "Note") else (if (h) "नोट: " else "Note: ") + t }
-            "show_notes" -> if (h) "आपके नोट्स" else "Your notes"
+            "show_notes" -> (a["query"] as? String).orEmpty().let { q -> if (q.isEmpty()) (if (h) "आपके नोट्स" else "Your notes")
+                else if (h) "\"$q\" वाले नोट्स" else "Notes about \"$q\"" }
             else -> s.tool ?: ""
         }
     }
@@ -214,7 +215,13 @@ object Tools {
             }
             "show_notes" -> {
                 val n = Notes(ctx).all()
+                val q = (s.args["query"] as? String).orEmpty()
                 if (n.isEmpty()) Result(true, if (h) "अभी कोई नोट नहीं है" else "No notes yet")
+                else if (q.isNotEmpty()) {                 // a search: the matching notes, best first
+                    val hits = NotesSearch.search(n, q)
+                    if (hits.isEmpty()) Result(true, if (h) "\"$q\" वाला कोई नोट नहीं मिला" else "No note about \"$q\"")
+                    else Result(true, hits.joinToString("\n") { "• " + it.text }, hits.first().text)
+                }
                 else Result(true, n.takeLast(20).reversed().joinToString("\n") { "• " + it.text })
             }
             else -> Result(false, "unknown tool ${s.tool}")

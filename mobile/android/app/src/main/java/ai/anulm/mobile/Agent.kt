@@ -125,6 +125,8 @@ class Agent(private val intent: (String) -> String,
         private fun rxi(p: String) = Regex(p, RegexOption.IGNORE_CASE)
 
         private val RULES = listOf(
+            // A search of the notes first: "find my note about the timer" is not a timer (NotesSearch.kt).
+            "show_notes" to NotesSearch.FIND,
             "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"""),
             "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"""),
@@ -382,6 +384,9 @@ class Agent(private val intent: (String) -> String,
                     else -> "up" })
                 "calculator" -> mapOf("expr" to wordsToOps(qs))
                 "add_note" -> mapOf("text" to noteText(q))
+                // A search ("find my note about …") carries its words; "show my list" shows all notes.
+                "show_notes" -> NotesSearch.query(q).takeIf { NotesSearch.FIND.containsMatchIn(fold(q)) && it.isNotEmpty() }
+                    ?.let { mapOf("query" to it.joinToString(" ")) } ?: emptyMap()
                 else -> emptyMap()
             }
         }
