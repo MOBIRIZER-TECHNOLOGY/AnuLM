@@ -317,7 +317,7 @@ def main():
             c.update(mixed_full=mixed_ok, **{f"mixed_to_{route}": 1})
             lo = MS.run_loop(msg, loop_for(lang))
             lok = loop_ok(lo, rows)
-            which, _ = MS.choose(pp, lambda: lo)           # the app's choice (multistep.choose)
+            which, _ = MS.choose(pp, lambda: lo, msg=msg)   # the app's choice (multistep.choose)
             c.update(loop_full=lok, mixed_loop_full=lok if which == "loop" else r["full"])
             if not lok:
                 misses["loop"].append({"message": msg, "gold": [x["answer"] for x in rows], "why": lo["why"],

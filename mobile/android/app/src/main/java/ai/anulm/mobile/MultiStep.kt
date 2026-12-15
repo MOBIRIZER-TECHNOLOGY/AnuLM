@@ -29,20 +29,29 @@ object MultiStep {
     data class LoopStep(val tool: String, val spans: Map<String, String>, val result: String, val uses: Int? = null)
     data class Loop(val ok: Boolean, val steps: List<LoopStep>, val why: String)
 
+    /** The value of the message's [k]-th sum (0 = the first calculator step), from that sum's own part of the
+     *  message (split as the rules split it, after wordsToOps so "sum of 5 and 7" stays whole); a message
+     *  no part of which computes is read whole (multistep.calc_value). */
+    fun calcValue(msg: String, k: Int = 0): String? {
+        val ops = Agent.wordsToOps(Spoken.spoken(msg))
+        val vals = Agent.SPLIT.split(ops).mapNotNull { Calc.solve(it) }
+        val shown = if (k < vals.size) vals[k] else if (vals.isEmpty()) Calc.solve(ops) ?: return null else return null
+        return format(shown)
+    }
+
     /** The sum's value as the training traces wrote it: whole numbers bare, else up to 2 decimals. */
-    fun calcValue(msg: String): String? {
-        val shown = Calc.solve(Agent.wordsToOps(Spoken.spoken(msg))) ?: return null
+    private fun format(shown: String): String? {
         val v = shown.substringAfterLast("= ").trim().toDoubleOrNull() ?: return null
         return if (v == Math.rint(v) && kotlin.math.abs(v) < 1e15) v.toLong().toString()
                else String.format(Locale.ROOT, "%.2f", v).trimEnd('0').trimEnd('.')
     }
 
     /** The result line's value for one step, or null when the phone's parsers cannot use the step. */
-    fun stepResult(tool: String, spans: Map<String, String>, msg: String): String? {
+    fun stepResult(tool: String, spans: Map<String, String>, msg: String, k: Int = 0): String? {
         fun s(k: String) = Spoken.spoken(spans[k].orEmpty())
         fun has(k: String) = !spans[k].isNullOrEmpty()
         return when (tool) {
-            "calculator" -> calcValue(msg)
+            "calculator" -> calcValue(msg, k)
             "set_alarm", "set_reminder" -> {
                 if (!has("time") && tool == "set_alarm") return null
                 val t = if (has("time")) Agent.findTime(s("time") + " " + s("date")) else null
@@ -76,7 +85,7 @@ object MultiStep {
             if (p == null || p.first !in Agent.TOOLS)
                 return Loop(false, steps, "step ${k + 1} is not a tool call: ${ans.take(40)}")
             val (tool, spans) = p
-            val res = stepResult(tool, spans, msg)
+            val res = stepResult(tool, spans, msg, steps.count { it.tool == "calculator" })
                 ?: return Loop(false, steps, "step ${k + 1} cannot run: ${ans.take(60)}")
             val text = spans["text"].orEmpty().trim()
             val uses = if (text.isNotEmpty() && text in results) results.indexOf(text) else null
@@ -114,12 +123,19 @@ object MultiStep {
 
     /** The phone route's one exception (multistep.same_tools_loop): the loop finished (every step through
      *  [stepResult], the phone's own parsers, then `done`), wrote exactly the phone plan's tools in the
-     *  same order, repeats none, links no step to an earlier result, and leaves nothing empty ([filled]).
+     *  same order, repeats no step ([repeats]), links no step to an earlier result, and leaves nothing empty ([filled]).
      *  The rules split such commands well but extract weaker arguments (reminder text keeping the time,
      *  "a note saying ...", a lost contact): logs/agent_distill/v6_miss_analysis.md. */
+    /** True when a step's tool and arguments (case and spacing aside) equal an earlier step's: the old failure
+     *  ("call Papa" -> call, call). The same tool with other arguments is a plan (P1; multistep.repeats). */
+    fun repeats(steps: List<LoopStep>): Boolean {
+        val keys = steps.map { s -> s.tool to s.spans.mapValues { it.value.lowercase().trim().split(Regex("""\s+""")).joinToString(" ") }.toSortedMap() }
+        return keys.toSet().size != keys.size
+    }
+
     fun sameToolsLoop(phonePlan: List<Agent.Step>, out: Loop): Boolean {
         val tools = out.steps.map { it.tool }
-        return out.ok && tools == phonePlan.map { it.tool } && tools.toSet().size == tools.size &&
+        return out.ok && tools == phonePlan.map { it.tool } && !repeats(out.steps) &&
             out.steps.none { it.uses != null } && out.steps.all { filled(it.tool, it.spans) }
     }
 
@@ -127,15 +143,17 @@ object MultiStep {
      *  taken only when [sameToolsLoop] holds, else the phone's plan stands. Otherwise the loop's plan is
      *  taken only with two or more steps, so single commands and questions are planned as before. */
     fun choose(q: String, phonePlan: List<Agent.Step>, loop: () -> Loop): Pair<String, List<Agent.Step>> {
+        // A conditional never asks the loop: nothing may run (P5; multistep.choose).
+        if (phonePlan.any { it.why == "conditional" } || Agent.conditional(q)) return "phone" to phonePlan
         if (mixedRoute(phonePlan) == "phone") {
             val out = loop()
             return if (sameToolsLoop(phonePlan, out)) "loop" to toSteps(q, out.steps) else "phone" to phonePlan
         }
         val out = loop()
         val tools = out.steps.map { it.tool }
-        // A tool used twice is never in the training traces: the model failing to stop after one
-        // step ("call Papa" -> call, call), so the rules' plan stands (multistep.choose).
-        return if (out.ok && tools.size >= 2 && tools.toSet().size == tools.size) "loop" to toSteps(q, out.steps)
+        // A step repeated with the same arguments is the model failing to stop after one step ("call
+        // Papa" -> call, call), so the rules' plan stands; the same tool with other arguments is a plan (P1).
+        return if (out.ok && tools.size >= 2 && !repeats(out.steps)) "loop" to toSteps(q, out.steps)
                else "phone" to phonePlan
     }
 }

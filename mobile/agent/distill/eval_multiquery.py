@@ -370,7 +370,7 @@ def from_loop(steps: list[dict]) -> list[dict]:
 
 def phone_no_model(msg: str) -> tuple[list[dict], str]:
     plan = P.plan(msg, stub_intent, kb(), P.calc)
-    which, steps = MS.choose(plan, lambda: {"ok": False, "steps": [], "why": "no model"})
+    which, steps = MS.choose(plan, lambda: {"ok": False, "steps": [], "why": "no model"}, msg=msg)
     assert which == "phone"
     return from_rules(steps), MS.mixed_route(plan)
 
@@ -446,7 +446,7 @@ def model_planner(ckpt: str, device: str):
 
         pp = E.phone_plan(msg, single)
         lo = MS.run_loop(msg, decode)
-        which, steps = MS.choose(pp, lambda: lo)
+        which, steps = MS.choose(pp, lambda: lo, msg=msg)
         return (from_loop(steps) if which == "loop" else from_rules(steps)), {"choice": which, "loop": lo}
     return plan
 

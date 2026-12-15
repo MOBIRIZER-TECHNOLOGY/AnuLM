@@ -193,12 +193,20 @@ def test_choose_keeps_the_phone_plan_when_a_same_tools_loop_step_uses_a_result()
     assert M.choose(PHONE_CALL_REMIND, lambda: {"ok": True, "steps": steps, "why": ""}) == ("phone", PHONE_CALL_REMIND)
 
 
-def test_choose_keeps_the_phone_plan_when_the_same_tools_repeat():
-    # "call Papa and call Mummy": the phone split it, but a repeated tool is never a trained loop plan
+def test_choose_takes_the_loop_plan_on_the_phone_route_when_one_tool_has_two_objects():
+    # "call Papa and call Mummy" (P1): the same tool twice with different arguments is a real plan
     phone = [{"kind": "tool", "tool": "call", "args": {"contact": "papa"}},
              {"kind": "tool", "tool": "call", "args": {"contact": "mummy"}}]
     steps = [lstep("call", {"contact": "Papa"}), lstep("call", {"contact": "Mummy"})]
     assert M.mixed_route(phone) == "phone"
+    assert M.choose(phone, lambda: {"ok": True, "steps": steps, "why": ""}) == ("loop", steps)
+
+
+def test_choose_keeps_the_phone_plan_when_the_loop_repeats_a_step_exactly():
+    # "call Papa" -> call Papa, call Papa: the model failing to stop, whatever the case of the name
+    phone = [{"kind": "tool", "tool": "call", "args": {"contact": "papa"}},
+             {"kind": "tool", "tool": "call", "args": {"contact": "mummy"}}]
+    steps = [lstep("call", {"contact": "Papa"}), lstep("call", {"contact": "papa "})]
     assert M.choose(phone, lambda: {"ok": True, "steps": steps, "why": ""}) == ("phone", phone)
 
 
@@ -220,6 +228,45 @@ def test_choose_refuses_a_loop_plan_that_repeats_a_tool():
     for tools in (["call", "call"], ["set_timer", "volume", "set_timer"]):
         loop = {"ok": True, "steps": [{"tool": t} for t in tools], "why": ""}
         assert M.choose(PHONE_ONE, lambda: loop) == ("phone", PHONE_ONE)
+    # the same tool with the same arguments, in any case or spacing, is a repeat too
+    loop = {"ok": True, "steps": [lstep("call", {"contact": "Papa"}), lstep("call", {"contact": " papa"})], "why": ""}
+    assert M.choose(PHONE_ONE, lambda: loop) == ("phone", PHONE_ONE)
+
+
+def test_choose_takes_a_loop_plan_that_repeats_a_tool_with_other_arguments():
+    # P1: "set alarms for 6 am and 7 am", "mummy aur papa ko call karo"
+    for steps in ([lstep("set_alarm", {"time": "6 am"}), lstep("set_alarm", {"time": "7 am"})],
+                  [lstep("call", {"contact": "mummy"}), lstep("call", {"contact": "papa"})],
+                  [lstep("set_timer", {"duration": "10 minutes"}), lstep("volume", {"direction": "up"}),
+                   lstep("set_timer", {"duration": "25 minutes"})]):
+        loop = {"ok": True, "steps": steps, "why": ""}
+        assert M.choose(PHONE_ONE, lambda: loop) == ("loop", steps)
+
+
+# ---- conditionals (P5): nothing runs, and the loop is not asked
+
+def test_choose_never_asks_the_loop_about_a_conditional():
+    cond = [{"kind": "unsupported", "why": "conditional", "q": "if it rains, remind me to take an umbrella"}]
+    asked = []
+    loop = lambda: asked.append(1) or {"ok": True, "steps": [lstep("set_reminder", {"text": "take an umbrella"}),  # noqa: E731
+                                                              lstep("flashlight", {"state": "on"})], "why": ""}
+    assert M.choose(cond, loop) == ("phone", cond) and not asked
+    # a conditional the rules answered (no tool in it) is not handed to the loop either
+    ans = [{"kind": "answer", "why": "model", "q": "agar Ravi ka call aaye to bolna main busy hoon"}]
+    assert M.choose(ans, loop, msg="agar Ravi ka call aaye to bolna main busy hoon") == ("phone", ans) and not asked
+
+
+# ---- the calculator's value from its own part of the message (P7)
+
+def test_the_sum_is_computed_from_the_calculator_step_s_own_part():
+    msg = "what is 12 times 8 and text it to Ravi, then what is 20% of 500"
+    assert M.step_result("calculator", {}, msg) == "96"
+    assert M.step_result("calculator", {}, msg, k=1) == "100"
+    decode, seen = scripted(["calculator", 'send_sms {"contact": "Ravi", "text": "96"}', "calculator", "done"])
+    out = M.run_loop(msg, decode)
+    assert [s["result"] for s in out["steps"]] == ["96", "sms draft opened", "100"] and out["steps"][1]["uses"] == 0
+    # a message that is only the sum still reads as a whole ("sum of 5 and 7": "and" is not a join)
+    assert M.step_result("calculator", {}, "what is the sum of 5 and 7") == "12"
 
 
 def main():

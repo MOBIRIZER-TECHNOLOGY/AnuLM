@@ -140,8 +140,28 @@ class Agent(private val intent: (String) -> String,
         )
         private val QUESTION = rx("""\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए""")
         private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
-        private val SPLIT = rxi("""(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा|aur phir|aur fir|aur|phir)\s+""")
-        private val REFER = rxi("""\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा""")
+        val SPLIT = rxi("""(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and after that|and then|and also|after that|then|and|also""" +
+                        """|और उसके बाद|उसके बाद|और फिर|और|फिर|तथा|aur uske baad|uske baad|aur phir|aur fir|aur|phir)\s+""")
+        // A part that copies an earlier result: "it", "the answer", Hinglish "answer"/"result"/"isko", Hindi
+        // जवाब/नतीजा/इसे; "that"/"this" only as the thing sent ("text that to Rohan", "note this down"), not in
+        // "save a note that …"; not "make it"/"turn it". agent.py REFER.
+        private val REFER = rxi("""(?<!\bmake )(?<!\bturn )(?<!\bkeep )\bit\b|\b(?:the result|the answer|answer|result|isko|isse|usko)\b""" +
+                                """|\b(?:that|this)\b(?=\s+(?:to|down|in|on)\b|\s*[.!]?\s*$)""" +
+                                """|इसे|उसे|इसका|उसका|यह|वह|नतीजा|जवाब""")
+        // A condition the phone cannot wait for: "if …", "अगर … तो", "agar … to" (agent.py conditional).
+        private val COND_HI = rxi("""(?:^|\s)(?:अगर|यदि)\s|\b(?:agar|yadi)\b""")
+        private val COND_EN = rxi("""\bif\b""")
+        private val NOT_COND = rxi("""\b(?:check|checking|see|ask|asking|asks|know|wonder|confirm|sure|even|as|what|him|her|them|me|us|out|tell|whether)\s*$""")
+        // A part that asks in its own words: ASKS without a bare "?" ("… and 2 pens?" is a fragment), and the
+        // Hinglish question words ASKS lacks; asking someone else ("unse poocho …") is no question for the phone.
+        private val ASKS_WORDS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
+        private val ASKS_HINGLISH = rxi("""\b(kya|kaise|kaun|kab|kahan|kahaan|kyon|kyun|kitna|kitni|kitne)\b""")
+        private val ASKS_OTHER = rxi("""\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ""")
+
+        /** "if it rains, remind me …", "call dad if he doesn't reply", "अगर … तो", "agar … to": the action
+         *  waits for a condition the phone cannot watch. "check if the door is locked" is none (agent.py conditional). */
+        fun conditional(q: String): Boolean =
+            COND_HI.containsMatchIn(q) || COND_EN.findAll(q).any { !NOT_COND.containsMatchIn(q.substring(0, it.range.first)) }
         private val TOMORROW = rx("""\btomorrow\b|कल|\bkal\b""")
 
         fun normDigits(s: String): String = buildString { for (c in s) append(if (c in '०'..'९') '0' + (c - '०') else c) }
@@ -284,7 +304,7 @@ class Agent(private val intent: (String) -> String,
         fun wordsToOps(q: String): String {
             var s = normDigits(q)
             wordProblem(s)?.let { return it }
-            for ((pat, op) in listOf("""\b(times|into|multiplied by)\b|गुणा|गुणे""" to "*", """\bdivided by\b|भाग""" to "/",
+            for ((pat, op) in listOf("""\b(times|into|multiplied by|guna|gune)\b|गुणा|गुणे""" to "*", """\bdivided by\b|भाग""" to "/",
                                      """\bplus\b|जमा""" to "+", """\bminus\b|घटा""" to "-"))
                 s = rxi("""(?<=\d)\s*(?:$pat)\s*(?=\d)""").replace(s, " $op ")
             s = rxi("""(?<=\d)\s*(?:percent|per cent|प्रतिशत|फीसदी|pratishat|fisadi)""").replace(s, "%")
@@ -484,11 +504,26 @@ class Agent(private val intent: (String) -> String,
      *  band karo": the torch goes on, music is reported as unsupported); a rule (or the single-step
      *  model) per part. agent.py plan(). */
     fun phonePlan(q: String): List<Step> {
+        val steps = phoneParts(q)
+        // A conditional action runs nothing (P5): the phone cannot wait for "if it rains". A plan with no
+        // action in it (a question, a sum) stays as it is. agent.py plan().
+        if (conditional(q) && steps.any { it.kind == "tool" && it.tool !in ALWAYS_ASKED })
+            return listOf(Step("unsupported", q, "conditional"))
+        return steps
+    }
+
+    /** A knowledge question next to an action ("what is UPI and call dad"): an answer step of its own. Not
+     *  a part a rule reads ("how do I set an alarm") nor one asking someone else. agent.py asked_part(). */
+    private fun askedPart(s: Step): Boolean =
+        s.kind == "answer" && (ASKS_WORDS.containsMatchIn(fold(s.q)) || ASKS_HINGLISH.containsMatchIn(s.q)) &&
+            !ASKS_OTHER.containsMatchIn(s.q) && ruleTool(s.q) == null
+
+    private fun phoneParts(q: String): List<Step> {
         val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size > 1) {
             val steps = parts.map { planOne(it) }.toMutableList()
             val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) ||
-                (it.kind == "unsupported" && namesOtherThing(it, steps)) }
+                (it.kind == "unsupported" && namesOtherThing(it, steps)) || askedPart(it) }
             val allNotes = steps.all { it.kind == "tool" && it.tool == "add_note" }
             // "the time and the time zone": one step, not the same one twice
             val allSame = steps.all { it.kind == "tool" && it.tool == steps[0].tool && it.args == steps[0].args }

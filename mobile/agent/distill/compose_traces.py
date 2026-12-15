@@ -140,7 +140,7 @@ def rows_of(msg: str, steps: list[tuple[str, dict]], lang: str, src: str) -> lis
     for k, (tool, args) in enumerate(steps):
         out.append({"question": "\n".join([q] + done_lines), "answer": TD.answer_of(tool, args),
                     "lang": tag, "src": src, "tool": tool, "step": k + 1, "message": msg})
-        res = run(tool, args, msg)
+        res = run(tool, args, msg, k=sum(t == "calculator" for t, _ in steps[:k]))   # the k-th sum's own part
         if res is None:
             return None
         done_lines.append(RESULT.format(i=k + 1, tool=tool, value=res))

@@ -32,9 +32,8 @@ sets included; a trace with the same template combination as a multi-query eval 
     PYTHONHASHSEED=0 CUDA_VISIBLE_DEVICES= python -X utf8 -P mobile/agent/distill/compose_multiquery.py
         -> data/omni/multiquery_train_s71.jsonl, logs/agent_distill/multiquery_train_s71.md
 
-The traces carry repeated tools and three steps, which the phone refuses today (multistep.choose: a
-repeated tool; the rules' plan stands for same-tool messages): training on them pays off only with the
-code changes listed in docs/MULTI_QUERY.md.
+The traces carry repeated tools and three steps. multistep.choose takes a loop plan that repeats a tool
+with other arguments since P1 (docs/MULTI_QUERY.md); it still refuses a step repeated exactly.
 """
 from __future__ import annotations
 

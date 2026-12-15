@@ -27,12 +27,25 @@ DONE = "done"
 MAX_STEPS = 3
 
 
-def step_result(tool: str, args: dict, msg: str) -> str | None:
+def calc_value(msg: str, k: int = 0) -> str | None:
+    """The value of the message's k-th sum (0 = the first calculator step), computed from that sum's own
+    part of the message (split as agent.plan splits it, after words_to_ops so "sum of 5 and 7" stays
+    whole): in "what is 12 times 8 and text it to Ravi, then what is 20% of 500" the first step is 96, not
+    the 20% the whole message's first match would give. A message no part of which computes is read whole."""
+    ops = A.words_to_ops(A.spoken(msg))
+    vals = [v for v in (A.calc(p) for p in A.SPLIT.split(ops)) if v is not None]
+    if k < len(vals):
+        return vals[k]
+    return A.calc(ops) if not vals else None
+
+
+def step_result(tool: str, args: dict, msg: str, k: int = 0) -> str | None:
     """The result line's value for one step, or None when the phone's parsers cannot use the step.
-    compose_traces.run is this function: the training traces were built with exactly these strings."""
+    k counts the calculator steps before this one (calc_value). compose_traces.run is this function: the
+    training traces were built with exactly these strings."""
     s = lambda k: A.spoken(args.get(k) or "")             # noqa: E731
     if tool == "calculator":
-        v = A.calc(A.words_to_ops(A.spoken(msg)))         # what the phone computes from the message
+        v = calc_value(msg, k)                           # what the phone computes from the step's part
         if v is None:
             return None
         f = float(v)
@@ -95,7 +108,7 @@ def run_loop(msg: str, decode, max_steps: int = MAX_STEPS) -> dict:
         if p is None or p[0] not in A.TOOLS:
             return {"ok": False, "steps": steps, "why": f"step {k + 1} is not a tool call: {ans[:40]}"}
         tool, spans = p
-        res = step_result(tool, spans, msg)
+        res = step_result(tool, spans, msg, k=sum(s["tool"] == "calculator" for s in steps))
         if res is None:
             return {"ok": False, "steps": steps, "why": f"step {k + 1} cannot run: {ans[:60]}"}
         step = {"tool": tool, "spans": spans, "result": res}
@@ -120,30 +133,47 @@ def filled(tool: str, spans: dict) -> bool:
     return True
 
 
+def _key(s: dict) -> tuple:
+    """A loop step's tool and arguments, case and spacing aside: "call Papa" twice is one step twice."""
+    sp = s.get("spans") or {}
+    return s["tool"], tuple(sorted((k, " ".join(str(v).lower().split())) for k, v in sp.items()))
+
+
+def repeats(steps: list[dict]) -> bool:
+    """True when a step's tool and arguments equal an earlier step's: the old failure ("call Papa" ->
+    call, call), never a plan. The same tool with other arguments ("call mummy, call papa", alarms at
+    6 and 7) is a plan (P1)."""
+    keys = [_key(s) for s in steps]
+    return len(set(keys)) != len(keys)
+
+
 def same_tools_loop(phone_plan: list[dict], out: dict) -> bool:
     """The phone route's one exception: the loop finished (every step through step_result, the phone's
-    own parsers, then `done`), wrote exactly the phone plan's tools in the same order, repeats none,
+    own parsers, then `done`), wrote exactly the phone plan's tools in the same order, repeats no step (repeats),
     links no step to an earlier result, and leaves nothing empty (filled). The rules split such
     commands well but extract weaker arguments (reminder text keeping the time, "a note saying ...",
     a lost contact): logs/agent_distill/v6_miss_analysis.md."""
     tools = [s["tool"] for s in out["steps"]]
-    return out["ok"] and tools == [s.get("tool") for s in phone_plan] and len(set(tools)) == len(tools) \
+    return out["ok"] and tools == [s.get("tool") for s in phone_plan] and not repeats(out["steps"]) \
         and not any("uses" in s for s in out["steps"]) and all(filled(s["tool"], s.get("spans")) for s in out["steps"])
 
 
-def choose(phone_plan: list[dict], loop) -> tuple[str, list]:
+def choose(phone_plan: list[dict], loop, msg: str | None = None) -> tuple[str, list]:
     """The plan the app shows: ("phone", phone_plan) or ("loop", loop steps). loop() runs run_loop.
-    When mixed_route says "phone", the loop's plan is taken only when same_tools_loop holds, else the
-    phone's plan stands. Otherwise the loop's plan is taken only with two or more steps, so a single
-    command or a question is planned exactly as before the loop existed."""
+    A conditional (agent.plan's "conditional" step, or msg reads as one: agent.conditional) never asks
+    the loop: nothing may run. When mixed_route says "phone", the loop's plan is taken only when
+    same_tools_loop holds, else the phone's plan stands. Otherwise the loop's plan is taken only with
+    two or more steps, so a single command or a question is planned exactly as before the loop existed."""
+    if any(s.get("why") == "conditional" for s in phone_plan) or (msg and A.conditional(msg)):
+        return "phone", phone_plan
     if mixed_route(phone_plan) == "phone":
         out = loop()
         return ("loop", out["steps"]) if same_tools_loop(phone_plan, out) else ("phone", phone_plan)
     out = loop()
     tools = [s["tool"] for s in out["steps"]]
-    # A tool used twice is never in the training traces (compose skips same-tool pairs): it is the
-    # model failing to stop after one step ("call Papa" -> call, call), so the rules' plan stands.
-    if out["ok"] and len(tools) >= 2 and len(set(tools)) == len(tools):
+    # A step repeated with the same arguments is the model failing to stop after one step ("call Papa"
+    # -> call, call), so the rules' plan stands; the same tool with other arguments is a plan (P1).
+    if out["ok"] and len(tools) >= 2 and not repeats(out["steps"]):
         return "loop", out["steps"]
     return "phone", phone_plan
 

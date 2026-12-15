@@ -321,8 +321,20 @@ ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could
 SENSITIVE = re.compile(r"\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी")
 ALWAYS_ASKED = ("datetime", "calculator", "show_notes")
 REPORTED = re.compile(r"\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए")   # "… se call aaya tha": something that happened   # tools a question is the natural way to ask for
-SPLIT = re.compile(r"(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and then|and also|then|and|और फिर|और|फिर|तथा|aur phir|aur fir|aur|phir)\s+", re.I)
-REFER = re.compile(r"\b(it|that|this|the result|the answer)\b|इसे|उसे|यह|वह|नतीजा", re.I)
+SPLIT = re.compile(r"(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and after that|and then|and also|after that|then|and|also"
+                   r"|और उसके बाद|उसके बाद|और फिर|और|फिर|तथा|aur uske baad|uske baad|aur phir|aur fir|aur|phir)\s+", re.I)
+# A part that copies an earlier result: "it", "the answer", "the result", Hinglish "answer"/"result"/"isko",
+# Hindi जवाब/नतीजा/इसे. "that"/"this" only as the thing sent or noted ("text that to Rohan", "note this
+# down"), not as "save a note that I will come tomorrow", which carries its own text. Not "make it"/"turn
+# it" ("make it louder" is a command of its own).
+REFER = re.compile(r"(?<!\bmake )(?<!\bturn )(?<!\bkeep )\bit\b|\b(?:the result|the answer|answer|result|isko|isse|usko)\b"
+                   r"|\b(?:that|this)\b(?=\s+(?:to|down|in|on)\b|\s*[.!]?\s*$)"
+                   r"|इसे|उसे|इसका|उसका|यह|वह|नतीजा|जवाब", re.I)
+# "if it rains, remind me ...", "call dad if he doesn't reply", "अगर … तो", "agar … to": a condition the
+# phone cannot wait for (conditional). An "if" after "check/ask/see/know …" asks something, no condition.
+COND_HI = re.compile(r"(?:^|\s)(?:अगर|यदि)\s|\b(?:agar|yadi)\b", re.I)
+COND_EN = re.compile(r"\bif\b", re.I)
+NOT_COND = re.compile(r"\b(?:check|checking|see|ask|asking|asks|know|wonder|confirm|sure|even|as|what|him|her|them|me|us|out|tell|whether)\s*$", re.I)
 
 
 # ------------------------------------------------------------------ arguments
@@ -490,7 +502,7 @@ def words_to_ops(q: str) -> str:
     wp = word_problem(s)
     if wp:
         return wp
-    for pat, op in ((r"\b(times|into|multiplied by)\b|गुणा|गुणे", "*"), (r"\bdivided by\b|भाग", "/"),
+    for pat, op in ((r"\b(times|into|multiplied by|guna|gune)\b|गुणा|गुणे", "*"), (r"\bdivided by\b|भाग", "/"),
                     (r"\bplus\b|जमा", "+"), (r"\bminus\b|घटा", "-")):
         s = re.sub(r"(?<=\d)\s*(?:" + pat + r")\s*(?=\d)", f" {op} ", s, flags=re.I)
     s = re.sub(r"(?<=\d)\s*(?:percent|per cent|प्रतिशत|फीसदी|pratishat|fisadi)", "%", s, flags=re.I)
@@ -732,7 +744,40 @@ def shared_contact(parts: list[str], steps: list[dict]) -> list[dict] | None:
     return None
 
 
+def conditional(q: str) -> bool:
+    """"if it rains, remind me …", "call dad if he doesn't reply", "अगर … तो", "agar … to": the action
+    waits for a condition the phone cannot watch. "check if the door is locked" is no condition."""
+    if COND_HI.search(q):
+        return True
+    return any(not NOT_COND.search(q[:m.start()]) for m in COND_EN.finditer(q))
+
+
+# A part that asks in its own words: ASKS without a bare "?" ("… and 2 pens?" is a fragment), and the
+# Hinglish question words ASKS lacks ("UPI kya hota hai", "PAN card kaise banta hai").
+ASKS_WORDS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या")
+ASKS_HINGLISH = re.compile(r"\b(kya|kaise|kaun|kab|kahan|kahaan|kyon|kyun|kitna|kitni|kitne)\b", re.I)
+ASKS_OTHER = re.compile(r"\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ", re.I)
+
+
+def asked_part(s: dict) -> bool:
+    """A knowledge question next to an action ("what is UPI and call dad"): an answer step of its own.
+    A part a rule reads is not one ("how do I set an alarm" is about the tool), nor one asking someone
+    else ("unse poocho kab aayenge": what to ask on the call)."""
+    q = s["q"]
+    return s["kind"] == "answer" and (ASKS_WORDS.search(fold(q)) or ASKS_HINGLISH.search(q)) is not None \
+        and not ASKS_OTHER.search(q) and rule_tool(q) is None
+
+
 def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
+    steps = plan_parts(q, intent, kb_plan, calc)
+    # A conditional action runs nothing (P5): the phone cannot wait for "if it rains". A plan with no
+    # action in it (a question: "what should I do if someone faints?", a sum) stays as it is.
+    if conditional(q) and any(s["kind"] == "tool" and s.get("tool") not in ALWAYS_ASKED for s in steps):
+        return [{"kind": "unsupported", "why": "conditional", "q": q}]
+    return steps
+
+
+def plan_parts(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
     parts = [p.strip() for p in SPLIT.split(q.strip()) if p.strip()]
     if len(parts) > 1:
         steps = [plan_one(p, intent, kb_plan, calc) for p in parts]
@@ -743,8 +788,10 @@ def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
         # only when it names such a thing (music, taxi) that the command parts do not also name:
         # "add new email address and send email" is one email command, and a part the model alone
         # called unsupported ("find all names starting with A and make a list") stays with the whole.
+        # A knowledge question keeps its own answer step next to an action (asked_part): "what is UPI
+        # and call dad" is an answer and a call, not one call.
         if all(s["kind"] == "tool" or REFER.search(s["q"]) or (s["kind"] == "unsupported" and names_other_thing(s, steps))
-               for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
+               or asked_part(s) for s in steps) and sum(s["kind"] == "tool" for s in steps) >= 1 \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") == "add_note" for s in steps) \
                 and not all(s["kind"] == "tool" and s.get("tool") == steps[0].get("tool") and s.get("args") == steps[0].get("args")
                             for s in steps):   # "the time and the time zone": one step, not the same one twice

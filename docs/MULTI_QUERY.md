@@ -168,6 +168,15 @@ Full tables: `logs/agent_distill/multiquery_baseline.md` (logs/ is not committed
 None of these are made in this change; each needs the Python reference and the Kotlin port changed
 together, test-first, as before.
 
+**Made since (2026-12-15), both ports, test-first:** P1 (a repeated tool with other arguments is a plan;
+an exact repeat is still refused: `multistep.repeats`, `MultiStep.repeats`), P3 (REFER: no bare
+"that"/"this", no "make/turn/keep it"; Hinglish answer/result/isko, Hindi जवाब), P4 (a knowledge
+question next to an action keeps its own answer step: `agent.asked_part`), P5 (`agent.conditional`:
+a conditional plan with an action becomes one `unsupported` step, why `conditional`; `choose` never asks
+the loop about one), P7 (`multistep.calc_value`: the k-th sum from its own part), P8 ("guna"), P10
+("also", "after that", "उसके बाद", "uske baad"). Agent goldens unchanged. No-model eval after them:
+phone full 41 → 47 (`logs/agent_distill/multiquery_after_p_fixes.md`). Still open: P2, P6, P9, P11.
+
 - **P1. Let the loop's plan repeat a tool when the arguments differ.** `mobile/agent/multistep.py:146`
   (`choose`: `len(set(tools)) == len(tools)`) and `:130` (`same_tools_loop`); Kotlin
   `MultiStep.kt:138` and `:122`. Today every same-tool plan from the model is thrown away. Keep the guard

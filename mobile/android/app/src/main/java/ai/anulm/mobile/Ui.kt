@@ -697,7 +697,8 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(when (act.state) {
-                                "unsupported" -> if (hi) "यह ऑफ़लाइन नहीं हो सकता: ${s.q}" else "Can't do this offline: ${s.q}"
+                                "unsupported" -> if (s.why == "conditional") (if (hi) "शर्त पर काम नहीं हो सकता: ${s.q}" else "Can't wait for a condition: ${s.q}")
+                                                 else if (hi) "यह ऑफ़लाइन नहीं हो सकता: ${s.q}" else "Can't do this offline: ${s.q}"
                                 "skipped" -> (if (hi) "अलग से पूछें: " else "Ask on its own: ") + s.q
                                 else -> describe(act)
                             }, style = MaterialTheme.typography.titleMedium)
@@ -743,7 +744,8 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                         Icon(toolIcon(s.tool), null, Modifier.size(22.dp), tint = fg)
                         Spacer(Modifier.width(10.dp))
                         Text(when (act.state) {
-                                "unsupported" -> if (hi) "यह ऑफ़लाइन नहीं हो सकता" else "Can't do this offline"
+                                "unsupported" -> if (s.why == "conditional") (if (hi) "शर्त पर काम नहीं हो सकता" else "Can't wait for a condition")
+                                                 else if (hi) "यह ऑफ़लाइन नहीं हो सकता" else "Can't do this offline"
                                 "skipped" -> if (hi) "इसे अलग से पूछें" else "Ask this on its own"
                                 else -> describe(act)
                             }, style = MaterialTheme.typography.titleMedium, color = fg, modifier = Modifier.weight(1f))
@@ -753,7 +755,10 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                         }
                     }
                     val body = when (act.state) {
-                        "unsupported" -> if (hi) "\"${s.q}\" के लिए इंटरनेट या किसी दूसरे ऐप की ज़रूरत है। AnuLM पूरी तरह ऑफ़लाइन चलता है।"
+                        "unsupported" -> if (s.why == "conditional")
+                                             (if (hi) "फ़ोन किसी शर्त (\"अगर …\") का इंतज़ार नहीं कर सकता, इसलिए कुछ नहीं चलाया। बिना \"अगर\" के कहें तो अभी कर दूँगा।"
+                                              else "The phone can't wait for a condition (\"if …\"), so nothing was run. Say it without \"if\" and I'll do it now.")
+                                         else if (hi) "\"${s.q}\" के लिए इंटरनेट या किसी दूसरे ऐप की ज़रूरत है। AnuLM पूरी तरह ऑफ़लाइन चलता है।"
                                          else "\"${s.q}\" needs the internet or another app. AnuLM works fully offline."
                         "skipped" -> s.q
                         "cancelled", "dropped" -> S.cancelled.of(lang)

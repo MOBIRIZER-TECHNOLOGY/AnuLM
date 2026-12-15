@@ -173,10 +173,19 @@ class MultiStepTest {
         assertEquals("phone" to phoneCallRemind, MultiStep.choose("q", phoneCallRemind) { ok(steps) })
     }
 
-    @Test fun chooseKeepsThePhonePlanWhenTheSameToolsRepeat() {
+    @Test fun chooseTakesTheLoopPlanOnThePhoneRouteWhenOneToolHasTwoObjects() {
+        // "call Papa and call Mummy" (P1): the same tool twice with different arguments is a real plan
         val phone = listOf(tool("call"), tool("call"))
         assertEquals("phone", MultiStep.mixedRoute(phone))
         val loop = ok(listOf(ls("call", mapOf("contact" to "Papa")), ls("call", mapOf("contact" to "Mummy"))))
+        val (which, steps) = MultiStep.choose("q", phone) { loop }
+        assertEquals("loop", which)
+        assertEquals(listOf("Papa", "Mummy"), steps.map { it.args["contact"] })
+    }
+
+    @Test fun chooseKeepsThePhonePlanWhenTheLoopRepeatsAStepExactly() {
+        val phone = listOf(tool("call"), tool("call"))
+        val loop = ok(listOf(ls("call", mapOf("contact" to "Papa")), ls("call", mapOf("contact" to "papa "))))
         assertEquals("phone" to phone, MultiStep.choose("q", phone) { loop })
     }
 
@@ -204,6 +213,48 @@ class MultiStepTest {
             val loop = MultiStep.Loop(true, tools.map { MultiStep.LoopStep(it, emptyMap(), "r") }, "")
             assertEquals("phone" to phone, MultiStep.choose("q", phone) { loop })
         }
+        // the same tool with the same arguments, in any case or spacing, is a repeat too
+        val same = ok(listOf(ls("call", mapOf("contact" to "Papa")), ls("call", mapOf("contact" to " papa"))))
+        assertEquals("phone" to phone, MultiStep.choose("q", phone) { same })
+    }
+
+    @Test fun chooseTakesALoopPlanThatRepeatsAToolWithOtherArguments() {
+        val phone = listOf(tool("call"))
+        for (steps in listOf(
+                listOf(ls("set_alarm", mapOf("time" to "6 am")), ls("set_alarm", mapOf("time" to "7 am"))),
+                listOf(ls("call", mapOf("contact" to "mummy")), ls("call", mapOf("contact" to "papa"))),
+                listOf(ls("set_timer", mapOf("duration" to "10 minutes")), ls("volume", mapOf("direction" to "up")),
+                       ls("set_timer", mapOf("duration" to "25 minutes"))))) {
+            val (which, got) = MultiStep.choose("q", phone) { ok(steps) }
+            assertEquals("loop", which)
+            assertEquals(steps.map { it.tool }, got.map { it.tool })
+        }
+    }
+
+    // ---- conditionals (P5): nothing runs, and the loop is not asked
+
+    @Test fun chooseNeverAsksTheLoopAboutAConditional() {
+        var asked = 0
+        val loop = { asked++; ok(listOf(ls("set_reminder", mapOf("text" to "take an umbrella")), ls("flashlight", mapOf("state" to "on")))) }
+        val q = "if it rains, remind me to take an umbrella"
+        val cond = listOf(Agent.Step("unsupported", q, "conditional"))
+        assertEquals("phone" to cond, MultiStep.choose(q, cond, loop))
+        val q2 = "agar Ravi ka call aaye to bolna main busy hoon"
+        val ans = listOf(Agent.Step("answer", q2, "model"))
+        assertEquals("phone" to ans, MultiStep.choose(q2, ans, loop))
+        assertEquals(0, asked)
+    }
+
+    // ---- the calculator's value from its own part of the message (P7)
+
+    @Test fun theSumIsComputedFromTheCalculatorStepsOwnPart() {
+        val msg = "what is 12 times 8 and text it to Ravi, then what is 20% of 500"
+        assertEquals("96", MultiStep.stepResult("calculator", emptyMap(), msg))
+        assertEquals("100", MultiStep.stepResult("calculator", emptyMap(), msg, k = 1))
+        val out = MultiStep.runLoop(msg, Scripted(listOf("calculator", "send_sms {\"contact\": \"Ravi\", \"text\": \"96\"}", "calculator", "done"))::decode)
+        assertEquals(listOf("96", "sms draft opened", "100"), out.steps.map { it.result })
+        assertEquals(0, out.steps[1].uses)
+        assertEquals("12", MultiStep.stepResult("calculator", emptyMap(), "what is the sum of 5 and 7"))
     }
 
     @Test fun anAgentWithoutAMultiStepModelPlansAsBefore() {
