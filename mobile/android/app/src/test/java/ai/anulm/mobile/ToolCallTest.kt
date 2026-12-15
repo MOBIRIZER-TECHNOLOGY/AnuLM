@@ -102,4 +102,10 @@ class ToolCallTest {
         assertEquals("done" to emptyMap<String, String>(), ToolCall.parse("done"))
         assertNull(ToolCall.parse("delete_files"))
     }
+
+    @Test(timeout = 2000) fun anEmptyValueEndsTheSearch() {   // hung the phone's agent suite on e07
+        val msg = "How do I write a formal email?".toByteArray()
+        assertEquals("bad", ToolCall.state(" send_email {\"subject\": \"\"".toByteArray(), msg))
+        assertEquals("bad", ToolCall.state(" add_note {\"text\": \"\"}".toByteArray(), "save it?".toByteArray()))
+    }
 }

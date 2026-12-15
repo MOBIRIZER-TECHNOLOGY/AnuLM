@@ -54,7 +54,10 @@ object ToolCall {
     }
 
     private fun indexOf(h: ByteArray, n: ByteArray, from: Int = 0): Int {
-        if (n.isEmpty()) return from.coerceAtMost(h.size)
+        // Past the end there is nothing, also for an empty needle (as Python's bytes.find): returning h.size
+        // there kept copied() looping forever on an empty value ("subject": "") when no gap in the message
+        // bounds it: the phone's agent suite hung on "How do I write a formal email?" (2026-12-15).
+        if (n.isEmpty()) return if (from <= h.size) from else -1
         outer@ for (i in from..h.size - n.size) { for (k in n.indices) if (h[i + k] != n[k]) continue@outer; return i }
         return -1
     }
