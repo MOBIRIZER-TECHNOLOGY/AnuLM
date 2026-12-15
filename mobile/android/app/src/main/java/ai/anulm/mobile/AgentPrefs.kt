@@ -41,6 +41,6 @@ class AgentPrefs(ctx: Context) {
     companion object {
         const val MAX_LIMIT = 8
         val TOOLS = listOf("set_alarm", "set_timer", "set_reminder", "call", "send_sms", "send_email",
-            "flashlight", "volume", "add_note", "show_notes", "datetime")
+            "flashlight", "volume", "add_note", "show_notes", "datetime", "save_contact", "search_chats")
     }
 }

@@ -395,6 +395,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val v = act.value ?: return
         val hi = (m.answer?.lang ?: lang) == "hi"
         val msg = if (act.step.tool == "set_reminder") { Reminders.cancel(getApplication(), v.toInt()); if (hi) "याद दिलाना रद्द" else "Reminder cancelled" }
+                  else if (act.step.tool == "save_contact") { v.split("\t").let { People(getApplication()).remove(it[0], it.getOrElse(1) { "" }) }; if (hi) "नंबर हटा दिया" else "Number removed" }
                   else { Notes(getApplication()).removeLast(v); if (hi) "नोट हटा दिया" else "Note removed" }
         update(msgId) { x -> x.copy(actions = x.actions.toMutableList().also { it[i] = act.copy(state = "undone", result = msg) }) }
         persist()

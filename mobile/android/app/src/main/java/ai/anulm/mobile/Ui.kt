@@ -173,7 +173,8 @@ private val TOOL_NAMES = mapOf(
     "set_alarm" to L("Alarm", "अलार्म"), "set_timer" to L("Timer", "टाइमर"), "set_reminder" to L("Reminder", "याद दिलाना"),
     "call" to L("Phone call", "कॉल"), "send_sms" to L("Text message", "मैसेज"), "send_email" to L("Email", "ईमेल"),
     "flashlight" to L("Torch", "टॉर्च"), "volume" to L("Volume", "आवाज़"), "add_note" to L("Write a note", "नोट लिखना"),
-    "show_notes" to L("Show notes", "नोट दिखाना"), "datetime" to L("Time and date", "समय और तारीख"))
+    "show_notes" to L("Show notes", "नोट दिखाना"), "datetime" to L("Time and date", "समय और तारीख"),
+    "save_contact" to L("Keep a number", "नंबर याद रखना"), "search_chats" to L("Search past chats", "पिछली बातचीत खोजना"))
 
 private data class Cat(val icon: ImageVector, val title: L, val qs: List<L>)
 
@@ -650,7 +651,8 @@ private fun toolIcon(tool: String?) = when (tool) {
     "set_alarm" -> Icons.Rounded.Alarm; "set_timer" -> Icons.Rounded.Timer; "set_reminder" -> Icons.Rounded.Event
     "call" -> Icons.Rounded.Call; "send_sms" -> Icons.Rounded.Sms; "send_email" -> Icons.Rounded.Email; "flashlight" -> Icons.Rounded.FlashlightOn
     "volume" -> Icons.AutoMirrored.Rounded.VolumeUp; "datetime" -> Icons.Rounded.Schedule; "calculator" -> Icons.Rounded.Calculate
-    "add_note" -> Icons.Rounded.EditNote; "show_notes" -> Icons.AutoMirrored.Rounded.ListAlt; else -> Icons.Rounded.CloudOff
+    "add_note" -> Icons.Rounded.EditNote; "show_notes" -> Icons.AutoMirrored.Rounded.ListAlt
+    "save_contact" -> Icons.Rounded.Call; "search_chats" -> Icons.Rounded.Schedule; else -> Icons.Rounded.CloudOff
 }
 
 /** The agent's steps. A plan of several steps is shown first as a checklist ("I will do these 3
@@ -668,10 +670,20 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (pendingTap >= 0) vm.openAction(m.id, pendingTap, ctx); pendingTap = -1
     }
+    // A call or SMS to a name with no number: ask once to read the phone's contacts (read only, never
+    // leaves the phone), then open it either way (without it, saved numbers still work).
+    val contactsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (pendingTap >= 0) vm.openAction(m.id, pendingTap, ctx); pendingTap = -1
+    }
     val tap = { i: Int ->
-        if (m.actions[i].step.tool == "set_reminder" && Build.VERSION.SDK_INT >= 33 &&
+        val st = m.actions[i].step
+        if (st.tool == "set_reminder" && Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             pendingTap = i; notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else if (st.tool in setOf("call", "send_sms") && (st.args["number"] as String?).isNullOrEmpty() &&
+            !(st.args["contact"] as String?).isNullOrBlank() && !Memory.hasContactsPermission(ctx) &&
+            Memory.matchContacts(People(ctx).all(), st.args["contact"] as String).isEmpty()) {
+            pendingTap = i; contactsPermission.launch(Manifest.permission.READ_CONTACTS)
         } else vm.openAction(m.id, i, ctx)
     }
     val planning = m.actions.any { it.state == "planned" || it.state == "dropped" }
@@ -783,7 +795,7 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                             Text(Tools.button(s, lang))
                         }
                     }
-                    if (act.state == "done" && act.value != null && (s.tool == "add_note" || s.tool == "set_reminder")) {
+                    if (act.state == "done" && act.value != null && (s.tool == "add_note" || s.tool == "set_reminder" || s.tool == "save_contact")) {
                         TextButton(onClick = { vm.undo(m.id, i) }) {
                             Text(if (s.tool == "set_reminder") (if (hi) "रद्द करें" else "Cancel reminder") else (if (hi) "वापस लें" else "Undo"))
                         }

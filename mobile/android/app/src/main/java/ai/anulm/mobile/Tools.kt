@@ -64,6 +64,9 @@ object Tools {
             "add_note" -> (a["text"] as String).let { t -> if (t.isEmpty()) (if (h) "नोट" else "Note") else (if (h) "नोट: " else "Note: ") + t }
             "show_notes" -> (a["query"] as? String).orEmpty().let { q -> if (q.isEmpty()) (if (h) "आपके नोट्स" else "Your notes")
                 else if (h) "\"$q\" वाले नोट्स" else "Notes about \"$q\"" }
+            "save_contact" -> (if (h) "नंबर याद रखना: " else "Keep the number: ") + listOf(a["name"] as String, a["number"] as String).filter { it.isNotEmpty() }.joinToString(" · ")
+            "search_chats" -> (a["query"] as? String).orEmpty().let { q -> if (q.isEmpty()) (if (h) "पिछली बातचीत" else "Past chats")
+                else if (h) "पिछली बातचीत में \"$q\"" else "Past chats about \"$q\"" }
             else -> s.tool ?: ""
         }
     }
@@ -73,6 +76,7 @@ object Tools {
         val h = hi(lang)
         return when (s.tool) {
             "add_note" -> if (h) "फ़ोन पर नोट सेव होगा · वापस ले सकते हैं" else "Saves a note on this phone · can undo"
+            "save_contact" -> if (h) "नाम और नंबर सिर्फ़ इसी फ़ोन पर रहेंगे · वापस ले सकते हैं" else "Keeps the name and number on this phone only · can undo"
             "set_reminder" -> if (h) "याद दिलाना लगेगा · बाद में रद्द कर सकते हैं" else "Sets a reminder · can cancel later"
             "set_alarm", "set_timer" -> if (h) "घड़ी ऐप खुलेगा · वहीं बदल या हटा सकते हैं" else "Opens the Clock app · change or delete it there"
             "call" -> if (h) "डायलर खुलेगा · कॉल आप खुद लगाएँगे" else "Opens the dialler · you place the call"
@@ -159,11 +163,23 @@ object Tools {
         return c.timeInMillis
     }
 
-    fun open(ctx: Context, s: Agent.Step, lang: String): Result = try {
+    /** A call or SMS to a name with no number: the number from memory (saved people, then the phone's
+     *  contacts if allowed), or the step as it was. */
+    fun withNumber(ctx: Context, s: Agent.Step): Pair<Agent.Step, Memory.Person?> {
+        if (s.tool !in setOf("call", "send_sms") || !(s.args["number"] as String?).isNullOrEmpty()) return s to null
+        val name = (s.args["contact"] as String?).orEmpty()
+        if (name.isBlank()) return s to null
+        val p = runCatching { Memory.resolve(ctx, name) }.getOrNull() ?: return s to null
+        return s.copy(args = s.args + ("number" to p.number)) to p
+    }
+
+    fun open(ctx: Context, s0: Agent.Step, lang: String): Result = try {
+        val (s, found) = withNumber(ctx, s0)
         ctx.startActivity(intentFor(s).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        Result(true, if (hi(lang)) "खोला — वहाँ जाँचकर पूरा करें" else "Opened — check it there and finish")
+        val who = found?.let { " (${it.name}: ${it.number})" } ?: ""
+        Result(true, (if (hi(lang)) "खोला — वहाँ जाँचकर पूरा करें" else "Opened — check it there and finish") + who)
     } catch (e: ActivityNotFoundException) {
-        if (s.tool == "set_reminder") remindInApp(ctx, s, lang)     // no calendar app: the app's own reminder
+        if (s0.tool == "set_reminder") remindInApp(ctx, s0, lang)     // no calendar app: the app's own reminder
         else Result(false, if (hi(lang)) "इस फ़ोन पर इसके लिए कोई ऐप नहीं मिला" else "No app on this phone can do this")
     } catch (e: SecurityException) {
         Result(false, if (hi(lang)) "फ़ोन ने अनुमति नहीं दी" else "The phone did not allow it")
@@ -223,6 +239,20 @@ object Tools {
                     else Result(true, hits.joinToString("\n") { "• " + it.text }, hits.first().text)
                 }
                 else Result(true, n.takeLast(20).reversed().joinToString("\n") { "• " + it.text })
+            }
+            "save_contact" -> {
+                val name = (s.args["name"] as String?).orEmpty().trim(); val number = (s.args["number"] as String?).orEmpty()
+                if (name.isEmpty() || number.isEmpty()) Result(false, if (h) "नाम और नंबर दोनों बताइए" else "Say both the name and the number")
+                else { People(ctx).add(name, number); Result(true, (if (h) "याद रखा: " else "Kept: ") + "$name · $number", "$name\t$number") }
+            }
+            "search_chats" -> {
+                val q = (s.args["query"] as? String).orEmpty()
+                val hits = Memory.searchChats(Memory.savedChats(ctx), q.ifEmpty { s.q })
+                val fmt = SimpleDateFormat("d MMM", if (h) Locale.forLanguageTag("hi-IN") else Locale.forLanguageTag("en-IN"))
+                if (hits.isEmpty()) Result(true, if (q.isEmpty()) (if (h) "अभी कोई पुरानी बातचीत नहीं है" else "No past chats yet")
+                    else if (h) "पिछली बातचीत में \"$q\" नहीं मिला" else "Nothing about \"$q\" in past chats")
+                else Result(true, hits.joinToString("\n") { "• " + fmt.format(Date(it.at)) + ": " + it.question +
+                    (if (it.answer.isNotBlank()) " — " + it.answer.replace(Regex("""\s+"""), " ").take(90) else "") }, hits.first().question)
             }
             else -> Result(false, "unknown tool ${s.tool}")
         } } catch (e: Exception) {

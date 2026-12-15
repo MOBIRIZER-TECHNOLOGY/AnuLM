@@ -50,6 +50,9 @@ object NotesSearch {
     private val WORD = Regex("""[0-9a-zऀ-ॣ०-ॿ]+""")
     private val TWICE = Regex("""(.)\1+""")
 
+    /** The command words a search drops (Memory.chatQuery adds its own). */
+    val stopWords: Set<String> get() = STOP
+
     fun fold(s: String): String = Agent.fold(s)
 
     fun words(s: String): List<String> = WORD.findAll(fold(s)).map { it.value }.toList()

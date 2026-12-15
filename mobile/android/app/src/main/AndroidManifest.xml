@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Voice questions only: audio is turned into text on the phone and never stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Read only, on first need: "call Ravi" finds the number. Nothing leaves the phone (no INTERNET). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Lets the agent hand an alarm or timer to the Clock app, which shows it for the person to
          confirm. There is deliberately no CALL_PHONE or SEND_SMS: calls and messages open the
          dialler or Messages, filled in, and the person sends them. Still no INTERNET. -->

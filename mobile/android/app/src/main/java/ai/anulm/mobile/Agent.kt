@@ -43,7 +43,8 @@ class Agent(private val intent: (String) -> String,
             "call" to listOf("number"), "send_sms" to listOf("number", "text"),
             "send_email" to listOf("to", "subject", "text"), "flashlight" to listOf("on"),
             "volume" to listOf("direction"), "datetime" to emptyList(), "calculator" to listOf("expr"),
-            "add_note" to listOf("text"), "show_notes" to emptyList())
+            "add_note" to listOf("text"), "show_notes" to emptyList(),
+            "save_contact" to listOf("name", "number"), "search_chats" to emptyList())
 
         /** The 60 labels the model learned (MASSIVE, via omni_data.py), in training order. */
         val LABELS = listOf("alarm_query", "alarm_remove", "alarm_set", "audio_volume_down", "audio_volume_mute",
@@ -104,7 +105,7 @@ class Agent(private val intent: (String) -> String,
 
         /** A call or message about an OTP, PIN, password, CVV or KYC is answered (safety card), never dialled or drafted. */
         private val SENSITIVE = Regex("""\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी""")
-        private val ALWAYS_ASKED = setOf("datetime", "calculator", "show_notes")
+        private val ALWAYS_ASKED = setOf("datetime", "calculator", "show_notes", "search_chats")
         /** "… se call aaya tha": something that happened, never acted on. */
         val REPORTED = rx("""\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए""")
 
@@ -127,6 +128,10 @@ class Agent(private val intent: (String) -> String,
         private val RULES = listOf(
             // A search of the notes first: "find my note about the timer" is not a timer (NotesSearch.kt).
             "show_notes" to NotesSearch.FIND,
+            // Memory (Memory.kt): a name and number to keep, a search of past chats, a fact to keep ("remember that").
+            "save_contact" to Memory.SAVE_CONTACT,
+            "search_chats" to Memory.CHATS,
+            "add_note" to Memory.REMEMBER,
             "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"""),
             "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"""),
@@ -383,7 +388,9 @@ class Agent(private val intent: (String) -> String,
                     Regex("""\b(down|lower|decrease|reduce|kam|dheemi|dheere|dhire)\b|कम|धीमी|धीरे""").containsMatchIn(low) -> "down"
                     else -> "up" })
                 "calculator" -> mapOf("expr" to wordsToOps(qs))
-                "add_note" -> mapOf("text" to noteText(q))
+                "add_note" -> mapOf("text" to if (Memory.REMEMBER.containsMatchIn(fold(q))) Memory.rememberText(q) else noteText(q))
+                "save_contact" -> Memory.contactArgs(q)
+                "search_chats" -> Memory.chatQuery(q).takeIf { it.isNotEmpty() }?.let { mapOf("query" to it.joinToString(" ")) } ?: emptyMap()
                 // A search ("find my note about …") carries its words; "show my list" shows all notes.
                 "show_notes" -> NotesSearch.query(q).takeIf { NotesSearch.FIND.containsMatchIn(fold(q)) && it.isNotEmpty() }
                     ?.let { mapOf("query" to it.joinToString(" ")) } ?: emptyMap()

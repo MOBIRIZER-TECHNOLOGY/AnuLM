@@ -28,6 +28,7 @@ import json
 import re
 from pathlib import Path
 
+import memory as MEM          # noqa: E402  (same folder; contacts, facts and past chats)
 import notes_search as NS     # noqa: E402  (same folder; the search of saved notes)
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +47,8 @@ TOOLS = {
     "calculator":   {"args": ["expr"], "confirm": False, "desc": "Exact arithmetic"},
     "add_note":     {"args": ["text"], "confirm": False, "desc": "Save a note on this phone"},
     "show_notes":   {"args": [], "confirm": False, "desc": "Show saved notes, or those that match a query"},
+    "save_contact": {"args": ["name", "number"], "confirm": False, "desc": "Keep a name and number on this phone"},
+    "search_chats": {"args": [], "confirm": False, "desc": "Find past questions in the saved chats"},
 }
 
 # The model's MASSIVE labels -> tools. Others: answer (questions, chat) or unsupported (needs internet).
@@ -265,6 +268,10 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     # Matched against `fold(q)`: lower case, Devanagari digits as 0-9, the nukta dropped (फ़ोन = फोन).
     # A search of the notes first: "find my note about the timer" is not a timer (notes_search.py).
     ("show_notes", NS.FIND.pattern),
+    # Memory (memory.py): a name and number to keep, a search of past chats, a fact to keep ("remember that").
+    ("save_contact", MEM.SAVE_CONTACT),
+    ("search_chats", MEM.CHATS),
+    ("add_note", MEM.REMEMBER),
     ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"),
     ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"),
@@ -323,7 +330,7 @@ ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could
 # A call or message about an OTP, PIN, password, CVV or KYC is answered with the safety card, never
 # dialled or drafted: that is how these scams work.
 SENSITIVE = re.compile(r"\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी")
-ALWAYS_ASKED = ("datetime", "calculator", "show_notes")
+ALWAYS_ASKED = ("datetime", "calculator", "show_notes", "search_chats")
 REPORTED = re.compile(r"\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए")   # "… se call aaya tha": something that happened   # tools a question is the natural way to ask for
 SPLIT = re.compile(r"(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and after that|and then|and also|after that|then|and|also"
                    r"|और उसके बाद|उसके बाद|और फिर|और|फिर|तथा|aur uske baad|uske baad|aur phir|aur fir|aur|phir)\s+", re.I)
@@ -621,8 +628,13 @@ def args_for(tool: str, q: str) -> dict:
         return {"direction": d}
     if tool == "calculator":
         return {"expr": words_to_ops(qs)}
-    if tool == "add_note":
-        return {"text": note_text(q)}
+    if tool == "add_note":       # "remember that X" keeps X
+        return {"text": MEM.remember_text(q) if re.search(MEM.REMEMBER, fold(q)) else note_text(q)}
+    if tool == "save_contact":
+        return MEM.contact_args(q)
+    if tool == "search_chats":
+        qw = MEM.chat_query(q)
+        return {"query": " ".join(qw)} if qw else {}
     if tool == "show_notes":     # a search ("find my note about …") carries its words; "show my list" shows all
         qw = NS.query(q) if NS.FIND.search(fold(q)) else []
         return {"query": " ".join(qw)} if qw else {}
