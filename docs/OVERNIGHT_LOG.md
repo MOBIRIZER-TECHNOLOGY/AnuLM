@@ -87,3 +87,10 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   right: phone rules 41%, with v6 63%. Weak: conditionals (v6 21%), knowledge questions dropped, same
   tool twice, 3 parts. 4,393 training traces from reviewed wording. Planner fixes P1/P3/P5/P7/P8/P10
   being made test-first in both ports.
+- 13:20 Planner fixes (167e7ce), both ports, test-first: same tool twice with different arguments,
+  "that/this" no longer a false reference, Hinglish answer references, conditionals -> no action,
+  per-part calculator values, "guna", new joining words, knowledge-question parts kept. Multi-query
+  eval without a model 41% -> 47% (conditionals 50 -> 100, Hinglish 54 -> 64), none worse; multistep
+  rules-only 30.1% -> 46.9%. Python 391 pass (6 old torch-compile failures unchanged), Android 87/87.
+- 13:20 v9 data = reviewed v6 + 4,466 multi-query traces (15,215 traces, merge_train leak checks: 0
+  dropped). v9 (1,800 steps) queued after v8; both then scored on the multi-query eval on the GPU.
