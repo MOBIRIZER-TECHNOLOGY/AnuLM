@@ -77,6 +77,11 @@ elif [ "$MODE" = v8 ]; then
   # near-duplicates of test/fresh messages, no time/timer flaws). v6 itself was trained before the review.
   MULTI=data/omni/multistep_train_v6.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   OUT=ckpt_agent_multistep_v8.pt; STEPS=1500; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v9 ]; then
+  # v8 + multi-query traces (compose_multiquery.py s71, 4,466 traces: same tool twice, three parts,
+  # chain + action) after the planner fixes of 167e7ce; merged with merge_train's leak checks.
+  MULTI=data/omni/multistep_train_v9.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  OUT=ckpt_agent_multistep_v9.pt; STEPS=1800; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
