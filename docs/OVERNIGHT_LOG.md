@@ -76,3 +76,14 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - 11:30 Memory audit (read-only): the model is single-turn; notes, chats and reminders are saved as files
   but never fed back to it; no user facts, contacts or saved routines. Reasoning-dataset shortlist in
   `docs/REASONING_DATASETS.md` (6585f19): ~1.2B tokens, 7.6 GB, nothing downloaded.
+- 12:40 Agent data review pass 2 (8bbab2b): v3 part cleaned too (59 near-duplicates of test messages,
+  295 time flaws, 627 repeated requests); `find_seconds` ("one and a half hours" was 30 min) and
+  `a_time` fixed in both ports, test-first; final v6 data 10,749 traces. Math review (df1c17c): Orca
+  English 80,000 -> 6,712 (gold-verified only), Hindi math 84,083 -> 16,504, worked 35,567 -> 21,593;
+  0 eval overlaps; strict FineMath loop filter kept.
+- 12:40 **v8 started on the GPU**: v6's settings on the reviewed data (v3/v5/v6 scores were slightly
+  inflated by the 59 near-duplicates; v8 gives the honest number).
+- 12:40 Multi-query (84edf6b, c1138e3, `docs/MULTI_QUERY.md`): definition, 591-message eval; full plan
+  right: phone rules 41%, with v6 63%. Weak: conditionals (v6 21%), knowledge questions dropped, same
+  tool twice, 3 parts. 4,393 training traces from reviewed wording. Planner fixes P1/P3/P5/P7/P8/P10
+  being made test-first in both ports.
