@@ -287,3 +287,19 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_choose_keeps_one_note_when_the_loop_splits_a_list():
+    # phone model_tools m10 (2026-12-15): "find all names starting with A and make a list" -> note, note
+    phone = [{"kind": "tool", "tool": "add_note", "args": {"text": "names"}}]
+    loop = {"ok": True, "why": "", "steps": [{"tool": "add_note", "spans": {"text": "names with A"}},
+                                             {"tool": "add_note", "spans": {"text": "a list"}}]}
+    assert M.choose(phone, lambda: loop)[0] == "phone"
+
+
+def test_a_question_for_the_message_is_its_text():
+    import agent as A
+    plan = lambda q: [s.get("tool") or s["kind"] for s in A.plan(q, intent=lambda m: "weather_query", calc=A.calc)]
+    assert plan("माँ को ईमेल करें और पूछें कि मौसम कैसा है") == ["send_email"]       # phone model_tools m19
+    assert plan("Ravi ko message karo aur pucho ki kab aayega") == ["send_sms"]
+    assert plan("set an alarm for 6 am and turn on the torch") == ["set_alarm", "flashlight"]

@@ -173,7 +173,10 @@ def choose(phone_plan: list[dict], loop, msg: str | None = None) -> tuple[str, l
     tools = [s["tool"] for s in out["steps"]]
     # A step repeated with the same arguments is the model failing to stop after one step ("call Papa"
     # -> call, call), so the rules' plan stands; the same tool with other arguments is a plan (P1).
-    if out["ok"] and len(tools) >= 2 and not repeats(out["steps"]):
+    # A list is one note: when the rules made one note, notes the loop split it into stay one ("find all
+    # names starting with A and make a list" -> note, note; phone model_tools m10, 2026-12-15).
+    one_note = [st.get("tool") for st in phone_plan] == ["add_note"] and set(tools) == {"add_note"}
+    if out["ok"] and len(tools) >= 2 and not repeats(out["steps"]) and not one_note:
         return "loop", out["steps"]
     return "phone", phone_plan
 

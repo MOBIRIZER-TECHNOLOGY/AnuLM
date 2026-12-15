@@ -81,4 +81,11 @@ class MultiQueryTest {
         assertEquals(listOf("call"), tools("papa ko phone lagao aur unse poocho kab aayenge"))
         assertEquals(listOf("answer"), tools("what is the capital of France and who wrote the national anthem"))
     }
+
+    @Test fun aQuestionForTheMessageIsItsText() {   // phone model_tools m19
+        val w = Agent({ "weather_query" }, { kb.plan(it).mode }, { Calc.solve(it) })
+        assertEquals(listOf("send_email"), w.phonePlan("माँ को ईमेल करें और पूछें कि मौसम कैसा है").map { it.tool ?: it.kind })
+        assertEquals(listOf("send_sms"), w.phonePlan("Ravi ko message karo aur pucho ki kab aayega").map { it.tool ?: it.kind })
+        assertEquals(listOf("set_alarm", "flashlight"), w.phonePlan("set an alarm for 6 am and turn on the torch").map { it.tool ?: it.kind })
+    }
 }

@@ -775,6 +775,8 @@ def conditional(q: str) -> bool:
 # Hinglish question words ASKS lacks ("UPI kya hota hai", "PAN card kaise banta hai").
 ASKS_WORDS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या")
 ASKS_HINGLISH = re.compile(r"\b(kya|kaise|kaun|kab|kahan|kahaan|kyon|kyun|kitna|kitni|kitne)\b", re.I)
+ASK_START = re.compile(r"^\s*(?:ask|tell|poocho|puchho|pucho|poochho|pooch\w*|puch\w*|batao|bata\s+do|kaho|keh\s+do)\b"
+                       r"|^\s*(?:पूछ|बता|कह)", re.I)
 ASKS_OTHER = re.compile(r"\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ", re.I)
 
 
@@ -796,10 +798,20 @@ def plan(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
     return steps
 
 
+def message_content(parts: list[str], steps: list[dict]) -> bool:
+    """A part after a message that asks or tells something, and is no command of its own, is what the
+    message says: "माँ को ईमेल करें और पूछें कि मौसम कैसा है" is one email asking about the weather, not an
+    email and an unsupported weather request (phone model_tools m19, 2026-12-15)."""
+    return any(i and steps[i - 1].get("tool") in ("send_sms", "send_email") and steps[i]["kind"] != "tool"
+               and ASK_START.search(parts[i]) for i in range(len(parts)))
+
+
 def plan_parts(q: str, intent, kb_plan=None, calc=None) -> list[dict]:
     parts = [p.strip() for p in SPLIT.split(q.strip()) if p.strip()]
     if len(parts) > 1:
         steps = [plan_one(p, intent, kb_plan, calc) for p in parts]
+        if message_content(parts, steps):
+            return [plan_one(q, intent, kb_plan, calc)]
         # Split only when every part is a command, a reference to the previous result, or something
         # named that has no offline tool: "milk and eggs" or "salt and sugar" stay whole, but in
         # "torch on karo aur phir music band karo" the torch goes on and music is reported as

@@ -153,7 +153,10 @@ object MultiStep {
         val tools = out.steps.map { it.tool }
         // A step repeated with the same arguments is the model failing to stop after one step ("call
         // Papa" -> call, call), so the rules' plan stands; the same tool with other arguments is a plan (P1).
-        return if (out.ok && tools.size >= 2 && !repeats(out.steps)) "loop" to toSteps(q, out.steps)
+        // A list is one note: when the rules made one note, notes the loop split it into stay one ("find all
+        // names starting with A and make a list" -> note, note; phone model_tools m10). multistep.choose.
+        val oneNote = phonePlan.map { it.tool } == listOf("add_note") && tools.toSet() == setOf("add_note")
+        return if (out.ok && tools.size >= 2 && !repeats(out.steps) && !oneNote) "loop" to toSteps(q, out.steps)
                else "phone" to phonePlan
     }
 }

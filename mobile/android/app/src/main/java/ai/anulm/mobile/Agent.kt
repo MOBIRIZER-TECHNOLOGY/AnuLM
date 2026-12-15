@@ -163,6 +163,7 @@ class Agent(private val intent: (String) -> String,
         // Hinglish question words ASKS lacks; asking someone else ("unse poocho …") is no question for the phone.
         private val ASKS_WORDS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
         private val ASKS_HINGLISH = rxi("""\b(kya|kaise|kaun|kab|kahan|kahaan|kyon|kyun|kitna|kitni|kitne)\b""")
+        private val ASK_START = rxi("""^\s*(?:ask|tell|poocho|puchho|pucho|poochho|pooch\w*|puch\w*|batao|bata\s+do|kaho|keh\s+do)\b|^\s*(?:पूछ|बता|कह)""")
         private val ASKS_OTHER = rxi("""\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ""")
 
         /** "if it rains, remind me …", "call dad if he doesn't reply", "अगर … तो", "agar … to": the action
@@ -530,10 +531,18 @@ class Agent(private val intent: (String) -> String,
         s.kind == "answer" && (ASKS_WORDS.containsMatchIn(fold(s.q)) || ASKS_HINGLISH.containsMatchIn(s.q)) &&
             !ASKS_OTHER.containsMatchIn(s.q) && ruleTool(s.q) == null
 
+    /** A part after a message that asks or tells something, and is no command of its own, is what the
+     *  message says: "माँ को ईमेल करें और पूछें कि मौसम कैसा है" is one email (phone model_tools m19).
+     *  agent.py message_content(). */
+    private fun messageContent(parts: List<String>, steps: List<Step>): Boolean = (1 until parts.size).any { i ->
+        steps[i - 1].tool in setOf("send_sms", "send_email") && steps[i].kind != "tool" && ASK_START.containsMatchIn(parts[i])
+    }
+
     private fun phoneParts(q: String): List<Step> {
         val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size > 1) {
             val steps = parts.map { planOne(it) }.toMutableList()
+            if (messageContent(parts, steps)) return listOf(planOne(q))
             val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) ||
                 (it.kind == "unsupported" && namesOtherThing(it, steps)) || askedPart(it) }
             val allNotes = steps.all { it.kind == "tool" && it.tool == "add_note" }

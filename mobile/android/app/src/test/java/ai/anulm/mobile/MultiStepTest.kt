@@ -261,4 +261,10 @@ class MultiStepTest {
         val a = Agent({ "general_quirky" }, null, { Calc.solve(it) })
         assertEquals(a.phonePlan(two), a.plan(two))
     }
+
+    @Test fun chooseKeepsOneNoteWhenTheLoopSplitsAList() {   // phone model_tools m10
+        val phone = listOf(tool("add_note"))
+        val (which, _) = MultiStep.choose("q", phone) { ok(listOf(ls("add_note", mapOf("text" to "names with A")), ls("add_note", mapOf("text" to "a list")))) }
+        assertEquals("phone", which)
+    }
 }
