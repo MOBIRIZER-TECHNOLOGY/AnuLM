@@ -68,6 +68,10 @@ elif [ "$MODE" = v6 ]; then
   # (mobile/agent/distill/compose_extra_v6.py, logs/agent_distill/v6_data.md), aimed at v3's misses.
   MULTI=data/omni/multistep_train_v6.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   OUT=ckpt_agent_multistep_v6.pt; STEPS=1500; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v7 ]; then
+  # v6 trained longer: does the adapter still gain past 1,500 steps? Same data and settings.
+  MULTI=data/omni/multistep_train_v6.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  OUT=ckpt_agent_multistep_v7.pt; STEPS=2500; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
