@@ -1,4 +1,4 @@
-﻿package ai.anulm.mobile
+package ai.anulm.mobile
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
