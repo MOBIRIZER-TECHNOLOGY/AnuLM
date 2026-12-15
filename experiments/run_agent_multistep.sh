@@ -43,6 +43,11 @@
 # - 600 steps, eval every 50: the full run's last usable point was step 200 of 1,200.
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
 cd "$(dirname "$0")/.." || exit 1
+# The GPU is training: GPU evals refuse to start until this run ends (mobile/agent/distill/gpu_guard.py;
+# v9 crashed out of memory on 2026-12-15 when two evals ran beside it). Holds the Windows pid of this shell.
+LOCK=logs/agent_multistep/TRAINING.lock
+mkdir -p logs/agent_multistep && { cat /proc/$$/winpid 2>/dev/null || echo $$; } > $LOCK
+trap 'rm -f $LOCK' EXIT
 P=${ANULM_PY:-/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe}   # ANULM_PY overrides the training interpreter
 MODE=${1:-full}
 MULTI=data/omni/multistep_train_v2.jsonl; MW=0.30; CW=0.36; AW=0.05; LR=1e-4

@@ -460,6 +460,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default=str(ROOT / "logs" / "agent_distill" / "multiquery_baseline"))
     a = ap.parse_args()
+    if getattr(a, "device", None) and not getattr(a, "no_model", False):
+        sys.path.insert(0, str(Path(__file__).resolve().parent)); import gpu_guard  # noqa: E702
+        gpu_guard.check(a.device)     # no GPU eval beside a training run
     if a.build:
         build()
         return

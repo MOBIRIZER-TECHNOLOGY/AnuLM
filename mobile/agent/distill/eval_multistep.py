@@ -255,6 +255,9 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--no-model", action="store_true", help="the rules only: no checkpoint loaded")
     a = ap.parse_args()
+    if getattr(a, "device", None) and not getattr(a, "no_model", False):
+        sys.path.insert(0, str(Path(__file__).resolve().parent)); import gpu_guard  # noqa: E702
+        gpu_guard.check(a.device)     # no GPU eval beside a training run
 
     ts = traces(Path(a.test))
     if a.limit:
