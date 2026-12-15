@@ -180,3 +180,20 @@ backup/edtech-2026-12-15):
 5. Animation: JSON scene + JS canvas engine, 8 templates (assets/anim/engine.html, Anim.kt).
 Licences: edtech/licences.json + anulm/data/licences.py; private eval (50 items) in data/edtech/eval_private,
 hashes only in git. Not yet tried on the OPPO: install after v11.
+
+## 2026-12-16 01:55 — v11 scored, exported, on the OPPO
+
+- v11 = v10 agent data + calculator-step reasoning (2,000 steps, best held score 0.8244).
+- Reasoning (144 items, calculator on): **66.0%** (v10 7.6%). money 75, multiply 83, clock 92, weekday 50,
+  order 29, compare 67; en 62, hi 77, hl 58. Training data covers the same 9 kinds (script-made, test
+  questions/numbers/wordings kept out), so part of this is the kinds, not general reasoning.
+- Multi-step test 93.2 (v10 91.1), fresh 95.0 (91.4). Multi-query main: model full 94, tools 97 (= v10);
+  fresh 72: tools 96 (= v10). No drop.
+- Export mobile/out/anulm_omni_onefile_v11.pte: exported graph = one-file model (100% argmax, max diff 0).
+- OPPO: v11 active (anulm.pte), v10 kept as anulm.v10.pte, v6 backup kept. App build with the five study
+  features installed; starts, no crash.
+- check_all on OPPO: plans 342/342, agent 342/342 (live 334/342), answers 15/15, speech WER en 12.9 /
+  hi 43.1, photos 23/23. model_tools 62/65 (v10 61/65) = FAIL on the 63/65 bar from 2026-12-10.
+  Misses: m15 "add new email address and send email" -> unsupported; m32 Hindi "notification for a game"
+  -> unsupported; m45 "sum of the two numbers four and six" -> two calculator calls.
+- Report: mobile/eval/out/check_20261216_015052.md
