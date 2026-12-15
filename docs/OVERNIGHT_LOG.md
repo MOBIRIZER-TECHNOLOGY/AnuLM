@@ -127,3 +127,16 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - v6 on the OPPO: new app build (current code) plus anulm_omni_onefile_v6.pte, sha256 checked; the old model is kept as anulm.before_v6.pte. Phone: answers 15/15, model_tools 59/65; agent suite running.
 - compare_to_baseline.py: every new model against v6 on the fixed sets; FAIL on a drop. It catches v8. Run it on v10 when it is scored.
 - gpu_guard.py + TRAINING.lock: GPU evals refuse to start beside a training run.
+
+## Memory, phone results (18:40)
+- Contacts and past-chat memory (Pawan: "हाँ, शुरू करो", relayed with his words), 9cd451f, phone only:
+  - save_contact keeps a name and number in people.json, and it can be undone.
+  - "remember that X" is saved as a note.
+  - search_chats finds past questions, with their date.
+  - A call or SMS to a name without a number finds the number when tapped: saved people first, then the phone's contacts. The contacts permission is read-only and is asked on first need; the app has no INTERNET permission.
+- OPPO with v6 (17:30):
+  - answers 15/15; speech: English WER 12.9%, Hindi 43.1%; photos 23/23.
+  - model_tools 59/65.
+  - The agent suite timed out at 900 s (265/342 done); it is re-running with a 1 h limit.
+- The 2 new model_tools misses came from the 167e7ce multi-query fixes, not v6: m19 (the "ask …" part after an email) and m10 (a list split into two notes). Fixed in both ports (5512db2). Golden plans and the rules-only scores are unchanged.
+- v10: step 1225/1800 at 18:40. My CPU work slowed it; scores expected about 20:00.
