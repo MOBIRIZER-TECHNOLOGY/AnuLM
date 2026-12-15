@@ -43,3 +43,14 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - 07:30 The OPPO is being unplugged (owner, voice). Adapter tests move to the installed emulator
   `anulm_test` (Android 15 x86_64, which runs the arm64 app). It booted in 21 s; the rebuilt app (route
   fix included) is installed there. Every adb call sets ANDROID_SERIAL=emulator-5554, so the phone is untouched.
+- 07:35 One-file export with v5's adapter (`mobile/out/anulm_omni_onefile_v5.pte`, 508 MB): adapter off
+  is bit-identical to today's tools model; the exported graph matches eager exactly for both gate values;
+  adapter on vs v5 fp32 differs by mean 0.55 logits, argmax 92.7% (quantisation noise, as for v3).
+- 08:23 Emulator, v5 one-file model, app with the route fix:
+  - model_tools: 62/65 right tool (the phone had 65/65 on the tools model). Misses: "add new email address
+    and send email" -> unsupported; a Hindi calendar sentence -> answer; "sum of four and six" ->
+    calculator twice.
+  - answers: content right on all 15; 8 "fail" only on the time limit (emulator: calc 12-14 s, reading
+    50-200 s). The emulator translates the arm64 app on the PC CPU, so speed and memory numbers there say
+    nothing about the phone.
+  - agent: timed out at 900 s; re-running with a 10x limit.
