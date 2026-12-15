@@ -1,0 +1,10 @@
+{
+ "clips": 103997,
+ "hours": 363.5,
+ "skipped": {
+  "duration": 17
+ },
+ "speakers": 921,
+ "speaker_overlap_with_local_dev_test": 0,
+ "local_dev_test_speaker_dirs_checked": 40
+}

@@ -1,0 +1,10 @@
+{
+ "selected": 60000,
+ "downloaded": 59999,
+ "skipped": {
+  "already_used": 40172,
+  "textvqa_val": 101,
+  "not_cc_by_2": 0,
+  "short": 994
+ }
+}

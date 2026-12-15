@@ -11,7 +11,9 @@ retrain AnuLM from scratch, with no file that only exists on one PC.
 | `datasets/registry.json` | yes | Every dataset: stage, path, builder script, source, licence, content filter |
 | `datasets/MANIFEST.md`, `MANIFEST.json` | yes | Rows, size, sha256 and date of every registered file |
 | `datasets/clean_<version>.json` | yes | One clean version: each set's rows, hash, source hash and what was dropped |
-| `datasets/CHANGELOG.md` | yes | One line per clean version |
+| `datasets/CHANGELOG.md` | yes | One line per clean version, and dated registry changes |
+| `datasets/PROVENANCE.md` | yes | The shipped phone model's ancestry: run commands, data commits, Hugging Face dataset revisions |
+| `datasets/builders/next/` | yes | The `data/next` builders (run-2 extra data), copied unchanged from the build PC, with their manifest |
 | `data/clean/<version>/<stage>/<name>.jsonl` | no (data/ is ignored) | The cleaned copies a training run should read |
 | `data/…` | no | The original builds. `data/omni`, `data/v2`, `data/omni_img` are links to `C:/workspace/AnuLM/data` on the build PC |
 
@@ -58,9 +60,9 @@ Whatever post-training teaches us goes back into a builder, not into a one-off f
   - **Measured 2026-12-13:** 191 of chat_heldout's 300 questions are also in a training set.
     The other 109 (48 en, 61 hi) are `data/chat_heldout_clean.jsonl`. Chat held-out loss, all / clean:
 
-    | checkpoint | all 300 | clean 109 | vs released, clean |
+    | checkpoint | all 300 | clean 109 | vs run 2, clean |
     |---|---|---|---|
-    | ckpt_omni.pt (released) | 3.2538 | 3.3353 | |
+    | ckpt_omni.pt (Omni run 2; the Hub holds run 1, see PROVENANCE.md) | 3.2538 | 3.3353 | |
     | ckpt_omni_tools.pt (phone now) | 3.2915 | 3.3779 | +1.28% |
     | ckpt_agent_multistep_v3.pt | 3.2993 | 3.3857 | +1.51% |
     | ckpt_reasoning_probe.pt (not released) | 3.3287 | 3.4146 | +2.38% |
@@ -71,14 +73,23 @@ Whatever post-training teaches us goes back into a builder, not into a one-off f
 
 ## Still open (from the 2026-12-12 review)
 
-- [ ] **Commit the `data/next` builders and their manifest.** They live only in
-      `C:/workspace/AnuLM/data/next/scripts/`, and Omni run 2, the phone model's ancestor, used them.
-- [ ] **Record exact provenance for the shipped phone model:**
-  - the run-2 Omni command line;
-  - the round-1 tool-call data commit (`fda3a89`);
-  - Hugging Face dataset revisions for every download.
-- [ ] **Fill every `TODO` source and licence** in `registry.json`. Settle codeparrot GPL/AGPL and the
-      opc-sft provenance, record Kathbath's gated terms, and keep the CC BY attribution CSVs.
+- [x] **Commit the `data/next` builders and their manifest.** Copied unchanged from
+      `C:/workspace/AnuLM/data/next/scripts/` to `datasets/builders/next/` on 2026-12-14, with
+      `MANIFEST.md`, the `*.stats.json` counts and a README saying what each builds and that Omni run 2,
+      the phone model's ancestor, used them. Committed with the 2026-12-15 math-data review.
+- [x] **Record exact provenance for the shipped phone model:** `datasets/PROVENANCE.md` (2026-12-14) has
+  - the run-2 Omni command line, reconstructed from `omni_one.py` and `logs/run2_keep/6_train.log`;
+  - the round-1 tool-call data commit (`fda3a89`) and the `ckpt_omni_tools.pt` command line;
+  - Hugging Face dataset revisions for 15 repos, from the download metadata kept beside the raw files.
+  - [ ] Still unknown: the commits of fineweb-edu, fineweb-2, codeparrot-clean, github-code-clean,
+        OpenCodeInstruct, opc-sft-stage1 and Kathbath (fetched from `main` with nothing recorded), and
+        whether the published `toonist/AnuLM-Omni-400M` is run 1 or run 2 (the docs disagree).
+- [x] **Fill every `TODO` source and licence** in `registry.json` (2026-12-14, from the builders and
+      `docs/DATASETS.md`; `tok_hi16k_v2`'s builder is marked unknown). Kathbath's gated terms are recorded
+      (CC BY 4.0, terms accepted on the Hub, token needed), the CC BY attribution CSVs are named in `caption_v2`,
+      `vqa_v2` and `PROVENANCE.md` §4.
+  - [ ] **Not settled, only recorded:** codeparrot GPL/AGPL and the opc-sft provenance in corpus_v2 (and so in
+        the pilot math corpus's general slice). corpus_v3 avoids both; the phone line does not yet.
 - [ ] **Pin the environment:** versions in `requirements.txt` or a lockfile.
 - [ ] **Remove machine-specific paths:**
   - absolute `C:\workspace\AnuLM\data\…` paths inside the image and audio rows;

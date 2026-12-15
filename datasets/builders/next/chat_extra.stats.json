@@ -1,0 +1,38 @@
+{
+ "chat_extra": {
+  "oasst2_later_turn": 6590,
+  "oasst2_first_turn_alt_reply": 2922,
+  "aya_en": 3392,
+  "oasst2_later_turn+python": 190,
+  "aya_en+python": 18,
+  "oasst2_first_turn_alt_reply+python": 51
+ },
+ "chat_extra_hi_mt": {
+  "indicalign_oasst_t": 8622,
+  "indicalign_dolly_t": 9777
+ },
+ "drops": {
+  "oasst2 reply rank>1 skipped": 5823,
+  "oasst2 tree dropped: root prompt in chat_heldout": 48,
+  "oasst2 row dropped: a turn matches chat_heldout": 8,
+  "oasst2: answer > 1500 chars": 3319,
+  "oasst2: question > 2500 chars": 784,
+  "oasst2: pair already in chat_train": 20,
+  "oasst2: duplicate within new rows": 11,
+  "aya row dropped: in aya test split": 90,
+  "aya row dropped: matches chat_heldout": 25,
+  "aya: pair already in chat_train": 1089,
+  "aya: answer > 1500 chars": 384,
+  "aya: duplicate within new rows": 94,
+  "aya: question > 2500 chars": 2,
+  "aya: empty": 3,
+  "indicalign_dolly_t: Dolly row needs a context passage the translation dropped": 4490,
+  "indicalign_dolly_t: English source matches chat_heldout": 363,
+  "indicalign_oasst_t: English source matches chat_heldout": 183,
+  "indicalign_mt: answer > 1500 chars": 3674,
+  "indicalign_mt: duplicate within new rows": 7770,
+  "indicalign_mt: question > 2500 chars": 36,
+  "indicalign_mt: pair already in chat_train": 1,
+  "indicalign_mt: empty": 1
+ }
+}

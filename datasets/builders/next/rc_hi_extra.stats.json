@@ -1,0 +1,17 @@
+{
+ "kept": {
+  "mlqa_hi_hi_dev": 506,
+  "mlqa_tt_hi_train_unused": 52160
+ },
+ "drops": {
+  "mlqa_hi_hi_dev: question in an eval set": 1,
+  "mlqa_tt_hi_train_unused: question already in rc_train/rc_heldout": 30158,
+  "mlqa_tt_hi_train_unused: duplicate question": 131,
+  "mlqa_tt_hi_train_unused: question in an eval set": 2,
+  "mlqa_tt_hi_val: duplicate question": 52,
+  "mlqa_tt_hi_val: question in an eval set": 66,
+  "mlqa_tt_hi_val: question already in rc_train/rc_heldout": 2,
+  "mlqa_tt_hi_val: whole split removed, it is SQuAD dev (eval) translated": 10133
+ },
+ "rows": 52666
+}
