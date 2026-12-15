@@ -142,6 +142,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
                 else "Please type a question in English or Hindi.")
         // "250 plus 175", "पांच जमा दो": words become operators first (the model said 270).
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
+        // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
+        // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11).
+        if (toolCalls && CalcSteps.isWordProblem(q)) reason(q, lang)?.let { return it }
         val plan = kb.plan(q)
         return when (plan.mode) {
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
@@ -200,6 +203,26 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         return Answer(Kind.FREE, lang, txt, modelText = txt, stats = st, stopped = stopped)
     }
 
+    /** A word problem with calculator steps, the adapter on: "<<710 - 40 - 80=" -> 590 -> the answer.
+     *  Null when the model writes no step and no number (the normal answer then runs). */
+    private fun reason(q: String, lang: String): Answer? {
+        val prompt = templates[lang]!!.replace("{q}", q)
+        var stats: AnuLMEngine.Stats? = null
+        val raw = engine.withAdapter(true) {
+            CalcSteps.generate(prompt) { text ->
+                val (out, st) = engine.generate(engine.tok.encode(text), maxNew = 60, temperature = 0f, repPenalty = 1.1f) { gen ->
+                    val t = engine.tok.bytesToText(engine.tok.bytes(gen))
+                    t.contains('\n') || (t.lastIndexOf("<<") > t.lastIndexOf(">>") && t.endsWith("="))
+                }
+                stats = st
+                engine.tok.bytesToText(engine.tok.bytes(out))
+            }
+        }
+        if (!raw.contains("<<") && raw.none { it.isDigit() }) return null
+        val txt = CalcSteps.show(raw)
+        return Answer(Kind.FREE, lang, txt, modelText = raw, stats = stats)
+    }
+
     /** The last 12 tokens are one short pattern (period 1-4) repeated: the model is stuck. */
     private fun looping(gen: List<Int>): Boolean {
         val n = 12
@@ -242,7 +265,7 @@ object Calc {
         return "$e = $s"
     }
 
-    private class Parser(val s: String) {
+    class Parser(val s: String) {
         var i = 0
         fun parse(): Double { val v = sum(); ws(); if (i != s.length) throw IllegalArgumentException(); return v }
         private fun ws() { while (i < s.length && s[i] == ' ') i++ }
