@@ -115,3 +115,8 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - compose_note_v10.py adds 9 new train-only templates, 3 per language (e.g. "and add the result to my notes", "और नतीजा मेरे नोट्स में सेव कर दो", "aur result mere notes mein save kar do"). None uses held-out or fresh wordings; a phrase check found 0 hits.
 - Kept 802 traces: en 275, hi 179, hinglish 348. All the v6 checks ran: the phone's parsers, the decoder, exact and near-duplicate checks against test, fresh and multi-query eval (0 near hits), flaw, same-request (486 dropped) and the frame cap. An independent recompute of all 802 numbers found 0 wrong.
 - multistep_train_v10.jsonl = v9 + these = 16,017 traces / 48,555 rows. v10 (1,800 steps) is queued after v9 and its scoring; it will be scored on test, fresh and multi-query.
+
+## v9 failed, v10 running (15:50)
+- v9 crashed with CUDA out of memory at about step 60 (15:29). Cause: I ran the v6 re-score on the same GPU while v9 was training. Rule from now on: no GPU evals while training runs; use CPU or wait.
+- v9 is not re-run. v10 = v9's data + the 802 note traces, so v10 answers the same question. v10 started 15:49 (1,800 steps, about 2 h 40 min with scoring).
+- Multi-query, model alone (591 messages): v8 66% full plan vs v6 63%. chain 95 vs 92, three parts 75 vs 61, independent 97 vs 92. Still weak: chain_plus 0% for both (calc -> send/note -> third action), conditional 29 vs 21, two_questions 34 vs 36.
