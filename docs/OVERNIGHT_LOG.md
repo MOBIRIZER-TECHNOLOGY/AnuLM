@@ -65,3 +65,14 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   v6 is now on the emulator (model_tools, then agent, 12x time limits). v6's extra-data script stays
   uncommitted: choosing the model is not the data review.
 - 10:45 v7 started on the GPU: v6's data and settings trained to 2,500 steps.
+- 11:30 The owner delegated the dataset review to me (typed in this session). v6 agent data reviewed
+  (f4e93be, `mobile/agent/distill/REVIEW_v6.md`): stricter near-duplicate rule (catches 50/50 test
+  messages with "please" added, was 15/50) found 35 extra and 59 v3 traces too close to test messages;
+  fixed ungrammatical joins (`could you 40 plus 2400`); 7 T_EXTRA templates that reword held-out ones
+  dropped; 313 traces whose day-part contradicts the hour; frames capped at 150. Extra 5,134 -> 3,823.
+  The v6 model was trained on the data before this review.
+- 11:30 v7 (pre-review data) stopped at step ~250; the GPU waits for the final clean data (v3 part also
+  being cleaned, `a_time` and the "one and a half hours" timer parser being fixed in both ports).
+- 11:30 Memory audit (read-only): the model is single-turn; notes, chats and reminders are saved as files
+  but never fed back to it; no user facts, contacts or saved routines. Reasoning-dataset shortlist in
+  `docs/REASONING_DATASETS.md` (6585f19): ~1.2B tokens, 7.6 GB, nothing downloaded.
