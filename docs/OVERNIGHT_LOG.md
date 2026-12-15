@@ -94,3 +94,8 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   rules-only 30.1% -> 46.9%. Python 391 pass (6 old torch-compile failures unchanged), Android 87/87.
 - 13:20 v9 data = reviewed v6 + 4,466 multi-query traces (15,215 traces, merge_train leak checks: 0
   dropped). v9 (1,800 steps) queued after v8; both then scored on the multi-query eval on the GPU.
+
+## v6 on the emulator (one-file .pte, adapter on)
+- model_tools: 61/65 right tool (v5 got 62/65). Misses: m12 Hindi "add sugar to the to-do list" -> answer; m15, m33, m45 as with v5.
+- suite_agent: no result. It timed out after 3 h, because the emulator translates arm code and runs 10–30x slower than the phone. Timing numbers from the emulator are not meaningful.
+- v8 (reviewed data): step 1200/1500, eval score 0.9084 at step 1100.
