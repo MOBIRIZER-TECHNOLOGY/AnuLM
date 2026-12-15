@@ -1,0 +1,147 @@
+package ai.anulm.mobile
+
+/**
+ * Checks a student's written working (copy / answer sheet), line by line, from the text read off a photo.
+ *
+ * A line with "=" is checked as maths: plain sums are worked out on both sides; a line with the unknown
+ * (x, y …) is checked by putting the right answer in: every correct step of a solution stays true at the
+ * right answer, so the first line that turns false is where the working went wrong. Lines that cannot be
+ * read as maths are shown but never cost marks (the photo may have been misread). The final answer is the
+ * last number written (or the one after "उत्तर" / "Ans"). Marks are an estimate for practice, worked out
+ * here, not by the model.
+ */
+object CopyCheck {
+    enum class Mark { RIGHT, WRONG, UNCHECKED }
+    class Line(val text: String, val mark: Mark, val note: String = "")
+    class Result(val lines: List<Line>, val final: Double?, val finalOk: Boolean?, val score: Int, val marks: Int,
+                 val firstWrong: Int?)
+
+    private val SUPERS = mapOf('²' to "^2", '³' to "^3")
+
+    /** OCR text -> arithmetic the parser reads: Devanagari digits, ×, ÷, −, "2x" -> "2*x", powers. */
+    fun normal(s0: String): String {
+        var s = buildString { for (c in s0) append(if (c in '०'..'९') ('0' + (c - '०')) else c) }
+        for ((k, v) in SUPERS) s = s.replace(k.toString(), v)
+        s = s.replace('×', '*').replace('÷', '/').replace('−', '-').replace('–', '-').replace(':', '/')
+            .replace("\\s+".toRegex(), "")
+        s = s.replace(Regex("""(?<=\d)[xX](?=\d)"""), "*")                 // 3x4 written for 3 × 4
+        s = s.replace(Regex("""(?<=[\d)])(?=[a-zA-Z(])"""), "*")          // 2x, 3(x+1)
+        s = s.replace(Regex("""(?<=[a-zA-Z)])(?=\()"""), "*")              // x(x+1)
+        return s
+    }
+
+    private val VAR = Regex("""[a-zA-Z]""")
+
+    /** The value of an expression with the unknown set to [x]; null when it is not maths. */
+    fun value(expr: String, x: Double? = null): Double? {
+        var e = normal(expr)
+        if (e.isEmpty()) return null
+        val vars = VAR.findAll(e).map { it.value.lowercase() }.toSet()
+        if (vars.isNotEmpty()) {
+            if (x == null || vars.size > 1) return null
+            e = e.replace(VAR, "($x)")
+        }
+        if (!Regex("""[\d.+\-*/^()]+""").matches(e)) return null
+        return try { Calc.Parser(e).parse().takeIf { !it.isNaN() && !it.isInfinite() } } catch (_: Exception) { null }
+    }
+
+    private fun same(a: Double, b: Double) = kotlin.math.abs(a - b) <= 1e-6 + 0.01 * maxOf(kotlin.math.abs(a), kotlin.math.abs(b)) * 0.5
+
+    /** One written line: "2x + 3 = 11", "= 4 + 6 = 10", "x = 4". [xs]: the right answers (a quadratic has
+     *  two): a line is right when it holds for one of them. */
+    fun checkLine(line0: String, xs: List<Double>): Mark {
+        val line = ANSWER.replace(line0, "")
+        // A side that is only words ("कुल = 250 + 175") is a label: left out.
+        val sides = line.split('=').map { it.trim() }.filter { it.isNotEmpty() && (it.any { c -> c.isDigit() } || VAR.containsMatchIn(it)) }
+        if (sides.size < 2) return Mark.UNCHECKED
+        var unread = false
+        for (x in xs.ifEmpty { listOf(null) }) {
+            val v = sides.map { value(it, x) }
+            if (v.any { it == null }) { unread = true; continue }
+            if (v.zipWithNext().all { (a, b) -> same(a!!, b!!) }) return Mark.RIGHT
+        }
+        return if (unread && xs.size <= 1) Mark.UNCHECKED else if (unread) Mark.UNCHECKED else Mark.WRONG
+    }
+
+    private val ANSWER = Regex("""(?:उत्तर|उ\.|ans(?:wer)?|अतः)\s*[:.\-]?\s*""", RegexOption.IGNORE_CASE)
+    private val NUM = Regex("""-?\d+(?:\.\d+)?(?:/\d+)?""")
+
+    /** The final answer: the number after "उत्तर/Ans", else the last number of the last line with one. */
+    fun finalAnswer(lines: List<String>): Double? {
+        val norm = lines.map { buildString { for (c in it) append(if (c in '०'..'९') ('0' + (c - '०')) else c) }.replace('−', '-') }
+        val src = norm.lastOrNull { ANSWER.containsMatchIn(it) }?.let { it.substring(ANSWER.find(it)!!.range.last + 1) }
+            ?: norm.lastOrNull { NUM.containsMatchIn(it) } ?: return null
+        val n = (if (src.contains('=')) src.substringAfterLast('=') else src).let { NUM.findAll(it).lastOrNull()?.value } ?: return null
+        return if ('/' in n) n.split('/').let { it[0].toDouble() / it[1].toDouble() } else n.toDouble()
+    }
+
+    /**
+     * [answers]: the right final answer(s) when known (from the question bank or worked out); [marks]: the
+     * question's marks. Full marks for the right answer with no wrong step; one mark less for the right answer
+     * after a wrong step; a wrong answer earns step marks for the correct lines before the first wrong one,
+     * at most marks − 1. Unchecked lines neither add nor cost.
+     */
+    fun check(text: List<String>, answers: List<Double>, marks: Int): Result {
+        val lines = text.map { it.trim() }.filter { it.isNotEmpty() }
+        // "= 515" under a line carries that line on: it is checked against the line's last side.
+        val marked = lines.mapIndexed { i, l ->
+            val full = if (l.startsWith("=") && i > 0) lines[i - 1].substringAfterLast('=') + " " + l else l
+            Line(l, checkLine(full, answers))
+        }
+        val firstWrong = marked.indexOfFirst { it.mark == Mark.WRONG }.takeIf { it >= 0 }
+        val fin = finalAnswer(lines)
+        val finalOk = if (answers.isEmpty() || fin == null) null else answers.any { same(fin, it) }
+        val checked = marked.count { it.mark != Mark.UNCHECKED }
+        val rightBefore = marked.take(firstWrong ?: marked.size).count { it.mark == Mark.RIGHT }
+        val score = when {
+            finalOk == true && firstWrong == null -> marks
+            finalOk == true -> maxOf(0, marks - 1)
+            checked == 0 -> 0
+            else -> minOf(marks - 1, (marks * rightBefore + checked / 2) / (checked + 1))
+        }
+        return Result(marked, fin, finalOk, score, marks, firstWrong)
+    }
+
+    /** The answers of a question with one equation in one unknown ("हल कीजिए: 3x − 5 = 16", "x² − 9x + 20 = 0"):
+     *  the roots in −1000..1000, found where the two sides cross, rounded to a simple value. Empty when the
+     *  question has no such equation. */
+    fun solve(question: String): List<Double> {
+        val eq = Regex("""[0-9a-zA-Z²³().+\-−×÷*/^\s]+=[0-9a-zA-Z²³().+\-−×÷*/^\s]+""").findAll(question)
+            .map { it.value.replace(Regex("""\b[a-zA-Z]{2,}\b"""), " ").trim() }.firstOrNull { VAR.findAll(normal(it)).map { m -> m.value.lowercase() }.toSet().size == 1 }
+            ?: return emptyList()
+        val (l, r) = eq.split('=').let { it[0] to it[1] }
+        fun f(x: Double): Double? { val a = value(l, x); val b = value(r, x); return if (a == null || b == null) null else a - b }
+        if (f(0.5) == null) return emptyList()
+        val roots = ArrayList<Double>()
+        var x0 = -1000.0; var f0 = f(x0)!!
+        val step = 0.25
+        while (x0 < 1000) {
+            val x1 = x0 + step; val f1 = f(x1) ?: return emptyList()
+            if (f0 == 0.0) roots.add(x0)
+            else if (f0 * f1 < 0) {
+                var a = x0; var b = x1; var fa = f0
+                repeat(60) { val m = (a + b) / 2; val fm = f(m)!!; if (fa * fm <= 0) b = m else { a = m; fa = fm } }
+                roots.add((a + b) / 2)
+            }
+            x0 = x1; f0 = f1
+        }
+        return roots.map { kotlin.math.round(it * 1e6) / 1e6 }.distinct()
+    }
+
+    /** A short report for the chat, in the question's language. */
+    fun report(r: Result, hi: Boolean): String = buildString {
+        for ((i, l) in r.lines.withIndex()) {
+            val sign = when (l.mark) { Mark.RIGHT -> "✓"; Mark.WRONG -> "✗"; Mark.UNCHECKED -> "·" }
+            append("$sign ${l.text}")
+            if (i == r.firstWrong) append(if (hi) "   ← यहाँ गलती" else "   ← mistake here")
+            append('\n')
+        }
+        append('\n')
+        when (r.finalOk) {
+            true -> append(if (hi) "अंतिम उत्तर सही है। " else "The final answer is right. ")
+            false -> append(if (hi) "अंतिम उत्तर सही नहीं है। " else "The final answer is not right. ")
+            null -> append(if (hi) "अंतिम उत्तर की जाँच नहीं हो सकी। " else "The final answer could not be checked. ")
+        }
+        append(if (hi) "अनुमानित अंक: ${r.score}/${r.marks} (अभ्यास के लिए अनुमान)" else "Estimated marks: ${r.score}/${r.marks} (a practice estimate)")
+    }
+}

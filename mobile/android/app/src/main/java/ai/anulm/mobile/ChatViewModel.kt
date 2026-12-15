@@ -544,6 +544,63 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearPage() { assistant?.page = null; pageLines = 0 }
 
+    // ---------------------------------------------------------------- copy check
+    /** Our own practice questions (assets/practice_v1.json; edtech/licences.json: anulm_written). */
+    class Practice(val id: String, val lang: String, val marks: Int, val question: String, val answers: List<Double>)
+    private val practice: List<Practice> by lazy {
+        val j = org.json.JSONObject(getApplication<Application>().assets.open("practice_v1.json").bufferedReader().readText())
+        val a = j.getJSONArray("items")
+        (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
+            Practice(o.getString("id"), o.getString("lang"), o.getInt("marks"), o.getString("question"),
+                o.getJSONArray("answers").let { x -> (0 until x.length()).map { x.getDouble(it) } })
+        }
+    }
+    /** The question the next copy photo answers: the last practice question shown, or the text typed. */
+    private var copyQuestion: Practice? = null
+
+    /** Shows a practice question in the student's language; the next "check my copy" photo is checked against it. */
+    fun practiceQuestion() {
+        val mine = practice.filter { it.lang == lang }.ifEmpty { practice }
+        val p = mine.filter { it.id != copyQuestion?.id }.random()
+        copyQuestion = p
+        val hi = lang == "hi"
+        val t = (if (hi) "अभ्यास प्रश्न (${p.marks} अंक):\n" else "Practice question (${p.marks} marks):\n") + p.question +
+            (if (hi) "\n\nकॉपी पर हल कीजिए, फिर फ़ोटो मेनू › कॉपी जाँचें।" else "\n\nSolve it in your copy, then photo menu › Check my copy.")
+        messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
+    }
+
+    /** A photo of the student's written working for [typed] (or the last practice question): read on the
+     *  phone, then each line checked (CopyCheck). The marks are a practice estimate, worked out in code. */
+    fun checkCopy(uri: android.net.Uri, typed: String, deleteAfter: Boolean = false) {
+        if (busy) return
+        val hi = lang == "hi"
+        val q = typed.trim().takeIf { it.isNotEmpty() }?.let { t -> practice.firstOrNull { it.question == t }
+            ?: Practice("typed", lang, 2, t, CopyCheck.solve(t)) } ?: copyQuestion
+        if (q == null) {
+            voiceNote = if (hi) "पहले सवाल लिखें या फ़ोटो मेनू › अभ्यास प्रश्न लें" else "First type the question, or take one from photo menu › Practice question"
+            return
+        }
+        busy = true
+        viewModelScope.launch {
+            val cr = getApplication<Application>().contentResolver
+            val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } } catch (e: Throwable) { null }
+            val lines = try { bmp?.let { withContext(Dispatchers.IO) { Ocr.lines(it) } } } catch (e: Throwable) { null }
+            if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
+            busy = false
+            if (bmp == null || lines.isNullOrEmpty()) {
+                voiceNote = if (hi) "कॉपी पर लिखा हुआ पढ़ा नहीं जा सका: सीधी, पास से और रोशनी में फ़ोटो लें" else "Could not read the writing: take the photo straight, close and in good light"
+                return@launch
+            }
+            val r = CopyCheck.check(lines.map { it.text }, q.answers, q.marks)
+            val head = if (hi) "कॉपी जाँच — ${q.question}\n(फ़ोटो से पढ़ी पंक्तियाँ; कोई शब्द गलत पढ़ा गया हो तो उस पर अंक नहीं कटे)\n\n"
+                else "Copy check — ${q.question}\n(lines read from the photo; a misread word costs no marks)\n\n"
+            val t = head + CopyCheck.report(r, hi)
+            messages.add(Msg(nextId++, user = true, text = if (hi) "मेरी कॉपी जाँचें" else "Check my copy", image = bmp))
+            messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
+            persist()
+        }
+    }
+
     /** A photo, with an optional question from the input box: caption or short answer. */
     fun look(bitmap: android.graphics.Bitmap, question: String) {
         val a = assistant ?: return

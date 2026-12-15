@@ -1,0 +1,15 @@
+{"src": "anulm_written", "licence": "Own work (AnuLM team), see edtech/licences.json",
+ "items": [
+  {"id": "p01", "class": 10, "topic": "linear equations", "lang": "hi", "marks": 2, "question": "हल कीजिए: 3x − 5 = 16", "answers": [7]},
+  {"id": "p02", "class": 10, "topic": "linear equations", "lang": "en", "marks": 2, "question": "Solve: 5x + 4 = 2x + 19", "answers": [5]},
+  {"id": "p03", "class": 10, "topic": "quadratic equations", "lang": "hi", "marks": 3, "question": "हल कीजिए: x² − 9x + 20 = 0", "answers": [4, 5]},
+  {"id": "p04", "class": 10, "topic": "quadratic equations", "lang": "en", "marks": 3, "question": "Find the roots of x² + 2x − 15 = 0", "answers": [3, -5]},
+  {"id": "p05", "class": 10, "topic": "arithmetic progressions", "lang": "hi", "marks": 2, "question": "समांतर श्रेढ़ी 5, 9, 13, … का 15वाँ पद ज्ञात कीजिए।", "answers": [61]},
+  {"id": "p06", "class": 10, "topic": "arithmetic progressions", "lang": "en", "marks": 3, "question": "Find the sum of the first 12 terms of the AP 4, 10, 16, …", "answers": [444]},
+  {"id": "p07", "class": 10, "topic": "coordinate geometry", "lang": "hi", "marks": 2, "question": "बिंदुओं (1, 2) और (7, 10) के बीच की दूरी ज्ञात कीजिए।", "answers": [10]},
+  {"id": "p08", "class": 10, "topic": "surface areas and volumes", "lang": "en", "marks": 2, "question": "Find the volume of a cuboid 12 cm long, 5 cm wide and 4 cm high.", "answers": [240]},
+  {"id": "p09", "class": 9, "topic": "linear equations in two variables", "lang": "hi", "marks": 1, "question": "यदि 4x + y = 20 और x = 3 हो, तो y ज्ञात कीजिए।", "answers": [8]},
+  {"id": "p10", "class": 9, "topic": "heron's formula", "lang": "en", "marks": 3, "question": "Find the area of a triangle with sides 5 cm, 12 cm and 13 cm.", "answers": [30]},
+  {"id": "p11", "class": 10, "topic": "electricity", "lang": "hi", "marks": 2, "question": "6 V की बैटरी से 2 Ω का प्रतिरोध जोड़ा गया। धारा ज्ञात कीजिए।", "answers": [3]},
+  {"id": "p12", "class": 9, "topic": "motion", "lang": "en", "marks": 2, "question": "A cyclist's speed goes from 2 m/s to 12 m/s in 5 s. Find the acceleration.", "answers": [2]}
+ ]}

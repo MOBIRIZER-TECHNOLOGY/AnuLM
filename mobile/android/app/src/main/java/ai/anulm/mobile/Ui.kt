@@ -112,6 +112,8 @@ private object S {
     val hearing = L("Writing down what you said…", "आपकी बात लिख रहा है…")
     val live = L("Talk hands-free", "बिना बटन बात करें")
     val scanPage = L("Scan a book page", "किताब का पेज स्कैन करें")
+    val checkCopy = L("Check my copy", "कॉपी जाँचें")
+    val practiceQ = L("Practice question", "अभ्यास प्रश्न")
     val pageSet = L("Questions use your page", "सवाल आपके पेज से")
     val clearPage = L("Stop using the page", "पेज हटाएँ")
     val endLive = L("End hands-free talk", "बात खत्म करें")
@@ -961,9 +963,14 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     }
     // The next photo is a book page to scan (page scan), not a picture to describe.
     var scanNext by rememberSaveable { mutableStateOf(false) }
+    // The next photo is the student's written working, to be checked.
+    var copyNext by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        if (uri != null) { if (scanNext) vm.scanPage(uri) else { vm.lookUri(uri, text); text = "" } }
-        scanNext = false
+        if (uri != null) { when {
+            scanNext -> vm.scanPage(uri)
+            copyNext -> { vm.checkCopy(uri, text); text = "" }
+            else -> { vm.lookUri(uri, text); text = "" } } }
+        scanNext = false; copyNext = false
     }
     // A photo straight from the camera app (no camera permission: the camera app takes it, and only
     // this one picture comes back). On Android 10+ it goes to a MediaStore item in Pictures/AnuLM, not
@@ -975,10 +982,11 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         shot?.let { u ->
             if (ok && scanNext) vm.scanPage(u, deleteAfter = u.authority == MediaStore.AUTHORITY)
+            else if (ok && copyNext) { vm.checkCopy(u, text, deleteAfter = u.authority == MediaStore.AUTHORITY); text = "" }
             else if (ok) { vm.lookUri(u, text, deleteAfter = u.authority == MediaStore.AUTHORITY); text = "" }
             else if (u.authority == MediaStore.AUTHORITY) runCatching { ctx.contentResolver.delete(u, null, null) }
         }
-        shot = null; scanNext = false
+        shot = null; scanNext = false; copyNext = false
     }
     val takePhoto = {
         val u = if (Build.VERSION.SDK_INT >= 29) runCatching {
@@ -1027,6 +1035,10 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
                                 onClick = { photoMenu = false; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
                             DropdownMenuItem(text = { Text(S.scanPage.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null) },
                                 onClick = { photoMenu = false; scanNext = true; takePhoto() })
+                            DropdownMenuItem(text = { Text(S.checkCopy.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.FactCheck, null) },
+                                onClick = { photoMenu = false; copyNext = true; takePhoto() })
+                            DropdownMenuItem(text = { Text(S.practiceQ.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.School, null) },
+                                onClick = { photoMenu = false; vm.practiceQuestion() })
                         }
                     }
                 }) else null,
