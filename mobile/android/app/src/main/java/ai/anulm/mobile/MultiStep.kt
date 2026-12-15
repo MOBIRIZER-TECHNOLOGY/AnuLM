@@ -18,6 +18,8 @@ import java.util.Locale
  * [choose] decides which plan the app shows: the phone's own (Agent.plan's rules) when it splits a
  * command into tool steps that use no earlier result and compute nothing, else the loop's, and the
  * loop's only when it has two or more steps, so single commands and questions are planned as before.
+ * On that phone route the loop's plan is still taken when it has exactly the phone plan's tools
+ * ([sameToolsLoop]).
  */
 object MultiStep {
     const val TOOL_Q = "फ़ोन टूल कॉल: "
@@ -98,10 +100,37 @@ object MultiStep {
         Agent.Step("tool", q, "model", ls.tool, args, null, Agent.missing(ls.tool, args), ls.uses)
     }
 
-    /** The plan the app shows (multistep.choose): the loop runs only when [mixedRoute] says "model",
-     *  and its plan is taken only with two or more steps. */
+    /** False when a step names nothing to act on: a call or message with no contact and no number, a
+     *  note or reminder with no text. [stepResult] lets these run (the app asks later); on the phone
+     *  route the rules' plan had one, so the loop's plan is not taken there (multistep.filled). */
+    fun filled(tool: String, spans: Map<String, String>): Boolean {
+        fun v(k: String) = spans[k].orEmpty().trim()
+        return when (tool) {
+            "call", "send_sms" -> v("contact").isNotEmpty() || v("number").isNotEmpty()
+            "add_note", "set_reminder" -> v("text").isNotEmpty()
+            else -> true
+        }
+    }
+
+    /** The phone route's one exception (multistep.same_tools_loop): the loop finished (every step through
+     *  [stepResult], the phone's own parsers, then `done`), wrote exactly the phone plan's tools in the
+     *  same order, repeats none, links no step to an earlier result, and leaves nothing empty ([filled]).
+     *  The rules split such commands well but extract weaker arguments (reminder text keeping the time,
+     *  "a note saying ...", a lost contact): logs/agent_distill/v6_miss_analysis.md. */
+    fun sameToolsLoop(phonePlan: List<Agent.Step>, out: Loop): Boolean {
+        val tools = out.steps.map { it.tool }
+        return out.ok && tools == phonePlan.map { it.tool } && tools.toSet().size == tools.size &&
+            out.steps.none { it.uses != null } && out.steps.all { filled(it.tool, it.spans) }
+    }
+
+    /** The plan the app shows (multistep.choose). When [mixedRoute] says "phone", the loop's plan is
+     *  taken only when [sameToolsLoop] holds, else the phone's plan stands. Otherwise the loop's plan is
+     *  taken only with two or more steps, so single commands and questions are planned as before. */
     fun choose(q: String, phonePlan: List<Agent.Step>, loop: () -> Loop): Pair<String, List<Agent.Step>> {
-        if (mixedRoute(phonePlan) == "phone") return "phone" to phonePlan
+        if (mixedRoute(phonePlan) == "phone") {
+            val out = loop()
+            return if (sameToolsLoop(phonePlan, out)) "loop" to toSteps(q, out.steps) else "phone" to phonePlan
+        }
         val out = loop()
         val tools = out.steps.map { it.tool }
         // A tool used twice is never in the training traces: the model failing to stop after one

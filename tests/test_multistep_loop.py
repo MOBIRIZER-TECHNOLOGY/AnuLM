@@ -124,10 +124,82 @@ PHONE_TWO = [{"kind": "tool", "tool": "volume", "args": {"direction": "down"}},
 PHONE_ONE = [{"kind": "tool", "tool": "set_alarm", "args": {"time": {"h": 7, "m": 0}}}]
 
 
-def test_choose_keeps_the_phone_plan_for_plain_two_action_commands_without_asking_the_model():
+def test_choose_keeps_the_phone_plan_for_plain_two_action_commands_when_the_loop_differs():
     asked = []
-    got = M.choose(PHONE_TWO, lambda: asked.append(1) or {"ok": True, "steps": [{}, {}], "why": ""})
-    assert got == ("phone", PHONE_TWO) and not asked
+    got = M.choose(PHONE_TWO, lambda: asked.append(1) or {"ok": True, "steps": [{"tool": "volume"}, {"tool": "set_timer"}], "why": ""})
+    assert got == ("phone", PHONE_TWO) and asked
+
+
+# ---- the phone route: the loop's plan when its tools are exactly the phone's
+# (v6_miss_analysis.md: the rules split such commands well but their arguments are weaker: reminder
+# text keeping the time, "a note saying ...", a lost contact, a helpline number for a named contact)
+
+def lstep(tool, spans, uses=None):
+    s = {"tool": tool, "spans": spans, "result": M.step_result(tool, spans, "x")}
+    if uses is not None:
+        s["uses"] = uses
+    return s
+
+
+PHONE_CALL_REMIND = [{"kind": "tool", "tool": "call", "args": {"contact": "", "number": "1930"}},
+                     {"kind": "tool", "tool": "set_reminder", "args": {"text": "5:30 to pay the bill", "when": {"h": 17, "m": 30}}}]
+LOOP_CALL_REMIND = [lstep("call", {"contact": "the landlord"}),
+                    lstep("set_reminder", {"text": "pay the bill", "time": "5:30"})]
+
+
+def test_choose_takes_the_loop_plan_on_the_phone_route_when_the_tools_are_the_same():
+    loop = {"ok": True, "steps": LOOP_CALL_REMIND, "why": ""}
+    assert M.mixed_route(PHONE_CALL_REMIND) == "phone"
+    assert M.choose(PHONE_CALL_REMIND, lambda: loop) == ("loop", LOOP_CALL_REMIND)
+
+
+def test_choose_keeps_the_phone_plan_when_the_loop_tools_differ_in_any_way():
+    for steps in ([LOOP_CALL_REMIND[1], LOOP_CALL_REMIND[0]],                      # order swapped
+                  [LOOP_CALL_REMIND[0], lstep("add_note", {"text": "pay the bill"})],  # another tool
+                  LOOP_CALL_REMIND + [lstep("volume", {"direction": "up"})],        # a step added
+                  LOOP_CALL_REMIND[:1]):                                            # a step dropped
+        assert M.choose(PHONE_CALL_REMIND, lambda: {"ok": True, "steps": steps, "why": ""}) == ("phone", PHONE_CALL_REMIND)
+
+
+def test_choose_keeps_the_phone_plan_when_the_same_tools_loop_did_not_finish():
+    # a step the phone's parsers cannot use ends the loop (ok False), as does no `done`
+    for loop in ({"ok": False, "steps": LOOP_CALL_REMIND[:1], "why": "step 2 cannot run: set_reminder"},
+                 {"ok": False, "steps": LOOP_CALL_REMIND, "why": "no done after 3 steps"}):
+        assert M.choose(PHONE_CALL_REMIND, lambda: loop) == ("phone", PHONE_CALL_REMIND)
+
+
+def test_choose_keeps_the_phone_plan_when_a_same_tools_loop_step_is_empty():
+    # step_result accepts a call with no one to call and a note with no text; the phone's plan had them
+    for bad in ([lstep("call", {}), LOOP_CALL_REMIND[1]],
+                [lstep("call", {"contact": " "}), LOOP_CALL_REMIND[1]],
+                [LOOP_CALL_REMIND[0], lstep("set_reminder", {"time": "5:30"})]):
+        assert M.choose(PHONE_CALL_REMIND, lambda: {"ok": True, "steps": bad, "why": ""}) == ("phone", PHONE_CALL_REMIND)
+    phone = [{"kind": "tool", "tool": "flashlight", "args": {"on": True}},
+             {"kind": "tool", "tool": "add_note", "args": {"text": "a note saying buy milk"}}]
+    for text, which in (("", "phone"), ("buy milk", "loop")):
+        steps = [lstep("flashlight", {"state": "on"}), lstep("add_note", {"text": text})]
+        assert M.choose(phone, lambda: {"ok": True, "steps": steps, "why": ""})[0] == which
+    phone = [{"kind": "tool", "tool": "send_sms", "args": {"contact": "", "number": "112"}},
+             {"kind": "tool", "tool": "volume", "args": {"direction": "down"}}]
+    for spans, which in (({"text": "on my way"}, "phone"), ({"contact": "Sunita", "text": "on my way"}, "loop"),
+                         ({"number": "98765 43210"}, "loop")):
+        steps = [lstep("send_sms", spans), lstep("volume", {"direction": "down"})]
+        assert M.choose(phone, lambda: {"ok": True, "steps": steps, "why": ""})[0] == which
+
+
+def test_choose_keeps_the_phone_plan_when_a_same_tools_loop_step_uses_a_result():
+    # the phone split it into steps that use nothing earlier; a loop that links them reads it otherwise
+    steps = [LOOP_CALL_REMIND[0], lstep("set_reminder", {"text": "dialler opened", "time": "5:30"}, uses=0)]
+    assert M.choose(PHONE_CALL_REMIND, lambda: {"ok": True, "steps": steps, "why": ""}) == ("phone", PHONE_CALL_REMIND)
+
+
+def test_choose_keeps_the_phone_plan_when_the_same_tools_repeat():
+    # "call Papa and call Mummy": the phone split it, but a repeated tool is never a trained loop plan
+    phone = [{"kind": "tool", "tool": "call", "args": {"contact": "papa"}},
+             {"kind": "tool", "tool": "call", "args": {"contact": "mummy"}}]
+    steps = [lstep("call", {"contact": "Papa"}), lstep("call", {"contact": "Mummy"})]
+    assert M.mixed_route(phone) == "phone"
+    assert M.choose(phone, lambda: {"ok": True, "steps": steps, "why": ""}) == ("phone", phone)
 
 
 def test_choose_takes_a_loop_plan_of_two_steps():

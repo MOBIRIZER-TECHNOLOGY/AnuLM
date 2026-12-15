@@ -437,7 +437,7 @@ class Agent(private val intent: (String) -> String,
     }
 
     /** The plan shown to the person. With a multi-step model: MultiStep.choose between the rules'
-     *  plan and the model's loop (the loop's only with two or more steps); otherwise the rules' plan. */
+     *  plan and the model's loop (MultiStep.choose says when the loop's is taken); otherwise the rules' plan. */
     fun plan(q: String): List<Step> {
         val phone = phonePlan(q)
         val ms = multiStep ?: return phone

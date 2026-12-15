@@ -16,8 +16,13 @@ Three ways of doing a two-step command, on the same test traces (data/omni/multi
           from the phone's plan only, never from the gold trace, so the app can do the same.
   loop    the model as the phone runs it (multistep.run_loop): each step is asked with the results
           of the model's OWN earlier steps, not the gold ones, ending with `done` (at most 3 steps).
-          mixed_loop is what the app shows (multistep.choose): the phone's plan unless the loop
-          was asked and wrote two or more steps. This is the phone's number.
+          mixed_loop is what the app shows (multistep.choose): on the phone route the phone's plan
+          unless the loop wrote exactly its tools (same_tools_loop), else the loop's plan when it
+          wrote two or more steps. This is the phone's number.
+
+Every miss of every path is logged (`misses`), and with a model every trace's route, phone plan,
+loop plan and verdicts (`traces`), so a routing change can be re-scored without a model:
+mobile/agent/distill/rescore_route.py.
 
 Right means the same actions as the gold trace, as typed values after the phone's own parsers (the
 same alarm time, number, contact and text), not the same words. `tools` counts only the tools.
@@ -223,6 +228,16 @@ def model_trace(rows: list[dict], decode) -> dict:
 
 
 # ------------------------------------------------------------------ run
+def trace_record(msg, lang, kind, pp, phone_full, model_full, lo, loop_full, which) -> dict:
+    """One trace as rescore_route.py needs it: multistep.choose sees only the phone plan's kind, tool
+    and uses, and the loop's output; the verdicts are this script's judge/loop_ok."""
+    return {"message": msg, "lang": lang, "kind": kind, "route": mixed_route(pp),
+            "phone_plan": [{k: s[k] for k in ("kind", "tool", "uses") if k in s} | {"args": s.get("norm") or s.get("args")}
+                           for s in pp],
+            "phone_full": phone_full, "model_full": model_full,
+            "loop": {"ok": lo["ok"], "why": lo["why"], "steps": lo["steps"]}, "loop_full": loop_full, "choice": which}
+
+
 def traces(path: Path) -> list[list[dict]]:
     by = defaultdict(list)
     for line in open(path, encoding="utf-8"):
@@ -271,6 +286,7 @@ def main():
     t0 = time.time()
     tot, groups = Counter(), defaultdict(Counter)
     misses = defaultdict(list)
+    per_trace = []
     for rows in ts:
         gold = gold_steps(rows)
         msg, lang = rows[0]["message"], rows[0]["lang"]
@@ -279,7 +295,7 @@ def main():
         rp = rules_plan(msg)
         r = judge(rp, gold)
         c.update(rules_tools=r["tools"], rules_full=r["full"])
-        if not r["full"] and len(misses["rules"]) < 40:
+        if not r["full"]:
             misses["rules"].append({"message": msg, "gold": [x["tool"] for x in gold],
                                     "plan": [(s.get("kind"), s.get("tool"), s.get("args")) for s in rp]})
         if decode_row:
@@ -287,13 +303,13 @@ def main():
             pp = phone_plan(msg, single)
             r = judge(pp, gold)
             c.update(phone_tools=r["tools"], phone_full=r["full"])
-            if not r["full"] and len(misses["phone"]) < 40:
+            if not r["full"]:
                 misses["phone"].append({"message": msg, "gold": [x["tool"] for x in gold],
                                         "plan": [(s.get("kind"), s.get("tool"), s.get("norm") or s.get("args")) for s in pp]})
             hyps = {}
             mt = model_trace(rows, lambda row: hyps.setdefault(row["step"], decode_row(row)))
             c.update(model_full=mt["full"], **{f"model_step{i + 1}": ok for i, ok in enumerate(mt["steps"])})
-            if not mt["full"] and len(misses["model"]) < 40:
+            if not mt["full"]:
                 misses["model"].append({"message": msg, "gold": [x["answer"] for x in rows],
                                         "model": [hyps.get(x["step"]) for x in rows]})
             route = mixed_route(pp)
@@ -301,13 +317,14 @@ def main():
             c.update(mixed_full=mixed_ok, **{f"mixed_to_{route}": 1})
             lo = MS.run_loop(msg, loop_for(lang))
             lok = loop_ok(lo, rows)
-            which, _ = MS.choose(pp, lambda: lo)           # the app's choice: loop plan only with 2+ steps
+            which, _ = MS.choose(pp, lambda: lo)           # the app's choice (multistep.choose)
             c.update(loop_full=lok, mixed_loop_full=lok if which == "loop" else r["full"])
-            if not lok and len(misses["loop"]) < 40:
+            if not lok:
                 misses["loop"].append({"message": msg, "gold": [x["answer"] for x in rows], "why": lo["why"],
                                        "loop": [(s["tool"], s["spans"]) for s in lo["steps"]]})
-            if not mixed_ok and len(misses["mixed"]) < 40:
+            if not mixed_ok:
                 misses["mixed"].append({"message": msg, "route": route, "gold": [x["answer"] for x in rows]})
+            per_trace.append(trace_record(msg, lang, kind, pp, r["full"], mt["full"], lo, lok, which))
         tot.update(c)
         for g in (f"lang={lang}", f"kind={kind}"):
             groups[g].update(c)
@@ -317,7 +334,7 @@ def main():
 
     res = {"ckpt": None if a.no_model else a.ckpt, "test": str(a.test), "all": pct(tot),
            "groups": {g: pct(cn) for g, cn in sorted(groups.items())}, "seconds": round(time.time() - t0),
-           "misses": misses}
+           "misses": misses, "traces": per_trace}
     print(json.dumps({k: res[k] for k in ("ckpt", "all", "seconds")}, ensure_ascii=False))
     for g, v in res["groups"].items():
         print(f"  {g:22s} {v}")

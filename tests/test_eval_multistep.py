@@ -184,6 +184,29 @@ def test_mixed_asks_the_model_when_a_step_computes_a_result():
     assert E.mixed_route(plan) == "model"
 
 
+# ---- every trace logged, so a routing change is re-scored without a model (rescore_route.py)
+
+def test_a_trace_record_rescored_from_json_gives_the_route_both_ways():
+    import json
+    import multistep as MS
+    import rescore_route as R
+    msg = REMIND[0]["message"]
+    gold = E.gold_steps(REMIND)
+    pp = E.rules_plan(msg)
+    assert E.mixed_route(pp) == "phone" and [s["tool"] for s in pp] == ["flashlight", "set_reminder"]
+    answers = iter([r["answer"] for r in REMIND])
+    lo = MS.run_loop(msg, lambda q, m, res: next(answers))
+    lok = E.loop_ok(lo, REMIND)
+    which, _ = MS.choose(pp, lambda: lo)
+    phone_wrong = dict(E.judge(pp, gold), full=False)        # as if the rules' reminder text were wrong
+    rec = json.loads(json.dumps(E.trace_record(msg, "en", "two-actions", pp, phone_wrong["full"], False, lo, lok, which),
+                                ensure_ascii=False))
+    assert lok and which == "loop" and rec["route"] == "phone" and rec["choice"] == "loop"
+    r = R.rescore([rec])
+    assert (r["before"], r["now"], r["logged"]) == (0, 1, 1) and r["gain"] == [msg] and not r["lose"]
+    assert r["groups"]["lang=en"] == {"n": 1, "before": 0, "now": 1}
+
+
 def main():
     import traceback
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]

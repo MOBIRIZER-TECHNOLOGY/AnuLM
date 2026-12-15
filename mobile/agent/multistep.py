@@ -12,7 +12,8 @@ Tools.kt still hands calls and messages to Android's own screens.
 
 mixed_route decides, from the phone's own rule plan (agent.plan), which planner a command gets:
 the phone's plan when it splits a command into tool steps that use no earlier result and compute
-nothing (plain two-action commands, where the rules are strongest), else this loop.
+nothing (plain two-action commands, where the rules are strongest), else this loop. On that phone
+route choose still takes the loop's plan when it has exactly the phone plan's tools (same_tools_loop).
 """
 from __future__ import annotations
 
@@ -107,12 +108,37 @@ def run_loop(msg: str, decode, max_steps: int = MAX_STEPS) -> dict:
     return {"ok": False, "steps": steps, "why": f"no done after {max_steps} steps"}
 
 
+def filled(tool: str, spans: dict) -> bool:
+    """False when a step names nothing to act on: a call or message with no contact and no number,
+    a note or reminder with no text. step_result lets these run (the app asks for the value later);
+    on the phone route the rules' plan had one, so the loop's plan is not taken there."""
+    v = lambda k: str((spans or {}).get(k) or "").strip()    # noqa: E731
+    if tool in ("call", "send_sms"):
+        return bool(v("contact") or v("number"))
+    if tool in ("add_note", "set_reminder"):
+        return bool(v("text"))
+    return True
+
+
+def same_tools_loop(phone_plan: list[dict], out: dict) -> bool:
+    """The phone route's one exception: the loop finished (every step through step_result, the phone's
+    own parsers, then `done`), wrote exactly the phone plan's tools in the same order, repeats none,
+    links no step to an earlier result, and leaves nothing empty (filled). The rules split such
+    commands well but extract weaker arguments (reminder text keeping the time, "a note saying ...",
+    a lost contact): logs/agent_distill/v6_miss_analysis.md."""
+    tools = [s["tool"] for s in out["steps"]]
+    return out["ok"] and tools == [s.get("tool") for s in phone_plan] and len(set(tools)) == len(tools) \
+        and not any("uses" in s for s in out["steps"]) and all(filled(s["tool"], s.get("spans")) for s in out["steps"])
+
+
 def choose(phone_plan: list[dict], loop) -> tuple[str, list]:
-    """The plan the app shows: ("phone", phone_plan) or ("loop", loop steps). loop() runs run_loop
-    and is called only when mixed_route says "model". Its plan is taken only with two or more steps,
-    so a single command or a question is planned exactly as before the loop existed."""
+    """The plan the app shows: ("phone", phone_plan) or ("loop", loop steps). loop() runs run_loop.
+    When mixed_route says "phone", the loop's plan is taken only when same_tools_loop holds, else the
+    phone's plan stands. Otherwise the loop's plan is taken only with two or more steps, so a single
+    command or a question is planned exactly as before the loop existed."""
     if mixed_route(phone_plan) == "phone":
-        return "phone", phone_plan
+        out = loop()
+        return ("loop", out["steps"]) if same_tools_loop(phone_plan, out) else ("phone", phone_plan)
     out = loop()
     tools = [s["tool"] for s in out["steps"]]
     # A tool used twice is never in the training traces (compose skips same-tool pairs): it is the

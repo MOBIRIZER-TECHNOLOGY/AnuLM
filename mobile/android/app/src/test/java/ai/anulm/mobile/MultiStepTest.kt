@@ -106,12 +106,78 @@ class MultiStepTest {
         assertEquals("model", MultiStep.mixedRoute(listOf(tool("calculator"), tool("add_note"))))
     }
 
-    @Test fun chooseKeepsThePhonePlanForPlainTwoActionCommandsWithoutAskingTheModel() {
+    @Test fun chooseKeepsThePhonePlanForPlainTwoActionCommandsWhenTheLoopDiffers() {
         val phone = listOf(tool("volume"), tool("set_alarm"))
         var asked = false
-        val got = MultiStep.choose("q", phone) { asked = true; MultiStep.Loop(true, emptyList(), "") }
+        val got = MultiStep.choose("q", phone) {
+            asked = true
+            MultiStep.Loop(true, listOf(ls("volume", mapOf("direction" to "down")), ls("set_timer", mapOf("duration" to "5 minutes"))), "")
+        }
         assertEquals("phone" to phone, got)
-        assertFalse(asked)
+        assertTrue(asked)
+    }
+
+    // ---- the phone route: the loop's plan when its tools are exactly the phone's (v6_miss_analysis.md)
+
+    private fun ls(t: String, spans: Map<String, String>, uses: Int? = null) =
+        MultiStep.LoopStep(t, spans, MultiStep.stepResult(t, spans, "x") ?: "r", uses)
+    private val phoneCallRemind = listOf(tool("call"), tool("set_reminder"))
+    private val loopCallRemind = listOf(ls("call", mapOf("contact" to "the landlord")),
+                                        ls("set_reminder", mapOf("text" to "pay the bill", "time" to "5:30")))
+    private fun ok(steps: List<MultiStep.LoopStep>) = MultiStep.Loop(true, steps, "")
+
+    @Test fun chooseTakesTheLoopPlanOnThePhoneRouteWhenTheToolsAreTheSame() {
+        assertEquals("phone", MultiStep.mixedRoute(phoneCallRemind))
+        val (which, steps) = MultiStep.choose("q", phoneCallRemind) { ok(loopCallRemind) }
+        assertEquals("loop", which)
+        assertEquals(listOf("call", "set_reminder"), steps.map { it.tool })
+        assertEquals("the landlord", steps[0].args["contact"])
+        assertEquals("pay the bill", steps[1].args["text"])
+    }
+
+    @Test fun chooseKeepsThePhonePlanWhenTheLoopToolsDifferInAnyWay() {
+        for (steps in listOf(loopCallRemind.reversed(),
+                             listOf(loopCallRemind[0], ls("add_note", mapOf("text" to "pay the bill"))),
+                             loopCallRemind + ls("volume", mapOf("direction" to "up")),
+                             loopCallRemind.take(1)))
+            assertEquals("phone" to phoneCallRemind, MultiStep.choose("q", phoneCallRemind) { ok(steps) })
+    }
+
+    @Test fun chooseKeepsThePhonePlanWhenTheSameToolsLoopDidNotFinish() {
+        for (loop in listOf(MultiStep.Loop(false, loopCallRemind.take(1), "step 2 cannot run: set_reminder"),
+                            MultiStep.Loop(false, loopCallRemind, "no done after 3 steps")))
+            assertEquals("phone" to phoneCallRemind, MultiStep.choose("q", phoneCallRemind) { loop })
+    }
+
+    @Test fun chooseKeepsThePhonePlanWhenASameToolsLoopStepIsEmpty() {
+        for (bad in listOf(listOf(ls("call", emptyMap()), loopCallRemind[1]),
+                           listOf(ls("call", mapOf("contact" to " ")), loopCallRemind[1]),
+                           listOf(loopCallRemind[0], ls("set_reminder", mapOf("time" to "5:30")))))
+            assertEquals("phone" to phoneCallRemind, MultiStep.choose("q", phoneCallRemind) { ok(bad) })
+        val note = listOf(tool("flashlight"), tool("add_note"))
+        for ((text, which) in listOf("" to "phone", "buy milk" to "loop"))
+            assertEquals(which, MultiStep.choose("q", note) {
+                ok(listOf(ls("flashlight", mapOf("state" to "on")), ls("add_note", mapOf("text" to text))))
+            }.first)
+        val sms = listOf(tool("send_sms"), tool("volume"))
+        for ((spans, which) in listOf(mapOf("text" to "on my way") to "phone",
+                                      mapOf("contact" to "Sunita", "text" to "on my way") to "loop",
+                                      mapOf("number" to "98765 43210") to "loop"))
+            assertEquals(which, MultiStep.choose("q", sms) {
+                ok(listOf(ls("send_sms", spans), ls("volume", mapOf("direction" to "down"))))
+            }.first)
+    }
+
+    @Test fun chooseKeepsThePhonePlanWhenASameToolsLoopStepUsesAResult() {
+        val steps = listOf(loopCallRemind[0], ls("set_reminder", mapOf("text" to "dialler opened", "time" to "5:30"), uses = 0))
+        assertEquals("phone" to phoneCallRemind, MultiStep.choose("q", phoneCallRemind) { ok(steps) })
+    }
+
+    @Test fun chooseKeepsThePhonePlanWhenTheSameToolsRepeat() {
+        val phone = listOf(tool("call"), tool("call"))
+        assertEquals("phone", MultiStep.mixedRoute(phone))
+        val loop = ok(listOf(ls("call", mapOf("contact" to "Papa")), ls("call", mapOf("contact" to "Mummy"))))
+        assertEquals("phone" to phone, MultiStep.choose("q", phone) { loop })
     }
 
     @Test fun chooseTakesALoopPlanOfTwoStepsWithArgumentsAndLinks() {
