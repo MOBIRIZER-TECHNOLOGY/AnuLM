@@ -1,0 +1,181 @@
+# Review of the v6 agent training data (compose_extra_v6.py, seed 61), 2026-12-15
+
+Reviewed by Claude Code. The owner handed dataset review to Claude on 2026-12-15. Rule applied: the
+clean-dataset rule for agent traces (AGENT_DISTILL_PLAN.md, "A person reviews the new words"). Only
+reviewed wording; no held-out template, joining word or REF; no test or fresh message and no near-duplicate
+of one; every row parses with the phone's parsers and the phone's constrained decoder can write it; correct
+gold (tools, order, arguments); no duplicates; no single message frame dominates. CPU only. Nothing was
+pushed and nothing tracked was deleted.
+
+Files: `mobile/agent/distill/compose_extra_v6.py` (fixed; rebuilt with the same seed, and the output is the
+same on every run with PYTHONHASHSEED=0), `data/omni/multistep_train_extra_v6_s61.jsonl`,
+`data/omni/multistep_train_v6.jsonl` (both are gitignored). The pre-review files are kept as
+`data/omni/multistep_train_extra_v6_s61.before_review.jsonl` and `data/omni/multistep_train_v6.before_review.jsonl`.
+These are the files the v6 model and the running v7 job were trained on. The v7 job read its data at
+start, so the rebuild does not affect it. Check scripts and their outputs are in `logs/agent_distill/v6_review/`:
+validate.py, near_measure.py, old_probe.py, held_check.py, join_count.py, polite_scan.py, time_scan.py,
+dur_scan.py, balance.py, sample.py, sample300*.txt and final_checks.txt.
+
+## Result
+
+| | before | after |
+|---|---|---|
+| extra traces / rows | 5,134 / 15,402 | **3,823 / 11,469** |
+| v6 traces / rows | 12,747 / 35,741 | **11,359 / 31,579** |
+| v3 traces in v6 | 7,613 | 7,536 (59 near-duplicates and 18 stale or undecodable traces left out; `multistep_train_v3.jsonl` itself is unchanged) |
+
+`multistep_train_v6.jsonl` **changed**. 9,834 traces are the same as before. 2,913 traces (8,737 rows)
+left and 1,525 traces (4,575 rows) are new. 2,298 of the 3,823 extra traces are identical to traces in the
+old extra file. The rest are new draws, because the template pools changed and the random stream moved
+with them.
+
+Extra traces by kind and language, before -> after: answer-copy en 437 -> 340, hi 439 -> 146, Hinglish
+399 -> 186; two-action en 981 -> 853, hi 1,383 -> 1,109, Hinglish 1,495 -> 1,189.
+
+## What was found and fixed
+
+### 1. Near-duplicate rule too weak (contamination)
+- Old rule (normalised text equal, or difflib >= 0.90). Probe: 50 test messages with " please" added
+  were caught **15/50** times.
+- New rule (`Near`, `mask()`). It drops the words that do not change the request (please, can/could/will
+  you, hey anulm, now, quickly, just, joining words, articles, ज़रा/कृपया/प्लीज़/ना/अभी, zara/na/abhi). It
+  folds the nukta and Devanagari digits. It masks every number (spoken digit strings count as one number)
+  and every contact from the word lists. Then it applies four tests: masked text equal; one message's
+  tokens inside the other's (at most 2 tokens and 20% left over); token-set Jaccard >= 0.85; difflib >= 0.90
+  on the masked text.
+- Probes (200 random test/fresh messages each): " please" appended, "please"/"can you"/"ज़रा" prepended,
+  " abhi" appended, case/punctuation, a number changed, a contact changed, a number changed plus
+  " please", the last word dropped. Every probe catches **200/200**. On the original 50-message probe the
+  rule catches **50/50**.
+- Checked against every test-side set: multistep_test, multistep_reworded_test, multistep_fresh_s41,
+  multistep_reworded_fresh_s41, and multistep_reworded_test.before_review (test rewordings dropped in their
+  review; they are still test-side). The old code took only the first four.
+- Another session added two eval sets during this review: `multiquery_eval_reviewed.jsonl` and
+  `multiquery_eval_new_wording.jsonl` (11:06). They are built from the same reviewed training templates on
+  purpose and mark `near_train` themselves. Near against them would flag 1,015 extra and 835 v3 traces as
+  masked-equal, so they are kept out by **exact message** only. 1 extra trace matched exactly; it was a
+  same-request duplicate too, so the output is unchanged. If those sets change, rerun the generator.
+- Hits: **35 extra traces** (the old rule found 0). Examples: `please set an alarm for 11 o'clock on
+  Friday, then call Harpreet` ~ test `Please set an alarm for three o'clock on Friday and call Rahul`;
+  `could you call Fatima, then put dal on the grocery list` ~ `call my wife now and put dal in my grocery
+  list`. **59 v3 traces** were also hits (old rule: 0), for example `Switch on the flashlight, and then call
+  Rahul.` ~ test `Switch on flashlight and call Rahul`. All are left out of v6. After the rebuild, extra and
+  v6 have 0 hits. The rule is strict: some hits differ by on/off or by command order. It drops them anyway.
+
+### 2. Ungrammatical joins (the "could you 40 plus 2400" quirk), counted in the old extra file
+- en: "please"/"can you"/"could you" before a command that does not start with a verb: **176**
+  (`could you 40 plus 2400, then …`, `can you torch off and …`, `please it's too dark, …`,
+  `could you five mins countdown please, …`).
+- en: two modals, where a template's own "Can you" got another one: **9** (`could you can you call the
+  cyber helpline …`).
+- "please" twice (prefix plus suffix, or prefix plus template): en 43, Hinglish 43, hi 28.
+- A clause template after a joining word (`… and then it's too dark, turn on the phone light`,
+  `… और फिर अंधेरा है, टॉर्च ऑन करो`): en 25, hi 52.
+- Fixes: a new `polite()` wrapper keeps compose_traces.polite's words and random draws, and only takes back
+  "please"/"can you"/"could you" before a non-verb start or before a template's own "can you"/"please", and
+  a closing "please"/"प्लीज़" when the message already has one. t71 and t75 (`It's too dark, …`,
+  `अंधेरा है, …`) are allowed as the first command only. After: **0** of every kind. The only "please twice"
+  left (8) comes from two templates' own words (`Please set an alarm …, then two hours countdown please`).
+
+### 3. Held-out wording, checked by code (held_check.py: src tags and a regex of every held-out template over the text)
+- Held-out T templates (i % 5 == 4, 31 of them), the held-out joining words (` and also `, ` और साथ में `,
+  ` aur saath mein `) and REF_HELD {4, 7, 10}: **0** by src tag and **0** by text, before and after. The
+  regex search finds 12 traces after the fix. All 12 are false positives: `phone light … now` against
+  `Phone {contact} now`, and polite + t1 `can you wake me up at …` against `Can you wake me {date} at {time}`.
+- **New finding:** several T_EXTRA templates reword a held-out template of the same language and tool. The
+  rule is in `near_held()`: their content words, cut to 3 letters, contain the held-out template's, or
+  overlap it with Jaccard >= 0.6. These are x2, x4 and x5 (`Begin counting down {dur}`, `Can you start
+  counting down from {dur}`, `Do a {dur} count down for the dal`) against held t14 `Count down {dur}`;
+  x14 `alarm lagao {date} {time} ka` against held t9; x16 `timer lagao {dur} ka` against held t19; and
+  x17/x19 (`… yaad dila dena`) against held t29 `{date} {time} {rtext} yaad dilana`. They were in **436**
+  extra traces (en 87, Hinglish 326; 36 messages contained "count down" literally). They are now left out.
+  T templates (owner-reviewed): none flagged.
+- x18 `{date} {rtext} ka reminder laga do` fills the infinitive (`bill bharna ka reminder`), which is
+  ungrammatical. It was in **79** traces and is now left out.
+
+### 4. Gold correctness
+- **Every row, by program** (validate.py):
+  - trace structure;
+  - each question rebuilt from the message and the phone's `step_result`;
+  - each answer parsed with `multistep.parse` to a known tool, allowed keys and valid enums;
+  - every argument is a span, and every non-text argument a span of the message itself;
+  - the canonical answer form;
+  - the phone's constrained decoder can write every answer;
+  - script: no Devanagari in en or Hinglish, no Latin in hi;
+  - the gold arguments rebuild the message from the trace's own templates, joining word and politeness
+    words (so the tools, the order and every argument are exactly the filled slots);
+  - every calculator result equals the sum computed independently from the text;
+  - every answer-copy SMS or note carries result 1.
+
+  Before: only **12** problems, Hindi messages that mix Devanagari and ASCII digits
+  (`५ मिनट … ७५८२२९०६४० …`). After: **0**.
+- **Times and durations** (time_scan.py, dur_scan.py, and flaw() in the generator). `toolcall_data.a_time`
+  puts any day-part before any hour, so the result line taught a wrong or senseless time. Examples:
+  `दोपहर 9 बजे` -> 21:00, `shaam 1:20 baje` -> 13:20, `subah 1:30 baje` -> 01:30, `raat 5:10 baje` -> 05:10,
+  `5:00 tonight` -> 05:00, `twelve thirty in the morning` -> 12:30. Two day-parts also appeared:
+  `subah dopahar 7 baje` (x11 `subah {time} …` with a time that has its own day-part), `आज रात शाम 7 बजे`,
+  `six am tonight`. And the phone reads `one and a half hours` as 1800 s (find_seconds).
+  - In the old extra file: **313** time traces (noon word outside 12-16: 79; evening outside 15-21: 68;
+    two day-parts: 63; morning outside 4-11: 42; night outside 19-3: 40; tonight outside 18-0: 20;
+    am/pm: 1) and 5 wrong timers.
+  - In the rebuilt pool, flaw() drops **402**: 387 times, 5 timers and 10 mixed-digit messages.
+  - A bare hour (`4 o'clock`, `चार बजे` -> 04:00) is not filtered. It is a known open item in the plan.
+- **Hand check of 300 traces**: 50 per stratum (en/hi/Hinglish x two-action/answer-copy, sample.py, seed
+  2026), about 900 rows. They were read on the build before the last two filters, and 143 further traces
+  from the final build were also read.
+  - Tools, order, arguments and contacts were right in all of them. The arithmetic was right (for example
+    125 x 2400 = 300000, 18% of 64 = 11.52).
+  - Hindi and Hinglish grammar and script were fine, apart from the issues below.
+  - Found by hand: the day-part times above (8 of the 300, for example `शाम 12:40 बजे` -> 12:40,
+    `आज रात शाम 7 बजे`, `shaam 12 baje`) and `one and a half hours` -> 1800 s. Both led to the stricter
+    flaw().
+  - Wording left as it is because the reviewed templates and word lists produce it:
+    `save a note that happy birthday`, `message Sunita that call me when you are free`,
+    `reminder: … at …` after a joining word.
+
+### 5. Duplicates
+- Exact duplicate messages inside extra or against v3: 0 before and after (merge_train).
+- The same request with other politeness or joining words (`dup_key`: filler words dropped, numbers and
+  contacts kept): **472** in the old extra file (334 inside extra, 138 against v3). The rebuild drops 447;
+  after: **0**. Example: `volume badhao aur Ravi ko call karo` vs `volume badhao, phir Ravi ko call karo`.
+
+### 6. Balance
+- Hindi answer-copy has a single training calculator sentence (t98; t99 is held out). Its two message
+  frames were **193 + 191** extra traces (12% of the Hindi extra each, plus 87 + 83 in v3).
+  MAX_FRAME = 150 now caps any frame (numbers and contacts masked) at 150 traces in v3 + extra. That drops
+  416 traces, mostly Hindi `… गुणा … कितना होता है …` and Hinglish `… plus … kitna hota hai …` (v3 already
+  has 164/159 of those, so the extra adds none).
+- After: the largest extra frame is 99 traces (Hinglish `… ka … percent kitna hoga aur answer … ko message
+  kar do`, 7% of the Hinglish extra). In v6 every frame is at most 150, except the two v3 Hinglish
+  plus-frames at 164/159, which v3 already had.
+- Template shares after: the largest are Hinglish t30 (17% of Hinglish extra traces; it is now the only
+  Hinglish reminder template), Hinglish x41 (14%) and hi t98 (12%).
+
+### v3 problems found but not changed (v3 is the accepted baseline; v6 drops only its hard-rule violations)
+- **18 v3 traces left out of v6** (`stale()`):
+  - 17 have result lines the phone no longer writes: `168.` from before the trailing-dot fix
+    (`Calculate 7 percent of 2400 and store the result in my notes`, answer `add_note {"text": "168."}`);
+  - 1 the decoder cannot write (`मैं नहीं चाहता था कि आप वह पाठ भेजें … भेजें` -> `send_sms`).
+- **Left in v3 and in v6** (owner's call):
+  - **295** v3 traces with the same time and duration flaws (the heuristics can misfire on teacher
+    rewordings);
+  - 18 Hindi traces with mixed digits;
+  - 647 same-request duplicates inside v3;
+  - **label noise in v3's MASSIVE one-step traces** from toolcall_train.jsonl: `j.` -> set_reminder,
+    `nice` -> set_reminder, `open calendar` -> set_reminder, `stop` -> volume mute, `volume control` ->
+    volume mute, `google कैलेंडर` -> set_reminder. toolcall_train's MASSIVE part needs its own review.
+
+## Open points for the owner
+1. **T_EXTRA was never signed off by a person.** The plan's sign-off covers CONNECT and REF only. T_EXTRA
+   was written with Claude Code on 2026-12-11. It went into toolcall_train.jsonl, and from there into v3's
+   one-step traces, which the plan calls "reviewed single-step rows". The released single-step model never
+   used it (its round-2 retrain was not kept). The generator's docstring said "released", which was wrong;
+   it is corrected.
+   - This review read every T_EXTRA template used and dropped the 8 above. The rest (x0, x1, x3, x6-x13,
+     x15, x20-x27, x31-x36, x41-x44) read as natural.
+   - They still make up 2,018 of the extra traces' template sides (Hinglish 1,688). If only person-reviewed
+     wording may be used, T_EXTRA must be signed off or left out. Leaving it out would cut most of the
+     Hinglish extra.
+2. `a_time()` still makes day-part/hour mismatches (the plan's दोपहर item), and `find_seconds` reads
+   "one and a half hours" as 1800 s. Both should be fixed at the source. Until then flaw() filters the extra.
+3. Whether to apply flaw() and dup_key() to the v3 part of v6 too (295 + 647 traces).
