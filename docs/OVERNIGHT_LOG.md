@@ -140,3 +140,9 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
   - The agent suite timed out at 900 s (265/342 done); it is re-running with a 1 h limit.
 - The 2 new model_tools misses came from the 167e7ce multi-query fixes, not v6: m19 (the "ask …" part after an email) and m10 (a list split into two notes). Fixed in both ports (5512db2). Golden plans and the rules-only scores are unchanged.
 - v10: step 1225/1800 at 18:40. My CPU work slowed it; scores expected about 20:00.
+
+## New app on the OPPO, v6 (Pawan: "हाँ, OPPO पर install", relayed with his words)
+- Installed 9f43a05 + 5512db2 build; v6 .pte unchanged (0421143324f2bddb), notes and chats kept.
+- model_tools 61/65 (was 59/65): m10 and m19 fixed; left m12, m15, m33, m45 (as on the emulator).
+- answers 15/15. agent: plans 342/342 match the PC, model tool-call path 336/342 (first full run; the hang on e07 is fixed).
+  Live misses: c33, c47, h24, wr-06, v05, pg15 — model-path choices, to look at with v10.
