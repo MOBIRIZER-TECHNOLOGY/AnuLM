@@ -120,3 +120,10 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - v9 crashed with CUDA out of memory at about step 60 (15:29). Cause: I ran the v6 re-score on the same GPU while v9 was training. Rule from now on: no GPU evals while training runs; use CPU or wait.
 - v9 is not re-run. v10 = v9's data + the 802 note traces, so v10 answers the same question. v10 started 15:49 (1,800 steps, about 2 h 40 min with scoring).
 - Multi-query, model alone (591 messages): v8 66% full plan vs v6 63%. chain 95 vs 92, three parts 75 vs 61, independent 97 vs 92. Still weak: chain_plus 0% for both (calc -> send/note -> third action), conditional 29 vs 21, two_questions 34 vs 36.
+
+## Pawan's three tasks (typed, 17:00) and safeguards (17:55)
+- Reasoning set: downloading (fetch_reasoning.py; 81 files, 7.61 GB, pinned revisions, sha256 in data/reasoning/raw/DOWNLOADS.json). OpenMathInstruct-2 left out. Not yet filtered or used.
+- Notes search (memory item 1): b120f03. "find my note about X", Hindi and Hinglish forms; Latin and Devanagari spellings match. Golden plans unchanged (342/342). Python 405 pass, Android 91/91.
+- v6 on the OPPO: new app build (current code) plus anulm_omni_onefile_v6.pte, sha256 checked; the old model is kept as anulm.before_v6.pte. Phone: answers 15/15, model_tools 59/65; agent suite running.
+- compare_to_baseline.py: every new model against v6 on the fixed sets; FAIL on a drop. It catches v8. Run it on v10 when it is scored.
+- gpu_guard.py + TRAINING.lock: GPU evals refuse to start beside a training run.
