@@ -162,10 +162,17 @@ def phone_plan(msg: str, model) -> list[dict]:
             tool, spans = split_answer(model(part))
             if tool in P.TOOLS and spans is not None:
                 args = {"expr": P.words_to_ops(P.spoken(part))} if tool == "calculator" else {}
+                # As Agent.kt planOne: a question, or a command missing its details, is answered.
+                miss = [] if spans else P.missing(tool, P.args_for(tool, part))
+                if tool not in P.ALWAYS_ASKED and P.ASKS.search(P.fold(part)) and miss:
+                    return {"kind": "answer", "why": "question", "q": part}
                 return {"kind": "tool", "tool": tool, "args": args, "norm": norm_spans(tool, spans),
                         "why": "model", "q": part}
+            # As Agent.kt planOne: the model's "unsupported" stands for a command, not for a question
+            # ("what is a mutual fund") unless it names something online (P.model_unsupported_stands).
             if tool == "unsupported":
-                return {"kind": "unsupported", "why": "model", "q": part}
+                kind = "unsupported" if P.model_unsupported_stands(part) else "answer"
+                return {"kind": kind, "why": "model", "q": part}
         return s
 
     # agent.plan's split rules, conditionals included: the only copy (it was copied here before, and

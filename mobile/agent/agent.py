@@ -272,7 +272,7 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     ("save_contact", MEM.SAVE_CONTACT),
     ("search_chats", MEM.CHATS),
     ("add_note", MEM.REMEMBER),
-    ("set_timer", r"\btimer\b|टाइमर|\bcount\s*down\b|काउंटडाउन|उल्टी\s*गिनती|\bulti\s+ginti\b"),
+    ("set_timer", r"\btimers?\b|टाइमर|\bcount\s*down\b|काउंटडाउन|उल्टी\s*गिनती|\bulti\s+ginti\b"),
     ("set_alarm", r"\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"),
     ("set_reminder", r"\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"),
     ("send_email", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b|" + LEAD + r"((send|write|draft|compose)\s+(an?\s+|the\s+)?([\w-]+\s+){0,3}?(e-?mail|mail)(?!\s*(address|id)\b)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|(ईमेल|मेल)\s*(में|का\s*(जवाब|उत्तर))\s*(कहें|कहो|कह दो|लिखें|लिखो|लिख दो|बताएं|बताएँ|बताओ|दें|दो|दे दो|भेजें|भेजो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"),
@@ -280,7 +280,7 @@ RULES = [  # (tool, pattern) -- checked in order; only patterns that are hard to
     # "someone on a call is asking…" or "I got a message from 98…" is not one.
     ("send_sms", LEAD + r"tell\s+(my\s+)?\S+\s+(by|via|over|on|in\s+an?)\s+(sms|text|message|msg)\b|" + LEAD + r"(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*(" + NUM + r")|" + LEAD + r"send\s+(an?\s+)?(text|sms|message|msg)\s+to\b|" + NUM + r".*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो|करें)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"),
     ("call", LEAD + r"(call|dial)\s+(" + NUM + r"|" + TOLL + r"|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|" + LEAD + r"(phone|ring)\s+(" + NUM + r"|the\s+(police|ambulance|fire)|(?!(?:a|an|the|is|was|me|it|number|numbers|battery|charger|charging|screen|settings|not|ka|ki|ke|se|pe|par)\b)(my\s+)?[a-z]+(\s+[a-z]+)?\s*(now|please|quickly|right now|abhi|na)?\s*$)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"),
-    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?(list|notes)\b(?!\s+app)|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"),
+    ("add_note", r"\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?(list|notes)\b(?!\s+app)|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana|(लिस्ट|सूची)\s*में\s+(?:\S.*\s)?(जोडो|डालो|लिखो|जोड दो|डाल दो)\s*$"),
     ("show_notes", r"\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"),
     ("flashlight", r"\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"),
     ("volume", r"\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"),
@@ -332,6 +332,8 @@ ASKS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could
 SENSITIVE = re.compile(r"\b(otp|pin|password|passcode|cvv|kyc)\b|ओटीपी|पिन|पासवर्ड|केवाईसी")
 ALWAYS_ASKED = ("datetime", "calculator", "show_notes", "search_chats")
 REPORTED = re.compile(r"\b(aaya|aayi|aaye|aya|ayi)\b|\b(got|received|had)\s+(a|an|the)\s+(missed\s+)?(call|message|text|sms|mail|email)\b|आया|आई|आए")   # "… se call aaya tha": something that happened   # tools a question is the natural way to ask for
+SPLIT_COMMA = re.compile(r"\s*,\s*(?:and then|and|then|also|और फिर|और|फिर|aur phir|aur|phir)?\s*|(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and after that|and then|and also|after that|then|and|also"
+                         r"|और उसके बाद|उसके बाद|और फिर|और|फिर|तथा|aur uske baad|uske baad|aur phir|aur fir|aur|phir)\s+", re.I)
 SPLIT = re.compile(r"(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and after that|and then|and also|after that|then|and|also"
                    r"|और उसके बाद|उसके बाद|और फिर|और|फिर|तथा|aur uske baad|uske baad|aur phir|aur fir|aur|phir)\s+", re.I)
 # A part that copies an earlier result: "it", "the answer", "the result", Hinglish "answer"/"result"/"isko",
@@ -343,7 +345,8 @@ REFER = re.compile(r"(?<!\bmake )(?<!\bturn )(?<!\bkeep )\bit\b|\b(?:the result|
                    r"|इसे|उसे|इसका|उसका|यह|वह|नतीजा|जवाब", re.I)
 # "if it rains, remind me ...", "call dad if he doesn't reply", "अगर … तो", "agar … to": a condition the
 # phone cannot wait for (conditional). An "if" after "check/ask/see/know …" asks something, no condition.
-COND_HI = re.compile(r"(?:^|\s)(?:अगर|यदि)\s|\b(?:agar|yadi)\b", re.I)
+COND_HI = re.compile(r"(?:^|\s)(?:अगर|यदि|जब)\s|\b(?:agar|yadi|jab)\b|(?:ूँ|ूं)\s+तो(?=[\s,]|$)|\b\w+(?:un|oon)\s+(?:to|toh)\b"
+                     r"|^\s*(?:when|once|as soon as)\s+(?:i|we|you|he|she|they|it)\b", re.I)
 COND_EN = re.compile(r"\bif\b", re.I)
 NOT_COND = re.compile(r"\b(?:check|checking|see|ask|asking|asks|know|wonder|confirm|sure|even|as|what|him|her|them|me|us|out|tell|whether)\s*$", re.I)
 
@@ -758,16 +761,33 @@ BARE_DURATION = re.compile(r"^\s*(?:\d+(?:\.\d+)?|one|two|three|five|ten|fifteen
                            r"(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|minute|ghante|घंटे|घंटा|मिनट|सेकंड)\s*$", re.I)
 
 
+UNITS = [("s", r"seconds?|secs?|सेकंड"), ("m", r"minutes?|mins?|minute|मिनट"), ("h", r"hours?|hrs?|ghante|घंटे|घंटा")]
+
+
+def unit(part: str) -> str | None:
+    """The last time unit a part names: "s", "m" or "h"."""
+    best = None
+    for u, pat in UNITS:
+        for m in re.finditer(pat, part, re.I):
+            if best is None or m.start() > best[0]:
+                best = (m.start(), u)
+    return best[1] if best else None
+
+
 def shared_timer(parts: list[str], steps: list[dict]) -> list[dict] | None:
     """Two durations, one timer: "5 मिनट और 20 मिनट के टाइमर लगाओ", "10 minute aur 30 minute ke timer laga
     do": a timer for each, in the order spoken."""
-    if len(parts) != 2 or not BARE_DURATION.match(norm_digits(parts[0])):
+    if len(parts) != 2:
         return None
-    s = steps[1]
-    secs = find_seconds(parts[0])
-    if s["kind"] != "tool" or s.get("tool") != "set_timer" or not secs:
-        return None
-    return [{**s, "args": {"seconds": secs}, "q": parts[0], "missing": []}, s]
+    for i in (0, 1):
+        s = steps[1 - i]
+        secs = find_seconds(parts[i])
+        # Two timers only in one unit: "5 मिनट और 20 मिनट", not "one hour and thirty minutes" (one timer).
+        if BARE_DURATION.match(norm_digits(parts[i])) and s.get("tool") == "set_timer" and secs \
+                and rule_tool(parts[1 - i]) == "set_timer" and unit(parts[i]) == unit(parts[1 - i]):
+            mine = {**s, "args": {"seconds": secs}, "q": parts[i], "missing": []}
+            return [mine, s] if i == 0 else [s, mine]
+    return None
 
 
 def shared_contact(parts: list[str], steps: list[dict]) -> list[dict] | None:
@@ -799,8 +819,8 @@ def conditional(q: str) -> bool:
 # Hinglish question words ASKS lacks ("UPI kya hota hai", "PAN card kaise banta hai").
 ASKS_WORDS = re.compile(r"^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या")
 ASKS_HINGLISH = re.compile(r"\b(kya|kaise|kaun|kab|kahan|kahaan|kyon|kyun|kitna|kitni|kitne)\b", re.I)
-ASK_START = re.compile(r"^\s*(?:ask|tell|poocho|puchho|pucho|poochho|pooch\w*|puch\w*|batao|bata\s+do|kaho|keh\s+do)\b"
-                       r"|^\s*(?:पूछ|बता|कह)", re.I)
+ASK_START = re.compile(r"^\s*(?:ask|tell|say|poocho|puchho|pucho|poochho|pooch\w*|puch\w*|batao|bata\s+do|kaho|keh\s+do|bolo|bol\s+do|bolna)\b"
+                       r"|^\s*(?:पूछ|बता|कह|बोल)", re.I)
 ASKS_OTHER = re.compile(r"\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ", re.I)
 
 
@@ -836,21 +856,48 @@ def message_content(parts: list[str], steps: list[dict]) -> bool:
     """A part after a message that asks or tells something, and is no command of its own, is what the
     message says: "माँ को ईमेल करें और पूछें कि मौसम कैसा है" is one email asking about the weather, not an
     email and an unsupported weather request (phone model_tools m19, 2026-12-15)."""
-    return any(i and steps[i - 1].get("tool") in ("send_sms", "send_email", "call") and steps[i]["kind"] != "tool"
+    return any(i and steps[i - 1].get("tool") in ("send_sms", "send_email", "call")
+               and steps[i].get("tool") not in ("send_sms", "send_email", "call")
                and ASK_START.search(parts[i]) for i in range(len(parts)))
+
+
+def one_command(q: str, parts: list[str]) -> bool:
+    """"शाम 6 बजे दूध और अंडे लाने की याद दिलाना", "मेरी लिस्ट में चावल और दाल जोड़ो": one reminder or note
+    about two things. The whole is a reminder or a note, the last part says so too, and no earlier part is a
+    command or a question of its own."""
+    whole = rule_tool(q)
+    return whole in ("set_reminder", "add_note") and rule_tool(parts[-1]) == whole and not REFER.search(parts[-1]) \
+        and all(rule_tool(p) is None and not (ASKS_WORDS.search(fold(p)) or ASKS_HINGLISH.search(p)) for p in parts[:-1])
 
 
 def plan_parts(q: str, intent, kb_plan=None, calc=None, one=None) -> list[dict]:
     """one(part) -> step, in place of plan_one (the eval passes the app's model fallback, Agent.kt planOne
     with toolCall set), so the split rules here are the only copy."""
     one = one or (lambda p: plan_one(p, intent, kb_plan, calc))
-    parts = [p.strip() for p in SPLIT.split(q.strip()) if p.strip()]
+    # "torch jalao, 6 minute ka timer lagao aur awaaz kam karo": commas part commands too, when every part
+    # is one; otherwise ("text Raj: hi, I'm late and call mom") the split on the words alone, as before.
+    for splitter in ((SPLIT_COMMA, SPLIT) if "," in q or "،" in q else (SPLIT,)):
+        got = split_plan(q, splitter, one)
+        if got is not None:
+            return got
+    return [one(q)]
+
+
+def split_plan(q: str, splitter, one) -> list[dict] | None:
+    """The plan when q splits at splitter into a plan of its own; None when it does not (the caller then
+    tries the next splitter, and at the end plans q whole)."""
+    parts = [p.strip(" ,") for p in splitter.split(q.strip()) if p.strip(" ,")]
     if len(parts) > 1:
+        if one_command(q, parts):
+            return [one(q)]
         steps = [one(p) for p in parts]
         steps = [{"kind": "unsupported", "why": "online", "q": st["q"]} if st["kind"] == "answer" and weather_now(st["q"]) else st
                  for st in steps]
         if message_content(parts, steps):
             return [one(q)]
+        two = shared_timer(parts, steps)
+        if two:
+            return two
         # Split only when every part is a command, a reference to the previous result, or something
         # named that has no offline tool: "milk and eggs" or "salt and sugar" stay whole, but in
         # "torch on karo aur phir music band karo" the torch goes on and music is reported as
@@ -876,10 +923,10 @@ def plan_parts(q: str, intent, kb_plan=None, calc=None, one=None) -> list[dict]:
                         s["args"]["text"] = ""
                         s.pop("missing", None)
             return steps
-        two = shared_contact(parts, steps) or shared_timer(parts, steps)
+        two = shared_contact(parts, steps)
         if two:
             return two
-    return [one(q)]
+    return None
 
 
 # ------------------------------------------------------------------ the model's intent, on the PC

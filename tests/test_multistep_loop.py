@@ -326,3 +326,17 @@ def test_a_loop_with_a_contact_that_is_no_person_is_not_taken():
     phone = [{"kind": "tool", "tool": "calculator", "args": {}}, {"kind": "tool", "tool": "datetime", "args": {}}]
     loop = {"ok": True, "why": "", "steps": [{"tool": "calculator", "spans": {}}, {"tool": "send_sms", "spans": {"contact": "time", "text": "52"}}]}
     assert M.choose(phone, lambda: loop)[0] == "phone"
+
+
+def test_multi_query_rules_fresh_misses_2026_12_15():
+    import agent as A
+    plan = lambda q: [s.get("tool") or s["kind"] for s in A.plan(q, intent=lambda m: "general_quirky", calc=A.calc)]
+    assert plan("torch on karo, 3 minute ka timer lagao aur volume badhao") == ["flashlight", "set_timer", "volume"]
+    assert plan("send a text to 9876543210 saying hi, I am late") == ["send_sms"]          # a comma inside a message
+    assert plan("Sunil ko call karo aur bolo gaadi tayyar hai") == ["call"]
+    assert plan("set timers for 2 minutes and 6 minutes") == ["set_timer", "set_timer"]
+    assert plan("set a timer for one hour and thirty minutes") == ["set_timer"]           # one timer
+    assert plan("मेरी लिस्ट में नमक और चीनी जोड़ो") == ["add_note"]
+    assert plan("Calculate 18% of 3200 and save it as a note") == ["calculator", "add_note"]
+    assert A.conditional("when I get home, call mom") and A.conditional("ghar pahunchun to mummy ko call karna")
+    assert not A.conditional("when is my alarm")

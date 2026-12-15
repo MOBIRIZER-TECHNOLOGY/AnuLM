@@ -492,6 +492,8 @@ def main():
     ap.add_argument("--ckpt", default=None, help="also score the phone with this model (needs a GPU)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--sets", default="", help="comma-separated eval files instead of the two fixed sets "
+                    "(data/omni/multiquery_eval_fresh_1215.jsonl: tools-only gold, read its 'tools' column)")
     ap.add_argument("--cache", default="", help="keep the model's decodings here (json): reruns after rule changes need no GPU")
     ap.add_argument("--out", default=str(ROOT / "logs" / "agent_distill" / "multiquery_baseline"))
     a = ap.parse_args()
@@ -501,7 +503,8 @@ def main():
     if a.build:
         build()
         return
-    recs = [json.loads(line) for p in (REVIEWED, NEW) for line in open(p, encoding="utf-8")]
+    sets = [Path(x) for x in a.sets.split(",")] if a.sets else [REVIEWED, NEW]
+    recs = [json.loads(line) for p in sets for line in open(p, encoding="utf-8")]
     if a.limit:
         recs = recs[: a.limit]
     planners = {"phone": lambda r: phone_no_model(r["message"])[0], "pc": lambda r: pc_plan(r["message"])}

@@ -132,14 +132,14 @@ class Agent(private val intent: (String) -> String,
             "save_contact" to Memory.SAVE_CONTACT,
             "search_chats" to Memory.CHATS,
             "add_note" to Memory.REMEMBER,
-            "set_timer" to rx("""\btimer\b|टाइमर|\bcount\s*down\b|काउंटडाउन|उल्टी\s*गिनती|\bulti\s+ginti\b"""),
+            "set_timer" to rx("""\btimers?\b|टाइमर|\bcount\s*down\b|काउंटडाउन|उल्टी\s*गिनती|\bulti\s+ginti\b"""),
             "set_alarm" to rx("""\balarm\b|wake me|अलार्म|उठा\s*(देना|दो)|जगा\s*(देना|दो)|\b(utha|jaga)\s*(dena|do)\b"""),
             "set_reminder" to rx("""\bremind(ing)?\b|reminder|याद\s*दिला|\byaad\s*dila"""),
             "send_email" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|in\s+an?)\s+(e-?mail|mail)\b)|$LEAD((send|write|draft|compose)\s+(an?\s+|the\s+)?([\w-]+\s+){0,3}?(e-?mail|mail)(?!\s*(address|id)\b)|e-?mail)\b|(ईमेल|मेल)\s*(भेजो|भेजें|लिखो|लिखें|करो|करें|कर दो|भेज दो)|(ईमेल|मेल)\s*(में|का\s*(जवाब|उत्तर))\s*(कहें|कहो|कह दो|लिखें|लिखो|लिख दो|बताएं|बताएँ|बताओ|दें|दो|दे दो|भेजें|भेजो)|\b(e-?mail|mail)\s+(bhejo|bhej do|karo|kar do|likho|likh do)\b"""),
             // English call/SMS rules match a command only, verb first: "someone on a call is asking…" is not one.
             "send_sms" to rx("""$LEAD(tell\s+(my\s+)?\S+\s+(by|via|over|on|in\s+an?)\s+(sms|text|message|msg)\b)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)|text|sms|message|msg)\b.*($NUM)|$LEAD(send\s+(an?\s+)?(text|sms|message|msg)\s+to)\b|$NUM.*(मैसेज|संदेश|एसएमएस)\s*(भेजो|भेजें|भेज दो|करो|करें)|\b(msg|message|sms)\s+(bhejo|bhej do|karo|kar do)\b"""),
             "call" to rx("""$LEAD(call|dial)\s+($NUM|$TOLL|the\s+\w+|(?!(?:me|is|was|from|and|it|back|log|history|center|centre)\b)\w+)|$LEAD(phone|ring)\s+($NUM|the\s+(police|ambulance|fire)|(?!(?:a|an|the|is|was|me|it|number|numbers|battery|charger|charging|screen|settings|not|ka|ki|ke|se|pe|par)\b)(my\s+)?[a-z]+(\s+[a-z]+)?\s*(now|please|quickly|right now|abhi|na)?\s*$)|(कॉल|फोन)\s*(करो|करें|लगाओ|लगा दो|मिलाओ)|\b(call|phone|fon)\s+(karo|kar do|lagao|laga do|milao|mila do)\b"""),
-            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?(list|notes)\b(?!\s+app)|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana"""),
+            "add_note" to rx("""\b(make|take|write|save)\s+(it\s+)?(as\s+)?(a\s+)?note\b|\b(put|add)\b.*\b(on|to)\s+(my\s+|the\s+)?(shopping\s+)?(list|notes)\b(?!\s+app)|\bnote\s*(down|:)|नोट\s*(करो|कर लो|बनाओ|लिखो)|लिख\s*लो|\blist\s+(mein|me)\b.*\b(add|daal|dal|likh)|\bnote\s+(karo|kar lo|kar do)\b|\blikh\s+lo\b|\b(create|make|start)\s+(me\s+)?(a\s+)?(new\s+)?(shopping\s+|grocery\s+|to-?do\s+)?list\b|(नई\s+)?(लिस्ट|सूची)\s*(बनाओ|बना दो)|\blist\s+bana|(लिस्ट|सूची)\s*में\s+(?:\S.*\s)?(जोडो|डालो|लिखो|जोड दो|डाल दो)\s*$"""),
             "show_notes" to rx("""\b(show|read|recite|what('s| is) on)\b.*\b(notes?|list)\b|(नोट्स|लिस्ट|सूची)\s*(दिखाओ|बताओ|पढ़ो)|\b(notes?|list)\s+(dikhao|batao|padho)\b"""),
             "flashlight" to rx("""\b(torch|flashlight|flash light)\b|टॉर्च|फ्लैशलाइट"""),
             "volume" to rx("""\b(volume|mute|unmute)\b|आवाज|वॉल्यूम|म्यूट|\bawaa?z\b"""),
@@ -147,6 +147,8 @@ class Agent(private val intent: (String) -> String,
         )
         private val QUESTION = rx("""\?|\bwhat should|\bhow (do|can|should)|\bis it safe|\bshould i\b|क्या करें|क्या करूँ|कैसे|चाहिए""")
         private val ASKS = rx("""^\s*(what|why|how|who|whom|when|where|which|is|are|can|could|does|do|should|will|would)\b|\?|क्यों|कैसे|कौन|कब|कहाँ|कहां|क्या""")
+        val SPLIT_COMMA = rxi("""\s*,\s*(?:and then|and|then|also|और फिर|और|फिर|aur phir|aur|phir)?\s*|(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and after that|and then|and also|after that|then|and|also""" +
+                              """|और उसके बाद|उसके बाद|और फिर|और|फिर|तथा|aur uske baad|uske baad|aur phir|aur fir|aur|phir)\s+""")
         val SPLIT = rxi("""(?<!hundred)(?<!thousand)(?<!lakh)\s+(?:and after that|and then|and also|after that|then|and|also""" +
                         """|और उसके बाद|उसके बाद|और फिर|और|फिर|तथा|aur uske baad|uske baad|aur phir|aur fir|aur|phir)\s+""")
         // A part that copies an earlier result: "it", "the answer", Hinglish "answer"/"result"/"isko", Hindi
@@ -156,7 +158,7 @@ class Agent(private val intent: (String) -> String,
                                 """|\b(?:that|this)\b(?=\s+(?:to|down|in|on)\b|\s*[.!]?\s*$)""" +
                                 """|इसे|उसे|इसका|उसका|यह|वह|नतीजा|जवाब""")
         // A condition the phone cannot wait for: "if …", "अगर … तो", "agar … to" (agent.py conditional).
-        private val COND_HI = rxi("""(?:^|\s)(?:अगर|यदि)\s|\b(?:agar|yadi)\b""")
+        private val COND_HI = rxi("""(?:^|\s)(?:अगर|यदि|जब)\s|\b(?:agar|yadi|jab)\b|(?:ूँ|ूं)\s+तो(?=[\s,]|$)|\b\w+(?:un|oon)\s+(?:to|toh)\b|^\s*(?:when|once|as soon as)\s+(?:i|we|you|he|she|they|it)\b""")
         private val COND_EN = rxi("""\bif\b""")
         private val NOT_COND = rxi("""\b(?:check|checking|see|ask|asking|asks|know|wonder|confirm|sure|even|as|what|him|her|them|me|us|out|tell|whether)\s*$""")
         // A part that asks in its own words: ASKS without a bare "?" ("… and 2 pens?" is a fragment), and the
@@ -166,7 +168,8 @@ class Agent(private val intent: (String) -> String,
         // Today's or tomorrow's weather needs the internet: such a part is unsupported. agent.py weather_now.
         private val WEATHER_NOW = rxi("""\bweather\b|\bmausam\b|मौसम|\bforecast\b|\btemperature\b|तापमान""")
         private val BARE_DURATION = rxi("""^\s*(?:\d+(?:\.\d+)?|one|two|three|five|ten|fifteen|twenty|thirty|an?|ek|do|दो|एक)\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|minute|ghante|घंटे|घंटा|मिनट|सेकंड)\s*$""")
-        private val ASK_START = rxi("""^\s*(?:ask|tell|poocho|puchho|pucho|poochho|pooch\w*|puch\w*|batao|bata\s+do|kaho|keh\s+do)\b|^\s*(?:पूछ|बता|कह)""")
+        private val ASK_START = rxi("""^\s*(?:ask|tell|say|poocho|puchho|pucho|poochho|pooch\w*|puch\w*|batao|bata\s+do|kaho|keh\s+do|bolo|bol\s+do|bolna)\b|^\s*(?:पूछ|बता|कह|बोल)""")
+        private val UNITS = listOf("s" to rxi("""seconds?|secs?|सेकंड"""), "m" to rxi("""minutes?|mins?|minute|मिनट"""), "h" to rxi("""hours?|hrs?|ghante|घंटे|घंटा"""))
         private val ASKS_OTHER = rxi("""\b(ask|poocho|puchho|pucho|poochho|pooch)\b|पूछो|पूछना|पूछ""")
 
         /** "if it rains, remind me …", "call dad if he doesn't reply", "अगर … तो", "agar … to": the action
@@ -513,12 +516,22 @@ class Agent(private val intent: (String) -> String,
 
     /** Two durations, one timer: "5 मिनट और 20 मिनट के टाइमर लगाओ": a timer for each. agent.py shared_timer(). */
     private fun sharedTimer(parts: List<String>, steps: List<Step>): List<Step>? {
-        if (parts.size != 2 || !BARE_DURATION.containsMatchIn(normDigits(parts[0]))) return null
-        val s = steps[1]
-        val secs = findSeconds(parts[0])
-        if (s.kind != "tool" || s.tool != "set_timer" || secs == null || secs == 0) return null
-        return listOf(s.copy(args = mapOf("seconds" to secs), q = parts[0], missing = emptyList()), s)
+        if (parts.size != 2) return null
+        for (i in 0..1) {
+            val s = steps[1 - i]
+            val secs = findSeconds(parts[i])
+            // Two timers only in one unit: "5 मिनट और 20 मिनट", not "one hour and thirty minutes".
+            if (BARE_DURATION.containsMatchIn(normDigits(parts[i])) && s.tool == "set_timer" && secs != null && secs != 0 &&
+                ruleTool(parts[1 - i]) == "set_timer" && unit(parts[i]) == unit(parts[1 - i])) {
+                val mine = s.copy(args = mapOf("seconds" to secs), q = parts[i], missing = emptyList())
+                return if (i == 0) listOf(mine, s) else listOf(s, mine)
+            }
+        }
+        return null
     }
+
+    private fun unit(part: String): String? = UNITS.flatMap { (u, rx) -> rx.findAll(part).map { it.range.first to u }.toList() }
+        .maxByOrNull { it.first }?.second
 
     private fun sharedContact(parts: List<String>, steps: List<Step>): List<Step>? {
         if (parts.size != 2) return null
@@ -558,15 +571,26 @@ class Agent(private val intent: (String) -> String,
      *  message says: "माँ को ईमेल करें और पूछें कि मौसम कैसा है" is one email (phone model_tools m19).
      *  agent.py message_content(). */
     private fun messageContent(parts: List<String>, steps: List<Step>): Boolean = (1 until parts.size).any { i ->
-        steps[i - 1].tool in setOf("send_sms", "send_email", "call") && steps[i].kind != "tool" && ASK_START.containsMatchIn(parts[i])
+        steps[i - 1].tool in setOf("send_sms", "send_email", "call") && steps[i].tool !in setOf("send_sms", "send_email", "call") &&
+            ASK_START.containsMatchIn(parts[i])
     }
 
+    /** "torch jalao, 6 minute ka timer lagao aur awaaz kam karo": commas part commands too when every part is
+     *  one; otherwise the split on the words alone, as before. agent.py plan_parts / split_plan. */
     private fun phoneParts(q: String): List<Step> {
-        val parts = SPLIT.split(q.trim()).map { it.trim() }.filter { it.isNotEmpty() }
+        for (splitter in if (q.contains(',')) listOf(SPLIT_COMMA, SPLIT) else listOf(SPLIT))
+            splitPlan(q, splitter)?.let { return it }
+        return listOf(planOne(q))
+    }
+
+    private fun splitPlan(q: String, splitter: Regex): List<Step>? {
+        val parts = splitter.split(q.trim()).map { it.trim(' ', ',') }.filter { it.isNotEmpty() }
         if (parts.size > 1) {
+            if (oneCommand(q, parts)) return listOf(planOne(q))
             val steps = parts.map { planOne(it) }.map {
                 if (it.kind == "answer" && weatherNow(it.q)) Step("unsupported", it.q, "online") else it }.toMutableList()
             if (messageContent(parts, steps)) return listOf(planOne(q))
+            sharedTimer(parts, steps)?.let { return it }
             val allCommands = steps.all { it.kind == "tool" || REFER.containsMatchIn(it.q) ||
                 (it.kind == "unsupported" && (it.why == "online" || namesOtherThing(it, steps))) || askedPart(it) }
             // Questions alone split only when none follows up on another ("how does dengue spread and how can I prevent it").
@@ -582,8 +606,16 @@ class Agent(private val intent: (String) -> String,
                 }
                 return steps
             }
-            (sharedContact(parts, steps) ?: sharedTimer(parts, steps))?.let { return it }
+            sharedContact(parts, steps)?.let { return it }
         }
-        return listOf(planOne(q))
+        return null
+    }
+
+    /** One reminder or note about two things ("शाम 6 बजे दूध और अंडे लाने की याद दिलाना"): the whole is one, the last
+     *  part says so too, and no earlier part is a command or a question of its own. agent.py one_command(). */
+    private fun oneCommand(q: String, parts: List<String>): Boolean {
+        val whole = ruleTool(q)
+        return whole in setOf("set_reminder", "add_note") && ruleTool(parts.last()) == whole && !REFER.containsMatchIn(parts.last()) &&
+            parts.dropLast(1).all { ruleTool(it) == null && !ASKS_WORDS.containsMatchIn(fold(it)) && !ASKS_HINGLISH.containsMatchIn(it) }
     }
 }

@@ -108,4 +108,18 @@ class MultiQueryTest {
         assertTrue(MultiStep.oddContact(listOf(MultiStep.LoopStep("send_sms", mapOf("contact" to "9 times 1500"), "r"))))
         assertFalse(MultiStep.oddContact(listOf(MultiStep.LoopStep("send_sms", mapOf("contact" to "Neha"), "r"))))
     }
+
+    @Test fun multiQueryRulesFreshMisses20261215() {   // agent.py test_multi_query_rules_fresh_misses_2026_12_15
+        val w = Agent({ "general_quirky" }, { kb.plan(it).mode }, { Calc.solve(it) })
+        fun p(q: String) = w.phonePlan(q).map { it.tool ?: it.kind }
+        assertEquals(listOf("flashlight", "set_timer", "volume"), p("torch on karo, 3 minute ka timer lagao aur volume badhao"))
+        assertEquals(listOf("send_sms"), p("send a text to 9876543210 saying hi, I am late"))
+        assertEquals(listOf("call"), p("Sunil ko call karo aur bolo gaadi tayyar hai"))
+        assertEquals(listOf("set_timer", "set_timer"), p("set timers for 2 minutes and 6 minutes"))
+        assertEquals(listOf("set_timer"), p("set a timer for one hour and thirty minutes"))
+        assertEquals(listOf("add_note"), p("मेरी लिस्ट में नमक और चीनी जोड़ो"))
+        assertEquals(listOf("calculator", "add_note"), p("Calculate 18% of 3200 and save it as a note"))
+        assertTrue(Agent.conditional("when I get home, call mom") && Agent.conditional("ghar pahunchun to mummy ko call karna"))
+        assertFalse(Agent.conditional("when is my alarm"))
+    }
 }
