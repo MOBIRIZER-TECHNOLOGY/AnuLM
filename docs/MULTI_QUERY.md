@@ -124,7 +124,32 @@ phone path is the rules planner through `multistep.choose`; the PC path is `tool
 
 By language (phone full): English 36%, Hindi 34%, Hinglish 54%. With no model, a part no rule reads is
 an answer (Hindi "को कॉल कर दो" has no rule), which is most of the single-command and independent misses;
-the app normally sends such parts to the model. MODEL_PLACEHOLDER
+the app normally sends such parts to the model.
+
+**With the demo model** (`--ckpt ckpt_agent_multistep_v6.pt`, run on the CPU, 39 min; the GPU run may
+differ in the last digit; `logs/agent_distill/multiquery_v6_cpu.md`): the phone as it runs with a model
+(rules with the model's single-step fallback, the multi-step loop, `multistep.choose`):
+
+| kind | split | tools | full | note |
+|---|---|---|---|---|
+| single | 100 | 98 | 82 | |
+| one_query_and (new) | 64 | 64 | 57 | the model splits "call mom and tell her…" style messages |
+| independent | 100 | 96 | 92 | |
+| chain | 100 | 95 | 92 | 60 of 63 are near-duplicates of training (flagged `near_train`) |
+| question_action, tool question | 100 | 98 | 92 | |
+| question_action, knowledge question (new) | 0 | 0 | 0 | question dropped |
+| two_questions, tool questions | 67 | 56 | 44 | |
+| two_questions, knowledge (new) | 0 | 0 | 0 | one answer for both |
+| same_tool | 93 | 88 | 63 | rules + single-step fallback; the loop's plan is refused |
+| three_parts | 100 | 87 | 61 | |
+| chain_plus (N=3) | 100 | 2 | **0** | the loop writes calculator, send_sms, then `done` |
+| conditional (new) | 79 | 21 | **21** | worse than without the model: 79% run the action |
+| **all** | 91 | 75 | 63 | English 63, Hindi 60, Hinglish 66 |
+
+The model adds harm in two places: it invents a second step for one-query messages ("call Ravi and ask
+him about the meeting" → call, send_sms; "mummy ko call karo aur bolo main late hoon" → call,
+set_reminder), and it runs conditional actions more often. Both need wording no reviewed list has, so
+training against them waits for a person to write and review such sentences (P11).
 
 What this says:
 - **Splitting is not the main problem** for commands: the splitter sees the parts of 75% of
@@ -182,6 +207,9 @@ together, test-first, as before.
   returns all calls at once with no link, so "what's 15% of 2400 and text it to Ravi" yields a calculator
   call and nothing usable for the SMS (0% on chains). Return the calls one at a time (the OpenAI tool
   loop already sends results back) or mark the copied argument.
+- **P11. Reviewed wording for "one query with a joining word" and for conditionals.** Training negatives
+  ("call mom and tell her I'm late" → call, done; "agar … to …" → answer) need new sentences; the eval-only
+  ones in `multiquery_eval_new_wording.jsonl` must not be reused. Until then P5 is the only guard.
 - **P10. Joining words the splitter lacks:** "also", "after that", "plus", "उसके बाद", "uske baad",
   and a comma alone (`agent.py:324`). Only with reviewed wording for training.
 
