@@ -54,3 +54,8 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
     50-200 s). The emulator translates the arm64 app on the PC CPU, so speed and memory numbers there say
     nothing about the phone.
   - agent: timed out at 900 s; re-running with a 10x limit.
+- 09:44 **v6 done** (v5's settings on v3 + 5,134 traces from reviewed wording; 1,500 steps, 102 min).
+  Phone route, new rule: test **91.8%**, fresh **91.8%** (v5 90.3%). Model alone 86.0% / 88.5% (v5
+  83.9% / 84.9%). Fresh: English 96.4%, Hindi 89.8%, Hinglish 85.7%; two-action 85.6%, answer-copy
+  97.3%. v6 is the candidate. Caveat: its extra data (`compose_extra_v6.py`) is uncommitted until the
+  owner reviews it, as the dataset rule requires. One-file export of v6 running.
