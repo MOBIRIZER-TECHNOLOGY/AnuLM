@@ -109,3 +109,9 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - Cause: after a calculator step the data opens an SMS about 7x as often as it saves a note (2,249 vs 326 after review, 2,789 vs 435 before). Every note example uses only the words "note" or "save". None says "write it down", and none uses a Hindi phrase. The review did not cause this; the gap was already in the templates.
 - Decision: v6 stays the demo model. Fresh wordings are NOT copied into training. The fix belongs in new reviewed templates (several natural ways to say "save it", in all 3 languages), checked against the near-dup rule.
 - v9 (v6 reviewed data + multi-request data) has been training since 15:07.
+
+## v10 data: calc -> note in all three languages (15:40)
+- Root cause of v8's note misses: compose_traces.REF has one add_note template per language, but the Hindi and Hinglish ones (REF 7, 10) and English "note it down" (REF 4) are test-only. So training showed "save the answer as a note" only in English, with one wording.
+- compose_note_v10.py adds 9 new train-only templates, 3 per language (e.g. "and add the result to my notes", "और नतीजा मेरे नोट्स में सेव कर दो", "aur result mere notes mein save kar do"). None uses held-out or fresh wordings; a phrase check found 0 hits.
+- Kept 802 traces: en 275, hi 179, hinglish 348. All the v6 checks ran: the phone's parsers, the decoder, exact and near-duplicate checks against test, fresh and multi-query eval (0 near hits), flaw, same-request (486 dropped) and the frame cap. An independent recompute of all 802 numbers found 0 wrong.
+- multistep_train_v10.jsonl = v9 + these = 16,017 traces / 48,555 rows. v10 (1,800 steps) is queued after v9 and its scoring; it will be scored on test, fresh and multi-query.

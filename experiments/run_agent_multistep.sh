@@ -82,6 +82,11 @@ elif [ "$MODE" = v9 ]; then
   # chain + action) after the planner fixes of 167e7ce; merged with merge_train's leak checks.
   MULTI=data/omni/multistep_train_v9.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   OUT=ckpt_agent_multistep_v9.pt; STEPS=1800; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v10 ]; then
+  # v9 + 802 "calculate, then save as a note" traces in all three languages (compose_note_v10.py):
+  # v8 lost 16 fresh calc->note commands to send_sms; training had add_note after a sum only in English.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  OUT=ckpt_agent_multistep_v10.pt; STEPS=1800; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
