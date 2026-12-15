@@ -63,6 +63,11 @@ elif [ "$MODE" = v5 ]; then
   # learning rate, more steps, tool tasks dominant. Judged by tool scores alone.
   MULTI=data/omni/multistep_train_v3.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   OUT=ckpt_agent_multistep_v5.pt; STEPS=1500; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v6 ]; then
+  # v5's adapter-only settings on v6 data: v3 + 5,134 traces composed from reviewed wording only
+  # (mobile/agent/distill/compose_extra_v6.py, logs/agent_distill/v6_data.md), aimed at v3's misses.
+  MULTI=data/omni/multistep_train_v6.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  OUT=ckpt_agent_multistep_v6.pt; STEPS=1500; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
