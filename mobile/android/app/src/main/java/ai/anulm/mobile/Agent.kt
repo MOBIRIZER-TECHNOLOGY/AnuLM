@@ -190,8 +190,16 @@ class Agent(private val intent: (String) -> String,
             return Time(h, mi, day)
         }
 
+        private val HALF_UNIT = """\s+(?:and\s+)?a\s+half\s+(?=hours?\b|hrs?\b|minutes?\b|mins?\b)"""
+
         fun findSeconds(q: String): Int? {
-            val s = normDigits(q.lowercase())
+            // "one and a half hours" (spoken() writes "1 a half hours") is 1.5 hours, not the "half" alone
+            var s = normDigits(q.lowercase()).replace(Regex("""\ban hour and a half\b"""), "1.5 hours")
+            s = Regex("""(?<!\w)(\d+(?:\.\d+)?|${WORD_NUM.keys.joinToString("|")})$HALF_UNIT""").replace(s) { m ->
+                val n = m.groupValues[1]
+                val v = (if (n[0].isDigit()) n.toDouble() else WORD_NUM.getValue(n)) + 0.5
+                (if (v == Math.floor(v)) v.toLong().toString() else v.toString()) + " "
+            }
             if (Regex("""half an? hour|आधे?\s*घंटे|aadhe?\s*ghante""").containsMatchIn(s)) return 1800
             if (Regex("""\b1:30\s*(?:घंटे|ghante|hours?)""").containsMatchIn(s)) return 5400      // डेढ़ घंटे
             if (Regex("""\b2:30\s*(?:घंटे|ghante|hours?)""").containsMatchIn(s)) return 9000      // ढाई घंटे

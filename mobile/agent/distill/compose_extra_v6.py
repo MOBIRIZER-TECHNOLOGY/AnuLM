@@ -25,7 +25,7 @@ decoder must be able to write every answer (as reword_traces.undecodable), then 
 every test and fresh set (exact message), then Near (near-duplicates of a test or fresh message, numbers
 and contacts masked), flaw() (times and durations the phone reads wrongly, mixed digits), dup_key()
 (the same request as a v3 or earlier extra trace) and MAX_FRAME (balance). v6 = v3 minus its traces that
-Near or stale() reject, plus the extra traces. Review of 2026-12-15: logs/agent_distill/v6_review.md
+Near, stale(), flaw() or dup_key() reject, plus the extra traces. Review of 2026-12-15: logs/agent_distill/v6_review.md
 (a copy is mobile/agent/distill/REVIEW_v6.md).
 
     PYTHONHASHSEED=0 CUDA_VISIBLE_DEVICES= python -X utf8 mobile/agent/distill/compose_extra_v6.py
@@ -170,6 +170,8 @@ def polite(base: str, lang: str, rnd, last_tool: str) -> str:
         first = first.group(0).casefold() if first else ""
         if ask and (first not in EN_VERBS or EN_ASK.match(body)):
             pre = voc                                  # no "can you" before "40 plus …", "torch off", "Can you …"
+    if lang == "hi" and pre in ("ज़रा ", "कृपया ") and body.startswith("अंधेरा है"):
+        pre = ""                                       # no "कृपया अंधेरा है, …": the clause is not a request
     if suf and suf == PLEASE[lang] and (PLEASE_PRE[lang].strip() in (pre + body).casefold()):
         suf = ""                                       # one "please" is enough
     return pre + body + suf
@@ -321,15 +323,14 @@ PM = re.compile(r"(?<!\w)p\.? ?m\b\.?", re.I)
 def flaw(st: list[dict]) -> str | None:
     """Why a composed trace is not clean, or None.
     - a Hindi message with both Devanagari and ASCII digits ("५ मिनट … 75822 …"): speech writes one kind;
-    - a time whose day-part words contradict each other or the phone's reading of it (toolcall_data.a_time
-      puts any day-part before any hour): two day-parts ("subah dopahar 7 baje", "आज रात शाम 7 बजे",
+    - a time whose day-part words contradict each other or the phone's reading of it: two day-parts
+      ("subah dopahar 7 baje" from x11 `subah {time} jaga dena`, "आज रात शाम 7 बजे" from a date and a time,
       "six am tonight"), or the hour the phone reads is outside the day-part ("दोपहर 9 बजे" -> 21:00,
-      "shaam 1:20 baje" -> 13:20, "subah 1:30 baje" -> 01:30, "raat 5:10 baje" -> 05:10, "5:00 tonight"
-      -> 05:00, "twelve thirty in the morning" -> 12:30). The result line would then teach a wrong or
-      senseless time (AGENT_DISTILL_PLAN.md lists the दोपहर case as a word-list item; until a_time is fixed
-      such traces are left out). A bare hour ("4 o'clock", "चार बजे") is read as morning: a known open item,
-      not filtered;
-    - a timer the phone reads wrongly ("one and a half hours" -> 1800 s)."""
+      "5:00 tonight" -> 05:00). toolcall_data.a_time no longer makes such times itself (2026-12-15), so
+      this now catches a template's or date's day-part meeting the time's, and the older v3 traces. A bare
+      hour ("4 o'clock", "चार बजे") is read as morning: a known open item, not filtered;
+    - a timer the phone reads wrongly (find_seconds read "one and a half hours" as 1800 s until 2026-12-15;
+      fixed in agent.py and Agent.kt, so this now only catches older v3 traces)."""
     msg = st[0]["message"]
     if st[0]["lang"] == "hi" and re.search(r"[०-९]", msg) and re.search(r"[0-9]", msg):
         return "Hindi message mixes Devanagari and ASCII digits"
@@ -356,6 +357,9 @@ def flaw(st: list[dict]) -> str | None:
         am, pm = bool(AM.search(t)), bool(PM.search(t))
         if len(parts) > 1 or (am and pm):
             return "time: two day-parts"
+        date = p[1].get("date") or ""
+        if any(rx.search(date) and rx.search(t) for _, rx, _ in DAYPART):
+            return "time: the date and the time say the same day-part"      # "आज रात रात 9 बजे"
         if parts and h not in parts[0][1]:
             return f"time: phone reads a {parts[0][0]} word outside its hours"
         if (am and (h >= 12 or parts)) or (pm and (h < 12 or (parts and parts[0][0] == "morning"))):
@@ -428,8 +432,33 @@ def main():
     # 3. near duplicates of a test or fresh message; 4. what the review found; 5. duplicates of v3 or of
     # an earlier extra trace once politeness and joining words are dropped
     near = Near(held_msgs)
+    # the v3 part of v6 gets the same checks (multistep_train_v3.jsonl itself is not changed): near-duplicates
+    # of a test or fresh message, stale() results or undecodable answers, flaw(), and the same request twice
+    # (the first one in v3's order is kept)
+    v3_near = {m: near.hit(m) for m in sorted(v3_msgs)}
+    v3_near = {m: h for m, h in v3_near.items() if h is not None}
+    v3_stale, v3_flaws, v3_dups, dkeys, v3_out = set(), Counter(), 0, set(), set()
+    for m, st in by_trace(v3).items():
+        st = sorted(st, key=lambda r: r["step"])
+        if m in v3_near:
+            continue
+        if stale(st):
+            v3_stale.add(m)
+            continue
+        f = flaw(st)
+        if f is not None:
+            v3_flaws[f] += 1
+            v3_out.add(m)
+            continue
+        k = dup_key(m)
+        if k in dkeys:
+            v3_dups += 1
+            v3_out.add(m)
+            continue
+        dkeys.add(k)
+    v3_kept = [r for r in v3 if r["message"] not in v3_near and r["message"] not in v3_stale
+               and r["message"] not in v3_out]
     final, near_hits, flaws, dups = [], [], Counter(), 0
-    dkeys = {dup_key(m) for m in v3_msgs}
     for msg, st in by_trace(clean).items():
         h = near.hit(msg)
         if h is not None:
@@ -447,12 +476,6 @@ def main():
         final.extend(st)
     # every row re-checked as compose_traces does
     assert all(not C.check(r) for r in final)
-    # v3 traces that are near-duplicates of a test or fresh message by the new rule stay out of v6
-    # (multistep_train_v3.jsonl itself is not changed)
-    v3_near = {m: near.hit(m) for m in sorted(v3_msgs)}
-    v3_near = {m: h for m, h in v3_near.items() if h is not None}
-    v3_stale = {m for m, st in by_trace(v3).items() if stale(st)}
-    v3_kept = [r for r in v3 if r["message"] not in v3_near and r["message"] not in v3_stale]
     # 6. balance: no message frame over MAX_FRAME traces in v6
     frames = Counter((st[0]["lang"], " ".join(mask(m))) for m, st in by_trace(v3_kept).items())
     capped, over = [], 0
@@ -518,7 +541,10 @@ def main():
           f"- v3 traces that are near-duplicates of a test/fresh message by the same rule, left out of v6: {len(v3_near)} "
           f"{dict(Counter(h[0] for h in v3_near.values()))} (multistep_train_v3.jsonl itself unchanged)",
           f"- v3 traces whose result lines differ from the phone's parsers today or that the decoder cannot write, "
-          f"left out of v6: {len(v3_stale)}", ""]
+          f"left out of v6: {len(v3_stale)}",
+          f"- v3 traces with a review flaw, left out of v6: {sum(v3_flaws.values())} {dict(v3_flaws)}",
+          f"- v3 traces that repeat an earlier v3 request without politeness and joining words, left out of v6: {v3_dups}",
+          f"- v3 traces kept in v6: {len(by_trace(v3_kept))} of {len(v3_msgs)}", ""]
     if near_hits:
         L += ["Near-duplicates dropped (first 15):", ""]
         L += [f"- {h[0]}: `{a}`  ~  `{h[1]}`" for a, h in near_hits[:15]]

@@ -386,8 +386,15 @@ def find_time(q: str) -> dict | None:
     return {"h": h, "m": mi, "day": day}
 
 
+HALF_UNIT = r"\s+(?:and\s+)?a\s+half\s+(?=hours?\b|hrs?\b|minutes?\b|mins?\b)"
+
+
 def find_seconds(q: str) -> int | None:
     s = norm_digits(q.lower())
+    # "one and a half hours" (spoken() writes "1 a half hours") is 1.5 hours, not the "half" alone
+    s = re.sub(r"\ban hour and a half\b", "1.5 hours", s)
+    s = re.sub(r"(?<!\w)(\d+(?:\.\d+)?|" + "|".join(WORD_NUM) + r")" + HALF_UNIT,
+               lambda m: f"{(float(m.group(1)) if m.group(1)[0].isdigit() else WORD_NUM[m.group(1)]) + 0.5:g} ", s)
     if re.search(r"half an? hour|आधे?\s*घंटे|aadhe?\s*ghante", s):
         return 1800
     for pat, sec in ((r"\ban hour\b|\bek ghante?\b|\bek ghanta\b", 3600), (r"\ba minute\b", 60),

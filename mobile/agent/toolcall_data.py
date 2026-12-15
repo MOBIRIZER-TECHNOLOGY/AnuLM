@@ -471,8 +471,27 @@ def en_words(n: int) -> str:
     return EN_TENS_W[t] + ("" if u == 0 else " " + EN_WORD[u])
 
 
+# Hours (24 h, as agent.find_time reads them) each day-part word may stand for. a_time used to put any
+# day-part before any hour ("दोपहर 9 बजे" -> 21:00, "subah 1:30 baje" -> 01:30, "twelve thirty in the
+# morning" -> 12:30); review 2026-12-15, tests/test_a_time.py.
+DAYPART_HOURS = {"morning": range(4, 12), "noon": range(12, 17), "evening": range(15, 22),
+                 "night": [*range(0, 4), *range(19, 24)]}
+PART_OF = {"सुबह ": "morning", "दोपहर ": "noon", "शाम ": "evening", "रात ": "night", "subah ": "morning",
+           "dopahar ": "noon", "shaam ": "evening", "raat ": "night", " in the morning": "morning",
+           " in the evening": "evening"}
+
+
+def _fits(part: str, text: str) -> bool:
+    """A day-part (or "") fits a time when the phone reads the time as one of the part's hours."""
+    if not part.strip():
+        return True
+    t = A.find_time(A.spoken(text))
+    return t is not None and t.get("h") is not None and t["h"] in DAYPART_HOURS[PART_OF[part]]
+
+
 def a_time(rnd: random.Random, lang: str) -> str:
-    """A clock time the way people say or speech writes it."""
+    """A clock time the way people say or speech writes it. A day-part word is only put with an hour it
+    can stand for (another fitting one is drawn, or none)."""
     h, m = rnd.randint(1, 12), rnd.choice([0, 0, 0, 15, 30, 30, 45, 10, 20, 40, 5])
     mm = f"{m:02d}"
     if lang == "en":
@@ -483,19 +502,29 @@ def a_time(rnd: random.Random, lang: str) -> str:
         if f < 0.5:
             return f"{h}:{mm}"
         if f < 0.75 and m >= 10:
-            return f"{en_words(h)} {en_words(m)}" + rnd.choice(["", " am", " pm", " in the morning", " in the evening"])
+            base = f"{en_words(h)} {en_words(m)}"
+            suf = rnd.choice(["", " am", " pm", " in the morning", " in the evening"])
+            if suf in PART_OF and not _fits(suf, base + suf):
+                ok = [x for x in (" in the morning", " in the evening") if _fits(x, base + x)]
+                suf = rnd.choice(ok) if ok else ""
+            return base + suf
         if f < 0.85:
             return f"{en_words(h)} o'clock" if rnd.random() < 0.5 else f"{h} o'clock"
         return f"{en_words(h)} {rnd.choice(['am', 'pm', 'p m', 'a m'])}"
-    part = rnd.choice(["सुबह ", "शाम ", "रात ", "दोपहर ", "", ""]) if lang == "hi" else \
-        rnd.choice(["subah ", "shaam ", "raat ", "dopahar ", ""])
+    parts = ["सुबह ", "शाम ", "रात ", "दोपहर "] if lang == "hi" else ["subah ", "shaam ", "raat ", "dopahar "]
+    part = rnd.choice(parts + ["", ""]) if lang == "hi" else rnd.choice(parts + [""])
     baje = "बजे" if lang == "hi" else "baje"
     f = rnd.random()
     if lang == "hi" and f < 0.25 and h in HI_WORD:
-        return part + rnd.choice(["साढ़े ", "सवा ", "पौने ", ""]) + HI_WORD[h] + " " + baje
-    if f < 0.6 or m == 0:
-        return f"{part}{h} {baje}"
-    return f"{part}{h}:{mm} {baje}"
+        clock = rnd.choice(["साढ़े ", "सवा ", "पौने ", ""]) + HI_WORD[h] + " " + baje
+    elif f < 0.6 or m == 0:
+        clock = f"{h} {baje}"
+    else:
+        clock = f"{h}:{mm} {baje}"
+    if not _fits(part, part + clock):
+        ok = [x for x in parts if _fits(x, x + clock)]
+        part = rnd.choice(ok) if ok else ""
+    return part + clock
 
 
 def a_duration(rnd: random.Random, lang: str) -> str:

@@ -16,21 +16,34 @@ start, so the rebuild does not affect it. Check scripts and their outputs are in
 validate.py, near_measure.py, old_probe.py, held_check.py, join_count.py, polite_scan.py, time_scan.py,
 dur_scan.py, balance.py, sample.py, sample300*.txt and final_checks.txt.
 
-## Result
+## Result (final, after pass 2)
 
-| | before | after |
-|---|---|---|
-| extra traces / rows | 5,134 / 15,402 | **3,823 / 11,469** |
-| v6 traces / rows | 12,747 / 35,741 | **11,359 / 31,579** |
-| v3 traces in v6 | 7,613 | 7,536 (59 near-duplicates and 18 stale or undecodable traces left out; `multistep_train_v3.jsonl` itself is unchanged) |
+| | before | after pass 1 | **final (pass 2)** |
+|---|---|---|---|
+| extra traces / rows | 5,134 / 15,402 | 3,823 / 11,469 | **4,140 / 12,420** |
+| v6 traces / rows | 12,747 / 35,741 | 11,359 / 31,579 | **10,749 / 30,104** |
+| v3 traces in v6 | 7,613 | 7,536 | **6,609** |
 
-`multistep_train_v6.jsonl` **changed**. 9,834 traces are the same as before. 2,913 traces (8,737 rows)
-left and 1,525 traces (4,575 rows) are new. 2,298 of the 3,823 extra traces are identical to traces in the
-old extra file. The rest are new draws, because the template pools changed and the random stream moved
-with them.
+`multistep_train_v6.jsonl` **changed**: 7,465 of its old traces are kept, 5,282 are gone and 3,284 are
+new (rows: 20,252 identical, 15,489 removed, 9,852 new). `multistep_train_v3.jsonl` itself is unchanged.
 
-Extra traces by kind and language, before -> after: answer-copy en 437 -> 340, hi 439 -> 146, Hinglish
-399 -> 186; two-action en 981 -> 853, hi 1,383 -> 1,109, Hinglish 1,495 -> 1,189.
+Final v6 by kind and language (v3 part + extra):
+
+| kind | lang | v3 | extra | v6 |
+|---|---|---|---|---|
+| answer-copy | en | 1095 | 341 | 1408 |
+| answer-copy | hi | 311 | 173 | 461 |
+| answer-copy | hi-latn | 543 | 210 | 706 |
+| one-step | en | 1086 | 0 | 990 |
+| one-step | hi | 837 | 0 | 741 |
+| one-step | hi-latn | 577 | 0 | 412 |
+| two-action | en | 1290 | 863 | 2001 |
+| two-action | hi | 1358 | 1201 | 2309 |
+| two-action | hi-latn | 516 | 1352 | 1721 |
+
+Pass 1 (sections 1-6 below) is the first review. Pass 2 (the section after them) carries out the
+coordinator's decisions: the T_EXTRA sign-off, the v3 part cleaned the same way, and the two source bugs
+fixed test-first. Counts in sections 1-6 are those of pass 1 unless marked.
 
 ## What was found and fixed
 
@@ -151,31 +164,78 @@ Extra traces by kind and language, before -> after: answer-copy en 437 -> 340, h
 - Template shares after: the largest are Hinglish t30 (17% of Hinglish extra traces; it is now the only
   Hinglish reminder template), Hinglish x41 (14%) and hi t98 (12%).
 
-### v3 problems found but not changed (v3 is the accepted baseline; v6 drops only its hard-rule violations)
-- **18 v3 traces left out of v6** (`stale()`):
-  - 17 have result lines the phone no longer writes: `168.` from before the trailing-dot fix
-    (`Calculate 7 percent of 2400 and store the result in my notes`, answer `add_note {"text": "168."}`);
-  - 1 the decoder cannot write (`मैं नहीं चाहता था कि आप वह पाठ भेजें … भेजें` -> `send_sms`).
-- **Left in v3 and in v6** (owner's call):
-  - **295** v3 traces with the same time and duration flaws (the heuristics can misfire on teacher
-    rewordings);
-  - 18 Hindi traces with mixed digits;
-  - 647 same-request duplicates inside v3;
-  - **label noise in v3's MASSIVE one-step traces** from toolcall_train.jsonl: `j.` -> set_reminder,
-    `nice` -> set_reminder, `open calendar` -> set_reminder, `stop` -> volume mute, `volume control` ->
-    volume mute, `google कैलेंडर` -> set_reminder. toolcall_train's MASSIVE part needs its own review.
+## Pass 2 (2026-12-15): decisions carried out
 
-## Open points for the owner
-1. **T_EXTRA was never signed off by a person.** The plan's sign-off covers CONNECT and REF only. T_EXTRA
-   was written with Claude Code on 2026-12-11. It went into toolcall_train.jsonl, and from there into v3's
-   one-step traces, which the plan calls "reviewed single-step rows". The released single-step model never
-   used it (its round-2 retrain was not kept). The generator's docstring said "released", which was wrong;
-   it is corrected.
-   - This review read every T_EXTRA template used and dropped the 8 above. The rest (x0, x1, x3, x6-x13,
-     x15, x20-x27, x31-x36, x41-x44) read as natural.
-   - They still make up 2,018 of the extra traces' template sides (Hinglish 1,688). If only person-reviewed
-     wording may be used, T_EXTRA must be signed off or left out. Leaving it out would cut most of the
-     Hinglish extra.
-2. `a_time()` still makes day-part/hour mismatches (the plan's दोपहर item), and `find_seconds` reads
-   "one and a half hours" as 1800 s. Both should be fixed at the source. Until then flaw() filters the extra.
-3. Whether to apply flaw() and dup_key() to the v3 part of v6 too (295 + 647 traces).
+### T_EXTRA sign-off
+- The owner delegated dataset review to Claude, so this review counts as the sign-off for
+  `toolcall_data.T_EXTRA` (written with Claude Code on 2026-12-11; it had no person's sign-off).
+  Signed off by Claude Code on 2026-12-15, at the coordinator's decision. It is recorded in
+  AGENT_DISTILL_PLAN.md (Phase 2a).
+- **Kept**: x0, x1, x3, x6, x7, x8, x9, x10, x11, x12, x13, x15, x20-x27, x31-x36, x41-x44. Each was read in
+  use. x40 `{a} guna {b} kitna hai` is kept, but the phone's calculator cannot parse it, so no trace ever
+  uses it.
+- **Excluded** from agent traces: x2, x4, x5, x14, x16, x17, x19, which reword a held-out template
+  (`near_held()`), and x18 (ungrammatical).
+- The final extra file has 2,280 T_EXTRA template sides (en 165, hi 181, Hinglish 1,934) against 5,276
+  from T.
+
+### Source bugs fixed (test-first)
+- `agent.find_seconds` and its Kotlin twin `Agent.findSeconds` read "one and a half hours" as 1800 s:
+  `spoken()` writes it as "1 a half hours", and "half" was taken alone. Both now read "N (and) a half
+  hours/minutes" and "an hour and a half".
+  - Tests were written first and failed first: `tests/test_agent_durations.py` (16 phrasings) and
+    `AgentTest.durationsWithHalf`.
+  - Parity: on all 1,396 golden queries (agent_golden.jsonl and multistep_results.jsonl) the old and
+    new find_seconds give the same answer. `multistep.py --golden` was rerun and its output is
+    byte-identical. agent_golden.jsonl needs the intent model to rebuild, so it was not rerun; none of its
+    queries reads differently.
+- `toolcall_data.a_time` put any day-part with any hour. Now a day-part is only used with an hour that
+  the phone (`agent.find_time`) reads inside it (`DAYPART_HOURS`: morning 4-11, noon 12-16, evening
+  15-21, night 19-3); otherwise another fitting day-part is drawn, or none. English "in the
+  morning/evening" works the same way. When the drawn day-part already fits, the random draws and output
+  are unchanged.
+  - Test written first: `tests/test_a_time.py` (3 x 3,000 times; it failed with 1,773 clashes before the
+    fix and passes after). A second test checks that all four day-parts still occur.
+  - Note: `compose_multiquery.py` (the other task) also uses `toolcall_data.fill`. Its outputs change if it
+    is rerun; I did not touch it.
+- With the fixed a_time, flaw() drops **135** extra traces, down from 402 in pass 1. What is left comes
+  from templates and dates, not from a_time: two day-parts 81 (mostly x11 `subah {time} …` or a date
+  meeting a time), "tonight" with a morning hour 23, the date and time repeating a day-part 12
+  (`आज रात रात 9 बजे`, a new check), am/pm 2, other 10, mixed digits 7.
+
+### Further fixes found in pass 2's hand check (60 new time-bearing traces read)
+- `आज रात रात 9 बजे` (the date and the time say the same day-part): now a flaw (12 extra, 7 v3).
+- `कृपया अंधेरा है, टॉर्च ऑन करो` (a politeness word before a clause): polite() no longer adds ज़रा/कृपया
+  there; 0 left.
+- Otherwise the 60 were right (`shaam 8:30 baje` -> 20:30, `रात 12 बजे` -> 00:00, `दोपहर 4 बजे` -> 16:00,
+  `डेढ़ घंटे` -> 5400 s). `subah subah 6 baje` (x11 with a morning time) is idiomatic and is kept.
+
+### The v3 part of v6 cleaned too (multistep_train_v3.jsonl untouched)
+- Near-duplicates of test/fresh messages: 59.
+- stale(): 23. These are 17 with `168.`, 1 undecodable, and 5 whose `one and a half hours` timer result
+  the fixed parser now writes as 5400 s, not 1800.
+- flaw(): 295 (night word 61, evening 50, two day-parts 47, morning 37, noon 59, mixed digits 18,
+  tonight 15, date and time repeating a day-part 7, am/pm 1).
+- The same request already earlier in v3 (dup_key): 627.
+- Kept: **6,609 of 7,613**. In the final v6: 0 flaws, 0 same-request duplicates, 0 near-duplicates, every
+  message frame at most 150.
+
+### Final checks (logs/agent_distill/v6_review/final_checks.txt)
+- Every row of the extra passes validate.py: replay, parse, spans, decoder, script, template re-make and
+  sums.
+- v6 (v3 part): replay and decoder clean. The only remaining note is 16 MASSIVE one-step rows with Latin
+  words in Hindi (`google कैलेंडर`, `j.`), listed below.
+- No held-out template, joining word or REF, by source tag or by text.
+- Near: 0 hits in extra and in v6; the probes are 200/200 on all 10 edit kinds.
+- No ungrammatical politeness, no wrong timers.
+- The rebuild gives byte-identical output on repeat runs (PYTHONHASHSEED=0).
+- Tests: Python 95 passed. That is 57 under pytest (test_agent_durations, test_a_time, test_multistep_loop,
+  test_compose_extra, test_merge_train, test_tool_calls) and 38 in test_toolcall_decode and
+  test_eval_multistep, run with the torch Python. Android unit tests: 76 passed, 0 failed.
+
+### Still open
+- Label noise in v3's MASSIVE one-step traces (from toolcall_train.jsonl): `j.` -> set_reminder, `nice` ->
+  set_reminder, `open calendar` -> set_reminder, `stop` -> volume mute, `volume control` -> volume mute.
+  The MASSIVE part of toolcall_train needs its own review.
+- A bare hour ("4 o'clock", "चार बजे") is read as morning (an open plan item).
+- "this Sunday" is dropped by find_time (an open plan item).

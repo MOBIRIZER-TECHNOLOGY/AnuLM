@@ -1,4 +1,4 @@
-package ai.anulm.mobile
+﻿package ai.anulm.mobile
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -77,6 +77,16 @@ class AgentTest {
         // A length of time alone is read as "from now" (alarms and reminders); timers use findSeconds.
         assertEquals(Agent.Time(null, 0, 0, 600), Agent.findTime("set a timer for 10 minutes"))
         assertEquals(600, Agent.findSeconds("set a timer for 10 minutes"))
+    }
+
+    @Test fun durationsWithHalf() {
+        // agent.py find_seconds (tests/test_agent_durations.py): "one and a half hours" was read as 1800 s
+        val cases = mapOf("one and a half hours" to 5400, "one and a half hour" to 5400, "two and a half hours" to 9000,
+            "1 and a half hours" to 5400, "an hour and a half" to 5400, "one and a half minutes" to 90,
+            "1.5 hours" to 5400, "1 hour 30 minutes" to 5400, "half an hour" to 1800, "an hour" to 3600,
+            "10 minutes" to 600, "डेढ़ घंटे" to 5400, "ढाई घंटे" to 9000, "dedh ghante" to 5400, "aadhe ghante" to 1800,
+            "set a timer for one and a half hours" to 5400)
+        for ((text, sec) in cases) assertEquals(text, sec, Agent.findSeconds(Spoken.spoken(text)))
     }
 
     @Test fun timesFromSpeech() {
