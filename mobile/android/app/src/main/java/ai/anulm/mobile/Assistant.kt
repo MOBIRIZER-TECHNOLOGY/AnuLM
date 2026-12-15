@@ -134,6 +134,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         return if (plain) null else steps
     }
 
+    /** A scanned book page (PageText pieces): while set, questions are first read against it. */
+    @Volatile var page: List<String>? = null
+
     fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }): Answer {
         val q = sentenceCase(raw.trim())
         val lang = kb.langOf(q)
@@ -144,6 +147,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
         // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
         // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11).
+        page?.let { p -> readPage(q, p)?.let { return it } }
         if (toolCalls && CalcSteps.isWordProblem(q)) reason(q, lang)?.let { return it }
         val plan = kb.plan(q)
         return when (plan.mode) {
@@ -167,6 +171,20 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             engine.tok.bytesToText(engine.tok.bytes(gen)).contains("\n")
         }
         return engine.tok.bytesToText(engine.tok.bytes(out)).substringBefore("\n").trim() to st
+    }
+
+    /** A question about the scanned page: the reader takes its answer from the pieces that fit the question
+     *  best, and it counts only when its words are on the page (else the normal answer runs). */
+    private fun readPage(q: String, page: List<String>): Answer? {
+        val lang = kb.langOf(q)
+        val best = PageText.best(q, page)
+        if (best.isEmpty()) return null
+        val ps = best.mapIndexed { i, t -> Knowledge.Passage("page$i", lang, false, "", t, emptySet(), emptySet(), emptySet()) }
+        val (a, st) = readOnce(q, ps)
+        val whole = Knowledge.Passage("page", lang, false, if (lang == "hi") "आपका पेज" else "Your page",
+            best.joinToString(" "), emptySet(), emptySet(), emptySet())
+        if (!kb.grounded(a, whole)) return null
+        return Answer(Kind.READ, lang, a, source = whole, grounded = true, modelText = a, stats = st)
     }
 
     private fun read(plan: Knowledge.Plan): Answer {

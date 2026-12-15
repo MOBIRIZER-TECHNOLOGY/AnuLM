@@ -48,6 +48,8 @@ android {
 
 dependencies {
     implementation("org.pytorch:executorch-android:1.5.1")
+    // Page scan and copy check: printed and handwritten text in a photo, on the phone (ML Kit, bundled model, offline).
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     implementation("com.facebook.soloader:soloader:0.10.5")
     implementation("com.facebook.fbjni:fbjni:0.7.0")
 

@@ -111,6 +111,9 @@ private object S {
     val listening = L("Listening… stops when you pause", "सुन रहा है… रुकते ही बंद हो जाएगा")
     val hearing = L("Writing down what you said…", "आपकी बात लिख रहा है…")
     val live = L("Talk hands-free", "बिना बटन बात करें")
+    val scanPage = L("Scan a book page", "किताब का पेज स्कैन करें")
+    val pageSet = L("Questions use your page", "सवाल आपके पेज से")
+    val clearPage = L("Stop using the page", "पेज हटाएँ")
     val endLive = L("End hands-free talk", "बात खत्म करें")
     val liveListening = L("Listening — just speak", "सुन रहा है — बस बोलिए")
     val liveHearing = L("Writing it down…", "लिख रहा है…")
@@ -956,8 +959,11 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
             vm.startLive() else livePermission.launch(Manifest.permission.RECORD_AUDIO)
     }
+    // The next photo is a book page to scan (page scan), not a picture to describe.
+    var scanNext by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        if (uri != null) { vm.lookUri(uri, text); text = "" }
+        if (uri != null) { if (scanNext) vm.scanPage(uri) else { vm.lookUri(uri, text); text = "" } }
+        scanNext = false
     }
     // A photo straight from the camera app (no camera permission: the camera app takes it, and only
     // this one picture comes back). On Android 10+ it goes to a MediaStore item in Pictures/AnuLM, not
@@ -968,10 +974,11 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         shot?.let { u ->
-            if (ok) { vm.lookUri(u, text, deleteAfter = u.authority == MediaStore.AUTHORITY); text = "" }
+            if (ok && scanNext) vm.scanPage(u, deleteAfter = u.authority == MediaStore.AUTHORITY)
+            else if (ok) { vm.lookUri(u, text, deleteAfter = u.authority == MediaStore.AUTHORITY); text = "" }
             else if (u.authority == MediaStore.AUTHORITY) runCatching { ctx.contentResolver.delete(u, null, null) }
         }
-        shot = null
+        shot = null; scanNext = false
     }
     val takePhoto = {
         val u = if (Build.VERSION.SDK_INT >= 29) runCatching {
@@ -992,6 +999,12 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     Surface(color = c.background) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
         vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(start = 24.dp, top = 6.dp)) }
+        if (vm.pageLines > 0) Row(Modifier.padding(start = 20.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.DocumentScanner, null, tint = c.primary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("${S.pageSet.of(lang)} · ${vm.pageLines}", style = Caption, color = c.primary, modifier = Modifier.weight(1f))
+            TextButton(onClick = { vm.clearPage() }) { Text(S.clearPage.of(lang), style = Caption) }
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.Bottom) {
             if (vm.live) VoiceWave(vm.level, when (vm.liveState) {
@@ -1012,6 +1025,8 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
                                 onClick = { photoMenu = false; takePhoto() })
                             DropdownMenuItem(text = { Text(S.gallery.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.PhotoLibrary, null) },
                                 onClick = { photoMenu = false; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+                            DropdownMenuItem(text = { Text(S.scanPage.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null) },
+                                onClick = { photoMenu = false; scanNext = true; takePhoto() })
                         }
                     }
                 }) else null,

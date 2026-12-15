@@ -515,6 +515,35 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---------------------------------------------------------------- page scan
+    /** Lines read from the scanned page, while one is set (for the bar above the input). */
+    var pageLines by mutableStateOf(0); private set
+
+    /** A photo of a book page: its text is read on the phone and becomes the context for the next questions. */
+    fun scanPage(uri: android.net.Uri, deleteAfter: Boolean = false) {
+        val a = assistant ?: return
+        if (busy) return
+        busy = true
+        val hi = lang == "hi"
+        viewModelScope.launch {
+            val cr = getApplication<Application>().contentResolver
+            val lines = try { withContext(Dispatchers.IO) { Ocr.lines(Vision.load(cr, uri)) } } catch (e: Throwable) { null }
+            if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
+            busy = false
+            val pieces = PageText.pieces(lines?.map { it.text }.orEmpty())
+            if (pieces.isEmpty()) {
+                voiceNote = if (hi) "पेज पर पढ़ने लायक कुछ नहीं मिला: सीधा और रोशनी में फ़ोटो लें" else "No readable text on that page: take it straight, in good light"
+                return@launch
+            }
+            a.page = pieces; pageLines = lines!!.size
+            val ans = Assistant.Answer(Assistant.Kind.NOTE, lang, if (hi) "पेज पढ़ लिया (${lines.size} पंक्तियाँ)। अब इस पेज के बारे में पूछिए।"
+                else "Page read (${lines.size} lines). Now ask about it.")
+            messages.add(Msg(nextId++, user = false, text = ans.text, answer = ans))
+        }
+    }
+
+    fun clearPage() { assistant?.page = null; pageLines = 0 }
+
     /** A photo, with an optional question from the input box: caption or short answer. */
     fun look(bitmap: android.graphics.Bitmap, question: String) {
         val a = assistant ?: return
