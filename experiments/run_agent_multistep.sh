@@ -56,6 +56,13 @@ elif [ "$MODE" = v3 ]; then
   MULTI=data/omni/multistep_train_v3.jsonl; MW=0.27; AW=0.08
   LIMITS="$LIMITS --max-ratio asr_en=1.003"
   OUT=ckpt_agent_multistep_v3.pt; STEPS=600; EXTRA="--eval-every 50 --log-every 25 --resume"
+elif [ "$MODE" = v5 ]; then
+  # One-file design (301d4cd): the adapter runs only for tool calls and multi-step steps; chat,
+  # reading, speech and photos run with it off, i.e. on ckpt_omni_tools exactly. So chat no longer
+  # limits the adapter: no --max-ratio, chat replay only as a light regulariser, twice v3's
+  # learning rate, more steps, tool tasks dominant. Judged by tool scores alone.
+  MULTI=data/omni/multistep_train_v3.jsonl; MW=0.55; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  OUT=ckpt_agent_multistep_v5.pt; STEPS=1500; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
