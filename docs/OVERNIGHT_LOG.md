@@ -99,3 +99,13 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - model_tools: 61/65 right tool (v5 got 62/65). Misses: m12 Hindi "add sugar to the to-do list" -> answer; m15, m33, m45 as with v5.
 - suite_agent: no result. It timed out after 3 h, because the emulator translates arm code and runs 10–30x slower than the phone. Timing numbers from the emulator are not meaningful.
 - v8 (reviewed data): step 1200/1500, eval score 0.9084 at step 1100.
+
+## v8 (reviewed data) vs v6, 15:10
+| model | test | fresh | fresh "calc then save" (answer-copy) |
+|---|---|---|---|
+| v6, re-scored with today's planner code | 91.8% | 92.1% | 98.0% |
+| v8 | 88.7% | 87.1% | 87.1% |
+- v8 is worse. On 16 fresh "calculate, then write it down / नोट कर लो" commands, v6 saves a note but v8 opens an SMS after the calculator.
+- Cause: after a calculator step the data opens an SMS about 7x as often as it saves a note (2,249 vs 326 after review, 2,789 vs 435 before). Every note example uses only the words "note" or "save". None says "write it down", and none uses a Hindi phrase. The review did not cause this; the gap was already in the templates.
+- Decision: v6 stays the demo model. Fresh wordings are NOT copied into training. The fix belongs in new reviewed templates (several natural ways to say "save it", in all 3 languages), checked against the near-dup rule.
+- v9 (v6 reviewed data + multi-request data) has been training since 15:07.
