@@ -152,3 +152,17 @@ for tool calls alone. Goal set for the agent: above 85% on fresh commands.
 - multi-query model full 81.4 vs v6 re-scored now 65.1 (+16.2): chain_plus 96.7 vs 1.7, three_parts 94.7 vs 69.3, same_tool 87.4 vs 68.0.
 - Gate FAILS on two_questions 30.4 vs 35.7 (-3 of 56: calc + date/time). Hindi two-actions -2.5 on both sets.
 - Not exported; waiting for Pawan's call. Report: logs/agent_distill/compare_v10_vs_v6_now.md
+
+## 2026-12-15 — multi-request rules, fresh check, reasoning with calculator steps
+
+- Multi-request commands (v10, same model answers, app's rules): fixed set **86% full / 98% tools**
+  (was 81.4% full). Hand-written fresh set, 72 commands never used for tuning:
+  **97% tools** (71% before today's general rules). Two-question commands: 95% (was 30.4%).
+  Rules (both ports, 072b67f): commas, one reminder/list item about two things, "bolo/tell" after a call,
+  two timers in one unit, "when I reach…" conditionals.
+- Reasoning: AnuLM 7.6% on the 144-item set. New: calculator steps (<<expr=result>>), the model picks
+  numbers and operation, a calculator does the sum (calc_steps.py / CalcSteps.kt). Data
+  build_calc_train.py: 10,229 rows, 9 kinds x 3 languages, test set kept out, reviewed
+  (REVIEW_calc_train.md). v11 = v10 agent data + this, training now; then reasoning --calc,
+  multistep and multi-query are scored by logs/agent_multistep/runcopy/z/chain_v11.sh.
+- Python 419 pass; Android 106/106; plans 342/342. Nothing pushed.
