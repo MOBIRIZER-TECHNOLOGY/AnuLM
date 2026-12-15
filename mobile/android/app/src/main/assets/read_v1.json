@@ -1,0 +1,10 @@
+{"src": "anulm_written", "licence": "Own work (AnuLM team), see edtech/licences.json",
+ "items": [
+  {"id": "r01", "lang": "hi", "text": "पौधे अपना भोजन खुद बनाते हैं। वे सूरज की रोशनी, पानी और हवा से भोजन बनाते हैं। इस क्रिया को प्रकाश संश्लेषण कहते हैं।"},
+  {"id": "r02", "lang": "hi", "text": "पानी गर्म करने पर भाप बन जाता है। ठंडा करने पर वही भाप फिर से पानी बन जाती है। बादल भी इसी तरह बनते हैं।"},
+  {"id": "r03", "lang": "hi", "text": "किसी संख्या को शून्य से गुणा करने पर उत्तर हमेशा शून्य आता है। किसी संख्या में शून्य जोड़ने पर संख्या वही रहती है।"},
+  {"id": "r04", "lang": "hi", "text": "बिजली का बल्ब तभी जलता है जब परिपथ पूरा हो। तार कहीं से टूटा हो तो धारा नहीं बहती और बल्ब बुझ जाता है।"},
+  {"id": "r05", "lang": "en", "text": "A triangle has three sides and three angles. The three angles of any triangle always add up to one hundred and eighty degrees."},
+  {"id": "r06", "lang": "en", "text": "Sound needs something to travel through. It moves through air, water and walls, but it cannot travel through empty space."},
+  {"id": "r07", "lang": "en", "text": "The heart pumps blood to every part of the body. Blood carries oxygen and food to the cells and takes waste away."}
+ ]}

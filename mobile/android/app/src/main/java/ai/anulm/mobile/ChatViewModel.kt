@@ -483,7 +483,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val h = try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
+            val target = readTarget
             if (h == null || h.text.isBlank()) voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again"
+            else if (target != null) readResult(target, h.text, audio)
             else { heard = (nextId++ to h.text); voiceTurn = true }
         }
     }
@@ -543,6 +545,36 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun clearPage() { assistant?.page = null; pageLines = 0 }
+
+    // ---------------------------------------------------------------- read aloud
+    /** Our own short passages to read aloud (assets/read_v1.json; anulm_written). */
+    private val passages: List<Pair<String, String>> by lazy {
+        val a = org.json.JSONObject(getApplication<Application>().assets.open("read_v1.json").bufferedReader().readText()).getJSONArray("items")
+        (0 until a.length()).map { a.getJSONObject(it) }.map { it.getString("lang") to it.getString("text") }
+    }
+    /** The passage the next recording is checked against (set by [readPractice], used once). */
+    var readTarget by mutableStateOf<String?>(null); private set
+
+    /** Shows a passage in the student's language; the next mic recording is checked against it. */
+    fun readPractice() {
+        val mine = passages.filter { it.first == lang }.ifEmpty { passages }
+        val p = mine.map { it.second }.filter { it != readTarget }.random()
+        readTarget = p
+        val hi = lang == "hi"
+        val t = (if (hi) "इसे ज़ोर से पढ़िए (माइक दबाकर):\n\n" else "Read this aloud (tap the mic):\n\n") + p
+        messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
+    }
+
+    private fun readResult(passage: String, heardText: String, audio: FloatArray) {
+        readTarget = null
+        val (pauses, secs) = ReadAloud.pauses(audio)
+        val r = ReadAloud.check(passage, heardText, secs, pauses)
+        val hi = lang == "hi"
+        val t = (if (hi) "पढ़ने की जाँच\n\n" else "Reading check\n\n") + ReadAloud.report(r, hi)
+        messages.add(Msg(nextId++, user = true, text = heardText))
+        messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
+        persist()
+    }
 
     // ---------------------------------------------------------------- copy check
     /** Our own practice questions (assets/practice_v1.json; edtech/licences.json: anulm_written). */

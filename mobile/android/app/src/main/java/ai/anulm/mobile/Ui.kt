@@ -114,6 +114,7 @@ private object S {
     val scanPage = L("Scan a book page", "किताब का पेज स्कैन करें")
     val checkCopy = L("Check my copy", "कॉपी जाँचें")
     val practiceQ = L("Practice question", "अभ्यास प्रश्न")
+    val readAloud = L("Read aloud practice", "पढ़कर सुनाइए")
     val pageSet = L("Questions use your page", "सवाल आपके पेज से")
     val clearPage = L("Stop using the page", "पेज हटाएँ")
     val endLive = L("End hands-free talk", "बात खत्म करें")
@@ -1039,6 +1040,8 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
                                 onClick = { photoMenu = false; copyNext = true; takePhoto() })
                             DropdownMenuItem(text = { Text(S.practiceQ.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.School, null) },
                                 onClick = { photoMenu = false; vm.practiceQuestion() })
+                            DropdownMenuItem(text = { Text(S.readAloud.of(lang)) }, leadingIcon = { Icon(Icons.Rounded.RecordVoiceOver, null) },
+                                onClick = { photoMenu = false; vm.readPractice() })
                         }
                     }
                 }) else null,
