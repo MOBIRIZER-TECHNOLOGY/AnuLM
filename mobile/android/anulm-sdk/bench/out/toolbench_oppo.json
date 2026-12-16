@@ -1,0 +1,433 @@
+{
+ "device": "OPPO CPH2681, Android 14",
+ "model": {
+  "file": "anulm.pte",
+  "toolcall": true,
+  "adapter": true,
+  "adapter_source": "ckpt_agent_multistep_v11.pt"
+ },
+ "engine_load_ms": 3669.177462,
+ "vocab_build_ms": 534.424308,
+ "n": 30,
+ "valid": {
+  "free": 93.33333333333333,
+  "byte": 100,
+  "token": 100,
+  "token_off": 100
+ },
+ "tool_calls": {
+  "free": 23,
+  "byte": 25,
+  "token": 25,
+  "token_off": 21
+ },
+ "ms_per_call": {
+  "free": {
+   "median": 752.857769,
+   "p95": 1235.521615,
+   "mean": 775.2231487000001,
+   "max": 1997.234462
+  },
+  "byte": {
+   "median": 762.235,
+   "p95": 1221.576846,
+   "mean": 790.1323616333333,
+   "max": 2079.712693
+  },
+  "token": {
+   "median": 702.936539,
+   "p95": 1113.960846,
+   "mean": 711.1972462333334,
+   "max": 1630.536308
+  },
+  "token_off": {
+   "median": 615.208308,
+   "p95": 1102.908539,
+   "mean": 606.5269333666666,
+   "max": 1518.966769
+  }
+ },
+ "token_vs_byte_same_text": 29,
+ "token_incomplete": 0,
+ "token_off_named_off_tool": 0,
+ "token_model_steps": {
+  "median": 10,
+  "p95": 18,
+  "mean": 10.166666666666666,
+  "max": 27
+ },
+ "token_forced": {
+  "median": 0,
+  "p95": 1,
+  "mean": 0.3,
+  "max": 3
+ },
+ "token_mask_ms_per_call": {
+  "median": 14.934846,
+  "p95": 64.177078,
+  "mean": 20.099769033333327,
+  "max": 66.737386
+ },
+ "rows": [
+  {
+   "q": "kal subah 6 baje ka alarm lagao",
+   "free": "set_alarm {\"time\": \"subah 6 baje\"}",
+   "byte": "set_alarm {\"time\": \"subah 6 baje\"}",
+   "token": "set_alarm {\"time\": \"subah 6 baje\"}",
+   "token_stop": "done",
+   "token_steps": 12,
+   "token_forced": 1,
+   "token_tokens": 14,
+   "mask_ms": 31.391691,
+   "token_off": "set_alarm {\"time\": \"subah 6 baje\"}"
+  },
+  {
+   "q": "set an alarm for 5:30 tomorrow morning",
+   "free": "set_alarm {\"time\": \"5:30\", \"date\": \"tomorrow\"}",
+   "byte": "set_alarm {\"time\": \"5:30\", \"date\": \"tomorrow\"}",
+   "token": "set_alarm {\"time\": \"5:30\", \"date\": \"tomorrow\"}",
+   "token_stop": "done",
+   "token_steps": 16,
+   "token_forced": 0,
+   "token_tokens": 17,
+   "mask_ms": 32.008691,
+   "token_off": "set_alarm {\"time\": \"5:30\", \"date\": \"tomorrow\"}"
+  },
+  {
+   "q": "मुझे सुबह 7 बजे उठा देना",
+   "free": "set_alarm {\"time\": \"सुबह 7 बजे\"}",
+   "byte": "set_alarm {\"time\": \"सुबह 7 बजे\"}",
+   "token": "set_alarm {\"time\": \"सुबह 7 बजे\"}",
+   "token_stop": "done",
+   "token_steps": 11,
+   "token_forced": 0,
+   "token_tokens": 12,
+   "mask_ms": 19.003845,
+   "token_off": "set_alarm {\"time\": \"सुबह 7 बजे\"}"
+  },
+  {
+   "q": "10 minute ka timer lagao",
+   "free": "set_timer {\"duration\": \"10 minute\"}",
+   "byte": "set_timer {\"duration\": \"10 minute\"}",
+   "token": "set_timer {\"duration\": \"10 minute\"}",
+   "token_stop": "done",
+   "token_steps": 10,
+   "token_forced": 0,
+   "token_tokens": 11,
+   "mask_ms": 13.073847,
+   "token_off": "set_timer {\"duration\": \"10 minute\"}"
+  },
+  {
+   "q": "put a 25 minute timer for my study",
+   "free": "set_timer {\"duration\": \"25 minute\"}",
+   "byte": "set_timer {\"duration\": \"25 minute\"}",
+   "token": "set_timer {\"duration\": \"25 minute\"}",
+   "token_stop": "done",
+   "token_steps": 10,
+   "token_forced": 0,
+   "token_tokens": 11,
+   "mask_ms": 12.508231,
+   "token_off": "set_timer {\"duration\": \"25 minute\"}"
+  },
+  {
+   "q": "remind me to call the electrician at 4 pm",
+   "free": "set_reminder {\"text\": \"electrician\", \"time\": \"4 pm\"}",
+   "byte": "set_reminder {\"text\": \"electrician\", \"time\": \"4 pm\"}",
+   "token": "set_reminder {\"text\": \"electrician\", \"time\": \"4 pm\"}",
+   "token_stop": "done",
+   "token_steps": 18,
+   "token_forced": 0,
+   "token_tokens": 19,
+   "mask_ms": 21.688079,
+   "token_off": "set_reminder {\"text\": \"electrician\", \"time\": \"4 pm\"}"
+  },
+  {
+   "q": "शाम 6 बजे दवाई लेने की याद दिलाना",
+   "free": "set_reminder {\"text\": \"दवाई लेने\", \"time\": \"शाम 6 बजे\"}",
+   "byte": "set_reminder {\"text\": \"दवाई लेने\", \"time\": \"शाम 6 बजे\"}",
+   "token": "set_reminder {\"text\": \"दवाई लेने\", \"time\": \"शाम 6 बजे\"}",
+   "token_stop": "done",
+   "token_steps": 18,
+   "token_forced": 0,
+   "token_tokens": 19,
+   "mask_ms": 20.95146,
+   "token_off": "set_reminder {\"text\": \"दवाई लेने\", \"time\": \"शाम 6 बजे\"}"
+  },
+  {
+   "q": "give Ravi bhaiya a call",
+   "free": "call {\"contact\": \"Ravi bhaiya\"}",
+   "byte": "call {\"contact\": \"Ravi bhaiya\"}",
+   "token": "call {\"contact\": \"Ravi bhaiya\"}",
+   "token_stop": "done",
+   "token_steps": 10,
+   "token_forced": 1,
+   "token_tokens": 12,
+   "mask_ms": 10.574002,
+   "token_off": "answer"
+  },
+  {
+   "q": "mummy ko abhi phone karo",
+   "free": "call {\"contact\": \"mummy\"}",
+   "byte": "call {\"contact\": \"mummy\"}",
+   "token": "call {\"contact\": \"mummy\"}",
+   "token_stop": "done",
+   "token_steps": 6,
+   "token_forced": 0,
+   "token_tokens": 7,
+   "mask_ms": 7.178615,
+   "token_off": "unsupported"
+  },
+  {
+   "q": "9876543210 par phone lagao",
+   "free": "answer",
+   "byte": "answer",
+   "token": "answer",
+   "token_stop": "done",
+   "token_steps": 0,
+   "token_forced": 0,
+   "token_tokens": 1,
+   "mask_ms": 2.175922,
+   "token_off": "answer"
+  },
+  {
+   "q": "send a message to Priya saying I will be late",
+   "free": "send_sms {\"contact\": \"Priya\", \"text\": \"I will be late\"}",
+   "byte": "send_sms {\"contact\": \"Priya\", \"text\": \"I will be late\"}",
+   "token": "send_sms {\"contact\": \"Priya\", \"text\": \"I will be late\"}",
+   "token_stop": "done",
+   "token_steps": 17,
+   "token_forced": 0,
+   "token_tokens": 18,
+   "mask_ms": 17.101539,
+   "token_off": "set_reminder {\"text\": \"I will be late\"}"
+  },
+  {
+   "q": "papa ko message bhejo ki main ghar aa raha hoon",
+   "free": "send_sms {\"contact\": \"papa\", \"text\": \"main ghar aa raha\", \"text\": \"main ghar aa raha\"}",
+   "byte": "send_sms {\"contact\": \"papa\", \"text\": \"main ghar aa raha\", \"number\": \"raha\"}",
+   "token": "send_sms {\"contact\": \"papa\", \"text\": \"main ghar aa raha\", \"number\": \"raha\"}",
+   "token_stop": "done",
+   "token_steps": 27,
+   "token_forced": 1,
+   "token_tokens": 29,
+   "mask_ms": 25.563688,
+   "token_off": "unsupported"
+  },
+  {
+   "q": "email the report to sir@school.in with subject homework",
+   "free": "send_email {\"contact\": \"sir@school\"}",
+   "byte": "send_email {\"contact\": \"sir@school\"}",
+   "token": "send_email {\"contact\": \"sir@school\"}",
+   "token_stop": "done",
+   "token_steps": 9,
+   "token_forced": 1,
+   "token_tokens": 11,
+   "mask_ms": 12.301846,
+   "token_off": "unsupported"
+  },
+  {
+   "q": "put bread and butter on my grocery list",
+   "free": "add_note {\"text\": \"bread and butter\"}",
+   "byte": "add_note {\"text\": \"bread and butter\"}",
+   "token": "add_note {\"text\": \"bread and butter\"}",
+   "token_stop": "done",
+   "token_steps": 10,
+   "token_forced": 0,
+   "token_tokens": 11,
+   "mask_ms": 10.532228,
+   "token_off": "add_note {\"text\": \"bread and butter\"}"
+  },
+  {
+   "q": "note kar lo ki kal parents meeting hai",
+   "free": "add_note {\"text\": \"kal parents meeting hai\"}",
+   "byte": "add_note {\"text\": \"kal parents meeting hai\"}",
+   "token": "add_note {\"text\": \"kal parents meeting hai\"}",
+   "token_stop": "done",
+   "token_steps": 12,
+   "token_forced": 1,
+   "token_tokens": 14,
+   "mask_ms": 13.35,
+   "token_off": "add_note {\"text\": \"kal parents meeting hai\"}"
+  },
+  {
+   "q": "मेरे सारे नोट्स खोलो",
+   "free": "add_note",
+   "byte": "add_note",
+   "token": "add_note",
+   "token_stop": "eos",
+   "token_steps": 3,
+   "token_forced": 0,
+   "token_tokens": 3,
+   "mask_ms": 4.331461,
+   "token_off": "add_note"
+  },
+  {
+   "q": "open the shopping list I made",
+   "free": "add_note {\"list\": \"shopping\"}",
+   "byte": "add_note {\"list\": \"shopping\"}",
+   "token": "add_note {\"list\": \"shopping\"}",
+   "token_stop": "done",
+   "token_steps": 9,
+   "token_forced": 0,
+   "token_tokens": 10,
+   "mask_ms": 9.353307,
+   "token_off": "add_note {\"list\": \"shopping\"}"
+  },
+  {
+   "q": "switch the flashlight on please",
+   "free": "flashlight {\"state\": \"on\"}",
+   "byte": "flashlight {\"state\": \"on\"}",
+   "token": "flashlight {\"state\": \"on\"}",
+   "token_stop": "done",
+   "token_steps": 7,
+   "token_forced": 0,
+   "token_tokens": 8,
+   "mask_ms": 63.911231,
+   "token_off": "flashlight {\"state\": \"on\"}"
+  },
+  {
+   "q": "torch ko off kar do",
+   "free": "flashlight {\"state\": \"off\"}",
+   "byte": "flashlight {\"state\": \"off\"}",
+   "token": "flashlight {\"state\": \"off\"}",
+   "token_stop": "done",
+   "token_steps": 7,
+   "token_forced": 0,
+   "token_tokens": 8,
+   "mask_ms": 66.737386,
+   "token_off": "flashlight {\"state\": \"off\"}"
+  },
+  {
+   "q": "thoda volume aur upar karo",
+   "free": "volume {\"direction\": \"down\"}",
+   "byte": "volume {\"direction\": \"down\"}",
+   "token": "volume {\"direction\": \"down\"}",
+   "token_stop": "done",
+   "token_steps": 7,
+   "token_forced": 0,
+   "token_tokens": 8,
+   "mask_ms": 65.443077,
+   "token_off": "volume {\"direction\": \"down\"}"
+  },
+  {
+   "q": "make the sound a bit softer",
+   "free": "volume {\"direction\": \"up\"}",
+   "byte": "volume {\"direction\": \"up\"}",
+   "token": "volume {\"direction\": \"up\"}",
+   "token_stop": "done",
+   "token_steps": 7,
+   "token_forced": 0,
+   "token_tokens": 8,
+   "mask_ms": 64.177078,
+   "token_off": "volume {\"direction\": \"up\"}"
+  },
+  {
+   "q": "abhi kitne baje hain bata do",
+   "free": "set_reminder {\"text\": \"baje\", \"time\": \"eight baje\"}",
+   "byte": "set_reminder {\"text\": \"baje\", \"time\": \"hain bata\"}",
+   "token": "set_reminder {\"text\": \"baje\", \"time\": \"hain\"}",
+   "token_stop": "done",
+   "token_steps": 16,
+   "token_forced": 1,
+   "token_tokens": 18,
+   "mask_ms": 15.476691,
+   "token_off": "set_reminder {\"text\": \"baje\", \"time\": \"hain\"}"
+  },
+  {
+   "q": "aaj kaun si tareekh hai",
+   "free": "answer",
+   "byte": "answer",
+   "token": "answer",
+   "token_stop": "done",
+   "token_steps": 0,
+   "token_forced": 0,
+   "token_tokens": 1,
+   "mask_ms": 2.034154,
+   "token_off": "answer"
+  },
+  {
+   "q": "what is 45 times 12",
+   "free": "calculator",
+   "byte": "calculator",
+   "token": "calculator",
+   "token_stop": "done",
+   "token_steps": 1,
+   "token_forced": 0,
+   "token_tokens": 2,
+   "mask_ms": 3.249693,
+   "token_off": "calculator"
+  },
+  {
+   "q": "book an uber to the station",
+   "free": "unsupported",
+   "byte": "unsupported",
+   "token": "unsupported",
+   "token_stop": "done",
+   "token_steps": 1,
+   "token_forced": 0,
+   "token_tokens": 2,
+   "mask_ms": 2.95777,
+   "token_off": "unsupported"
+  },
+  {
+   "q": "who discovered gravity",
+   "free": "answer",
+   "byte": "answer",
+   "token": "answer",
+   "token_stop": "done",
+   "token_steps": 0,
+   "token_forced": 0,
+   "token_tokens": 1,
+   "mask_ms": 1.985923,
+   "token_off": "answer"
+  },
+  {
+   "q": "play some music on spotify",
+   "free": "unsupported",
+   "byte": "unsupported",
+   "token": "unsupported",
+   "token_stop": "done",
+   "token_steps": 1,
+   "token_forced": 0,
+   "token_tokens": 2,
+   "mask_ms": 3.010384,
+   "token_off": "unsupported"
+  },
+  {
+   "q": "remind me tomorrow to submit the science project",
+   "free": "set_reminder {\"text\": \"science project\", \"date\": \"tomorrow\"}",
+   "byte": "set_reminder {\"text\": \"science project\", \"date\": \"tomorrow\"}",
+   "token": "set_reminder {\"text\": \"science project\", \"date\": \"tomorrow\"}",
+   "token_stop": "done",
+   "token_steps": 18,
+   "token_forced": 0,
+   "token_tokens": 19,
+   "mask_ms": 14.934846,
+   "token_off": "set_reminder {\"text\": \"science project\", \"date\": \"tomorrow\"}"
+  },
+  {
+   "q": "Neha ko bolo ki 8 baje milte hain",
+   "free": "set_reminder {\"text\": \"bolo\", \"time\": \"8 baje\", \"date\": \"8 baje\"}",
+   "byte": "set_reminder {\"text\": \"bolo\", \"time\": \"8 baje\", \"date\": \"8 baje\"}",
+   "token": "set_reminder {\"text\": \"bolo\", \"time\": \"8 baje\", \"date\": \"8 baje\"}",
+   "token_stop": "done",
+   "token_steps": 25,
+   "token_forced": 3,
+   "token_tokens": 29,
+   "mask_ms": 20.988692,
+   "token_off": "set_reminder {\"text\": \"bolo\", \"time\": \"8 baje\", \"date\": \"8 baje\"}"
+  },
+  {
+   "q": "set a reminder for the exam on Monday",
+   "free": "set_reminder {\"text\": \"exam\", \"date\": \"on Monday\"}",
+   "byte": "set_reminder {\"text\": \"exam\", \"date\": \"on Monday\"}",
+   "token": "set_reminder {\"text\": \"exam\", \"date\": \"on Monday\"}",
+   "token_stop": "done",
+   "token_steps": 17,
+   "token_forced": 0,
+   "token_tokens": 18,
+   "mask_ms": 14.997694,
+   "token_off": "set_reminder {\"text\": \"exam\", \"date\": \"on Monday\"}"
+  }
+ ]
+}
