@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which app icon AnuLM uses: change the letter in all five lines (a, b or c) to switch.
+     a = Book and spark, b = Speaking अ (in use), c = Star and pencil. See docs/BRANDING.md. -->
+<resources>
+    <drawable name="ic_launcher_background">@drawable/ic_launcher_option_b_background</drawable>
+    <drawable name="ic_launcher_foreground">@drawable/ic_launcher_option_b_foreground</drawable>
+    <drawable name="ic_launcher_monochrome">@drawable/ic_launcher_option_b_monochrome</drawable>
+    <drawable name="ic_splash">@drawable/ic_splash_option_b</drawable>
+    <drawable name="ic_anu_mark">@drawable/ic_anu_mark_option_b</drawable>
+</resources>

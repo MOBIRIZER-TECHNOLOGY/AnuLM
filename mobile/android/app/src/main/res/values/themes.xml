@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The window behind Compose: the app's own background, so no white flash before the first frame. -->
+    <!-- The window behind Compose: the app's background with the icon, so the launch shows AnuLM, not a white flash. -->
     <style name="Theme.AnuLM" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/anulm_background</item>
+        <item name="android:windowBackground">@drawable/splash_window</item>
         <item name="android:colorPrimary">@color/anulm_primary</item>
     </style>
 </resources>

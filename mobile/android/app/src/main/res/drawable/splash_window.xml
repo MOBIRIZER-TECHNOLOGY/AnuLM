@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8-11 launch screen (the window background until Compose draws): the app background
+     with the round icon in the middle. Android 12+ uses its own splash (values-v31/themes.xml). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/anulm_background" />
+    <item android:drawable="@drawable/ic_splash" android:width="144dp" android:height="144dp" android:gravity="center" />
+</layer-list>
