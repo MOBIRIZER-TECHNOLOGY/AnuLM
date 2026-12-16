@@ -183,7 +183,12 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String) {
     val c = MaterialTheme.colorScheme
     val f = l.feedback
     var text by rememberSaveable(l.i) { mutableStateOf("") }
-    LaunchedEffect(f?.kind, f?.given) { if (f?.kind == Lesson.Kind.RETRY || f?.kind == Lesson.Kind.PICK) text = "" }
+    // a hint empties the box once; turning the phone runs this again, and must not wipe what was typed after it
+    var cleared by rememberSaveable(l.i) { mutableStateOf("") }
+    LaunchedEffect(f?.kind, f?.given) {
+        val k = "${f?.kind}|${f?.given}"
+        if ((f?.kind == Lesson.Kind.RETRY || f?.kind == Lesson.Kind.PICK) && k != cleared) { text = ""; cleared = k }
+    }
     val ctx = LocalContext.current
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.learnListen() else vm.voiceNote = micNote(lang) }
     val mic = {
