@@ -59,3 +59,27 @@ from NCERT (Malhar), Bihar Board, UP Board or any other book or website. The pas
   `norm()` and in PointCheck.kt.
 - Two points are weak by nature: the idiom-sentence points (hi_07 "ग्यारह हो", en_06 "आँखों का
   तारा") only check that the idiom is used, not that the sentence is good.
+
+## Learn steps
+
+- `learn.jsonl`: 84 steps, 42 `hi` + 42 `en`, for all 10 chapters in both languages (4 steps a chapter;
+  5 for संज्ञा and for the passage). Types: 42 mcq, 20 blank, 22 short; every chapter/language has an mcq
+  and a blank or short. Each step points to that chapter's chunk; bits are 67-124 characters.
+- Order inside a chapter goes from easy to a bit harder: spot the word type, then name it, then use a rule
+  (भाववाचक संज्ञा from सुंदर, धातु of the verb in a sentence, बहुवचन of लड़की, idiom from its meaning,
+  the closing for a letter to दादाजी, the lesson of the passage).
+- `en` rows explain in English and keep the Hindi examples in Devanagari; their accept lists also take
+  common Roman spellings (vah/woh, sundar, ravi) and English words where natural (common, help, date).
+- Checked as a teacher: one right option per mcq, distractors from the same sentence or word family; hints
+  nudge (a rule or a question) without naming the answer; spelling read for nukta (तेज़, दौड़ना, पढ़, घड़ी,
+  ज़रूरत, ज़मीन, चीज़, हफ़्ते, साफ़, सफ़ाई, तारीख़) and chandrabindu (हँसना, बँटाना, आँखों, पाँच, ऊँचा,
+  लड़कियाँ, नदियाँ, टोपियाँ, थैलियाँ, गाँव).
+- Accept words were picked so that the one-letter fuzzy rule does not pass a near-miss: e.g. the abstract
+  noun step uses सुंदर → सुंदरता, not मीठा → मिठास (मिठाई is one letter from मिठास); विशेष्य does not
+  match विशेषण; the धातु answers (लिख, नाच) are 3 letters, so लिखना / नाचता are not accepted. 32 typical
+  right and wrong child answers were run through the checker's matching: all as intended.
+- mcq accept lists must be a single group: the checker flattens groups when testing wrong options, so the
+  gender-agreement step (मेरी घड़ी नई है) accepts on नई alone.
+- Unsure: the वह step (सीमा ने कहा कि ... कल आएगी) assumes indirect speech; a child who answers मैं is
+  marked wrong, which the explain line covers.
+- `python -X utf8 edtech/packs/class6_check.py hindi`: 0 problems.
