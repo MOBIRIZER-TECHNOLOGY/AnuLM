@@ -9,13 +9,15 @@ import androidx.activity.viewModels
 import java.util.concurrent.Executors
 
 /**
- * AnuLM on the phone, fully offline: the chat screen (Ui.kt) over [ChatViewModel].
+ * AnuLM on the phone, fully offline: the kid study app (KidShell.kt: onboarding, home, subjects, chapters,
+ * progress, animations) over [KidViewModel], with the chat screen (Ui.kt) over [ChatViewModel] as one of its places.
  * The model file (anulm.pte) is not in the APK: a store bundle carries it in an asset pack that
  * ModelStore unpacks on first launch; a developer pushes it with adb to this app's
  * external files folder. Developer modes (bench, dump, script) are in [DevTools].
  */
 class MainActivity : ComponentActivity() {
     private val vm: ChatViewModel by viewModels()
+    private val kid: KidViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,12 +34,21 @@ class MainActivity : ComponentActivity() {
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
         // flag above holds and the phone does not throttle or freeze the run. So does
         // `--es open tutorial`, which checks the tutorial by screenshot.
-        if (dev) if (devRun || intent.hasExtra(Tutorial.EXTRA_OPEN)) {
+        if (dev) if (devRun || intent.hasExtra(Tutorial.EXTRA_OPEN) || intent.hasExtra("onboarding") || intent.hasExtra("kid")) {
             if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         }
-        // The tutorial: the first launch, or asked for by the intent; never over a developer run.
-        if (savedInstanceState == null && Tutorial.showOnStart(vm.tutorialSeen, intent.getStringExtra(Tutorial.EXTRA_OPEN), devRun))
+        // Developer runs and `--es open tutorial` start on the chat, exactly as before the kid app, with the old
+        // tutorial; on a normal first launch the kid app's onboarding takes the tutorial's place.
+        val openTutorial = intent.getStringExtra(Tutorial.EXTRA_OPEN) == Tutorial.EXTRA_TUTORIAL
+        val devChat = devRun || openTutorial
+        if (savedInstanceState == null && devChat && Tutorial.showOnStart(vm.tutorialSeen, intent.getStringExtra(Tutorial.EXTRA_OPEN), devRun))
             vm.openTutorial()
+        // Debug only: `--ez onboarding true` shows the onboarding again without wiping anything.
+        kid.start(devChat, forceOnboarding = dev && intent.getBooleanExtra("onboarding", false),
+            voice = intent.getBooleanExtra("voice", false))
+        // Debug only: `--es kid subject:class6_maths` (home, subject:<pack>, chapter:<pack>:<no>, progress[:<pack>],
+        // settings, scene:<pack>:<no>:<i>, chat) opens a kid screen at once, for screenshots.
+        if (dev && savedInstanceState == null) intent.getStringExtra("kid")?.let { kid.debugOpen(it) }
         when {
             bench != null -> Executors.newSingleThreadExecutor().execute {
                 DevTools.benchmark(this, bench, intent.getIntExtra("threads", 0)) }
@@ -59,14 +70,15 @@ class MainActivity : ComponentActivity() {
         val fontScale = if (dev) intent.getFloatExtra("fontscale", 0f) else 0f
         setContent { AnuTheme(vm.lang) {
             if (fontScale > 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
-                androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, fontScale)) { AnuApp(vm) }
-            else AnuApp(vm)
+                androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, fontScale)) { KidApp(vm, kid) }
+            else KidApp(vm, kid)
         } }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra("voice", false)) vm.autoListen = true
-        if (intent.getStringExtra(Tutorial.EXTRA_OPEN) == Tutorial.EXTRA_TUTORIAL) vm.openTutorial()
+        if (intent.getBooleanExtra("voice", false)) { vm.autoListen = true; kid.go(Route.Chat) }
+        if (intent.getStringExtra(Tutorial.EXTRA_OPEN) == Tutorial.EXTRA_TUTORIAL) { kid.go(Route.Chat); vm.openTutorial() }
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("onboarding", false)) kid.redoOnboarding()
     }
 }

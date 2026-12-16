@@ -1,0 +1,142 @@
+package ai.anulm.mobile
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Where the kid app is. The chat (Ui.kt's AnuApp) is one of the places, not the whole app. */
+sealed interface Route {
+    data object Onboarding : Route
+    data object Home : Route
+    data class Subject(val packId: String) : Route
+    data class Chapter(val packId: String, val no: Int) : Route
+    /** Progress of one subject, or of every subject of the class when [packId] is null. */
+    data class Progress(val packId: String? = null) : Route
+    data object Settings : Route
+    /** The chat screen (free questions, page scan, copy check, voice tutor, a subject's or chapter's chat). */
+    data object Chat : Route
+    data class Learn(val packId: String, val no: Int) : Route
+    data class Practice(val packId: String, val no: Int?) : Route
+    data class SheetCheck(val packId: String) : Route
+    /** "See it move": the chapter's live animations, starting at scene [index]. */
+    data class Scene(val packId: String, val no: Int, val index: Int = 0) : Route
+}
+
+/** A back stack, immutable, so the moves are tested on the PC; [forward] says which way the last move went (the
+ *  slide animation follows it). */
+data class NavState(val stack: List<Route>, val forward: Boolean = true) {
+    val top: Route get() = stack.last()
+    val canBack: Boolean get() = stack.size > 1
+
+    /** Opens [r] on top; going to the screen already open does nothing; going Home clears the stack. */
+    fun go(r: Route): NavState = when {
+        r == top -> this
+        r == Route.Home -> NavState(listOf(Route.Home), forward = false)
+        else -> NavState(stack.filter { it != r } + r, forward = true)
+    }
+
+    /** One step back, or null at the root (the activity then closes as usual). */
+    fun back(): NavState? = if (canBack) NavState(stack.dropLast(1), forward = false) else null
+
+    /** Swaps the open screen for [r] (the next animation in a row, onboarding done → home). */
+    fun replace(r: Route): NavState = NavState(stack.dropLast(1) + r, forward = true)
+
+    companion object {
+        /** The first screen: the chat alone for adb test runs and `--es open tutorial` (as before the kid app); the
+         *  chat over home when opened to listen (Quick Settings tile); onboarding the first time; else home. */
+        fun start(onboarded: Boolean, devChat: Boolean, voice: Boolean = false): NavState = when {
+            devChat -> NavState(listOf(Route.Chat))
+            !onboarded -> NavState(listOf(Route.Onboarding))
+            voice -> NavState(listOf(Route.Home, Route.Chat))
+            else -> NavState(listOf(Route.Home))
+        }
+        /** A route from debug text: home, subject:<pack>, chapter:<pack>:<no>, progress[:<pack>], settings,
+         *  scene:<pack>:<no>[:<i>], chat, onboarding, learn:<pack>:<no>, practice:<pack>:<no>; null if not understood. */
+        fun route(spec: String): Route? {
+            val p = spec.trim().split(':')
+            fun n(i: Int) = p.getOrNull(i)?.toIntOrNull()
+            return when (p[0]) {
+                "home" -> Route.Home
+                "onboarding" -> Route.Onboarding
+                "settings" -> Route.Settings
+                "chat" -> Route.Chat
+                "progress" -> Route.Progress(p.getOrNull(1))
+                "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
+                "chapter" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Chapter(id, it) } }
+                "learn" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Learn(id, it) } }
+                "practice" -> p.getOrNull(1)?.let { id -> Route.Practice(id, n(2)) }
+                "scene" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Scene(id, it, n(3) ?: 0) } }
+                else -> null
+            }
+        }
+
+        /** Depth for the slide direction: deeper screens come in from the right. */
+        fun depth(r: Route): Int = when (r) {
+            Route.Onboarding, Route.Home -> 0
+            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat -> 1
+            is Route.Chapter -> 2
+            else -> 3
+        }
+    }
+}
+
+/**
+ * The kid app's state: the profile, the subjects on the phone and where the child is. Lives as long as the
+ * activity (survives turning the phone). The model, chat and study logic stay in [ChatViewModel].
+ */
+class KidViewModel(app: Application) : AndroidViewModel(app) {
+    val store = ProfileStore(PrefsKeyValue.of(app))
+    var profile by mutableStateOf(store.load()); private set
+    var subjects by mutableStateOf<List<KidSubject>>(emptyList()); private set
+    var loaded by mutableStateOf(false); private set
+    var nav by mutableStateOf(NavState(listOf(Route.Home))); private set
+    private var started = false
+    /** Study days, re-read after [studied] so the streak chip moves at once. */
+    var days by mutableStateOf(store.studiedDays()); private set
+
+    init {
+        viewModelScope.launch {
+            val s = withContext(Dispatchers.IO) { runCatching { KidCatalog.load(getApplication()) }.getOrDefault(emptyList()) }
+            subjects = s; loaded = true
+        }
+    }
+
+    /** Called once by the activity: the first screen. */
+    fun start(devChat: Boolean, forceOnboarding: Boolean, voice: Boolean = false) {
+        if (started) return
+        started = true
+        nav = NavState.start(profile.onboarded && !forceOnboarding, devChat, voice)
+    }
+
+    fun go(r: Route) { nav = nav.go(r) }
+    fun back(): Boolean { val b = nav.back() ?: return false; nav = b; return true }
+    fun replace(r: Route) { nav = nav.replace(r) }
+
+    fun save(p: Profile) { store.save(p); profile = store.load() }
+    /** Confetti on the home screen right after onboarding. */
+    var welcome by mutableStateOf(false)
+    fun finishOnboarding(p: Profile) { save(p.copy(onboarded = true)); welcome = true; nav = NavState(listOf(Route.Home), forward = true) }
+    /** Debug and Settings: show onboarding again (nothing is deleted). */
+    fun redoOnboarding() { store.reset(); profile = store.load(); nav = NavState(listOf(Route.Onboarding), forward = true) }
+
+    fun studied(packId: String? = null, chapterNo: Int? = null, what: String = "chapter") {
+        store.markStudied()
+        days = store.studiedDays()
+        if (packId != null && chapterNo != null) store.setLast(packId, chapterNo, what)
+    }
+
+    /** The chapter opened last, for the "continue" card (not a study day by itself). */
+    fun markOpened(packId: String, chapterNo: Int) = store.setLast(packId, chapterNo, "chapter")
+
+    /** Debug: open a screen from text ("chapter:class6_maths:7"); see MainActivity. */
+    fun debugOpen(spec: String) { NavState.route(spec)?.let { r -> nav = NavState(if (r == Route.Home) listOf(Route.Home) else listOf(Route.Home, r)) } }
+
+    val classSubjects: List<KidSubject> get() = KidCatalog.forClass(subjects, profile.classNo)
+    fun subject(packId: String) = subjects.firstOrNull { it.packId == packId }
+}

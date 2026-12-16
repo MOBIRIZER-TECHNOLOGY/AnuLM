@@ -1,0 +1,196 @@
+package ai.anulm.mobile
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * The child's home: hello with name and avatar, streak and stars, "continue where you left", one big colourful card
+ * per subject of their class, and the quick tools (ask anything, scan a page, check my copy, voice tutor).
+ */
+@Composable
+fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
+    val lang = vm.lang
+    val p = kid.profile
+    val subjects = kid.classSubjects
+    val ver by vm.progress.version.collectAsState()
+    val stars = remember(ver) { vm.progress.totalStars() }
+    val streak = remember(ver, kid.days) { maxOf(vm.progress.streakDays(), Streak.days(kid.days)) }
+    val last = remember(ver, kid.nav) { kid.store.last()?.takeIf { l -> subjects.any { it.packId == l.packId } } }
+    val party = rememberCelebrator()
+    LaunchedEffect(kid.welcome) { if (kid.welcome) { party.fire(CelebrateKind.CONFETTI); kid.welcome = false } }
+
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
+            item {
+                Row(Modifier.statusBarsPadding().fillMaxWidth().padding(top = 10.dp).enter(0), verticalAlignment = Alignment.CenterVertically) {
+                    TapCard({ kid.go(Route.Settings) }, shape = CircleShape, label = tr(lang, "My profile", "मेरी प्रोफ़ाइल")) { AvatarBubble(p.avatar, 58.dp, lang = lang) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        val hello = if (p.name.isBlank()) tr(lang, "Hello! 👋", "नमस्ते! 👋") else tr(lang, "Hi, ${p.name}! 👋", "नमस्ते, ${p.name}! 👋")
+                        Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
+                            "कक्षा ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "बिहार बोर्ड" else "CBSE"}")
+                        Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    LangToggle(lang) { vm.lang = it }
+                    IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग")) }
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()).enter(1), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatChip("🔥", tr(lang, if (streak == 1) "1 day" else "$streak days", "$streak दिन"), soft(0xFFFF6D00), onSoft(0xFFFF6D00),
+                        onClick = { kid.go(Route.Progress()) })
+                    StatChip("⭐", tr(lang, "$stars stars", "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
+                    StatChip("📊", tr(lang, "My progress", "मेरी प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1), onClick = { kid.go(Route.Progress()) })
+                }
+            }
+            if (last != null) item {
+                val s = kid.subject(last.packId)
+                val ch = s?.chapter(last.chapterNo)
+                if (s != null && ch != null) {
+                    SectionTitle(tr(lang, "Continue where you left", "जहाँ छोड़ा था, वहीं से"), Modifier.enter(2))
+                    ContinueCard(s, ch, lang, Modifier.enter(2)) { act.chapter(s.packId, ch.no) }
+                }
+            }
+            item {
+                SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
+                when {
+                    !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp))
+                    subjects.isEmpty() -> ComingSoon(p.classNo, lang) { act.askAnything() }
+                    else -> Grid(subjects) { s, m ->
+                        val sp = remember(ver) { vm.progress.subject(s.packId) }
+                        SubjectCard(s, lang, sp.stepsDone, sp.stepsTotal, sp.stars, m.enter(4 + subjects.indexOf(s))) { kid.go(Route.Subject(s.packId)) }
+                    }
+                }
+            }
+            item {
+                SectionTitle(tr(lang, "Quick help", "झटपट मदद"), Modifier.enter(8))
+                val tools = listOf(
+                    Tool("💬", tr(lang, "Ask anything", "कुछ भी पूछो"), tr(lang, "Type or speak", "लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
+                    Tool("📷", tr(lang, "Scan a page", "पेज स्कैन करो"), tr(lang, "Photo of a book page", "किताब के पेज की फ़ोटो"), 0xFF00ACC1) { act.chatTool("scan") },
+                    Tool("✅", tr(lang, "Check my copy", "मेरी कॉपी जाँचो"), tr(lang, "Photo of your answer", "अपने उत्तर की फ़ोटो"), 0xFF43A047) { act.chatTool("copy") },
+                    Tool("🎙️", tr(lang, "Voice tutor", "बोलकर पढ़ो"), tr(lang, "Talk, listen, ask", "बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
+                )
+                Grid(tools) { t, m -> ToolTile(t, m.enter(9)) }
+                Spacer(Modifier.navigationBarsPadding())
+            }
+        }
+        CelebrationHost(party)
+    }
+}
+
+private class Tool(val emoji: String, val title: String, val sub: String, val color: Long, val onClick: () -> Unit)
+
+@Composable
+private fun ToolTile(t: Tool, modifier: Modifier) {
+    TapCard(t.onClick, modifier.heightIn(min = 112.dp), color = soft(t.color), shape = RoundedCornerShape(24.dp), label = t.title) {
+        Column(Modifier.padding(14.dp)) {
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Color(t.color)), contentAlignment = Alignment.Center) {
+                Text(t.emoji, fontSize = 24.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(t.title, style = MaterialTheme.typography.titleSmall.fit(t.title), fontWeight = FontWeight.Bold, color = onSoft(t.color))
+            Text(t.sub, style = MaterialTheme.typography.bodySmall.fit(t.sub), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+        }
+    }
+}
+
+/** A subject: its colour, a big emoji, its name, how many chapters and a little progress bar. */
+@Composable
+fun SubjectCard(s: KidSubject, lang: String, done: Int, total: Int, stars: Int, modifier: Modifier, onClick: () -> Unit) {
+    val st = s.style
+    TapCard(onClick, modifier.heightIn(min = 150.dp), brush = subjectBrush(st), shape = RoundedCornerShape(26.dp), label = s.title(lang)) {
+        Box(Modifier.fillMaxWidth()) {
+            // A big faint emoji in the corner, for fun.
+            Text(st.emoji, fontSize = 72.sp, color = Color.White.copy(alpha = 0.22f), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp))
+            Column(Modifier.padding(16.dp)) {
+                Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
+                    Text(st.emoji, fontSize = 26.sp, color = Color.White)
+                }
+                Spacer(Modifier.height(10.dp))
+                val name = s.name(lang)
+                Text(name, style = MaterialTheme.typography.titleLarge.fit(name), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2)
+                val n = tr(lang, "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
+                Text(n, style = MaterialTheme.typography.bodySmall.fit(n), color = Color.White.copy(alpha = 0.92f))
+                Spacer(Modifier.height(8.dp))
+                FillBar(if (total > 0) done.toFloat() / total else 0f, Color.White, track = Color.White.copy(alpha = 0.3f), height = 6.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContinueCard(s: KidSubject, ch: KidChapter, lang: String, modifier: Modifier, onClick: () -> Unit) {
+    val st = s.style
+    val title = ch.title(lang)
+    TapCard(onClick, modifier.fillMaxWidth(), color = soft(st.color), label = tr(lang, "Continue: $title", "जारी रखो: $title")) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp)).background(subjectBrush(st)), contentAlignment = Alignment.Center) {
+                Text(st.emoji, fontSize = 28.sp, color = Color.White)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                val sub = "${s.name(lang)} · ${tr(lang, "Chapter ${ch.no}", "अध्याय ${ch.no}")}"
+                Text(sub, style = MaterialTheme.typography.labelLarge.fit(sub), color = onSoft(st.color))
+                Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Box(Modifier.size(48.dp).clip(CircleShape).background(Color(st.color)), contentAlignment = Alignment.Center) {
+                Text("▶", color = Color.White, fontSize = 20.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        .background(Brush.linearGradient(listOf(soft(0xFF7C4DFF), soft(0xFFFFB627)))).padding(20.dp)) {
+        Text("🚧", fontSize = 40.sp)
+        val t = tr(lang, "Class $cls chapters are coming soon!", "कक्षा $cls के अध्याय जल्द आ रहे हैं!")
+        Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        val b = tr(lang, "Till then, ask me anything from your books: by typing, speaking or with a photo.",
+            "तब तक अपनी किताब से कुछ भी पूछो: लिखकर, बोलकर या फ़ोटो से।")
+        Text(b, style = MaterialTheme.typography.bodyMedium.fit(b))
+        Spacer(Modifier.height(12.dp))
+        BigButton("💬", tr(lang, "Ask anything", "कुछ भी पूछो"), onAsk)
+    }
+}
