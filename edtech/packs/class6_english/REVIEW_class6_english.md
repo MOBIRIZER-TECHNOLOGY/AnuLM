@@ -59,3 +59,28 @@ other book or website; only topic names follow the CBSE Class 6 syllabus.
   the word is used in the wrong place.
 - The Hindi chapter name for prepositions ("संबंध बताने वाले शब्द") is our own wording; Hindi grammar books call them
   संबंधबोधक, which is in the keys.
+
+## Learn steps
+
+- `learn.jsonl`: 82 steps, 41 `en` and 41 `hi`, covering all 10 chapters in both languages: 4 steps per chapter,
+  5 for chapter 10 (the story, with a last step that finds the verb in a story sentence). Per language: 24 `mcq`,
+  13 `blank`, 4 `short`. Each step's `chunk` is that chapter's chunk in the same language.
+- Steps go easy to harder: recognise the word class first, then use it in a sentence (fill the pronoun, article,
+  tense or preposition), then choose the correct sentence or rewrite one (e.g. "They missed the bus", two adjectives
+  in one sentence, simple future, "This box is light").
+- `hi` rows explain in Hindi for a Hindi-medium child; example sentences, the blanks and the answer words stay
+  English (accept groups also take Hindi words where the answer is a concept: तारीख, नाम/पद, पूर्ण विराम, रिबन, आम).
+- Teacher read-through: every answer re-checked as correct English (a new bag, an orange, an hour, the moon, went,
+  painted, between, above vs on); wrong options are plausible (glad/joyful next to sad, "on" next to "above",
+  "a orange") but only one is right; hints nudge without naming the answer. Fixed during review: the a/an mcq
+  first used two accept groups, which let wrong options pass (the checker flattens groups for options), so it now
+  uses one phrase "an orange"; three "find the word in this sentence" items were short answers, where a child who
+  types the sentence back would pass, so they became mcq or a blank; the story hint no longer adds a detail the
+  story does not have.
+- Example names and sentences are new (Kabir, Gaya, Priya, Ramu's goats, the tea is too hot); nothing from NCERT.
+- `class6_check.py english`: 0 problems.
+
+Unsure: in the mcq items that quote a sentence ("Ramu has three goats", "yesterday i saw a rainbow") the right word
+is in the quoted sentence, so a child who types or says the whole sentence instead of tapping an option would pass;
+the app should match typed mcq answers against the options first. The capital-letter mcqs show the wrong form
+("i", "may") as options because the matcher ignores case, so the explain line gives the capitalised form.
