@@ -114,6 +114,8 @@ private val Star = Color(0xFFFFB627)
  *  the child's answer by tap, typing or voice, praise and a star or a gentle hint, and the chapter's stars at the end. */
 @Composable
 fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String, onClose: () -> Unit, onPractice: (() -> Unit)? = null) {
+    // leaving saves the progress so far and ends the session (so no other screen shows it again)
+    val leave = { vm.closeLearn(); onClose() }
     LaunchedEffect(packId, chapterNo, lang) {
         val l = vm.lesson
         if (l == null || l.packId != packId || l.chapterNo != chapterNo || l.lang != lang) vm.startLearn(packId, chapterNo, lang)
@@ -122,19 +124,19 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     val party = rememberCelebrator()
     LaunchedEffect(l?.i, l?.feedback?.kind) { if (l?.feedback?.kind == Lesson.Kind.RIGHT) party.fire(CelebrateKind.STAR) }
     LaunchedEffect(l?.done) { if (l?.done == true) party.fire(CelebrateKind.PARTY, "⭐ ${l.stars} / ${l.steps.size}") }
-    androidx.activity.compose.BackHandler { onClose() }
+    androidx.activity.compose.BackHandler { leave() }
     val c = MaterialTheme.colorScheme
     LangText(lang) {
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            Header(l?.let { "${it.title} · ${it.chapter}" } ?: "", lang, onClose, stars = l?.stars)
+            Header(l?.let { "${it.title} · ${it.chapter}" } ?: "", lang, leave, stars = l?.stars)
             if (l != null) LinearProgressIndicator(progress = { l.results.size.toFloat() / l.steps.size.coerceAtLeast(1) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
                 color = Good, trackColor = c.surfaceVariant)
             when {
                 l == null -> Box(Modifier.fillMaxSize().padding(24.dp)) {
                     Text(vm.voiceNote ?: LS.loading.of(lang), style = MaterialTheme.typography.bodyLarge) }
-                l.done -> LearnSummary(vm, l, lang, onClose, onPractice)
+                l.done -> LearnSummary(vm, l, lang, leave, onPractice)
                 else -> LearnStep(vm, l, lang)
             }
         }
@@ -305,7 +307,7 @@ fun PracticeScreen(vm: ChatViewModel, packId: String, chapterNo: Int?, lang: Str
             else -> vm.practiceDemoPage(packId, lang)
         }
     }
-    PracticeShell(vm, lang, onClose)
+    PracticeShell(vm, lang) { vm.closePractice(); onClose() }
 }
 
 @Composable
@@ -334,7 +336,7 @@ private fun PracticeShell(vm: ChatViewModel, lang: String, onClose: () -> Unit) 
 @Composable
 fun SheetCheckScreen(vm: ChatViewModel, packId: String, lang: String, onClose: () -> Unit) {
     LaunchedEffect(packId, lang) { if (vm.practiceSet?.sheetMode != true) vm.openSheet(packId, lang) }
-    PracticeShell(vm, lang, onClose)
+    PracticeShell(vm, lang) { vm.closePractice(); onClose() }
 }
 
 @Composable

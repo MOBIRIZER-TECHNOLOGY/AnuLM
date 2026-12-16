@@ -167,6 +167,9 @@ object Learn {
     fun option(options: List<String>, given: String): Pick {
         val g = content(given)
         if (given.isBlank()) return Pick.None
+        // the very words of one option first (also before a letter: options "The", "A", "An"; articles count here: "a orange" is not "an orange")
+        fun plain(t: String) = Answers.words(t).joinToString(" ")
+        options.indices.filter { plain(options[it]) == plain(given) }.let { if (it.size == 1) return Pick.One(it[0]) }
         val letter = Regex("""^\(?\s*([a-dA-Dकखगघ])\s*[).]?$""").find(given.trim())?.groupValues?.get(1)?.lowercase()
         if (letter != null) {
             val i = "abcd".indexOf(letter).takeIf { it >= 0 } ?: "कखगघ".indexOf(letter)

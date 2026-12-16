@@ -32,6 +32,14 @@ class LearnTest {
         assertTrue(l.waiting)
     }
 
+    @Test fun mcqOptionsThatDifferOnlyByAnArticle() {
+        val s = step("mcq", "Which is right?", "an orange", listOf(listOf("an orange")), listOf("an orange", "a orange", "an mango"))
+        assertEquals(Learn.Verdict.RIGHT, Learn.judge(s, "an orange"))
+        assertEquals(Learn.Verdict.WRONG, Learn.judge(s, "a orange"))
+        assertEquals(Learn.Verdict.WRONG, Learn.judge(s, "an mango"))
+        assertEquals(Learn.Verdict.RIGHT, Learn.judge(s, "A"))
+    }
+
     @Test fun mcqPartOfAnOption() {
         val s = step("mcq", "Where is -6?", "To the left of 0", listOf(listOf("left")), listOf("To the left of 0", "To the right of 0", "Exactly at 0"))
         assertEquals(Learn.Verdict.RIGHT, Learn.judge(s, "left"))

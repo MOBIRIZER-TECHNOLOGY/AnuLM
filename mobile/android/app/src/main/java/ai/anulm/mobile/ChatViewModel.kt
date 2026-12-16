@@ -1342,6 +1342,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             lang = before
             if (flags == setOf("demo")) { log("DONE"); return@launch }
         }
+        // 0d. Learn, Practice and the answer sheet, per Class 6 pack and language; "show_*" leaves one screen open
+        if ("learn" in flags || flags.any { it.startsWith("show_") }) {
+            learnTest(flags) { log(it) }
+            if (flags.none { it == "all" || it == "search" || it == "model" }) { log("DONE"); return@launch }
+        }
         // 0b. Meaning search: the "Better book search" download, then the model opened and handed to the assistant
         if ("search" in flags || "all" in flags) {
             val t0 = System.currentTimeMillis()
@@ -1423,6 +1428,146 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             log("ANIM q=$q anim=${m?.anim} kind=${m?.answer?.kind} text=${m?.text?.replace("\n", " | ")?.take(200)}")
         }
         log("DONE")
+    }
+
+    /** The study test's Learn part (adb `--es study learn`): for every Class 6 pack in English and Hindi, a whole
+     *  Learn chapter with scripted answers (step 1 right, step 2 wrong then right, step 3 wrong twice, the rest
+     *  right), one spoken answer (the phone's voice says it into a file, the ear hears it), a practice set from the
+     *  chapter (two answers wrong) and from the demo page read by OCR (all right), and the bundled answer sheet
+     *  checked (its `wrong` questions must be the ones losing marks). LEARN / PRACTICE / SHEET lines with timings
+     *  and a PASS/FAIL count. "show_learn", "show_retry", "show_summary", "show_practice", "show_marked",
+     *  "show_sheet" (with "hi" and "pack_<subject>") instead leave that screen open for a screenshot. */
+    private suspend fun learnTest(flags: Set<String>, log: (String) -> Unit) {
+        val before = lang
+        suspend fun idle() { kotlinx.coroutines.delay(100); while (busy) kotlinx.coroutines.delay(100) }
+        val show = flags.firstOrNull { it.startsWith("show_") }
+        if (show != null) {
+            val l = if ("hi" in flags) "hi" else "en"
+            lang = l
+            val p = flags.firstOrNull { it.startsWith("pack_") }?.let { pack("class6_" + it.removePrefix("pack_")) } ?: demos.firstOrNull() ?: return
+            closeLearn(); closePractice()
+            val no = chapters(p.id).map { it.no }.firstOrNull { Learn.steps(p, it, l).size >= 3 } ?: return
+            when (show) {
+                "show_learn", "show_retry", "show_summary" -> {
+                    startLearn(p.id, no, l)
+                    if (show == "show_learn") lesson?.step?.let { learnAnswer(it.answer) }
+                    if (show == "show_retry") lesson?.step?.let { s -> learnAnswer(wrongFor(s.type, s.options, s.answer, 0)) }
+                    if (show == "show_summary") while (lesson?.done == false) { val s = lesson!!.step!!
+                        learnAnswer(if (lesson!!.i == 1) wrongFor(s.type, s.options, s.answer, 0) else s.answer)
+                        if (lesson!!.feedback?.kind == Lesson.Kind.RETRY) learnAnswer(wrongFor(s.type, s.options, s.answer, 1)); learnNext() }
+                }
+                "show_practice", "show_marked" -> {
+                    startPractice(p.id, no, l)
+                    practiceSet?.qs?.forEachIndexed { k, q -> practiceAnswer(q.no, if (k == 1) wrongFor(q.kind, q.options, q.answer, 0) else rightFor(q)) }
+                    if (show == "show_marked") submitPractice()
+                }
+                "show_sheet" -> { demoSheet(p.id, l)?.join(); idle() }
+            }
+            log("SHOW $show ${p.id} $l ch=$no")
+            return
+        }
+        var pass = 0; var fail = 0
+        fun check(ok: Boolean, what: String) { if (ok) pass++ else { fail++; log("FAIL $what") } }
+        for (p in demos) for (l in listOf("en", "hi")) {
+            lang = l
+            val chs = chapters(p.id)
+            val no = chs.map { it.no }.firstOrNull { Learn.steps(p, it, l).size >= 3 }
+            if (no == null) { log("LEARN ${p.id} $l no chapter with 3 steps"); fail++; continue }
+            // 1. a Learn chapter
+            val t0 = System.nanoTime()
+            val les = startLearn(p.id, no, l) ?: run { fail++; null } ?: continue
+            val own = p.learn.any { it.chapterNo == no && it.lang == l }
+            var judgeNs = 0L
+            fun say(text: String): Lesson.Kind? { val t = System.nanoTime(); learnAnswer(text); judgeNs += System.nanoTime() - t; return lesson?.feedback?.kind }
+            val kinds = ArrayList<String>()
+            while (lesson?.done == false) {
+                val k = lesson!!.i; val s = lesson!!.step!!
+                when (k) {
+                    1 -> { val a = say(wrongFor(s.type, s.options, s.answer, 0)); val b = say(s.answer)
+                        check(a == Lesson.Kind.RETRY && b == Lesson.Kind.RIGHT, "${p.id} $l step2 $a,$b q=${s.q}"); kinds += "${s.type}:$a>$b" }
+                    2 -> { val a = say(wrongFor(s.type, s.options, s.answer, 0)); val b = say(wrongFor(s.type, s.options, s.answer, 1))
+                        check(a == Lesson.Kind.RETRY && b == Lesson.Kind.REVEAL, "${p.id} $l step3 $a,$b q=${s.q}"); kinds += "${s.type}:$a>$b" }
+                    else -> { val a = say(s.answer); check(a == Lesson.Kind.RIGHT, "${p.id} $l step${k + 1} $a q=${s.q} a=${s.answer}"); kinds += "${s.type}:$a" }
+                }
+                learnNext()
+            }
+            val l2 = lesson!!
+            val pr = progress.chapter(p.id, no)
+            check(l2.stars == l2.steps.size - 1 && l2.revisit.size == 2 && pr.stepsDone == l2.steps.size, "${p.id} $l summary stars=${l2.stars}/${l2.steps.size} revisit=${l2.revisit.size} progress=${pr.stepsDone}")
+            log("LEARN ${p.id} $l ch=$no own=$own steps=${les.steps.size} stars=${l2.stars} revisit=${l2.revisit.size} judge_ms=${"%.2f".format(judgeNs / 1e6)} " +
+                "total_ms=${(System.nanoTime() - t0) / 1_000_000} ${kinds.joinToString(" ")}")
+            // a spoken answer: the first step's answer said by the phone's voice, heard by the ear Learn uses
+            val s0 = les.steps.first()
+            val wav = File(getApplication<Application>().cacheDir, "learn_voice.wav")
+            val tv = System.currentTimeMillis()
+            if (assistant?.engine?.multimodal == true && speaker.synthesize(s0.answer, l, wav)) {
+                if (l == "hi") { prepareHindiEar(); val tw = System.currentTimeMillis(); while (hindiEar == null && hindiEarLoading && System.currentTimeMillis() - tw < 90_000) kotlinx.coroutines.delay(200) }
+                val audio = withContext(Dispatchers.IO) { Mel.readWav(wav) }
+                val th = System.currentTimeMillis()
+                val heardText = (if (l == "hi") withContext(Dispatchers.Default) { hearHindi(audio) } else null)
+                    ?: runCatching { withContext(worker) { assistant!!.hear(audio).text } }.getOrDefault("")
+                val v = Learn.judge(s0, heardText)
+                log("LEARN_VOICE ${p.id} $l said=\"${s0.answer}\" heard=\"$heardText\" verdict=$v ear=${if (l == "hi" && hindiEar != null) "indic-lekhan" else "model"} " +
+                    "synth_ms=${th - tv} hear_ms=${System.currentTimeMillis() - th}")
+            } else log("LEARN_VOICE ${p.id} $l skipped (no voice or no ear)")
+            closeLearn()
+            // 2. practice from the chapter: two answers wrong
+            val ps = startPractice(p.id, no, l)
+            if (ps == null) { fail++; log("PRACTICE ${p.id} $l chapter: no set") } else {
+                ps.qs.forEachIndexed { k, q -> practiceAnswer(q.no, if (k < 2) wrongFor(q.kind, q.options, q.answer, 0) else rightFor(q)) }
+                val tm = System.nanoTime(); submitPractice(); val markMs = (System.nanoTime() - tm) / 1e6
+                val m = practiceSet!!.marked!!
+                val (sc, of) = ai.anulm.mobile.Practice.total(m)
+                val want = of - ps.qs.take(2).sumOf { it.marks }
+                check(sc == want && ps.qs.size in 5..10, "${p.id} $l practice chapter score=$sc want=$want n=${ps.qs.size} " +
+                    m.filter { it.score != if (it.q.no <= 2) 0 else it.q.marks }.joinToString { "${it.q.no}:${it.q.kind}:${it.given}=${it.score}/${it.q.marks} ${it.note}" })
+                log("PRACTICE ${p.id} $l chapter=$no n=${ps.qs.size} kinds=${ps.qs.groupingBy { it.kind }.eachCount()} score=$sc/$of want=$want make_ms=${ps.ms} mark_ms=${"%.2f".format(markMs)}")
+            }
+            closePractice()
+            // 3. practice from the demo page (read by OCR from its photo): all right
+            val tp = System.currentTimeMillis()
+            practiceDemoPage(p.id, l)?.join(); idle()
+            val pp = practiceSet
+            if (pp == null) { fail++; log("PRACTICE ${p.id} $l page: no set note=$voiceNote"); voiceNote = null } else {
+                pp.qs.forEach { q -> practiceAnswer(q.no, rightFor(q)) }
+                submitPractice()
+                val (sc, of) = ai.anulm.mobile.Practice.total(practiceSet!!.marked!!)
+                check(sc == of && pp.qs.size >= 4, "${p.id} $l practice page score=$sc/$of n=${pp.qs.size}")
+                log("PRACTICE ${p.id} $l page lines=${pageRaw.size} n=${pp.qs.size} kinds=${pp.qs.groupingBy { it.kind }.eachCount()} score=$sc/$of ocr+make_ms=${System.currentTimeMillis() - tp} " +
+                    "sample=${pp.qs.take(2).joinToString(" | ") { it.q.take(70) + " -> " + it.answer }}")
+            }
+            closePractice()
+            // 4. the bundled answer sheet
+            val sh = p.demo?.optJSONObject("answer_sheet")?.optJSONObject(l)
+            if (sh != null) {
+                val ts = System.currentTimeMillis()
+                demoSheet(p.id, l)?.join(); idle()
+                val r = practiceSet?.sheet
+                if (r == null) { fail++; log("SHEET ${p.id} $l no result note=$voiceNote"); voiceNote = null } else {
+                    val want = sh.optJSONArray("wrong")?.let { a -> (0 until a.length()).map { a.getInt(it) } }.orEmpty().sorted()
+                    val lost = r.filter { !it.ok }.map { it.q.no }.sorted()
+                    val (sc, of) = ai.anulm.mobile.Practice.total(r)
+                    check(lost == want, "${p.id} $l sheet lost=$lost want=$want lines=${practiceSet?.sheetLines}")
+                    log("SHEET ${p.id} $l score=$sc/$of lost=$lost want=$want ms=${System.currentTimeMillis() - ts} " +
+                        r.joinToString(" ") { "${it.q.no}:${if (it.ok) "✓" else "✗"}${it.score}/${it.q.marks}[${it.given.replace("\n", "/")}]" } +
+                        " ocr=${practiceSet?.sheetLines?.joinToString(" / ")}")
+                }
+                closePractice()
+            }
+        }
+        lang = before
+        log("LEARN_RESULT pass=$pass fail=$fail")
+    }
+
+    /** A right answer to type for a practice question (the number for maths, else the answer text). */
+    private fun rightFor(q: ai.anulm.mobile.Practice.Q): String =
+        if (q.kind == "short" && q.numbers.isNotEmpty()) Learn.fmt(q.numbers.first()) else q.answer
+
+    /** A plainly wrong answer: another option of an mcq, else a number off by [n] + 1, else a made-up word. */
+    private fun wrongFor(type: String, options: List<String>, answer: String, n: Int): String {
+        if (type == "mcq" && options.size > 1) return options.filter { it != answer }.let { it[n % it.size] }
+        Answers.num(answer)?.let { return Learn.fmt(it + 7 + n) }
+        return listOf("zebra", "pencil box")[n % 2]
     }
 
     override fun onCleared() {
