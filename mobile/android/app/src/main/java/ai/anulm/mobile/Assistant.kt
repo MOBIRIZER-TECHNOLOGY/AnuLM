@@ -277,8 +277,10 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             if (stop()) { stopped = true; true }
             else looping(gen) || txt.endsWith("Question:") || txt.endsWith("प्रश्न:")
         }
-        val txt = clean(engine.tok.bytesToText(engine.tok.bytes(out)))
-        return Answer(Kind.FREE, lang, txt, modelText = txt, stats = st, stopped = stopped)
+        val raw = clean(engine.tok.bytesToText(engine.tok.bytes(out)))
+        // A bare command label ("unsupported", "answer") is no answer to a question: say so plainly instead.
+        val txt = if (raw.lowercase() in LABELS) (if (lang == "hi") "यह मुझे नहीं पता।" else "I don't know that one.") else raw
+        return Answer(Kind.FREE, lang, txt, modelText = raw, stats = st, stopped = stopped)
     }
 
     /** A word problem with calculator steps, the adapter on: "<<710 - 40 - 80=" -> 590 -> the answer.
@@ -308,6 +310,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val tail = gen.subList(gen.size - n, gen.size)
         return (1..4).any { p -> (p until n).all { tail[it] == tail[it - p] } }
     }
+
+    private val LABELS = setOf("unsupported", "answer", "tool")
 
     private fun clean(t: String) =
         t.substringBefore("\nQuestion:").substringBefore("\nप्रश्न:")

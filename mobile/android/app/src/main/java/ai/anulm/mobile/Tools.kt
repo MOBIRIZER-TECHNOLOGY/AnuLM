@@ -47,6 +47,10 @@ object Tools {
     fun describe(s: Agent.Step, lang: String): String {
         val a = s.args
         val h = hi(lang)
+        // Never the bare label: a lone unsupported step became the whole reply and was read aloud as "unsupported".
+        if (s.kind == "unsupported" || s.tool == "unsupported")
+            return if (s.why == "conditional") (if (h) "शर्त पर काम नहीं हो सकता: ${s.q}" else "Can't wait for a condition: ${s.q}")
+                   else if (h) "यह ऑफ़लाइन नहीं हो सकता: ${s.q}" else "Can't do this offline: ${s.q}"
         return when (s.tool) {
             "set_alarm" -> (if (h) "अलार्म " else "Alarm ") + timeText(a["time"] as Agent.Time?, lang).ifEmpty { if (h) "(समय चुनें)" else "(choose a time)" }
             "set_timer" -> (if (h) "टाइमर " else "Timer ") + ((a["seconds"] as Int?)?.let { duration(it, lang) } ?: if (h) "(समय चुनें)" else "(choose a length)")
