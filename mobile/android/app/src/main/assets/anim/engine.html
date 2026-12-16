@@ -1,27 +1,48 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-html,body{margin:0;background:#fff;font-family:sans-serif;overflow:hidden}
+html,body{margin:0;background:#fff;font-family:sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100%;height:auto;touch-action:manipulation}
-#say{min-height:2.6em;padding:6px 10px;font-size:15px;line-height:1.35;color:#222}
-#bar{display:flex;gap:8px;padding:0 10px 8px}
-button{border:0;border-radius:16px;padding:6px 14px;background:#e8eaf6;font-size:14px}
+#say{min-height:3.4em;padding:8px 12px 4px;font-size:17px;line-height:1.7;color:#1b1c20}
+#bar{display:flex;align-items:center;gap:8px;padding:2px 10px 10px}
+#bar button{border:0;border-radius:24px;min-width:48px;height:44px;padding:0 12px;background:#ede7ff;color:#3b1f8f;font-size:20px}
+#bar button:active{transform:scale(.92)}
+#dots{flex:1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#dots i{width:9px;height:9px;border-radius:50%;background:#d6d3e0;display:block}
+#dots i.on{background:#6c3ce0;width:20px;border-radius:5px}
+#err{color:#b00020;font-size:13px;padding:0 12px}
 </style></head>
 <body>
-<canvas id="c" width="640" height="400"></canvas>
-<div id="say"></div>
-<div id="bar"><button id="again">↻</button><span id="err" style="color:#b00020;font-size:13px"></span></div>
+<canvas id="c"></canvas>
+<div id="say" aria-live="polite"></div>
+<div id="bar">
+  <button id="prev" aria-label="Back">⏮</button>
+  <button id="pp" aria-label="Pause">⏸</button>
+  <button id="next" aria-label="Next">⏭</button>
+  <div id="dots"></div>
+  <button id="again" aria-label="Play again">↻</button>
+</div>
+<div id="err"></div>
 <script>
 // AnuLM animation engine: a small Manim-like subset in plain JS on a canvas (offline, no libraries).
 // A scene is JSON: {"t": template, "p": {params}, "lang": "hi"|"en", "say": [optional narration lines]}
-// or {"t": "items", "items": [...primitives...]}. Templates turn params into primitives; all maths is
-// done here (sin 30 = 0.5), never by the model. Each step is drawn in, with its narration line shown.
+// or {"t": "items", "view": [x0,x1,y0,y1], "steps": [{"items": [...primitives...], "say": {"hi","en"}}]}.
+// Templates turn params into primitives; all maths is done here (sin 30 = 0.5), never by the model.
+// Each step is drawn in with its narration line; earlier steps stay drawn (unless an item says "only": true),
+// and moving things (rain, vapour, a spinning Earth) keep moving. docs/ANIM_SCENES.md has the schema.
 "use strict";
 const cv = document.getElementById("c"), g = cv.getContext("2d");
-const W = cv.width, H = cv.height;
-const COL = {ink: "#222", a: "#3949ab", b: "#e53935", c: "#2e7d32", d: "#f9a825", grid: "#e0e0e0", soft: "#9fa8da"};
-let scene = null, steps = [], t0 = 0, raf = 0;
-const STEP_MS = 1600;
+const W = 640, H = 400;
+const DPR = Math.min(3, window.devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+const COL = {ink: "#263238", a: "#5e35b1", b: "#e53935", c: "#2e7d32", d: "#f9a825", e: "#1e88e5", f: "#fb8c00", g: "#ec407a",
+  grid: "#e0e0e0", soft: "#9fa8da", sky: "#e3f2fd", sea: "#1e88e5", land: "#8d6e63", grass: "#66bb6a", cloud: "#eceff1",
+  white: "#ffffff", night: "#1a237e"};
+const col = c => COL[c] || (/^#[0-9a-fA-F]{6}$/.test(c || "") ? c : COL.ink);
+let scene = null, steps = [], raf = 0, cur = 0, stepAt = 0, startAt = 0, paused = false, pausedAt = 0, lastDraw = 0;
+let NOW = 0;                 // seconds since the scene started (moving things use it)
+const LOOP_MAX_S = 45;       // moving things stop after this (battery); a tap on ⏯ starts them again
+let LANG = "en";
 
 // ---------------------------------------------------------------- coordinates
 // A view maps maths coordinates (x0..x1, y0..y1) to the canvas with margins.
@@ -31,8 +52,14 @@ function view(x0, x1, y0, y1) {
   return {x: v => ox + s * v, y: v => oy - s * v, s, x0, x1, y0, y1};
 }
 const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pop = k => { k = clamp(k, 0, 1); const c = 2.70158, x = k - 1; return 1 + c * x * x * x + 1.70158 * x * x; };
+const tr = t => t == null ? "" : typeof t === "object" ? (t[LANG] || t.en || t.hi || "") : String(t);
+const rad = d => d * Math.PI / 180;
+// The fill of a shape: true = light tint, a number = that opacity.
+const fillA = f => f === true ? 0.15 : typeof f === "number" ? clamp(f, 0, 1) : 0;
 
-// ---------------------------------------------------------------- primitives: draw(item, view, k 0..1)
+// ---------------------------------------------------------------- primitives: draw(item, view, k 0..1, tt seconds in its step)
 const P = {
   axes(it, v, k) {
     g.globalAlpha = k; g.strokeStyle = COL.grid; g.lineWidth = 1;
@@ -48,7 +75,7 @@ const P = {
   },
   plot(it, v, k) {        // y = f(x), drawn left to right
     const f = fn(it.f), x1 = v.x0 + (v.x1 - v.x0) * k;
-    g.strokeStyle = COL[it.c || "a"]; g.lineWidth = 3; g.beginPath(); let on = false;
+    g.strokeStyle = col(it.c || "a"); g.lineWidth = 3; g.beginPath(); let on = false;
     for (let x = v.x0; x <= x1; x += (v.x1 - v.x0) / 300) {
       const y = f(x); if (!isFinite(y) || y < v.y0 - 50 || y > v.y1 + 50) { on = false; continue; }
       on ? g.lineTo(v.x(x), v.y(y)) : g.moveTo(v.x(x), v.y(y)); on = true;
@@ -57,42 +84,185 @@ const P = {
   },
   line(it, v, k) {
     const [a, b] = [it.from, it.to];
-    g.strokeStyle = COL[it.c || "ink"]; g.lineWidth = it.w || 3; g.setLineDash(it.dash ? [6, 6] : []);
+    g.strokeStyle = col(it.c || "ink"); g.lineWidth = it.w || 3; g.lineCap = "round"; g.setLineDash(it.dash ? [6, 6] : []);
     g.beginPath(); g.moveTo(v.x(a[0]), v.y(a[1])); g.lineTo(v.x(a[0] + (b[0] - a[0]) * k), v.y(a[1] + (b[1] - a[1]) * k)); g.stroke();
-    g.setLineDash([]);
+    g.setLineDash([]); g.lineCap = "butt";
+  },
+  arrow(it, v, k) {        // a line with a head at "to"
+    if (k <= 0) return;
+    const [a, b] = [it.from, it.to], ex = a[0] + (b[0] - a[0]) * k, ey = a[1] + (b[1] - a[1]) * k;
+    const x0 = v.x(a[0]), y0 = v.y(a[1]), x1 = v.x(ex), y1 = v.y(ey), ang = Math.atan2(y1 - y0, x1 - x0), h = 12;
+    g.strokeStyle = g.fillStyle = col(it.c || "ink"); g.lineWidth = it.w || 3; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - h * Math.cos(ang - 0.45), y1 - h * Math.sin(ang - 0.45));
+    g.lineTo(x1 - h * Math.cos(ang + 0.45), y1 - h * Math.sin(ang + 0.45)); g.closePath(); g.fill(); g.lineCap = "butt";
   },
   poly(it, v, k) {         // polygon drawn edge by edge, filled at the end
     const pts = it.pts, n = pts.length, upto = k * n;
-    g.strokeStyle = COL[it.c || "a"]; g.lineWidth = 3; g.beginPath(); g.moveTo(v.x(pts[0][0]), v.y(pts[0][1]));
+    if (fillA(it.fill) >= 0.5) {   // a solid shape (land, a mountain) fades in instead
+      g.globalAlpha = ease(k) * fillA(it.fill); g.fillStyle = col(it.c || "a"); g.beginPath();
+      pts.forEach((p, i) => i ? g.lineTo(v.x(p[0]), v.y(p[1])) : g.moveTo(v.x(p[0]), v.y(p[1]))); g.closePath(); g.fill(); g.globalAlpha = 1;
+      return;
+    }
+    g.strokeStyle = col(it.c || "a"); g.lineWidth = it.w || 3; g.beginPath(); g.moveTo(v.x(pts[0][0]), v.y(pts[0][1]));
     for (let i = 1; i <= n; i++) {
       const a = pts[i - 1], b = pts[i % n], f = Math.min(1, Math.max(0, upto - (i - 1)));
       if (f <= 0) break;
       g.lineTo(v.x(a[0] + (b[0] - a[0]) * f), v.y(a[1] + (b[1] - a[1]) * f));
     }
     g.stroke();
-    if (k >= 1 && it.fill) { g.globalAlpha = 0.12; g.fillStyle = COL[it.c || "a"]; g.closePath(); g.fill(); g.globalAlpha = 1; }
+    if (k >= 1 && it.fill) { g.globalAlpha = fillA(it.fill); g.fillStyle = col(it.c || "a"); g.closePath(); g.fill(); g.globalAlpha = 1; }
+  },
+  rect(it, v, k) {         // at = bottom-left corner; grows from its middle
+    const e = ease(k), w = it.w * v.s, h = it.h * v.s, cx = v.x(it.at[0]) + w / 2, cy = v.y(it.at[1]) - h / 2;
+    const ww = w * (it.grow === false ? 1 : e), hh = h * (it.grow === false ? 1 : e);
+    g.globalAlpha = it.grow === false ? e : 1;
+    roundRect(cx - ww / 2, cy - hh / 2, ww, hh, it.round ? Math.min(ww, hh) * 0.2 : 0);
+    if (it.fill) { const a = g.globalAlpha; g.globalAlpha = a * fillA(it.fill); g.fillStyle = col(it.c || "a"); g.fill(); g.globalAlpha = a; }
+    if (it.stroke !== false) { g.strokeStyle = col(it.edge || it.c || "ink"); g.lineWidth = it.lw || 2; g.stroke(); }
+    if (it.label != null && k > 0.5) label(tr(it.label), cx, cy + 6, (k - 0.5) * 2, it.lc || "ink", it.size || 16, "center");
+    g.globalAlpha = 1;
+  },
+  circle(it, v, k) {
+    const r = it.r * v.s * pop(k);
+    g.beginPath(); g.arc(v.x(it.at[0]), v.y(it.at[1]), Math.max(0, r), 0, 7);
+    if (it.fill) { g.globalAlpha = fillA(it.fill); g.fillStyle = col(it.c || "a"); g.fill(); g.globalAlpha = 1; }
+    if (!it.fill || it.edge) { g.strokeStyle = col(it.edge || it.c || "ink"); g.lineWidth = it.w || 3; g.stroke(); }
+  },
+  sector(it, v, k) {       // a pie slice (degrees, counter-clockwise from the right), swept in
+    const cx = v.x(it.at[0]), cy = v.y(it.at[1]), r = it.r * v.s, a0 = -rad(it.from), a1 = -rad(it.from + (it.to - it.from) * ease(k));
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1, true); g.closePath();
+    g.globalAlpha = fillA(it.fill === undefined ? 0.85 : it.fill); g.fillStyle = col(it.c || "b"); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = col(it.edge || "white"); g.lineWidth = 2; g.stroke();
   },
   dot(it, v, k) {
-    g.fillStyle = COL[it.c || "b"]; g.beginPath(); g.arc(v.x(it.at[0]), v.y(it.at[1]), 6 * ease(k), 0, 7); g.fill();
-    if (it.label) label(it.label, v.x(it.at[0]) + 10, v.y(it.at[1]) - 10, k, it.c || "b");
+    g.fillStyle = col(it.c || "b"); g.beginPath(); g.arc(v.x(it.at[0]), v.y(it.at[1]), 6 * ease(k), 0, 7); g.fill();
+    if (it.label) label(tr(it.label), v.x(it.at[0]) + 10, v.y(it.at[1]) - 10, k, it.c || "b");
   },
   arc(it, v, k) {          // angle mark or circle: centre, radius (maths units), from..to degrees
     const r = it.r * v.s, a0 = -it.from * Math.PI / 180, a1 = -(it.from + (it.to - it.from) * k) * Math.PI / 180;
-    g.strokeStyle = COL[it.c || "d"]; g.lineWidth = it.w || 3; g.beginPath();
+    g.strokeStyle = col(it.c || "d"); g.lineWidth = it.w || 3; g.beginPath();
     g.arc(v.x(it.at[0]), v.y(it.at[1]), r, a0, a1, true); g.stroke();
   },
   text(it, v, k) {
     const x = it.at ? v.x(it.at[0]) : W / 2, y = it.at ? v.y(it.at[1]) : 28;
-    label(it.text, x, y, k, it.c || "ink", it.size || 18, it.align || "center");
+    label(tr(it.text), x, y, k, it.c || "ink", it.size || 18, it.align || "center", it.bold);
+  },
+  emoji(it, v, k, tt) {    // an emoji (sun, ant, house): pops in; "bob" makes it float up and down
+    const s = (it.size || 40) * pop(k), bob = it.bob ? Math.sin(tt * 3) * 4 : 0;
+    if (s <= 1) return;
+    g.font = s + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(tr(it.text), v.x(it.at[0]), v.y(it.at[1]) + bob); g.textBaseline = "alphabetic";
   },
   bar(it, v, k) {          // a bar from (x, 0) up to height h
     const w = (it.w || 0.6) * v.s, h = it.h * ease(k);
-    g.fillStyle = COL[it.c || "a"]; g.fillRect(v.x(it.x) - w / 2, v.y(h), w, v.y(0) - v.y(h));
+    g.fillStyle = col(it.c || "a"); g.fillRect(v.x(it.x) - w / 2, v.y(h), w, v.y(0) - v.y(h));
     if (it.label !== undefined && k > 0.6) label(String(it.label), v.x(it.x), v.y(it.h) - 8, 1, "ink", 14);
   },
+  angle(it, v, k) {        // an arm turning from "from" to "to" degrees over a fixed arm at 0°, with the live size
+    const d = it.from + (it.to - it.from) * ease(k), cx = v.x(it.at[0]), cy = v.y(it.at[1]), L = (it.len || 3) * v.s;
+    g.strokeStyle = col(it.c || "a"); g.lineWidth = 5; g.lineCap = "round";
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + L * Math.cos(-rad(d)), cy + L * Math.sin(-rad(d))); g.stroke(); g.lineCap = "butt";
+    const r = 0.25 * L;
+    if (Math.abs(d - 90) < 0.5) {      // a right angle gets the little square
+      g.strokeStyle = col("b"); g.lineWidth = 3; g.strokeRect(cx, cy - r * 0.8, r * 0.8, r * 0.8);
+    } else { g.strokeStyle = col("d"); g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r, 0, -rad(d), true); g.stroke(); }
+    const m = rad(d / 2);
+    label(Math.round(d) + "°", cx + (r + 26) * Math.cos(-m), cy + (r + 26) * Math.sin(-m) + 6, 1, "b", 20, "center", true);
+  },
+  sun(it, v, k, tt) {      // a sun whose rays turn slowly
+    const cx = v.x(it.at[0]), cy = v.y(it.at[1]), r = (it.r || 1) * v.s * pop(k);
+    if (r <= 0) return;
+    g.save(); g.translate(cx, cy); g.rotate(tt * 0.4);
+    g.strokeStyle = "#ffb300"; g.lineWidth = 4; g.lineCap = "round";
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; g.beginPath(); g.moveTo(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3); g.lineTo(Math.cos(a) * r * (1.6 + 0.1 * Math.sin(tt * 4 + i)), Math.sin(a) * r * (1.6 + 0.1 * Math.sin(tt * 4 + i))); g.stroke(); }
+    g.restore(); g.lineCap = "butt";
+    const grd = g.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+    grd.addColorStop(0, "#fff59d"); grd.addColorStop(1, "#ffb300");
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+  },
+  cloud(it, v, k, tt) {    // a puffy cloud that grows in and drifts a little
+    const s = (it.r || 1) * v.s * ease(k), cx = v.x(it.at[0]) + Math.sin(tt * 0.6) * 5, cy = v.y(it.at[1]);
+    if (s <= 0) return;
+    g.fillStyle = col(it.c || "cloud"); g.strokeStyle = "#b0bec5"; g.lineWidth = 2;
+    const puffs = [[-0.9, 0.1, 0.55], [-0.35, 0.35, 0.7], [0.35, 0.3, 0.65], [0.9, 0.05, 0.5], [0, -0.1, 0.6]];
+    g.beginPath(); for (const [dx, dy, r] of puffs) { g.moveTo(cx + dx * s + r * s, cy - dy * s); g.arc(cx + dx * s, cy - dy * s, r * s, 0, 7); }
+    g.stroke(); g.fill();
+  },
+  sea(it, v, k, tt) {      // water up to height y between x0 and x1, with moving waves
+    const x0 = v.x(it.x0 === undefined ? v.x0 : it.x0), x1 = v.x(it.x1 === undefined ? v.x1 : it.x1), top = v.y(it.y), bot = v.y(it.y0 === undefined ? v.y0 : it.y0);
+    g.globalAlpha = ease(k); g.fillStyle = col(it.c || "sea"); g.beginPath(); g.moveTo(x0, bot);
+    for (let x = x0; x <= x1; x += 6) g.lineTo(x, top + Math.sin(x / 22 + tt * 2.2) * 4);
+    g.lineTo(x1, bot); g.closePath(); g.fill(); g.globalAlpha = 1;
+  },
+  rise(it, v, k, tt) {     // vapour: little wisps that float up and fade (evaporation)
+    const [ax, ay, bx, by] = it.area, n = it.n || 14;
+    for (let i = 0; i < n; i++) {
+      const ph = (tt * 0.35 + i / n * 1.7) % 1, x = ax + (bx - ax) * ((i * 0.618) % 1) + Math.sin(tt * 2 + i) * 0.15, y = ay + (by - ay) * ph;
+      g.globalAlpha = ease(k) * (1 - ph) * 0.9; g.strokeStyle = col(it.c || "soft"); g.lineWidth = 3; g.beginPath();
+      const px = v.x(x), py = v.y(y);
+      g.moveTo(px, py + 8); g.quadraticCurveTo(px - 6, py, px, py - 8); g.quadraticCurveTo(px + 6, py - 16, px, py - 22); g.stroke();
+    }
+    g.globalAlpha = 1;
+  },
+  drops(it, v, k, tt) {    // rain: short streaks falling (precipitation)
+    const [ax, ay, bx, by] = it.area, n = it.n || 18;
+    g.strokeStyle = col(it.c || "e"); g.lineWidth = 3; g.lineCap = "round"; g.globalAlpha = ease(k);
+    for (let i = 0; i < n; i++) {
+      const ph = (tt * 0.9 + (i * 0.381) % 1) % 1, x = ax + (bx - ax) * ((i * 0.618) % 1), y = by - (by - ay) * ph;
+      g.beginPath(); g.moveTo(v.x(x), v.y(y)); g.lineTo(v.x(x) - 2, v.y(y) + 12); g.stroke();
+    }
+    g.globalAlpha = 1; g.lineCap = "butt";
+  },
+  flow(it, v, k, tt) {     // a river along points: drawn in, then its dashes keep moving
+    const pts = it.pts; g.strokeStyle = col(it.c || "sea"); g.lineWidth = (it.w || 5) * 1.6; g.lineCap = "round"; g.lineJoin = "round";
+    const path = () => { g.beginPath(); const n = Math.max(2, Math.ceil(pts.length * k)); pts.slice(0, n).forEach((p, i) => i ? g.lineTo(v.x(p[0]), v.y(p[1])) : g.moveTo(v.x(p[0]), v.y(p[1]))); };
+    path(); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2; g.setLineDash([8, 12]); g.lineDashOffset = -tt * 30; path(); g.stroke();
+    g.setLineDash([]); g.lineCap = "butt"; g.lineJoin = "miter";
+  },
+  walker(it, v, k) {       // an emoji walking along points (it is where the step has got to)
+    const pts = it.pts, segs = pts.length - 1, f = ease(k) * segs, i = Math.min(segs - 1, Math.floor(f)), r = f - i;
+    const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r;
+    g.font = (it.size || 42) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(tr(it.text || "🐜"), v.x(x), v.y(y) - 4); g.textBaseline = "alphabetic";
+  },
+  magnet(it, v, k, tt) {   // a bar magnet; "flip" puts N on the left; "move" slides it, "shake" wobbles it
+    const e = ease(k), mv = it.move || [0, 0], jig = it.shake && k >= 1 ? Math.sin(tt * 18) * 0.05 : 0;
+    const x = it.at[0] + mv[0] * e + jig, y = it.at[1] + mv[1] * e, L = it.len || 3, h = 0.9;
+    const left = it.flip ? ["N", "#e53935"] : ["S", "#1e88e5"], right = it.flip ? ["S", "#1e88e5"] : ["N", "#e53935"];
+    for (const [i, [t, c]] of [left, right].entries()) {
+      g.fillStyle = c; roundRect(v.x(x + i * L / 2), v.y(y + h / 2), L / 2 * v.s, h * v.s, 6); g.fill();
+      label(t, v.x(x + i * L / 2 + L / 4), v.y(y) + 9, 1, "white", 26, "center", true);
+    }
+  },
+  earth(it, v, k, tt) {    // the Earth seen from above the North Pole, the Sun to its left; "spin" turns per second
+    const cx = v.x(it.at[0]), cy = v.y(it.at[1]), r = it.r * v.s * pop(k), a = -(it.spin || 0) * tt * 2 * Math.PI + rad(it.start || 0);
+    if (r <= 0) return;
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip();
+    g.fillStyle = "#1e88e5"; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    g.fillStyle = "#43a047";
+    for (const [d, rr, s] of [[20, 0.55, 0.32], [140, 0.5, 0.26], [250, 0.6, 0.22]]) {
+      const b = a + rad(d); g.beginPath(); g.arc(cx + Math.cos(b) * r * rr, cy + Math.sin(b) * r * rr, r * s, 0, 7); g.fill();
+    }
+    g.fillStyle = "rgba(10,14,60,.62)"; g.fillRect(cx, cy - r, r, 2 * r);     // the half away from the Sun is night
+    g.restore();
+    g.strokeStyle = "#0d47a1"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+    if (it.mark) {
+      const b = a + rad(200), mx = cx + Math.cos(b) * r * 0.8, my = cy + Math.sin(b) * r * 0.8, day = Math.cos(b) < 0;
+      g.fillStyle = "#ffeb3b"; g.strokeStyle = "#263238"; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, 8, 0, 7); g.fill(); g.stroke();
+      label(tr(it.mark), mx, my - 14, 1, "white", 15, "center", true);
+      if (it.tell) label(day ? tr({hi: "दिन ☀️", en: "Day ☀️"}) : tr({hi: "रात 🌙", en: "Night 🌙"}), cx, cy + r + 30, 1, day ? "f" : "night", 22, "center", true);
+    }
+  },
 };
-function label(t, x, y, k, c, size, align) {
-  g.globalAlpha = ease(k); g.fillStyle = COL[c] || c; g.font = (size || 16) + "px sans-serif"; g.textAlign = align || "left";
+function roundRect(x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r);
+  g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+}
+function label(t, x, y, k, c, size, align, bold) {
+  g.globalAlpha = ease(k); g.fillStyle = col(c); g.font = (bold ? "bold " : "") + (size || 16) + "px sans-serif"; g.textAlign = align || "left";
   g.fillText(t, x, y); g.globalAlpha = 1;
 }
 // Functions the model may name: a safe little expression of x (+ - * / ^, sin cos sqrt), no code.
@@ -104,6 +274,8 @@ function fn(src) {
   try { const f = new Function("x", "return " + js + ";"); f(1); return f; } catch (e) { return () => NaN; }
 }
 const R = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
+const int = (v, a, b, def) => { v = Math.round(Number(v)); return isFinite(v) ? clamp(v, a, b) : def; };
+const both = (hi, en) => ({hi, en});
 
 // ---------------------------------------------------------------- templates: params -> {view, steps}
 // Each step: {items: [...], say: {hi, en}}. Items of earlier steps stay drawn.
@@ -202,6 +374,164 @@ const T = {
         say: {hi: `${n}/${d} = ${R(n / d, 3)}।`, en: `${n}/${d} = ${R(n / d, 3)}.`}},
     ]};
   },
+
+  // ---------------------------------------------------------------- Class 6 scenes
+  fraction_pizza({n = 3, d = 8}) {   // a pizza cut into d slices, n eaten
+    d = int(d, 2, 12, 8); n = int(n, 0, d, 3);
+    const v = view(-2.6, 2.6, -1.5, 1.5), cuts = [...Array(d)].map((_, i) => 90 + i * 360 / d);
+    return {v, steps: [
+      {items: [{t: "circle", at: [-0.9, 0], r: 1.2, c: "f", fill: 1}, {t: "circle", at: [-0.9, 0], r: 1.05, c: "d", fill: 1},
+               ...[[-1.3, 0.4], [-0.5, 0.5], [-0.6, -0.5], [-1.4, -0.4], [-0.9, 0]].map(p => ({t: "circle", at: p, r: 0.12, c: "b", fill: 1, delay: 0.4}))],
+        say: both("यह एक पूरा पिज़्ज़ा है: एक पूरा, यानी 1।", "Here is one whole pizza: one whole, that is 1.")},
+      {items: cuts.map((a, i) => ({t: "line", from: [-0.9, 0], to: [-0.9 + 1.2 * Math.cos(rad(a)), 1.2 * Math.sin(rad(a))], c: "white", w: 4, delay: i / d * 0.6})),
+        say: both(`इसे ${d} बराबर टुकड़ों में काटा। हर टुकड़ा 1/${d} है।`, `We cut it into ${d} equal slices. Each slice is 1/${d}.`)},
+      {items: [...Array(n)].map((_, i) => ({t: "sector", at: [-0.9, 0], r: 1.2, from: cuts[i], to: cuts[i] + 360 / d, c: "a", fill: 0.8, delay: i / Math.max(1, n) * 0.6}))
+               .concat([{t: "emoji", text: "😋", at: [1.6, 0.9], size: 44, bob: true}]),
+        say: both(`${n} टुकड़े खा लिए: यह पिज़्ज़ा का ${n}/${d} भाग है।`, `${n} slices are eaten: that is ${n}/${d} of the pizza.`)},
+      {items: [{t: "text", text: `${n}`, at: [1.6, 0.1], c: "a", size: 44, bold: true}, {t: "line", from: [1.25, -0.05], to: [1.95, -0.05], w: 4, c: "ink"},
+               {t: "text", text: `${d}`, at: [1.6, -0.75], c: "e", size: 44, bold: true, delay: 0.3},
+               {t: "text", text: both("लिए गए भाग", "parts taken"), at: [1.6, 0.55], size: 15, c: "a", delay: 0.2},
+               {t: "text", text: both("कुल बराबर भाग", "equal parts"), at: [1.6, -1.15], size: 15, c: "e", delay: 0.5}],
+        say: both(`ऊपर की संख्या ${n}: कितने भाग लिए। नीचे की संख्या ${d}: कुल कितने बराबर भाग। बचा: ${d - n}/${d}।`,
+                  `Top number ${n}: parts taken. Bottom number ${d}: equal parts in all. Left over: ${d - n}/${d}.`)},
+    ]};
+  },
+  fraction_equiv({n = 1, d = 2, times = [2, 4]}) {   // n/d = 2n/2d = 4n/4d, shown on bars
+    d = int(d, 1, 6, 2); n = int(n, 0, d, 1);
+    const ks = (Array.isArray(times) ? times : [times]).map(t => int(t, 2, 4, 2)).slice(0, 2);
+    const L = 8, rows = [1].concat(ks), v = view(-0.5, L + 3.2, -0.4 - 1.6 * (rows.length - 1), 1.6);
+    const barRow = (k, y, c, i0) => {
+      const parts = d * k, w = L / parts, items = [];
+      for (let i = 0; i < parts; i++) {
+        if (i < n * k) items.push({t: "rect", at: [i * w, y], w, h: 1, c, fill: 0.85, stroke: false, delay: 0.3 + 0.4 * i / parts, grow: false});
+        items.push({t: "rect", at: [i * w, y], w, h: 1, edge: "ink", lw: 2, grow: false, delay: 0.3 * i / parts});
+      }
+      items.push({t: "text", text: `${n * k}/${parts}`, at: [L + 1.5, y + 0.3], c, size: 26, bold: true, delay: 0.7});
+      return items;
+    };
+    const st = [{items: barRow(1, 0, "a"), say: both(`इस पट्टी का ${n}/${d} भाग रंगा है।`, `${n}/${d} of this bar is coloured.`)}];
+    ks.forEach((k, j) => {
+      st.push({items: barRow(k, -1.6 * (j + 1), j ? "g" : "e").concat([{t: "line", from: [L * n / d, 1.1], to: [L * n / d, -1.6 * (j + 1) - 0.1], c: "b", dash: true, w: 2}]),
+        say: both(`हर भाग को ${k} में काटो: ${n * k}/${d * k}। रंगा हुआ हिस्सा उतना ही है!`, `Cut every part into ${k}: ${n * k}/${d * k}. The coloured amount is just the same!`)});
+    });
+    const chain = [`${n}/${d}`].concat(ks.map(k => `${n * k}/${d * k}`)).join(" = ");
+    st.push({items: [{t: "text", text: chain, at: [L / 2, -1.6 * rows.length + 0.6], c: "c", size: 30, bold: true}],
+      say: both(`${chain}: ये तुल्य भिन्न हैं। ऊपर और नीचे को एक ही संख्या से गुणा करो, मान वही रहता है।`,
+                `${chain}: these are equivalent fractions. Multiply the top and the bottom by the same number and the value stays the same.`)});
+    return {v, steps: st};
+  },
+  fraction_add({a = 1, b = 2, d = 5}) {   // a/d + b/d on one bar
+    d = int(d, 2, 12, 5); a = int(a, 0, d, 1); b = int(b, 0, d - a, Math.min(2, d - a));
+    const L = 10, w = L / d, s = a + b, v = view(-0.5, L + 0.5, -2.2, 2.6), cells = [];
+    for (let i = 0; i < d; i++) cells.push({t: "rect", at: [i * w, 0], w, h: 1.2, edge: "ink", grow: false, delay: 0.5 * i / d});
+    const sum = s === d ? both(`${s}/${d} = 1, पूरा!`, `${s}/${d} = 1 whole!`) : `${s}/${d}`;
+    return {v, steps: [
+      {items: cells, say: both(`एक पट्टी, ${d} बराबर भाग। हर भाग 1/${d} है।`, `One bar in ${d} equal parts. Each part is 1/${d}.`)},
+      {items: [...Array(a)].map((_, i) => ({t: "rect", at: [i * w, 0], w, h: 1.2, c: "a", fill: 0.85, stroke: false, delay: 0.5 * i / Math.max(1, a)}))
+               .concat([{t: "text", text: `${a}/${d}`, at: [a * w / 2, 1.8], c: "a", size: 26, bold: true}]),
+        say: both(`पहले ${a}/${d} रंगो।`, `First colour ${a}/${d}.`)},
+      {items: [...Array(b)].map((_, i) => ({t: "rect", at: [(a + i) * w, 0], w, h: 1.2, c: "g", fill: 0.85, stroke: false, delay: 0.5 * i / Math.max(1, b)}))
+               .concat([{t: "text", text: `+ ${b}/${d}`, at: [(a + b / 2) * w + 0.3, 1.8], c: "g", size: 26, bold: true}]),
+        say: both(`फिर ${b}/${d} और जोड़ो।`, `Then add ${b}/${d} more.`)},
+      {items: [{t: "line", from: [0, -0.4], to: [s * w, -0.4], c: "c", w: 5}, {t: "text", text: sum, at: [L / 2, -1.5], c: "c", size: 30, bold: true}],
+        say: both(`ऊपर की संख्याएँ जोड़ो: ${a} + ${b} = ${s}। नीचे की संख्या ${d} वही रहती है: ${s}/${d}।`,
+                  `Add the top numbers: ${a} + ${b} = ${s}. The bottom number stays ${d}: ${s}/${d}.`)},
+    ]};
+  },
+  water_cycle() {                    // evaporation → condensation → precipitation → collection
+    const v = view(0, 16, 0, 10);
+    const hill = [[8.6, 0], [16, 0], [16, 4.6], [14.2, 6.6], [12.6, 5.0], [11.2, 3.2], [9.6, 2.3], [8.6, 1.9]];
+    return {v, steps: [
+      {items: [{t: "rect", at: [0, 0], w: 16, h: 10, c: "sky", fill: 1, stroke: false, grow: false},
+               {t: "sea", y: 2, x0: 0, x1: 9.2}, {t: "poly", pts: hill, c: "grass", fill: 1},
+               {t: "sun", at: [2, 8.2], r: 0.8, delay: 0.3},
+               {t: "text", text: both("समुद्र", "Sea"), at: [3.5, 0.8], c: "white", size: 18, bold: true, delay: 0.5}],
+        say: both("सूरज समुद्र, नदियों और तालाबों पर चमकता है।", "The Sun shines on the sea, rivers and lakes.")},
+      {items: [{t: "rise", area: [1.5, 2.3, 7.5, 6.4], n: 14}, {t: "arrow", from: [4.2, 3.2], to: [4.2, 6.2], c: "f", delay: 0.3},
+               {t: "text", text: both("वाष्पन", "Evaporation"), at: [4.2, 6.7], c: "f", size: 18, bold: true, delay: 0.5}],
+        say: both("गर्मी से पानी भाप (वाष्प) बनकर ऊपर उठता है। इसे वाष्पन कहते हैं।", "The heat turns water into vapour, which rises. This is evaporation.")},
+      {items: [{t: "cloud", at: [6.6, 8.3], r: 1.1}, {t: "cloud", at: [11.4, 8.6], r: 1.2, delay: 0.3},
+               {t: "text", text: both("संघनन", "Condensation"), at: [9.0, 9.5], c: "a", size: 18, bold: true, delay: 0.5}],
+        say: both("ऊपर ठंड होती है: भाप ठंडी होकर छोटी-छोटी बूँदें बनती है और बादल बनते हैं। यह संघनन है।",
+                  "High up it is cold: the vapour cools into tiny drops that make clouds. This is condensation.")},
+      {items: [{t: "drops", area: [10.2, 5.4, 12.8, 7.6], n: 18}, {t: "text", text: both("वर्षण", "Precipitation"), at: [14.6, 8.0], c: "e", size: 18, bold: true, delay: 0.4}],
+        say: both("बूँदें मिलकर भारी हो जाती हैं और बारिश (या बर्फ़) बनकर गिरती हैं। यह वर्षण है।",
+                  "The drops join, grow heavy and fall as rain (or snow). This is precipitation.")},
+      {items: [{t: "flow", pts: [[13.4, 5.6], [12.4, 4.4], [11.3, 3.3], [10.2, 2.6], [9.2, 2.1], [7.8, 1.8]], w: 4},
+               {t: "text", text: both("संग्रह", "Collection"), at: [12.6, 1.0], c: "white", size: 18, bold: true, delay: 0.5}],
+        say: both("बारिश का पानी नदियों से बहकर वापस समुद्र और तालाबों में जाता है, कुछ ज़मीन में समा जाता है। यह संग्रह है।",
+                  "Rain water runs down in rivers back to the sea and lakes, and some soaks into the ground. This is collection.")},
+      {items: [{t: "arrow", from: [8.2, 3.0], to: [7.0, 7.0], c: "c", w: 2, dash: true}, {t: "arrow", from: [8.0, 8.6], to: [10.0, 8.7], c: "c", w: 2},
+               {t: "arrow", from: [13.0, 7.2], to: [12.6, 5.8], c: "c", w: 2, delay: 0.3}, {t: "arrow", from: [9.6, 1.4], to: [7.6, 1.2], c: "c", w: 2, delay: 0.5},
+               {t: "text", text: both("जल चक्र 🔄", "The water cycle 🔄"), at: [8.0, 5.0], c: "c", size: 24, bold: true, delay: 0.4}],
+        say: both("फिर सूरज पानी को दोबारा गर्म करता है: यह चक्कर चलता रहता है। यही जल चक्र है!",
+                  "Then the Sun heats the water again, round and round. This is the water cycle!")},
+    ]};
+  },
+  angle_types() {                    // one arm turns: acute, right, obtuse, straight
+    const v = view(-3.6, 3.6, -1.2, 3.8), base = {t: "line", from: [0, 0], to: [3, 0], w: 5, c: "ink"};
+    const kinds = [[0, 45, both("न्यून कोण: 90° से छोटा।", "An acute angle: less than 90°."), both("न्यून कोण", "Acute angle")],
+      [45, 90, both("समकोण: ठीक 90°, किताब के कोने जैसा।", "A right angle: exactly 90°, like the corner of a book."), both("समकोण", "Right angle")],
+      [90, 135, both("अधिक कोण: 90° से बड़ा, 180° से छोटा।", "An obtuse angle: more than 90°, less than 180°."), both("अधिक कोण", "Obtuse angle")],
+      [135, 180, both("ऋजु कोण: ठीक 180°, एक सीधी रेखा।", "A straight angle: exactly 180°, a straight line."), both("ऋजु कोण", "Straight angle")]];
+    const st = kinds.map(([f, t, say, name], i) => ({
+      items: (i ? [] : [base, {t: "dot", at: [0, 0], c: "ink"}]).concat([{t: "angle", at: [0, 0], from: f, to: t, len: 3, only: true},
+        {t: "text", text: name, at: [0, 3.4], c: "a", size: 26, bold: true, only: true, delay: 0.4}]), say}));
+    st.push({items: [{t: "angle", at: [0, 0], from: 0, to: 180, len: 3}, {t: "text", text: both("न्यून < 90° = समकोण < अधिक < 180° = ऋजु", "acute < 90° = right < obtuse < 180° = straight"), at: [0, 3.4], c: "c", size: 19, bold: true}],
+      say: both("कोण को उसकी नाप से पहचानो: 90° और 180° से तुलना करो।", "Name an angle by its size: compare it with 90° and 180°.")});
+    return {v, steps: st};
+  },
+  perimeter_walk({l = 6, b = 4}) {   // an ant walks round a rectangle; the total grows side by side
+    l = int(l, 1, 30, 6); b = int(b, 1, 30, 4);
+    const s = Math.max(l, b), v = view(-0.3 * s, l + 0.3 * s, -0.3 * s, b + 0.32 * s);
+    const C = [[0, 0], [l, 0], [l, b], [0, b], [0, 0]], sides = [l, b, l, b], run = [l, l + b, 2 * l + b, 2 * l + 2 * b];
+    const ts = 20;
+    const sumText = i => sides.slice(0, i + 1).join(" + ") + " = " + run[i];
+    const st = [{items: [{t: "poly", pts: C.slice(0, 4), c: "a", fill: 0.12},
+                         {t: "text", text: `${l} cm`, at: [l / 2, -0.18 * s], c: "a", size: ts, bold: true, delay: 0.4},
+                         {t: "text", text: `${b} cm`, at: [l + 0.15 * s, b / 2], c: "a", size: ts, bold: true, delay: 0.5},
+                         {t: "emoji", text: "🐜", at: [0, 0], size: 34, only: true}],
+      say: both(`एक आयत: लंबाई ${l} cm, चौड़ाई ${b} cm। परिमाप यानी चारों ओर की पूरी दूरी।`, `A rectangle ${l} cm long and ${b} cm wide. The perimeter is the distance all the way round.`)}];
+    const names = [both("लंबाई", "the length"), both("चौड़ाई", "the breadth"), both("फिर लंबाई", "the length again"), both("फिर चौड़ाई", "the breadth again")];
+    for (let i = 0; i < 4; i++) st.push({items: [{t: "line", from: C[i], to: C[i + 1], c: "f", w: 7}, {t: "walker", pts: [C[i], C[i + 1]], text: "🐜", only: true},
+        {t: "text", text: sumText(i), at: [l / 2, b + 0.25 * s], c: "f", size: 24, bold: true, only: i < 3}],
+      say: both(`चींटी ${names[i].hi} चली: ${sides[i]} cm। अब तक ${run[i]} cm।`, `The ant walks ${names[i].en}: ${sides[i]} cm. So far ${run[i]} cm.`)});
+    st.push({items: [{t: "text", text: `P = 2 × (${l} + ${b}) = ${2 * (l + b)} cm`, at: [l / 2, b / 2], c: "c", size: 26, bold: true}, {t: "emoji", text: "🎉", at: [0, 0], size: 34}],
+      say: both(`वापस शुरू पर! आयत का परिमाप = 2 × (लंबाई + चौड़ाई) = 2 × (${l} + ${b}) = ${2 * (l + b)} cm।`,
+                `Back to the start! Perimeter of a rectangle = 2 × (length + breadth) = 2 × (${l} + ${b}) = ${2 * (l + b)} cm.`)});
+    return {v, steps: st};
+  },
+  magnets() {                        // unlike poles attract, like poles repel
+    const v = view(-6.5, 6.5, -3.2, 3.4);
+    return {v, steps: [
+      {items: [{t: "magnet", at: [-5.6, 1.3], len: 3.6, only: true}, {t: "magnet", at: [2.0, 1.3], len: 3.6, only: true}],
+        say: both("दो छड़ चुंबक। हर चुंबक में उत्तर (N) और दक्षिण (S) ध्रुव होता है।", "Two bar magnets. Each has a north (N) and a south (S) pole.")},
+      {items: [{t: "magnet", at: [-5.6, 1.3], len: 3.6, move: [2.0, 0]}, {t: "magnet", at: [2.0, 1.3], len: 3.6, move: [-2.0, 0]},
+               {t: "text", text: both("विपरीत ध्रुव: आकर्षण 🤝", "Unlike poles attract 🤝"), at: [0, 2.6], c: "c", size: 22, bold: true, delay: 0.6}],
+        say: both("N के सामने S: दोनों एक-दूसरे को खींचते हैं और चिपक जाते हैं। विपरीत ध्रुव आकर्षित करते हैं।", "N faces S: they pull each other and stick. Unlike poles attract.")},
+      {items: [{t: "magnet", at: [-4.4, -1.6], len: 3.6, only: true}, {t: "magnet", at: [0.8, -1.6], len: 3.6, flip: true, only: true}],
+        say: both("अब एक चुंबक को उलट दो: N के सामने N।", "Now turn one magnet round: N faces N.")},
+      {items: [{t: "magnet", at: [-4.4, -1.6], len: 3.6, move: [-1.4, 0], shake: true}, {t: "magnet", at: [0.8, -1.6], len: 3.6, flip: true, move: [1.4, 0], shake: true},
+               {t: "arrow", from: [-0.9, -2.6], to: [-2.6, -2.6], c: "b"}, {t: "arrow", from: [0.9, -2.6], to: [2.6, -2.6], c: "b"},
+               {t: "text", text: both("समान ध्रुव: प्रतिकर्षण 🙅", "Like poles repel 🙅"), at: [0, -0.2], c: "b", size: 22, bold: true, delay: 0.6}],
+        say: both("वे एक-दूसरे को दूर धकेलते हैं! समान ध्रुव प्रतिकर्षित करते हैं।", "They push each other away! Like poles repel.")},
+    ]};
+  },
+  day_night() {                      // the Earth spins: the half facing the Sun has day
+    const v = view(-8, 8, -4.8, 4.4);
+    return {v, steps: [
+      {items: [{t: "sun", at: [-6, 0.4], r: 1.3}], say: both("सूरज पृथ्वी को रोशनी देता है।", "The Sun gives light to the Earth.")},
+      {items: [{t: "earth", at: [3.2, 0.4], r: 2.6, only: true}, ...[1.6, 0.4, -0.8].map((y, i) => ({t: "arrow", from: [-4.2, y], to: [0.2, y], c: "d", delay: 0.2 * i}))],
+        say: both("पृथ्वी का जो आधा भाग सूरज की ओर है, वहाँ दिन है। दूसरे आधे में अँधेरा है: वहाँ रात है।",
+                  "The half of the Earth facing the Sun has light: day. The other half is dark: night.")},
+      {items: [{t: "earth", at: [3.2, 0.4], r: 2.6, spin: 0.12, mark: both("भारत", "India"), tell: true},
+               {t: "text", text: both("घूर्णन: 24 घंटे में एक चक्कर 🔄", "Rotation: one turn in 24 hours 🔄"), at: [0, 3.9], c: "a", size: 20, bold: true, delay: 0.4}],
+        say: both("पृथ्वी लट्टू की तरह अपनी धुरी पर घूमती है, 24 घंटे में एक बार। इसे घूर्णन कहते हैं।",
+                  "The Earth spins like a top on its axis, once every 24 hours. This is called rotation.")},
+      {items: [], say: both("इसलिए भारत कभी रोशनी की ओर आता है (दिन) और कभी अँधेरे में जाता है (रात)। हर दिन यही होता है!",
+                            "So India turns into the light (day) and then into the dark (night). It happens every day!")},
+    ]};
+  },
 };
 
 // ---------------------------------------------------------------- player
@@ -213,33 +543,83 @@ function build(spec) {
   const tpl = T[spec.t];
   if (!tpl) throw new Error("unknown template " + spec.t);
   const built = tpl(spec.p || {});
-  (spec.say || []).forEach((line, i) => { if (built.steps[i] && line) built.steps[i].say = {hi: line, en: line}; });
+  (spec.say || []).forEach((line, i) => { if (built.steps[i] && line) built.steps[i].say = typeof line === "object" ? line : {hi: line, en: line}; });
   return built;
 }
-function frame(now) {
-  // requestAnimationFrame's time is the frame's start, which can be a little before t0 (performance.now()
-  // at play): never a negative time, or the step index is -1 and nothing draws.
-  const el = Math.max(0, now - t0), cur = Math.max(0, Math.min(steps.length - 1, Math.floor(el / STEP_MS)));
+// A step stays long enough to read its line (a child reads slowly): 2.6 s at least, about 65 ms a letter.
+function dur(i) { const s = steps[i] && steps[i].say || {}; const t = s[LANG] || s.en || s.hi || ""; return clamp(1200 + 65 * t.length, 2600, 7500) * (scene.slow || 1); }
+const moving = it => it.t === "sun" || it.t === "cloud" || it.t === "sea" || it.t === "rise" || it.t === "drops" || it.t === "flow" ||
+  (it.t === "earth" && it.spin) || (it.t === "emoji" && it.bob) || (it.t === "magnet" && it.shake);
+function draw(now) {
+  const el = now - stepAt;
+  NOW = (now - startAt) / 1000;
   g.clearRect(0, 0, W, H);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  let anyMoving = false;
   for (let i = 0; i <= cur; i++) {
-    const k = i < cur ? 1 : ease((el - i * STEP_MS) / (STEP_MS * 0.75));
-    for (const it of steps[i].items) { const f = P[it.t]; if (f) f(it, scene.v, k); }
+    const base = i < cur ? 1 : el / (dur(i) * 0.55);
+    for (const it of steps[i].items) {
+      if (it.only && i < cur) continue;
+      const f = P[it.t]; if (!f) continue;
+      const dl = clamp(Number(it.delay) || 0, 0, 0.9), k = i < cur ? 1 : clamp((base - dl) / (1 - dl), 0, 1);
+      if (k <= 0 && i === cur) continue;
+      g.save(); try { f(it, scene.v, i < cur ? 1 : (it.t === "walker" || it.t === "angle" || it.t === "magnet" ? k : ease(k)), NOW); } catch (e) {} g.restore();
+      if (moving(it)) anyMoving = true;
+    }
   }
-  const s = steps[cur].say || {};
-  document.getElementById("say").textContent = s[scene.lang] || s.en || s.hi || "";
-  if (el < steps.length * STEP_MS) raf = requestAnimationFrame(frame);
-  else if (window.Anim && Anim.done) Anim.done();
+  return anyMoving;
 }
+function frame(now) {
+  raf = 0;
+  if (paused) return;
+  if (now - stepAt >= dur(cur) && cur < steps.length - 1) go(cur + 1, now);
+  const anyMoving = draw(now), settled = now - stepAt >= dur(cur) * 0.6, last = cur === steps.length - 1;
+  if (last && settled && !scene.doneSent) { scene.doneSent = true; if (window.Anim && Anim.done) Anim.done(); bridge("onDone"); }
+  // Keep drawing while a step is drawing in, while something moves (for a while), or until the last step.
+  if (!last || !settled || (anyMoving && NOW < LOOP_MAX_S)) raf = requestAnimationFrame(frame);
+  else setPP(false);
+}
+function go(i, now) {
+  cur = clamp(i, 0, steps.length - 1); stepAt = now === undefined ? performance.now() : now;
+  const s = steps[cur].say || {}, t = s[LANG] || s.en || s.hi || "";
+  document.getElementById("say").textContent = t;
+  [...document.getElementById("dots").children].forEach((d, j) => d.className = j === cur ? "on" : "");
+  bridge("onStep", cur, steps.length, t);
+}
+function bridge(fn, ...a) { try { if (window.AnuAnim && AnuAnim[fn]) AnuAnim[fn](...a); } catch (e) {} }
+function setPP(on) { const b = document.getElementById("pp"); b.textContent = on ? "⏸" : "▶"; b.setAttribute("aria-label", on ? "Pause" : "Play"); }
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 function play(json) {
-  cancelAnimationFrame(raf); document.getElementById("err").textContent = "";
+  cancelAnimationFrame(raf); raf = 0; document.getElementById("err").textContent = "";
   try {
     const spec = typeof json === "string" ? JSON.parse(json) : json;
-    scene = build(spec); scene.lang = spec.lang === "hi" ? "hi" : "en"; steps = scene.steps;
+    LANG = spec.lang === "hi" ? "hi" : "en";
+    scene = build(spec); scene.lang = LANG; scene.slow = clamp(Number(spec.slow) || 1, 0.5, 3); steps = scene.steps;
     if (!steps.length) throw new Error("empty scene");
-    window._last = spec; t0 = performance.now(); raf = requestAnimationFrame(frame);
+    document.getElementById("say").lang = LANG;
+    document.getElementById("dots").innerHTML = steps.map(() => "<i></i>").join("");
+    window._last = spec; paused = false; setPP(true);
+    startAt = performance.now(); go(0, startAt); kick();
     return "ok";
   } catch (e) { document.getElementById("err").textContent = String(e.message || e); return "error: " + e.message; }
 }
-document.getElementById("again").onclick = () => window._last && play(window._last);
-window.play = play; window.templates = Object.keys(T);
+function next() { if (!scene) return; paused = false; setPP(true); go(Math.min(cur + 1, steps.length - 1)); kick(); }
+function prev() { if (!scene) return; paused = false; setPP(true); go(Math.max(cur - 1, 0)); kick(); }
+function toggle() {
+  if (!scene) return;
+  if (paused || !raf) {      // play on (and restart moving things that had stopped)
+    const now = performance.now();
+    if (paused) { stepAt += now - pausedAt; startAt += now - pausedAt; }
+    if (NOW >= LOOP_MAX_S) startAt = now;
+    paused = false; setPP(true); kick();
+  } else { paused = true; pausedAt = performance.now(); cancelAnimationFrame(raf); raf = 0; setPP(false); }
+}
+function replay() { if (window._last) play(window._last); }
+document.getElementById("again").onclick = replay;
+document.getElementById("next").onclick = next;
+document.getElementById("prev").onclick = prev;
+document.getElementById("pp").onclick = toggle;
+document.addEventListener("visibilitychange", () => { if (document.hidden && !paused && raf) toggle(); });
+window.play = play; window.next = next; window.prev = prev; window.toggle = toggle; window.replay = replay;
+window.templates = Object.keys(T); window.primitives = Object.keys(P);
 </script></body></html>

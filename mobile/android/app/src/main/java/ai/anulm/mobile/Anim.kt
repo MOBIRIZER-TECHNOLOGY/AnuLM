@@ -11,7 +11,13 @@ import org.json.JSONObject
  * the engine, never by the model. Null when no template fits.
  */
 object Anim {
-    val TEMPLATES = setOf("line_graph", "quadratic_graph", "right_triangle", "unit_circle", "ap_bars", "number_line", "ohm", "fraction")
+    val TEMPLATES = setOf("line_graph", "quadratic_graph", "right_triangle", "unit_circle", "ap_bars", "number_line", "ohm", "fraction",
+        // Class 6 (see it move): docs/ANIM_SCENES.md
+        "fraction_pizza", "fraction_equiv", "fraction_add", "water_cycle", "angle_types", "perimeter_walk", "magnets", "day_night")
+
+    /** The drawing pieces a free scene ({"t": "items"}) may use: the engine's primitives (window.primitives). */
+    val PRIMITIVES = setOf("axes", "plot", "line", "arrow", "poly", "rect", "circle", "sector", "dot", "arc", "text", "emoji", "bar",
+        "angle", "sun", "cloud", "sea", "rise", "drops", "flow", "walker", "magnet", "earth")
 
     private fun rx(p: String) = Regex(p, RegexOption.IGNORE_CASE)
     private val TRIG = rx("""\b(sin|cos|tan)\s*\(?\s*(\d{1,3})\s*°?""")
@@ -27,11 +33,45 @@ object Anim {
     private val GRAPH = rx("""graph|ग्राफ|आलेख|zeroes|zeros|शून्यक|roots|मूल|हल""")
     private val EXPR = Regex("""[0-9xX²³().+\-−×*/^\s]*[xX][0-9xX²³().+\-−×*/^\s]*""")
 
+    private val WATER_CYCLE = rx("""water cycle|जल[ -]?चक्र|evaporat\w* .*condens|वाष्पन.*संघनन""")
+    private val MAGNET = rx("""magnet|चुंबक|चुम्बक""")
+    private val POLES = rx("""pole|ध्रुव|attract|repel|आकर्ष|प्रतिकर्ष""")
+    private val DAY_NIGHT = rx("""day and night|night and day|दिन और रात|दिन-रात|रात और दिन|rotation of the earth|पृथ्वी का घूर्णन|पृथ्वी के घूर्णन""")
+    private val ANGLE_KINDS = rx("""(types|kinds) of angles?|acute|obtuse|कोण के प्रकार|न्यून कोण|अधिक कोण|ऋजु कोण""")
+    private val PERIMETER = rx("""perimeter|परिमाप""")
+    private val FRAC_ADD = Regex("""(\d{1,2})\s*/\s*(\d{1,2})\s*\+\s*(\d{1,2})\s*/\s*(\d{1,2})""")
+    private val EQUIV = rx("""equivalent fraction|तुल्य भिन्न|समतुल्य भिन्न""")
+    private val PIZZA = rx("""pizza|पिज़्ज़ा|पिज्जा|roti|रोटी""")
+
     private fun nums(s: String) = Regex("""\d+(?:\.\d+)?""").findAll(s).map { it.value.toDouble() }.toList()
 
     /** The scene JSON for [q], or null. */
     fun forQuestion(q: String, lang: String): String? {
         fun scene(t: String, p: JSONObject) = JSONObject().put("t", t).put("p", p).put("lang", lang).toString()
+        // Class 6 scenes first: words that only these questions use.
+        if (WATER_CYCLE.containsMatchIn(q)) return scene("water_cycle", JSONObject())
+        if (MAGNET.containsMatchIn(q) && POLES.containsMatchIn(q)) return scene("magnets", JSONObject())
+        if (DAY_NIGHT.containsMatchIn(q)) return scene("day_night", JSONObject())
+        if (ANGLE_KINDS.containsMatchIn(q)) return scene("angle_types", JSONObject())
+        if (PERIMETER.containsMatchIn(q)) {
+            val n = nums(q).filter { it >= 1 && it <= 30 && it == Math.floor(it) }
+            if (n.size >= 2 && !q.contains("square", true) && !q.contains("वर्ग")) return scene("perimeter_walk", JSONObject().put("l", n[0].toInt()).put("b", n[1].toInt()))
+        }
+        FRAC_ADD.find(q)?.let { m ->
+            val (a, d1, b, d2) = m.destructured
+            if (d1 == d2 && d1.toInt() in 2..12 && a.toInt() + b.toInt() <= d1.toInt())
+                return scene("fraction_add", JSONObject().put("a", a.toInt()).put("b", b.toInt()).put("d", d1.toInt()))
+        }
+        if (EQUIV.containsMatchIn(q)) {
+            val m = FRAC_NUM.find(q)
+            val n = m?.groupValues?.get(1)?.toInt() ?: 1; val d = m?.groupValues?.get(2)?.toInt() ?: 2
+            if (d in 1..6 && n in 0..d) return scene("fraction_equiv", JSONObject().put("n", n).put("d", d).put("times", JSONArray().put(2).put(if (d <= 3) 4 else 3)))
+        }
+        if (PIZZA.containsMatchIn(q)) {
+            val m = FRAC_NUM.find(q)
+            val n = m?.groupValues?.get(1)?.toInt() ?: 3; val d = m?.groupValues?.get(2)?.toInt() ?: 8
+            if (d in 2..12 && n in 0..d) return scene("fraction_pizza", JSONObject().put("n", n).put("d", d))
+        }
         TRIG.find(q)?.let { m ->
             val d = m.groupValues[2].toInt()
             if (d in 0..90) return scene("unit_circle", JSONObject().put("deg", d))
@@ -123,10 +163,94 @@ object Anim {
         return null
     }
 
-    /** A scene the model wrote is played only when it names a known template with numeric params. */
+    /**
+     * A scene the model wrote is played only when it is safe and small: a known template with numeric params
+     * (numbers or lists of numbers), or a free scene ({"t": "items"}) made only of [PRIMITIVES] whose fields are
+     * numbers, short texts ({"hi","en"} or a string), true/false, points or lists of points. Never code: the
+     * engine has no eval except its own little x-expression for "plot", which it checks itself.
+     */
     fun valid(json: String): Boolean = try {
         val o = JSONObject(json)
-        o.getString("t") in TEMPLATES && o.optJSONObject("p")?.let { p -> p.keys().asSequence().all { k ->
+        val t = o.getString("t")
+        if (o.has("lang") && o.optString("lang") !in setOf("hi", "en")) false
+        else if (t == "items") validItems(o)
+        else t in TEMPLATES && o.optJSONObject("p")?.let { p -> p.keys().asSequence().all { k ->
             val v = p.get(k); v is Number || (v is JSONArray && (0 until v.length()).all { v.get(it) is Number }) } } ?: true
     } catch (_: Exception) { false }
+
+    const val MAX_STEPS = 12
+    const val MAX_ITEMS = 120
+    const val MAX_TEXT = 80
+
+    private fun validItems(o: JSONObject): Boolean {
+        o.optJSONArray("view")?.let { v -> if (v.length() != 4 || (0 until 4).any { v.get(it) !is Number }) return false
+            if (v.getDouble(1) <= v.getDouble(0) || v.getDouble(3) <= v.getDouble(2)) return false }
+        val steps = o.optJSONArray("steps") ?: JSONArray().put(JSONObject().put("items", o.optJSONArray("items") ?: return false))
+        if (steps.length() !in 1..MAX_STEPS) return false
+        var items = 0
+        for (i in 0 until steps.length()) {
+            val st = steps.optJSONObject(i) ?: return false
+            st.optJSONObject("say")?.let { if (!textOk(it)) return false }
+            val its = st.optJSONArray("items") ?: JSONArray()
+            items += its.length()
+            if (items > MAX_ITEMS) return false
+            for (j in 0 until its.length()) if (!itemOk(its.optJSONObject(j) ?: return false)) return false
+        }
+        return true
+    }
+
+    private fun textOk(v: Any?): Boolean = when (v) {
+        is String -> v.length <= MAX_TEXT * 3 && '<' !in v
+        is JSONObject -> v.keys().asSequence().all { it in setOf("hi", "en") && textOk(v.get(it)) }
+        else -> false
+    }
+
+    private fun itemOk(it: JSONObject): Boolean {
+        if (it.optString("t") !in PRIMITIVES) return false
+        for (k in it.keys()) {
+            val v = it.get(k)
+            val ok = when (k) {
+                "t" -> true
+                "f" -> v is String && v.length <= 40 && Regex("""[-+*/^().\dx ]*""").matches(v.replace(Regex("sin|cos|tan|sqrt|abs"), ""))
+                "text", "label", "mark" -> (v is String && v.length <= MAX_TEXT && '<' !in v) || (v is JSONObject && textOk(v)) || v is Number
+                "c", "edge", "lc" -> v is String && (v.matches(Regex("[a-z]{1,8}")) || v.matches(Regex("#[0-9a-fA-F]{6}")))
+                "align" -> v in setOf("left", "center", "right")
+                else -> v is Number || v is Boolean || numbers(v)
+            }
+            if (!ok) return false
+        }
+        return true
+    }
+
+    /** A list of numbers, or a list of such lists (points). */
+    private fun numbers(v: Any?): Boolean = v is JSONArray && v.length() <= 200 &&
+        (0 until v.length()).all { v.get(it) is Number || (v.get(it) as? JSONArray)?.let { a -> a.length() <= 4 && (0 until a.length()).all { k -> a.get(k) is Number } } == true }
+
+    // ---------------------------------------------------------------- "See it move" for a chapter
+    /** A ready scene for a chapter screen: its name in both languages and the scene JSON (without "lang"). */
+    data class Scene(val id: String, val en: String, val hi: String, val emoji: String, val spec: String) {
+        fun title(lang: String) = if (lang == "hi") hi else en
+        /** The scene to play, in [lang]. */
+        fun json(lang: String): String = JSONObject(spec).put("lang", if (lang == "hi") "hi" else "en").toString()
+    }
+
+    private fun sc(id: String, en: String, hi: String, emoji: String, t: String, p: JSONObject = JSONObject()) =
+        Scene(id, en, hi, emoji, JSONObject().put("t", t).put("p", p).toString())
+
+    /** The chapters of the Class 6 packs that have live animations ("packId|chapter_no"). */
+    val CHAPTER_SCENES: Map<String, List<Scene>> = mapOf(
+        "class6_maths|7" to listOf(
+            sc("pizza", "Pizza fractions", "पिज़्ज़ा से भिन्न", "🍕", "fraction_pizza", JSONObject().put("n", 3).put("d", 8)),
+            sc("equiv", "Equivalent fractions", "तुल्य भिन्न", "🟪", "fraction_equiv", JSONObject().put("n", 1).put("d", 2).put("times", JSONArray().put(2).put(4))),
+            sc("add", "Adding like fractions", "समान भिन्नों का जोड़", "➕", "fraction_add", JSONObject().put("a", 1).put("b", 2).put("d", 5))),
+        "class6_maths|2" to listOf(sc("angles", "Kinds of angles", "कोण के प्रकार", "📐", "angle_types")),
+        "class6_maths|6" to listOf(sc("perimeter", "Walk round a rectangle", "आयत के चारों ओर", "🐜", "perimeter_walk", JSONObject().put("l", 6).put("b", 4))),
+        "class6_maths|10" to listOf(sc("numline", "Jumps on the number line", "संख्या रेखा पर छलाँग", "🦘", "number_line",
+            JSONObject().put("from", -6).put("to", 6).put("mark", JSONArray().put(2)).put("jump", -5))),
+        "class6_science|8" to listOf(sc("water", "The water cycle", "जल चक्र", "💧", "water_cycle")),
+        "class6_science|4" to listOf(sc("magnets", "Magnets attract and repel", "चुंबक: आकर्षण और प्रतिकर्षण", "🧲", "magnets")),
+        "class6_science|12" to listOf(sc("daynight", "Day and night", "दिन और रात", "🌍", "day_night")),
+    )
+
+    fun forChapter(packId: String, chapterNo: Int): List<Scene> = CHAPTER_SCENES["$packId|$chapterNo"].orEmpty()
 }
