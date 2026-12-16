@@ -197,3 +197,19 @@ hashes only in git. Not yet tried on the OPPO: install after v11.
   Misses: m15 "add new email address and send email" -> unsupported; m32 Hindi "notification for a game"
   -> unsupported; m45 "sum of the two numbers four and six" -> two calculator calls.
 - Report: mobile/eval/out/check_20261216_015052.md
+
+## 2026-12-16 day — Offline mode from Hugging Face, study features on the emulator, learning-first app
+
+- OPPO: latest build installed with v11, opens without a crash (07:32).
+- Hugging Face: v11 phone files uploaded to toonist/AnuLM-Omni-400M/phone (commit 740024a, Pawan's
+  yes, public repo he chose). Offline mode points there; emulator download over the internet: pause,
+  resume, sha256, load all fine (~1.5 MB/s).
+- Emulator study check (`--es study all`, mobile/eval/study): fixed the blank animation (negative frame
+  time), copy check misreads (question line, low-confidence lines), page questions (Hindi vowel-sign
+  OCR, danda for I, page before the action planner), wrong sums (trig, current, zeroes now in code).
+  Read-aloud 22/23 words; hands-free turns heard, answered and read aloud.
+- Learning-first app: study home, study mode, StudyPack + Class 10 maths pack (own content), "पक्का
+  नहीं" guard, early speech. Knowledge cards: 12 outdated facts fixed (data audit). make_chat_v7 for
+  the retrain. Status and next steps: docs/LEARNING_APP_PLAN.md.
+- Emulator voice timings are not meaningful (recognition 10 s for 2.5 s of audio while v12 trains);
+  measure on the OPPO.
