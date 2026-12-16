@@ -191,9 +191,12 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     fun fromPack(raw: String): Answer? {
         if (packs.isEmpty()) return null
         val q = sentenceCase(raw.trim())
-        val qn = StudyPack.tokens(q).toSet().size
-        val hits = packs.flatMap { p -> p.search(q, k = 3).map { p to it } }
-            .filter { (_, h) -> h.shared >= 2 && h.shared * 2 >= qn }.sortedByDescending { it.second.score }.take(2)
+        // A question that names a chapter: that chapter's chunks, best first (one hit already counts).
+        val byChapter = packs.firstNotNullOfOrNull { p -> p.chapter(q).takeIf { it.isNotEmpty() }?.let { p to it } }
+        val qn = StudyPack.query(q).size
+        val hits = byChapter?.let { (p, cs) -> cs.take(2).map { p to StudyPack.Hit(it, 1.0, qn) } }
+            ?: packs.flatMap { p -> p.search(q, k = 3).map { p to it } }
+                .filter { (_, h) -> h.shared >= 2 && h.shared * 2 >= qn }.sortedByDescending { it.second.score }.take(2)
         if (hits.isEmpty()) return null
         val lang = kb.langOf(q)
         val (pack, best) = hits[0]

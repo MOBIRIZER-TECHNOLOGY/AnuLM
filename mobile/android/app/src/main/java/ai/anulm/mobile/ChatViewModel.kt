@@ -314,7 +314,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
             a.packs = runCatching { StudyPack.loadAll(getApplication()) }.getOrDefault(emptyList())
             val info = a.packs.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
-            set { packInfo = info }
+            val pq = a.packs.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
+                Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
+            set { packInfo = info; packPractice = pq }
             android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
             val ms = System.currentTimeMillis() - t0
             assistant = a
@@ -708,12 +710,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 o.getJSONArray("answers").let { x -> (0 until x.length()).map { x.getDouble(it) } })
         }
     }
+    /** Practice questions with numeric answers from the study packs (set when the model has loaded). */
+    private var packPractice: List<Practice> = emptyList()
+    private val allPractice get() = practice + packPractice
+
     /** The question the next copy photo answers: the last practice question shown, or the text typed. */
     private var copyQuestion: Practice? = null
 
     /** Shows a practice question in the student's language; the next "check my copy" photo is checked against it. */
     fun practiceQuestion() {
-        val mine = practice.filter { it.lang == lang }.ifEmpty { practice }
+        val mine = allPractice.filter { it.lang == lang }.ifEmpty { allPractice }
         val p = mine.filter { it.id != copyQuestion?.id }.random()
         copyQuestion = p
         val hi = lang == "hi"
@@ -727,7 +733,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun checkCopy(uri: android.net.Uri, typed: String, deleteAfter: Boolean = false) {
         if (busy) return
         val hi = lang == "hi"
-        val q = typed.trim().takeIf { it.isNotEmpty() }?.let { t -> practice.firstOrNull { it.question == t }
+        val q = typed.trim().takeIf { it.isNotEmpty() }?.let { t -> allPractice.firstOrNull { it.question == t }
             ?: Practice("typed", lang, 2, t, CopyCheck.solve(t)) } ?: copyQuestion
         if (q == null) {
             voiceNote = if (hi) "पहले सवाल लिखें या फ़ोटो मेनू › अभ्यास प्रश्न लें" else "First type the question, or take one from photo menu › Practice question"
@@ -880,7 +886,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             speaker.stop()
         }
         stopLive()
-        // 5. live animation for maths and science questions
+        // 5. questions the study pack should answer (our own Class 10 maths pack), and one it should not
+        log("PACKS ${packInfo.joinToString { "${it.first}: ${it.second.size} chapters" }}")
+        for (q in listOf("द्विघात समीकरण के मूल कैसे निकालते हैं?", "समांतर श्रेढ़ी का n वाँ पद कैसे निकालें?",
+                         "बेलन का आयतन और वक्र पृष्ठीय क्षेत्रफल का सूत्र क्या है?", "What is the formula for the probability of an event?",
+                         "${packInfo.firstOrNull()?.second?.getOrNull(5) ?: "त्रिभुज"}: आसान भाषा में समझाइए", "भारत की राजधानी क्या है?")) {
+            ask(q); idle()
+            val m = messages.lastOrNull()
+            log("PACK q=$q kind=${m?.answer?.kind} grounded=${m?.answer?.grounded} title=${m?.answer?.source?.title} text=${m?.text?.replace("\n", " | ")?.take(160)} src=${m?.answer?.source?.text?.take(160)}")
+        }
+        // 6. live animation for maths and science questions
         for (q in listOf("Find the zeroes of x² − 5x + 6 and draw its graph", "sin 30 का मान क्या है?",
                          "A 12 V battery is connected to a 4 Ω resistor. Find the current.", "Show 3/4 as a fraction")) {
             ask(q); idle()

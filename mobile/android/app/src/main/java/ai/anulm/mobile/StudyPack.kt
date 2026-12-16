@@ -40,7 +40,7 @@ class StudyPack private constructor(
 
     /** The [k] chunks that fit [q] best; a hit needs at least [minShared] of the question's words. */
     fun search(q: String, k: Int = 3, minShared: Int = 2): List<Hit> {
-        val qw = tokens(q).toSet()
+        val qw = query(q)
         if (qw.isEmpty()) return emptyList()
         val n = docs.size.toDouble()
         return docs.mapIndexedNotNull { i, m ->
@@ -57,8 +57,27 @@ class StudyPack private constructor(
         }.sortedByDescending { it.score }.take(k)
     }
 
+    /** The chunks of the chapter whose name the question contains ("त्रिभुज: आसान भाषा में समझाइए", a tap
+     *  on the study home), best first by the rest of the question; empty when it names no chapter. */
+    fun chapter(q: String): List<Chunk> {
+        val name = chunks.map { it.chapter }.distinct().filter { it.isNotBlank() && q.contains(it, ignoreCase = true) }
+            .maxByOrNull { it.length } ?: return emptyList()
+        val mine = chunks.filter { it.chapter == name }
+        val rest = query(q.replace(name, " ", ignoreCase = true))
+        return if (rest.isEmpty()) mine else mine.sortedByDescending { c -> tokens(c.text + " " + c.keys + " " + c.topic).count { it in rest } }
+    }
+
     companion object {
         fun tokens(t: String): List<String> = PageText.words(t).toList()
+
+        /** Words that ask, not what is asked about ("समझाइए", "कैसे", "explain"): left out of a question's
+         *  words, so "त्रिभुज आसान भाषा में समझाइए" is one word long, not four. */
+        private val ASK = setOf("समझाइए", "समझाइये", "समझाओ", "समझा", "बताइए", "बताइये", "बताओ", "आसान", "भाषा", "सरल", "कैसे",
+            "निकालें", "निकालते", "निकाले", "निकालो", "करें", "करते", "कीजिए", "ज्ञात", "मतलब", "explain", "simple", "simply",
+            "tell", "please", "about", "find", "kya", "hai", "kaise", "batao", "samjhao")
+            .flatMap { PageText.words(it) }.toSet()
+
+        fun query(q: String): Set<String> = tokens(q).filter { it !in ASK }.toSet()
 
         /** Reads and checks a pack; throws when a file is missing or does not match its sha256. */
         fun read(input: InputStream): StudyPack {

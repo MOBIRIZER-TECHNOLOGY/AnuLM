@@ -36,10 +36,19 @@ class StudyPackTest {
         assertEquals("c2", p.search("AP ka nth term formula kya hai? arithmetic progression").first().chunk.id)
         assertEquals("c3", p.search("probability की परिभाषा क्या है").first().chunk.id)
         assertTrue(p.search("भारत की राजधानी क्या है").isEmpty())
+        // A tap on a chapter: its chunks, even with only one word of the question in the pack.
+        assertEquals("c2", p.chapter("समांतर श्रेढ़ी: आसान भाषा में समझाइए").first().id)
+        assertTrue(p.chapter("भारत की राजधानी").isEmpty())
     }
 
     @Test fun aChangedFileIsRefused() {
         val e = runCatching { StudyPack.read(ByteArrayInputStream(pack(tamper = true))) }.exceptionOrNull()
         assertTrue(e?.message.orEmpty().contains("checksum"))
+    }
+}
+
+class StudyPackChapterTest {
+    @Test fun askingWordsDoNotCount() {
+        assertEquals(setOf(PageText.words("त्रिभुज").first()), StudyPack.query("त्रिभुज: आसान भाषा में समझाइए"))
     }
 }
