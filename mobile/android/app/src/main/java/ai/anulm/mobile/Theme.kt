@@ -17,19 +17,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
-/** Indigo for the brand, saffron as the accent, green for checked answers, amber for caution. */
+/** The brand palette (Brand.kt, docs/BRANDING.md): indigo, saffron, leaf green and warm cream, with
+ *  marigold-tinted containers. Every text colour here is at least 4.5:1 on what it sits on (most 7:1+),
+ *  for small Hindi text too; docs/BRANDING.md has the numbers. */
 private val Light = lightColorScheme(
-    primary = Color(0xFF26337A), onPrimary = Color.White,
+    primary = Brand.Indigo, onPrimary = Color.White,
     primaryContainer = Color(0xFFDFE3FF), onPrimaryContainer = Color(0xFF0D1850),
-    secondary = Color(0xFFD9730D), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFE8D1), onSecondaryContainer = Color(0xFF4A2500),
+    secondary = Brand.SaffronText, onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE6C4), onSecondaryContainer = Color(0xFF4A2500),
     tertiary = Color(0xFF0E7A50), onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFD5F3E4), onTertiaryContainer = Color(0xFF00301D),
-    background = Color(0xFFF8F6F2), onBackground = Color(0xFF1B1C20),
-    surface = Color(0xFFF8F6F2), onSurface = Color(0xFF1B1C20),
+    tertiaryContainer = Color(0xFFD3F4E3), onTertiaryContainer = Color(0xFF00301D),
+    background = Brand.Cream, onBackground = Color(0xFF1B1C20),
+    surface = Brand.Cream, onSurface = Color(0xFF1B1C20),
     surfaceVariant = Color(0xFFE9E7F0), onSurfaceVariant = Color(0xFF46464F),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF3F1EE),
-    surfaceContainer = Color(0xFFEEECE9), surfaceContainerHigh = Color(0xFFE8E6E3),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF8F3EC),
+    surfaceContainer = Color(0xFFF3EEE7), surfaceContainerHigh = Color(0xFFEDE8E1),
     outline = Color(0xFF777680), outlineVariant = Color(0xFFD3D1DA),
 )
 
@@ -40,18 +42,18 @@ private val Dark = darkColorScheme(
     secondaryContainer = Color(0xFF6B3A00), onSecondaryContainer = Color(0xFFFFE8D1),
     tertiary = Color(0xFF7FD8AA), onTertiary = Color(0xFF003822),
     tertiaryContainer = Color(0xFF0B4A31), onTertiaryContainer = Color(0xFFD5F3E4),
-    background = Color(0xFF121318), onBackground = Color(0xFFE4E1E8),
-    surface = Color(0xFF121318), onSurface = Color(0xFFE4E1E8),
+    background = Brand.Night, onBackground = Color(0xFFE4E1E8),
+    surface = Brand.Night, onSurface = Color(0xFFE4E1E8),
     surfaceVariant = Color(0xFF2A2B33), onSurfaceVariant = Color(0xFFC7C5D0),
-    surfaceContainerLowest = Color(0xFF0D0E12), surfaceContainerLow = Color(0xFF1A1B21),
-    surfaceContainer = Color(0xFF1F2026), surfaceContainerHigh = Color(0xFF292A30),
+    surfaceContainerLowest = Color(0xFF0D0F15), surfaceContainerLow = Color(0xFF1A1C23),
+    surfaceContainer = Color(0xFF1F2128), surfaceContainerHigh = Color(0xFF292B33),
     outline = Color(0xFF91909A), outlineVariant = Color(0xFF46464F),
 )
 
 @Immutable
 data class Extra(val caution: Color, val onCaution: Color, val brandEnd: Color)
 
-val LocalExtra = staticCompositionLocalOf { Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Color(0xFFD9730D)) }
+val LocalExtra = staticCompositionLocalOf { Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Brand.Saffron) }
 
 private val Type = Typography().run {
     copy(
@@ -99,7 +101,7 @@ val LocalHindi = staticCompositionLocalOf { false }
 fun AnuTheme(lang: String = "en", content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val extra = if (dark) Extra(Color(0xFF3D3000), Color(0xFFFFE08A), Color(0xFFFFB877))
-                else Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Color(0xFFD9730D))
+                else Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Brand.Saffron)
     androidx.compose.runtime.CompositionLocalProvider(LocalExtra provides extra, LocalHindi provides (lang == "hi")) {
         MaterialTheme(colorScheme = if (dark) Dark else Light, typography = if (lang == "hi") TypeHi else Type, content = content)
     }
