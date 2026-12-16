@@ -231,7 +231,9 @@ class HtmlText(HTMLParser):
 _TEX = {r"\times": "×", r"\div": "÷", r"\cdot": "·", r"\pm": "±", r"\leq": "≤", r"\le": "≤", r"\geq": "≥",
         r"\ge": "≥", r"\neq": "≠", r"\ne": "≠", r"\approx": "≈", r"\pi": "π", r"\theta": "θ", r"\alpha": "α",
         r"\beta": "β", r"\gamma": "γ", r"\Delta": "Δ", r"\delta": "δ", r"\lambda": "λ", r"\mu": "μ",
-        r"\omega": "ω", r"\Omega": "Ω", r"\rho": "ρ", r"\sigma": "σ", r"\infty": "∞", r"\angle": "∠",
+        r"\omega": "ω", r"\nu": "ν", r"\phi": "φ", r"\varphi": "φ", r"\tau": "τ", r"\epsilon": "ε",
+        r"\varepsilon": "ε", r"\eta": "η", r"\circ": "°", r"\to": "→", r"\rightarrow": "→", r"\ldots": "...",
+        r"\dots": "...", r"\cdots": "...", r"\%": "%", r"\lor": "or", r"\land": "and", r"\prod": "∏", r"\sum": "∑", r"\Omega": "Ω", r"\rho": "ρ", r"\sigma": "σ", r"\infty": "∞", r"\angle": "∠",
         r"\triangle": "△", r"\degree": "°", r"\circ": "°", r"\rightarrow": "→", r"\to": "→", r"\Rightarrow": "⇒",
         r"\therefore": "∴", r"\because": "∵", r"\%": "%", r"\perp": "⊥", r"\parallel": "∥", r"\sim": "~",
         r"\cong": "≅", r"\in": "∈", r"\cup": "∪", r"\cap": "∩", r"\ldots": "...", r"\dots": "...",
@@ -245,6 +247,13 @@ def latex_to_text(s: str) -> str:
     if "\\" not in s:
         return s
     s = s.replace("\\\\", "\\")
+    # layout-only commands carry no text: drop them (their argument, if any, stays)
+    s = re.sub(r"\\(?:begin|end)\{[a-z*]+\}(\{[^{}]*\})?", " ", s)
+    s = re.sub(r"\\color\{[a-zA-Z]+\}|\\(?:display|text|script)style\b|\\(?:left|right|[bB]igg?[lr]?)\b(?=[^A-Za-z])", "", s)
+    s = re.sub(r"\\(?:operatorname|mbox|textrm|textbf|textit|text|mathrm|mathbf|mathit|mathbb|boldsymbol|rm|bf|it)\b\*?", "", s)
+    s = re.sub(r"\\[,;:! ]|\\q?quad\b", " ", s)
+    s = re.sub(r"\\(?=\s|$)", "; ", s)   # matrix / line break row separator
+    s = s.replace("&", " ")
     brace = r"\{((?:[^{}]|\{[^{}]*\})*)\}"
     for _ in range(3):  # nested fractions / roots
         s = re.sub(r"(\d)\s*\\[dt]?frac" + brace + brace, lambda m: f"{m.group(1)} {_wrap(m.group(2))}/{_wrap(m.group(3))}", s)

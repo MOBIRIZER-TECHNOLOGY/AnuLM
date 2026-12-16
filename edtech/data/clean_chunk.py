@@ -12,7 +12,8 @@ fetch_diksha.py, fetch_gutenberg.py) and writes data/edtech/open/chunks.jsonl, o
   OpenStax book and authors / DIKSHA creator) and the share-alike flag.
 - Language is re-checked per chunk from the script (Devanagari share). Subject/topic come from the
   topic list for Wikipedia; for other sources from the document's subject plus a keyword guess
-  (topics.guess_topic), or from edtech/syllabus/ if another helper has written a map there.
+  (topics.guess_topic); `syllabus_guess` = a CBSE Class 6 / Cambridge Stage 7 topic id from edtech/syllabus/
+  when rare keywords clearly match (rough: about 2 in 3 right on a 30-row read; a hint, not a label).
 - Duplicates: exact (normalised text) and near (at least half of a chunk's sampled 8-word runs already
   seen in a kept chunk) are dropped; sources are kept in the order of PRIORITY.
 - Eval sets (every set named in CLAUDE.md, plus data/edtech/eval_private/): a chunk is dropped when it
@@ -69,11 +70,13 @@ def words(s: str) -> int:
 
 
 def lang_of(text: str, default: str) -> str:
-    letters = [c for c in text if c.isalpha()]
-    if not letters:
+    # count every Devanagari code point (vowel signs are not isalpha(), so counting only letters
+    # under-counted Hindi and tagged Hindi chunks with some English in them as "en")
+    deva = len(DEVA.findall(text))
+    latin = len(re.findall(r"[A-Za-z]", text))
+    if not deva and not latin:
         return default
-    deva = sum(1 for c in letters if DEVA.match(c))
-    return "hi" if deva / len(letters) >= 0.5 else "en"
+    return "hi" if deva >= latin else "en"
 
 
 def split_long(p: str) -> list[str]:
@@ -178,32 +181,79 @@ def chunk(text: str) -> list[str]:
     return res
 
 
-# ------------------------------------------------------------------ syllabus map (optional, other helper)
+# ------------------------------------------------------------------ syllabus map (edtech/syllabus/, read only)
+SYL_SUBJ = {"social": "social_science"}
+EN_STOP = set("""about above after also among and are as at be been being between both but by can does done each
+for from give gives given how into its make makes made many more most much not of off on one only or other our out over
+own same some such than that the their them then there these they this those through to two under using very was way
+ways what when where which while who why with within without word words your simple basic different kinds types
+things thing using use used uses""".split())
+HI_STOP = set("""और का की के को में से पर है हैं एक यह वह इस उस तथा या भी तो कि जो कैसे क्या कौन क्यों लिए साथ द्वारा
+होना होता होती होते करना करते करती अपने अपनी अपना उनके उनकी जैसे बीच तक नहीं सरल अलग प्रकार""".split())
+
+
+def _kw(text: str, hi: bool) -> set:
+    if hi:
+        ws = re.findall(r"[\u0900-\u0963\u0971-\u097f]+", text)
+        return {w for w in ws if len(w) >= 3 and w not in HI_STOP}
+    ws = re.findall(r"[a-z]+", text.lower())
+    return {w.rstrip("s") if len(w) > 4 else w for w in ws if len(w) >= 4 and w not in EN_STOP}
+
+
 def syllabus_map():
-    """If edtech/syllabus/ holds a topic map, return [(subject, class, topic, [keywords])]; else []."""
+    """Topics from edtech/syllabus/*.json (CBSE Class 6 and Cambridge Stage 7 maps written by another
+    helper, our own wording): [(subject, class, topic id, en keywords, hi keywords)]. Used only to add a
+    `syllabus` id to chunks that clearly match one topic; the files are read, never changed."""
     d = ROOT / "edtech" / "syllabus"
-    if not d.exists():
-        return []
     out = []
-    for f in sorted(d.rglob("*.json*")):
+    for f in sorted(d.glob("*.json")) if d.exists() else []:
         try:
-            rows = ([json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
-                    if f.suffix == ".jsonl" else json.loads(f.read_text(encoding="utf-8")))
+            doc = json.loads(f.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, UnicodeDecodeError):
             continue
-        if isinstance(rows, dict):
-            rows = rows.get("topics") or rows.get("chapters") or list(rows.values())
-        for r in rows if isinstance(rows, list) else []:
-            if not isinstance(r, dict):
+        cls = str(doc.get("class") or ("7" if "stage" in doc else ""))
+        for sub in doc.get("subjects") or []:
+            if not isinstance(sub, dict):
                 continue
-            topic = r.get("topic") or r.get("chapter") or r.get("title") or r.get("name")
-            kws = r.get("keywords") or r.get("kw") or []
-            if topic and kws:
-                out.append((r.get("subject"), str(r.get("class") or r.get("grade") or ""), topic, list(kws)))
+            subj = SYL_SUBJ.get(sub.get("subject"), sub.get("subject"))
+            tops = list(sub.get("topics") or [])
+            for ch in sub.get("chapters") or []:
+                tops += ch.get("topics") or []
+            for t in tops:
+                if isinstance(t, dict) and t.get("id"):
+                    out.append((subj, cls, t["id"], _kw(t.get("en", ""), False), _kw(t.get("hi", ""), True)))
     return out
 
 
-# ------------------------------------------------------------------ eval sets
+def syllabus_matcher(syl):
+    """chunk -> best topic id, scored by rare shared keywords (idf); None unless clearly matched."""
+    import math
+    df = collections.Counter(w for x in syl for w in x[3] | x[4])
+    n = max(len(syl), 1)
+    idf = {w: math.log(n / c) for w, c in df.items()}
+
+    def match(text: str, title: str, subject: str | None, lang: str):
+        hi = lang == "hi"
+        toks = _kw(f"{title} {text}", hi)
+        best, sc, second = None, 0.0, 0.0
+        for subj, cls, tid, en, hk in syl:
+            if subject and subj and subj != subject:
+                continue
+            kws = hk if hi else en
+            if not kws:
+                continue
+            hit = kws & toks
+            if len(hit) < 4:
+                continue
+            v = sum(idf[w] for w in hit) / (sum(idf[w] for w in kws) or 1)
+            if v > sc:
+                best, sc, second = tid, v, sc
+            elif v > second:
+                second = v
+        return best if best and sc >= 0.6 and sc >= second + 0.15 else None
+    return match
+
+
 def eval_strings():
     files = sorted({f for g in EVAL_GLOBS for f in glob.glob(str(ROOT / g), recursive=True) if Path(f).is_file()})
     strs = set()
@@ -257,6 +307,7 @@ def main():
     syl = syllabus_map()
     if syl:
         print(f"syllabus map: {len(syl)} topics from edtech/syllabus/")
+    syl_match = syllabus_matcher(syl) if syl else None
 
     docs = []
     for s in PRIORITY:
@@ -309,18 +360,8 @@ def main():
             lang = lang_of(t, d["lang"])
             subject, topic, cls = d.get("subject"), d.get("topic"), d.get("class_hint")
             if not topic:
-                g = None
-                if syl:
-                    best, sc = None, 0
-                    for sub, c, tp, kws in syl:
-                        if subject and sub and sub != subject:
-                            continue
-                        k = sum(1 for kw in kws if kw and kw.lower() in t.lower())
-                        if k > sc:
-                            best, sc = (sub or subject, tp, c or cls), k
-                    g = best if sc >= 2 else None
                 probe = f"{d['title']}\n{d['title']}\n{t}"   # the page title counts double
-                g = g or topics.guess_topic(probe, subject) or (topics.guess_topic(probe) if not subject else None)
+                g = topics.guess_topic(probe, subject) or (topics.guess_topic(probe) if not subject else None)
                 if g:
                     subject = subject or g[0]
                     topic = g[1]
@@ -330,7 +371,9 @@ def main():
                 "topic": topic or "other", "class_hint": cls, "words": len(t.split()), "title": d["title"],
                 "url": d["url"], "source_name": d["source_name"], "licence": d["licence"],
                 "licence_url": d["licence_url"], "attribution": d["attribution"], "share_alike": d["share_alike"],
-                "doc_id": d["doc_id"], "part": i})
+                "doc_id": d["doc_id"], "part": i,
+                "syllabus_guess": (syl_match(t, d["title"], subject, lang)
+                                   if syl_match and d["src"] != "gutenberg_pd" else None)})
             stats[f"kept:{d['src']}"] += 1
     n = write_jsonl(OPEN / "chunks.jsonl", out)
     (OPEN / "eval_overlap.json").write_text(json.dumps({

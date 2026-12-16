@@ -126,6 +126,9 @@ def fmt_question(q, hi: bool) -> str | None:
     qt = _html((data.get("question") or {}).get("text") if isinstance(data.get("question"), dict) else "")
     if not qt:
         return None
+    # fill-in-the-blank: the editor marks the answer inline as [[answer]]; show a blank, give the answer below
+    blanks = [x.strip() for x in re.findall(r"\[\[(.*?)\]\]", qt)]
+    qt = re.sub(r"\[\[(.*?)\]\]", "____", qt)
     lines = [f"{L[0]}: {qt}"]
     opts = data.get("options")
     if isinstance(opts, list) and opts:
@@ -144,6 +147,8 @@ def fmt_question(q, hi: bool) -> str | None:
             lines.append(f"{L[2]}: " + "; ".join(right))
     elif isinstance(data.get("answer"), list) and data["answer"]:      # fill in the blank
         lines.append(f"{L[2]}: " + "; ".join(_html(str(a)) for a in data["answer"]))
+    elif blanks:
+        lines.append(f"{L[2]}: " + "; ".join(blanks))
     elif isinstance(data.get("option"), dict):                         # match the following
         lhs = data["option"].get("optionsLHS") or []
         rhs = data["option"].get("optionsRHS") or []
