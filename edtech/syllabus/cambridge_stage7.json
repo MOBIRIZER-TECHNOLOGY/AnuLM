@@ -1,0 +1,719 @@
+{
+ "_about": "Cambridge Lower Secondary Stage 7 (age about 11-12, close to CBSE Class 6) topics for AnuLM, in our own short words (no framework text copied), each mapped to the CBSE Class 6 topic ids in cbse_class6.json that it overlaps, or 'extra' when Class 6 CBSE does not teach it. Q&A rows on a CBSE topic that some Stage 7 topic maps to may say board 'both'; rows on an 'extra' topic use board 'cambridge' and topic_id = the cam7 id. 'verify': true = we are not sure the topic sits in Stage 7 rather than Stage 6 or 8 of the current framework.",
+ "board": "cambridge",
+ "stage": 7,
+ "frameworks": {
+  "maths": "0862",
+  "science": "0893",
+  "english": "0861"
+ },
+ "how_verified": "From our knowledge of the 2020 Cambridge Lower Secondary curriculum frameworks; the framework PDFs were not read for this file. Strand names are the framework's headings; topic wording is ours.",
+ "subjects": [
+  {
+   "subject": "maths",
+   "code": "mat",
+   "topics": [
+    {
+     "id": "cam7.mat.n1",
+     "strand": "Number",
+     "en": "Integers: ordering, adding and subtracting negative numbers",
+     "hi": "पूर्णांक: क्रम, ऋणात्मक संख्याओं का जोड़-घटाव",
+     "cbse": [
+      "mat.10.01",
+      "mat.10.02",
+      "mat.10.03",
+      "mat.10.04",
+      "mat.10.05"
+     ]
+    },
+    {
+     "id": "cam7.mat.n2",
+     "strand": "Number",
+     "en": "Multiplying and dividing integers",
+     "hi": "पूर्णांकों का गुणा और भाग",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.n3",
+     "strand": "Number",
+     "en": "Factors, multiples, primes, HCF and LCM",
+     "hi": "गुणनखंड, गुणज, अभाज्य, म.स. और ल.स.",
+     "cbse": [
+      "mat.05.01",
+      "mat.05.02",
+      "mat.05.03",
+      "mat.05.04",
+      "mat.05.05",
+      "mat.05.06"
+     ]
+    },
+    {
+     "id": "cam7.mat.n4",
+     "strand": "Number",
+     "en": "Squares, cubes, square roots and cube roots",
+     "hi": "वर्ग, घन, वर्गमूल और घनमूल",
+     "cbse": [
+      "mat.01.02"
+     ]
+    },
+    {
+     "id": "cam7.mat.n5",
+     "strand": "Number",
+     "en": "Place value, rounding and multiplying or dividing by 10, 100, 1000",
+     "hi": "स्थानीय मान, पूर्णांकन, 10, 100, 1000 से गुणा-भाग",
+     "cbse": [
+      "mat.03.05"
+     ]
+    },
+    {
+     "id": "cam7.mat.n6",
+     "strand": "Number",
+     "en": "Order of operations with brackets",
+     "hi": "कोष्ठक के साथ संक्रियाओं का क्रम",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.n7",
+     "strand": "Number",
+     "en": "Decimals: the four operations",
+     "hi": "दशमलव: चारों संक्रियाएँ",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.n8",
+     "strand": "Number",
+     "en": "Fractions: equivalent, ordering, adding and subtracting, fraction of an amount",
+     "hi": "भिन्न: तुल्य, क्रम, जोड़-घटाव, किसी राशि का भिन्न",
+     "cbse": [
+      "mat.07.01",
+      "mat.07.02",
+      "mat.07.03",
+      "mat.07.04",
+      "mat.07.05",
+      "mat.07.06"
+     ]
+    },
+    {
+     "id": "cam7.mat.n9",
+     "strand": "Number",
+     "en": "Fractions, decimals and percentages as the same amount",
+     "hi": "भिन्न, दशमलव और प्रतिशत: एक ही मात्रा",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.n10",
+     "strand": "Number",
+     "en": "Ratio and direct proportion",
+     "hi": "अनुपात और समानुपात",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.a1",
+     "strand": "Algebra",
+     "en": "Letters for unknown numbers; writing and simplifying expressions; substitution",
+     "hi": "अज्ञात संख्याओं के लिए अक्षर; व्यंजक लिखना और सरल करना; मान रखना",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.a2",
+     "strand": "Algebra",
+     "en": "Simple linear equations and formulae",
+     "hi": "सरल रैखिक समीकरण और सूत्र",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.a3",
+     "strand": "Algebra",
+     "en": "Sequences: term-to-term rules and continuing patterns",
+     "hi": "अनुक्रम: पद से पद का नियम और पैटर्न आगे बढ़ाना",
+     "cbse": [
+      "mat.01.01",
+      "mat.01.02",
+      "mat.01.03",
+      "mat.01.04",
+      "mat.01.05",
+      "mat.03.06"
+     ]
+    },
+    {
+     "id": "cam7.mat.a4",
+     "strand": "Algebra",
+     "en": "Functions as input-output machines; coordinates and straight-line graphs",
+     "hi": "फलन (इनपुट-आउटपुट मशीन); निर्देशांक और सरल रेखा आलेख",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.g1",
+     "strand": "Geometry and measure",
+     "en": "Points, lines, angles: naming, measuring, kinds of angles",
+     "hi": "बिंदु, रेखाएँ, कोण: नाम, मापना, कोणों के प्रकार",
+     "cbse": [
+      "mat.02.01",
+      "mat.02.02",
+      "mat.02.03",
+      "mat.02.04",
+      "mat.02.05",
+      "mat.02.06"
+     ]
+    },
+    {
+     "id": "cam7.mat.g2",
+     "strand": "Geometry and measure",
+     "en": "Angles on a straight line, around a point and in a triangle",
+     "hi": "सीधी रेखा पर, एक बिंदु के चारों ओर और त्रिभुज के कोण",
+     "cbse": [
+      "mat.02.03"
+     ],
+     "verify": true
+    },
+    {
+     "id": "cam7.mat.g3",
+     "strand": "Geometry and measure",
+     "en": "Properties of 2D shapes: quadrilaterals and circles (radius, diameter)",
+     "hi": "द्वि-आयामी आकृतियों के गुण: चतुर्भुज और वृत्त (त्रिज्या, व्यास)",
+     "cbse": [
+      "mat.08.01",
+      "mat.08.02",
+      "mat.08.03"
+     ]
+    },
+    {
+     "id": "cam7.mat.g4",
+     "strand": "Geometry and measure",
+     "en": "Constructions with ruler, compass and protractor",
+     "hi": "पटरी, परकार और चाँदे से रचनाएँ",
+     "cbse": [
+      "mat.08.04",
+      "mat.08.05",
+      "mat.02.04"
+     ]
+    },
+    {
+     "id": "cam7.mat.g5",
+     "strand": "Geometry and measure",
+     "en": "Perimeter and area of rectangles, triangles and shapes made of rectangles",
+     "hi": "आयत, त्रिभुज और आयतों से बनी आकृतियों का परिमाप और क्षेत्रफल",
+     "cbse": [
+      "mat.06.01",
+      "mat.06.02",
+      "mat.06.03",
+      "mat.06.04",
+      "mat.06.05",
+      "mat.06.06"
+     ]
+    },
+    {
+     "id": "cam7.mat.g6",
+     "strand": "Geometry and measure",
+     "en": "Metric units and converting between them",
+     "hi": "मीट्रिक इकाइयाँ और उनका आपसी बदलाव",
+     "cbse": [
+      "sci.05.02"
+     ]
+    },
+    {
+     "id": "cam7.mat.g7",
+     "strand": "Geometry and measure",
+     "en": "3D shapes, nets, surface area and volume of cuboids",
+     "hi": "त्रि-आयामी आकृतियाँ, जाल, घनाभ का पृष्ठीय क्षेत्रफल और आयतन",
+     "cbse": "extra",
+     "verify": true
+    },
+    {
+     "id": "cam7.mat.g8",
+     "strand": "Geometry and measure",
+     "en": "Reflective and rotational symmetry",
+     "hi": "परावर्तन और घूर्णन सममिति",
+     "cbse": [
+      "mat.09.01",
+      "mat.09.02",
+      "mat.09.03",
+      "mat.09.04"
+     ]
+    },
+    {
+     "id": "cam7.mat.g9",
+     "strand": "Geometry and measure",
+     "en": "Coordinates and transformations: reflection, translation, rotation",
+     "hi": "निर्देशांक और रूपांतरण: परावर्तन, स्थानांतरण, घूर्णन",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.s1",
+     "strand": "Statistics and probability",
+     "en": "Planning a survey; collecting data in tally and frequency tables",
+     "hi": "सर्वेक्षण की योजना; मिलान चिह्न और बारंबारता तालिका में आँकड़े",
+     "cbse": [
+      "mat.04.01",
+      "mat.04.02"
+     ]
+    },
+    {
+     "id": "cam7.mat.s2",
+     "strand": "Statistics and probability",
+     "en": "Showing data: pictograms, bar charts, and reading them",
+     "hi": "आँकड़े दिखाना: चित्रालेख, दंड आलेख, और उन्हें पढ़ना",
+     "cbse": [
+      "mat.04.03",
+      "mat.04.04",
+      "mat.04.05"
+     ]
+    },
+    {
+     "id": "cam7.mat.s3",
+     "strand": "Statistics and probability",
+     "en": "Averages: mode, median, mean and range",
+     "hi": "औसत: बहुलक, माध्यिका, माध्य और परिसर",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.s4",
+     "strand": "Statistics and probability",
+     "en": "Probability: the 0 to 1 scale, equally likely outcomes",
+     "hi": "प्रायिकता: 0 से 1 का पैमाना, समान संभावना वाले परिणाम",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.mat.t1",
+     "strand": "Thinking and working mathematically",
+     "en": "Spotting patterns, making and testing conjectures, explaining reasoning",
+     "hi": "पैटर्न पहचानना, अनुमान बनाना और जाँचना, तर्क समझाना",
+     "cbse": [
+      "mat.03.01",
+      "mat.03.02",
+      "mat.03.03",
+      "mat.03.04",
+      "mat.03.06",
+      "mat.01.04"
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "science",
+   "code": "sci",
+   "topics": [
+    {
+     "id": "cam7.sci.b1",
+     "strand": "Biology",
+     "en": "Characteristics of living things",
+     "hi": "सजीवों के लक्षण",
+     "cbse": [
+      "sci.10.01",
+      "sci.10.02"
+     ]
+    },
+    {
+     "id": "cam7.sci.b2",
+     "strand": "Biology",
+     "en": "Plant and animal cells and their parts",
+     "hi": "पादप और जंतु कोशिकाएँ और उनके भाग",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.sci.b3",
+     "strand": "Biology",
+     "en": "Specialised cells; cells, tissues, organs, systems",
+     "hi": "विशेष कोशिकाएँ; कोशिका, ऊतक, अंग, तंत्र",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.sci.b4",
+     "strand": "Biology",
+     "en": "Classifying living things; using simple keys",
+     "hi": "सजीवों का वर्गीकरण; सरल कुंजी का उपयोग",
+     "cbse": [
+      "sci.02.01",
+      "sci.02.02",
+      "sci.02.03"
+     ]
+    },
+    {
+     "id": "cam7.sci.b5",
+     "strand": "Biology",
+     "en": "Microorganisms: helpful and harmful; decay",
+     "hi": "सूक्ष्मजीव: लाभदायक और हानिकारक; सड़न",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.sci.b6",
+     "strand": "Biology",
+     "en": "Habitats, adaptation and food chains",
+     "hi": "आवास, अनुकूलन और खाद्य शृंखला",
+     "cbse": [
+      "sci.02.04"
+     ]
+    },
+    {
+     "id": "cam7.sci.b7",
+     "strand": "Biology",
+     "en": "Humans and the environment: protecting species and resources",
+     "hi": "मानव और पर्यावरण: प्रजातियों और संसाधनों की रक्षा",
+     "cbse": [
+      "sci.02.05",
+      "sci.11.05"
+     ]
+    },
+    {
+     "id": "cam7.sci.b8",
+     "strand": "Biology",
+     "en": "Diet and nutrients; seeds, germination and life cycles",
+     "hi": "आहार और पोषक तत्व; बीज, अंकुरण और जीवन चक्र",
+     "cbse": [
+      "sci.03.02",
+      "sci.03.03",
+      "sci.03.04",
+      "sci.03.05",
+      "sci.10.03",
+      "sci.10.04"
+     ],
+     "verify": true
+    },
+    {
+     "id": "cam7.sci.c1",
+     "strand": "Chemistry",
+     "en": "Solids, liquids and gases; the particle model",
+     "hi": "ठोस, द्रव और गैस; कणों का मॉडल",
+     "cbse": [
+      "sci.08.01"
+     ]
+    },
+    {
+     "id": "cam7.sci.c2",
+     "strand": "Chemistry",
+     "en": "Changes of state: melting, freezing, boiling, evaporating, condensing",
+     "hi": "अवस्था परिवर्तन: पिघलना, जमना, उबलना, वाष्पन, संघनन",
+     "cbse": [
+      "sci.08.02",
+      "sci.08.03",
+      "sci.08.04"
+     ]
+    },
+    {
+     "id": "cam7.sci.c3",
+     "strand": "Chemistry",
+     "en": "Properties of materials; metals and non-metals",
+     "hi": "पदार्थों के गुण; धातु और अधातु",
+     "cbse": [
+      "sci.06.01",
+      "sci.06.02",
+      "sci.06.04",
+      "sci.06.05"
+     ]
+    },
+    {
+     "id": "cam7.sci.c4",
+     "strand": "Chemistry",
+     "en": "Mixtures and separating them: filtering, evaporating, sieving, magnets",
+     "hi": "मिश्रण और उन्हें अलग करना: छानना, वाष्पन, चलनी, चुंबक",
+     "cbse": [
+      "sci.09.01",
+      "sci.09.02",
+      "sci.09.03",
+      "sci.09.04",
+      "sci.09.05"
+     ]
+    },
+    {
+     "id": "cam7.sci.c5",
+     "strand": "Chemistry",
+     "en": "Dissolving and solutions",
+     "hi": "घुलना और विलयन",
+     "cbse": [
+      "sci.06.03"
+     ]
+    },
+    {
+     "id": "cam7.sci.c6",
+     "strand": "Chemistry",
+     "en": "Acids, alkalis and indicators",
+     "hi": "अम्ल, क्षार और सूचक",
+     "cbse": "extra",
+     "verify": true
+    },
+    {
+     "id": "cam7.sci.p1",
+     "strand": "Physics",
+     "en": "Forces: gravity, mass and weight, friction, air resistance",
+     "hi": "बल: गुरुत्व, द्रव्यमान और भार, घर्षण, वायु प्रतिरोध",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.sci.p2",
+     "strand": "Physics",
+     "en": "Energy stores and transfers; renewable energy",
+     "hi": "ऊर्जा के भंडार और स्थानांतरण; नवीकरणीय ऊर्जा",
+     "cbse": [
+      "sci.11.01",
+      "sci.11.03",
+      "sci.11.05"
+     ]
+    },
+    {
+     "id": "cam7.sci.p3",
+     "strand": "Physics",
+     "en": "Magnets and magnetic fields; compasses",
+     "hi": "चुंबक और चुंबकीय क्षेत्र; दिक्सूचक",
+     "cbse": [
+      "sci.04.01",
+      "sci.04.02",
+      "sci.04.03",
+      "sci.04.04",
+      "sci.04.05"
+     ],
+     "verify": true
+    },
+    {
+     "id": "cam7.sci.p4",
+     "strand": "Physics",
+     "en": "Simple electric circuits",
+     "hi": "सरल विद्युत परिपथ",
+     "cbse": "extra",
+     "verify": true
+    },
+    {
+     "id": "cam7.sci.p5",
+     "strand": "Physics",
+     "en": "Measuring: length, temperature, units and instruments",
+     "hi": "मापन: लंबाई, ताप, इकाइयाँ और उपकरण",
+     "cbse": [
+      "sci.05.01",
+      "sci.05.02",
+      "sci.05.03",
+      "sci.07.02",
+      "sci.07.03",
+      "sci.07.04",
+      "sci.07.05"
+     ]
+    },
+    {
+     "id": "cam7.sci.p6",
+     "strand": "Physics",
+     "en": "Describing motion",
+     "hi": "गति का वर्णन",
+     "cbse": [
+      "sci.05.04",
+      "sci.05.05"
+     ],
+     "verify": true
+    },
+    {
+     "id": "cam7.sci.e1",
+     "strand": "Earth and space",
+     "en": "Structure of the Earth; rocks and soil",
+     "hi": "पृथ्वी की संरचना; चट्टानें और मिट्टी",
+     "cbse": [
+      "sci.11.04"
+     ]
+    },
+    {
+     "id": "cam7.sci.e2",
+     "strand": "Earth and space",
+     "en": "The water cycle and weather",
+     "hi": "जल चक्र और मौसम",
+     "cbse": [
+      "sci.08.05"
+     ],
+     "verify": true
+    },
+    {
+     "id": "cam7.sci.e3",
+     "strand": "Earth and space",
+     "en": "The solar system, the Moon and the sky",
+     "hi": "सौर मंडल, चंद्रमा और आकाश",
+     "cbse": [
+      "sci.12.01",
+      "sci.12.02",
+      "sci.12.03",
+      "sci.12.04",
+      "sci.12.05"
+     ],
+     "verify": true
+    },
+    {
+     "id": "cam7.sci.t1",
+     "strand": "Thinking and working scientifically",
+     "en": "Asking questions, planning fair tests, recording and concluding",
+     "hi": "प्रश्न पूछना, निष्पक्ष परीक्षण की योजना, लिखना और निष्कर्ष",
+     "cbse": [
+      "sci.01.01",
+      "sci.01.02",
+      "sci.01.03"
+     ]
+    },
+    {
+     "id": "cam7.sci.t2",
+     "strand": "Science in context",
+     "en": "Science in daily life and how ideas change over time",
+     "hi": "रोज़मर्रा में विज्ञान और समय के साथ बदलते विचार",
+     "cbse": [
+      "sci.01.04"
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "english",
+   "code": "eng",
+   "topics": [
+    {
+     "id": "cam7.eng.r1",
+     "strand": "Reading",
+     "en": "Understanding stories: plot, characters, setting, the writer's message",
+     "hi": "कहानियाँ समझना: कथानक, पात्र, परिवेश, लेखक का संदेश",
+     "cbse": [
+      "eng.01.01",
+      "eng.01.02",
+      "eng.03.01",
+      "eng.04.01",
+      "eng.06.01",
+      "eng.10.01",
+      "eng.10.02"
+     ]
+    },
+    {
+     "id": "cam7.eng.r2",
+     "strand": "Reading",
+     "en": "Understanding poems: images, rhyme, rhythm and feeling",
+     "hi": "कविताएँ समझना: बिंब, तुक, लय और भाव",
+     "cbse": [
+      "eng.02.01",
+      "eng.02.04",
+      "eng.05.01",
+      "eng.08.01",
+      "eng.11.01",
+      "eng.14.01",
+      "eng.14.04",
+      "eng.109.02"
+     ]
+    },
+    {
+     "id": "cam7.eng.r3",
+     "strand": "Reading",
+     "en": "Reading non-fiction for information: main idea, details, notes",
+     "hi": "जानकारी के लिए गद्य पढ़ना: मुख्य विचार, विवरण, नोट्स",
+     "cbse": [
+      "eng.09.01",
+      "eng.09.04",
+      "eng.12.01",
+      "eng.13.01",
+      "eng.15.01",
+      "eng.16.01",
+      "eng.109.01"
+     ]
+    },
+    {
+     "id": "cam7.eng.r4",
+     "strand": "Reading",
+     "en": "Inference and word meaning from context",
+     "hi": "अनुमान और संदर्भ से शब्दों का अर्थ",
+     "cbse": [
+      "eng.109.03"
+     ]
+    },
+    {
+     "id": "cam7.eng.w1",
+     "strand": "Writing",
+     "en": "Narrative writing: planning and writing a story",
+     "hi": "कथा लेखन: कहानी की योजना और लेखन",
+     "cbse": [
+      "eng.108.04",
+      "eng.01.04"
+     ]
+    },
+    {
+     "id": "cam7.eng.w2",
+     "strand": "Writing",
+     "en": "Descriptive and informative writing: paragraphs, reports, instructions",
+     "hi": "वर्णनात्मक और सूचनात्मक लेखन: अनुच्छेद, रिपोर्ट, निर्देश",
+     "cbse": [
+      "eng.108.01",
+      "eng.12.04",
+      "eng.16.04",
+      "eng.13.04"
+     ]
+    },
+    {
+     "id": "cam7.eng.w3",
+     "strand": "Writing",
+     "en": "Writing for a purpose and reader: letters, emails, notices",
+     "hi": "उद्देश्य और पाठक के लिए लेखन: पत्र, ईमेल, सूचना",
+     "cbse": [
+      "eng.108.02",
+      "eng.108.03"
+     ]
+    },
+    {
+     "id": "cam7.eng.w4",
+     "strand": "Writing",
+     "en": "Grammar: word classes, tenses, agreement, sentence types",
+     "hi": "व्याकरण: शब्द-भेद, काल, मेल, वाक्य के प्रकार",
+     "cbse": [
+      "eng.101.01",
+      "eng.101.02",
+      "eng.102.01",
+      "eng.103.01",
+      "eng.103.02",
+      "eng.104.01",
+      "eng.104.02",
+      "eng.104.03",
+      "eng.104.05",
+      "eng.105.01",
+      "eng.105.02",
+      "eng.105.03",
+      "eng.106.01",
+      "eng.106.02",
+      "eng.106.03"
+     ]
+    },
+    {
+     "id": "cam7.eng.w5",
+     "strand": "Writing",
+     "en": "Punctuation, including speech marks and apostrophes",
+     "hi": "विराम चिह्न, उद्धरण चिह्न और apostrophe समेत",
+     "cbse": [
+      "eng.106.04",
+      "eng.06.04"
+     ]
+    },
+    {
+     "id": "cam7.eng.w6",
+     "strand": "Writing",
+     "en": "Vocabulary and spelling: prefixes, suffixes, synonyms, homophones",
+     "hi": "शब्द भंडार और वर्तनी: उपसर्ग, प्रत्यय, पर्यायवाची, समध्वनि",
+     "cbse": [
+      "eng.107.01",
+      "eng.107.02",
+      "eng.107.03",
+      "eng.107.04"
+     ]
+    },
+    {
+     "id": "cam7.eng.s1",
+     "strand": "Speaking and listening",
+     "en": "Speaking clearly, retelling and presenting to a group",
+     "hi": "स्पष्ट बोलना, दोबारा सुनाना और समूह के सामने प्रस्तुत करना",
+     "cbse": [
+      "eng.01.04",
+      "eng.11.04",
+      "eng.02.04"
+     ]
+    },
+    {
+     "id": "cam7.eng.s2",
+     "strand": "Speaking and listening",
+     "en": "Group discussion and listening to others",
+     "hi": "समूह चर्चा और दूसरों को सुनना",
+     "cbse": "extra"
+    },
+    {
+     "id": "cam7.eng.s3",
+     "strand": "Speaking and listening",
+     "en": "Drama and role play",
+     "hi": "नाटक और भूमिका निभाना",
+     "cbse": "extra"
+    }
+   ]
+  }
+ ]
+}

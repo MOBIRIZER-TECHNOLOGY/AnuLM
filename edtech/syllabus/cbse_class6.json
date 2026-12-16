@@ -1,0 +1,2700 @@
+{
+ "_about": "CBSE Class 6 syllabus map for AnuLM's Q&A (current NCERT books, 2024-25 onward). Chapter titles and numbers are facts; every topic description is our own short wording, not NCERT text. Topic ids are <code>.<chapter 2 digits>.<topic 2 digits>; Q&A rows use them as topic_id. Chapters with kind 'skill' (chapter_no 101+) are grammar, writing and reading strands that run across a language book; they are not book chapters. 'verify': true marks an item we could not confirm from a second source.",
+ "board": "cbse",
+ "class": 6,
+ "session": "2024-25 onward",
+ "how_verified": "2026-12-16: ncert.nic.in did not load from this PC (TLS certificate error), and the NCERT CIET audio-book pages list chapter numbers only. Chapter lists were checked by web search against several independent listings (Teachoo, Physics Wallah, Shaalaa, Allen, Vedantu, Extramarks, Careers360, aglasem); titles that all agree are not marked. Hindi titles: Malhar's are the book's own; for the other books the Hindi title is our Hindi rendering (the Hindi-medium edition may word it differently). Sanskrit (Deepakam) is left out: sources disagree on its chapter count (15 or 16) and order.",
+ "title_hi_is": {
+  "maths": "ours",
+  "science": "ours",
+  "social": "ours",
+  "english": "ours",
+  "hindi": "book"
+ },
+ "skipped": {
+  "sanskrit": "Deepakam: chapter list not reliable from the sources we could read; add after checking the NCERT PDF.",
+  "arts_pe": "Kriti (arts) and Khel Yatra (physical education) are activity books: no Q&A planned."
+ },
+ "bihar_board": {
+  "verify": true,
+  "note": "Bihar government schools (BSEB/SCERT Bihar, books printed by BSTPC) use their own Class 6 textbooks, written to the older national syllabus, not the 2024 NCERT books. Most topics overlap (factors and multiples, fractions, integers, perimeter and area, symmetry, data, angles; in science food, materials, separation, living things, magnets, measurement, water). Bihar Class 6 maths also teaches topics that Ganita Prakash Class 6 leaves out; they are listed in extra_maths for a later Bihar map. Bihar books are all rights reserved, like NCERT: topic names only.",
+  "extra_maths": [
+   "Large numbers: Indian and international place value, estimation",
+   "Whole numbers and their properties",
+   "Decimals: tenths, hundredths, money and length",
+   "Introduction to algebra: letters for numbers, simple equations",
+   "Ratio and proportion, unitary method",
+   "Understanding 3D shapes: faces, edges, corners"
+  ]
+ },
+ "subjects": [
+  {
+   "subject": "maths",
+   "code": "mat",
+   "book": {
+    "en": "Ganita Prakash",
+    "hi": "गणित प्रकाश"
+   },
+   "chapters": [
+    {
+     "chapter_no": 1,
+     "kind": "book",
+     "title": {
+      "en": "Patterns in Mathematics",
+      "hi": "गणित में प्रतिरूप"
+     },
+     "topics": [
+      {
+       "id": "mat.01.01",
+       "en": "Number sequences: counting, odd and even numbers, and continuing a pattern",
+       "hi": "संख्या अनुक्रम: गिनती, विषम और सम संख्याएँ, और पैटर्न को आगे बढ़ाना"
+      },
+      {
+       "id": "mat.01.02",
+       "en": "Triangular, square and cube numbers drawn as dot pictures",
+       "hi": "त्रिकोणीय, वर्ग और घन संख्याएँ, बिंदुओं के चित्र से"
+      },
+      {
+       "id": "mat.01.03",
+       "en": "Doubling and tripling: powers of 2 and 3, and Virahanka numbers (each is the sum of the two before it)",
+       "hi": "दुगुना और तिगुना करना: 2 और 3 की घातें, और विरहांक संख्याएँ (हर संख्या पिछली दो का जोड़)"
+      },
+      {
+       "id": "mat.01.04",
+       "en": "Links between sequences: adding odd numbers from 1 gives square numbers, two triangular numbers make a square",
+       "hi": "अनुक्रमों के बीच संबंध: 1 से विषम संख्याएँ जोड़ने पर वर्ग संख्या, दो त्रिकोणीय संख्याएँ मिलकर वर्ग"
+      },
+      {
+       "id": "mat.01.05",
+       "en": "Patterns in shapes: regular polygons, complete graphs, stacked squares and triangles, and the numbers they give",
+       "hi": "आकृतियों में पैटर्न: सम बहुभुज, पूर्ण आलेख, एक के ऊपर एक वर्ग और त्रिभुज, और उनसे बनने वाली संख्याएँ"
+      }
+     ]
+    },
+    {
+     "chapter_no": 2,
+     "kind": "book",
+     "title": {
+      "en": "Lines and Angles",
+      "hi": "रेखाएँ और कोण"
+     },
+     "topics": [
+      {
+       "id": "mat.02.01",
+       "en": "Point, line segment, line and ray, and how to name them",
+       "hi": "बिंदु, रेखाखंड, रेखा और किरण, और उनके नाम लिखना"
+      },
+      {
+       "id": "mat.02.02",
+       "en": "What an angle is: arms and vertex, naming an angle, comparing two angles",
+       "hi": "कोण क्या है: भुजाएँ और शीर्ष, कोण का नाम, दो कोणों की तुलना"
+      },
+      {
+       "id": "mat.02.03",
+       "en": "Right angle, straight angle and perpendicular lines",
+       "hi": "समकोण, ऋजु कोण और लंब रेखाएँ"
+      },
+      {
+       "id": "mat.02.04",
+       "en": "Measuring and drawing angles in degrees with a protractor",
+       "hi": "चाँदे (प्रोट्रैक्टर) से कोण को डिग्री में मापना और बनाना"
+      },
+      {
+       "id": "mat.02.05",
+       "en": "Kinds of angles: acute, right, obtuse, straight and reflex",
+       "hi": "कोणों के प्रकार: न्यून, समकोण, अधिक, ऋजु और प्रतिवर्ती"
+      },
+      {
+       "id": "mat.02.06",
+       "en": "Turns and clock hands: quarter, half and full turn as 90, 180 and 360 degrees",
+       "hi": "घूमना और घड़ी की सुइयाँ: चौथाई, आधा और पूरा चक्कर यानी 90, 180 और 360 डिग्री"
+      }
+     ]
+    },
+    {
+     "chapter_no": 3,
+     "kind": "book",
+     "title": {
+      "en": "Number Play",
+      "hi": "संख्याओं के साथ खेल"
+     },
+     "topics": [
+      {
+       "id": "mat.03.01",
+       "en": "Numbers that describe an arrangement, and supercells (a number bigger than all its neighbours)",
+       "hi": "व्यवस्था बताने वाली संख्याएँ, और सुपरसेल (वह संख्या जो अपने सभी पड़ोसियों से बड़ी हो)"
+      },
+      {
+       "id": "mat.03.02",
+       "en": "Playing with digits: digit sums and counting numbers with a given digit sum",
+       "hi": "अंकों से खेल: अंकों का योग और दिए गए योग वाली संख्याएँ गिनना"
+      },
+      {
+       "id": "mat.03.03",
+       "en": "Palindromic numbers and the reverse-and-add game",
+       "hi": "पैलिंड्रोम संख्याएँ और उलटकर जोड़ने का खेल"
+      },
+      {
+       "id": "mat.03.04",
+       "en": "Kaprekar's routine with 4-digit numbers and the number 6174",
+       "hi": "चार अंकों की संख्याओं पर काप्रेकर की विधि और संख्या 6174"
+      },
+      {
+       "id": "mat.03.05",
+       "en": "Mental maths and estimation: smart ways to add and subtract, rounding to guess an answer",
+       "hi": "मानसिक गणित और अनुमान: जोड़ने-घटाने के आसान तरीके, पूर्णांकन करके उत्तर का अंदाज़ा"
+      },
+      {
+       "id": "mat.03.06",
+       "en": "Number puzzles: the Collatz sequence, and patterns in clock times and calendar dates",
+       "hi": "संख्या पहेलियाँ: कोलात्ज़ अनुक्रम, घड़ी के समय और कैलेंडर की तारीख़ों में पैटर्न"
+      }
+     ]
+    },
+    {
+     "chapter_no": 4,
+     "kind": "book",
+     "title": {
+      "en": "Data Handling and Presentation",
+      "hi": "आँकड़ों का प्रबंधन और प्रस्तुतीकरण"
+     },
+     "topics": [
+      {
+       "id": "mat.04.01",
+       "en": "Collecting data and arranging it in a table",
+       "hi": "आँकड़े इकट्ठा करना और उन्हें तालिका में लिखना"
+      },
+      {
+       "id": "mat.04.02",
+       "en": "Tally marks for quick counting (bundles of five)",
+       "hi": "जल्दी गिनने के लिए मिलान चिह्न (पाँच का गुच्छा)"
+      },
+      {
+       "id": "mat.04.03",
+       "en": "Pictographs: a picture stands for a number of things (the key)",
+       "hi": "चित्रालेख: एक चित्र कई वस्तुओं के बराबर (कुंजी)"
+      },
+      {
+       "id": "mat.04.04",
+       "en": "Drawing a bar graph and choosing a scale",
+       "hi": "दंड आलेख बनाना और पैमाना चुनना"
+      },
+      {
+       "id": "mat.04.05",
+       "en": "Reading bar graphs and pictographs to answer questions (most, least, difference, total)",
+       "hi": "दंड आलेख और चित्रालेख पढ़कर प्रश्नों के उत्तर देना (सबसे अधिक, सबसे कम, अंतर, कुल)"
+      }
+     ]
+    },
+    {
+     "chapter_no": 5,
+     "kind": "book",
+     "title": {
+      "en": "Prime Time",
+      "hi": "अभाज्य समय"
+     },
+     "topics": [
+      {
+       "id": "mat.05.01",
+       "en": "Factors and multiples of a number",
+       "hi": "किसी संख्या के गुणनखंड और गुणज"
+      },
+      {
+       "id": "mat.05.02",
+       "en": "Common factors and common multiples (the idea of HCF and LCM)",
+       "hi": "सार्व गुणनखंड और सार्व गुणज (म.स. और ल.स. का विचार)"
+      },
+      {
+       "id": "mat.05.03",
+       "en": "Prime and composite numbers, and the sieve of Eratosthenes",
+       "hi": "अभाज्य और भाज्य संख्याएँ, और इरैटोस्थनीज़ की छलनी"
+      },
+      {
+       "id": "mat.05.04",
+       "en": "Co-prime numbers (no common factor other than 1)",
+       "hi": "सह-अभाज्य संख्याएँ (1 के सिवा कोई सार्व गुणनखंड नहीं)"
+      },
+      {
+       "id": "mat.05.05",
+       "en": "Prime factorisation: writing a number as a product of primes",
+       "hi": "अभाज्य गुणनखंडन: किसी संख्या को अभाज्य संख्याओं के गुणनफल के रूप में लिखना"
+      },
+      {
+       "id": "mat.05.06",
+       "en": "Tests of divisibility by 2, 4, 5, 8 and 10",
+       "hi": "2, 4, 5, 8 और 10 से विभाज्यता की जाँच"
+      }
+     ]
+    },
+    {
+     "chapter_no": 6,
+     "kind": "book",
+     "title": {
+      "en": "Perimeter and Area",
+      "hi": "परिमाप और क्षेत्रफल"
+     },
+     "topics": [
+      {
+       "id": "mat.06.01",
+       "en": "Perimeter of a rectangle and a square",
+       "hi": "आयत और वर्ग का परिमाप"
+      },
+      {
+       "id": "mat.06.02",
+       "en": "Perimeter of triangles and regular polygons",
+       "hi": "त्रिभुज और सम बहुभुज का परिमाप"
+      },
+      {
+       "id": "mat.06.03",
+       "en": "Area by counting unit squares on squared paper",
+       "hi": "वर्गांकित कागज़ पर इकाई वर्ग गिनकर क्षेत्रफल"
+      },
+      {
+       "id": "mat.06.04",
+       "en": "Area of a rectangle and a square (length times breadth, side times side)",
+       "hi": "आयत और वर्ग का क्षेत्रफल (लंबाई गुणा चौड़ाई, भुजा गुणा भुजा)"
+      },
+      {
+       "id": "mat.06.05",
+       "en": "Area of a triangle as half of a rectangle",
+       "hi": "त्रिभुज का क्षेत्रफल, आयत का आधा"
+      },
+      {
+       "id": "mat.06.06",
+       "en": "Same area with different perimeters, and the other way round",
+       "hi": "समान क्षेत्रफल पर अलग परिमाप, और इसका उल्टा"
+      }
+     ]
+    },
+    {
+     "chapter_no": 7,
+     "kind": "book",
+     "title": {
+      "en": "Fractions",
+      "hi": "भिन्न"
+     },
+     "topics": [
+      {
+       "id": "mat.07.01",
+       "en": "Fractional units and equal sharing (a half, a third, a quarter)",
+       "hi": "भिन्नात्मक इकाई और बराबर बाँटना (आधा, तिहाई, चौथाई)"
+      },
+      {
+       "id": "mat.07.02",
+       "en": "Fractions as parts of a whole and of a group; numerator and denominator",
+       "hi": "पूरे का और समूह का भाग: अंश और हर"
+      },
+      {
+       "id": "mat.07.03",
+       "en": "Fractions on the number line, and mixed fractions",
+       "hi": "संख्या रेखा पर भिन्न, और मिश्रित भिन्न"
+      },
+      {
+       "id": "mat.07.04",
+       "en": "Equivalent fractions and the simplest form",
+       "hi": "तुल्य भिन्न और सरलतम रूप"
+      },
+      {
+       "id": "mat.07.05",
+       "en": "Comparing fractions (same denominator, same numerator, making denominators equal)",
+       "hi": "भिन्नों की तुलना (समान हर, समान अंश, हर बराबर करना)"
+      },
+      {
+       "id": "mat.07.06",
+       "en": "Adding and subtracting fractions",
+       "hi": "भिन्नों का जोड़ और घटाव"
+      }
+     ]
+    },
+    {
+     "chapter_no": 8,
+     "kind": "book",
+     "title": {
+      "en": "Playing with Constructions",
+      "hi": "रचनाओं के साथ खेल"
+     },
+     "topics": [
+      {
+       "id": "mat.08.01",
+       "en": "Circles: centre, radius and diameter; drawing with a compass",
+       "hi": "वृत्त: केंद्र, त्रिज्या और व्यास; परकार से बनाना"
+      },
+      {
+       "id": "mat.08.02",
+       "en": "Properties of squares and rectangles: sides and angles",
+       "hi": "वर्ग और आयत के गुण: भुजाएँ और कोण"
+      },
+      {
+       "id": "mat.08.03",
+       "en": "Diagonals of rectangles and squares",
+       "hi": "आयत और वर्ग के विकर्ण"
+      },
+      {
+       "id": "mat.08.04",
+       "en": "Constructing a rectangle or a square with ruler and compass",
+       "hi": "पटरी और परकार से आयत या वर्ग की रचना"
+      },
+      {
+       "id": "mat.08.05",
+       "en": "Points at equal distance from two given points",
+       "hi": "दो दिए गए बिंदुओं से समान दूरी पर स्थित बिंदु"
+      }
+     ]
+    },
+    {
+     "chapter_no": 9,
+     "kind": "book",
+     "title": {
+      "en": "Symmetry",
+      "hi": "सममिति"
+     },
+     "topics": [
+      {
+       "id": "mat.09.01",
+       "en": "Line of symmetry and the folding test",
+       "hi": "सममित रेखा और मोड़कर जाँचना"
+      },
+      {
+       "id": "mat.09.02",
+       "en": "Shapes and letters with more than one line of symmetry",
+       "hi": "एक से अधिक सममित रेखाओं वाली आकृतियाँ और अक्षर"
+      },
+      {
+       "id": "mat.09.03",
+       "en": "Rotational symmetry: angle of symmetry and how many times a shape looks the same in a full turn",
+       "hi": "घूर्णन सममिति: सममिति कोण और पूरे चक्कर में आकृति कितनी बार वैसी ही दिखती है"
+      },
+      {
+       "id": "mat.09.04",
+       "en": "Making symmetric figures: completing a half, rangoli, designs in nature",
+       "hi": "सममित आकृतियाँ बनाना: आधी आकृति पूरी करना, रंगोली, प्रकृति के डिज़ाइन"
+      }
+     ]
+    },
+    {
+     "chapter_no": 10,
+     "kind": "book",
+     "title": {
+      "en": "The Other Side of Zero",
+      "hi": "शून्य का दूसरा पक्ष"
+     },
+     "topics": [
+      {
+       "id": "mat.10.01",
+       "en": "Negative numbers in daily life: floors below ground, cold temperatures, below sea level",
+       "hi": "रोज़मर्रा में ऋणात्मक संख्याएँ: ज़मीन के नीचे की मंज़िलें, ठंडा तापमान, समुद्र तल से नीचे"
+      },
+      {
+       "id": "mat.10.02",
+       "en": "Integers on the number line and comparing them",
+       "hi": "संख्या रेखा पर पूर्णांक और उनकी तुलना"
+      },
+      {
+       "id": "mat.10.03",
+       "en": "Adding integers: moving on the number line, positive and negative tokens, zero pairs",
+       "hi": "पूर्णांकों का जोड़: संख्या रेखा पर चलना, धन और ऋण टोकन, शून्य जोड़े"
+      },
+      {
+       "id": "mat.10.04",
+       "en": "Subtracting integers",
+       "hi": "पूर्णांकों का घटाव"
+      },
+      {
+       "id": "mat.10.05",
+       "en": "Integers with money: deposits and withdrawals, profit and loss",
+       "hi": "पैसे में पूर्णांक: जमा और निकासी, लाभ और हानि"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "science",
+   "code": "sci",
+   "book": {
+    "en": "Curiosity",
+    "hi": "जिज्ञासा"
+   },
+   "chapters": [
+    {
+     "chapter_no": 1,
+     "kind": "book",
+     "title": {
+      "en": "The Wonderful World of Science",
+      "hi": "विज्ञान की अद्भुत दुनिया"
+     },
+     "topics": [
+      {
+       "id": "sci.01.01",
+       "en": "Science as asking questions about the world around us",
+       "hi": "विज्ञान यानी अपने आस-पास की दुनिया के बारे में प्रश्न पूछना"
+      },
+      {
+       "id": "sci.01.02",
+       "en": "Steps of finding out: observe, guess (hypothesis), test, conclude",
+       "hi": "खोज के चरण: देखना, अनुमान (परिकल्पना), जाँचना, निष्कर्ष"
+      },
+      {
+       "id": "sci.01.03",
+       "en": "Fair tests: change one thing at a time",
+       "hi": "निष्पक्ष परीक्षण: एक बार में एक ही चीज़ बदलना"
+      },
+      {
+       "id": "sci.01.04",
+       "en": "Science in daily life and in Indian traditions",
+       "hi": "रोज़मर्रा के जीवन और भारतीय परंपराओं में विज्ञान"
+      }
+     ]
+    },
+    {
+     "chapter_no": 2,
+     "kind": "book",
+     "title": {
+      "en": "Diversity in the Living World",
+      "hi": "जीव जगत में विविधता"
+     },
+     "topics": [
+      {
+       "id": "sci.02.01",
+       "en": "Variety of plants and animals around us, grouping by similarities and differences",
+       "hi": "आस-पास के पौधों और जंतुओं की विविधता, समानता और अंतर से समूह बनाना"
+      },
+      {
+       "id": "sci.02.02",
+       "en": "Herbs, shrubs, trees, climbers and creepers",
+       "hi": "शाक, झाड़ी, पेड़, आरोही और विसर्पी लताएँ"
+      },
+      {
+       "id": "sci.02.03",
+       "en": "Roots (tap root, fibrous root) and leaf venation (reticulate, parallel)",
+       "hi": "जड़ें (मूसला, झकड़ा) और पत्तियों का शिरा-विन्यास (जालिका, समांतर)"
+      },
+      {
+       "id": "sci.02.04",
+       "en": "Animals and their habitats: adaptations to desert, mountains, water",
+       "hi": "जंतु और उनके आवास: रेगिस्तान, पहाड़, पानी के अनुसार अनुकूलन"
+      },
+      {
+       "id": "sci.02.05",
+       "en": "Why we must protect biodiversity",
+       "hi": "जैव विविधता की रक्षा क्यों ज़रूरी है"
+      }
+     ]
+    },
+    {
+     "chapter_no": 3,
+     "kind": "book",
+     "title": {
+      "en": "Mindful Eating: A Path to a Healthy Body",
+      "hi": "सोच-समझकर खाना: स्वस्थ शरीर की राह"
+     },
+     "topics": [
+      {
+       "id": "sci.03.01",
+       "en": "Food differs across regions and seasons of India",
+       "hi": "भारत के क्षेत्रों और मौसमों के अनुसार भोजन में अंतर"
+      },
+      {
+       "id": "sci.03.02",
+       "en": "Nutrients: carbohydrates, proteins, fats, vitamins, minerals; plus fibre and water",
+       "hi": "पोषक तत्व: कार्बोहाइड्रेट, प्रोटीन, वसा, विटामिन, खनिज; साथ में रेशे और पानी"
+      },
+      {
+       "id": "sci.03.03",
+       "en": "Simple food tests: starch (iodine), protein, fat (paper test)",
+       "hi": "भोजन की सरल जाँच: स्टार्च (आयोडीन), प्रोटीन, वसा (काग़ज़ परीक्षण)"
+      },
+      {
+       "id": "sci.03.04",
+       "en": "Balanced diet and deficiency diseases",
+       "hi": "संतुलित आहार और कमी से होने वाले रोग"
+      },
+      {
+       "id": "sci.03.05",
+       "en": "Millets and healthy eating habits; junk food",
+       "hi": "मोटा अनाज (मिलेट) और अच्छी खाने की आदतें; जंक फ़ूड"
+      }
+     ]
+    },
+    {
+     "chapter_no": 4,
+     "kind": "book",
+     "title": {
+      "en": "Exploring Magnets",
+      "hi": "चुंबकों की खोज"
+     },
+     "topics": [
+      {
+       "id": "sci.04.01",
+       "en": "Magnetic and non-magnetic materials",
+       "hi": "चुंबकीय और अचुंबकीय पदार्थ"
+      },
+      {
+       "id": "sci.04.02",
+       "en": "Poles of a magnet; a freely hanging magnet points north-south",
+       "hi": "चुंबक के ध्रुव; स्वतंत्र लटका चुंबक उत्तर-दक्षिण दिशा में रुकता है"
+      },
+      {
+       "id": "sci.04.03",
+       "en": "The compass and finding directions",
+       "hi": "दिक्सूचक (कंपास) और दिशा पता करना"
+      },
+      {
+       "id": "sci.04.04",
+       "en": "Attraction and repulsion between poles",
+       "hi": "ध्रुवों के बीच आकर्षण और प्रतिकर्षण"
+      },
+      {
+       "id": "sci.04.05",
+       "en": "Making a magnet and keeping magnets safe",
+       "hi": "चुंबक बनाना और चुंबकों को सुरक्षित रखना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 5,
+     "kind": "book",
+     "title": {
+      "en": "Measurement of Length and Motion",
+      "hi": "लंबाई और गति का मापन"
+     },
+     "topics": [
+      {
+       "id": "sci.05.01",
+       "en": "Old ways of measuring (hand span, cubit) and why standard units are needed",
+       "hi": "मापने के पुराने तरीके (बित्ता, हाथ) और मानक इकाई की ज़रूरत"
+      },
+      {
+       "id": "sci.05.02",
+       "en": "SI unit of length: metre, centimetre, millimetre, kilometre and converting between them",
+       "hi": "लंबाई की SI इकाई: मीटर, सेंटीमीटर, मिलीमीटर, किलोमीटर और उनका आपसी बदलाव"
+      },
+      {
+       "id": "sci.05.03",
+       "en": "Measuring correctly with a scale; measuring curved lines with a thread",
+       "hi": "पैमाने से सही मापना; धागे से वक्र रेखा मापना"
+      },
+      {
+       "id": "sci.05.04",
+       "en": "Rest and motion; reference point",
+       "hi": "विराम और गति; संदर्भ बिंदु"
+      },
+      {
+       "id": "sci.05.05",
+       "en": "Types of motion: linear, circular, periodic",
+       "hi": "गति के प्रकार: रैखिक, वृत्तीय, आवर्ती"
+      }
+     ]
+    },
+    {
+     "chapter_no": 6,
+     "kind": "book",
+     "title": {
+      "en": "Materials Around Us",
+      "hi": "हमारे आस-पास के पदार्थ"
+     },
+     "topics": [
+      {
+       "id": "sci.06.01",
+       "en": "Objects are made of materials; one object from many materials and one material for many objects",
+       "hi": "वस्तुएँ पदार्थों से बनती हैं; एक वस्तु कई पदार्थों से और एक पदार्थ से कई वस्तुएँ"
+      },
+      {
+       "id": "sci.06.02",
+       "en": "Properties: hard or soft, rough or smooth, shiny or dull",
+       "hi": "गुण: कठोर या नरम, खुरदरा या चिकना, चमकीला या फीका"
+      },
+      {
+       "id": "sci.06.03",
+       "en": "Soluble and insoluble in water; floating and sinking",
+       "hi": "पानी में घुलनशील और अघुलनशील; तैरना और डूबना"
+      },
+      {
+       "id": "sci.06.04",
+       "en": "Transparent, translucent and opaque",
+       "hi": "पारदर्शी, पारभासी और अपारदर्शी"
+      },
+      {
+       "id": "sci.06.05",
+       "en": "Grouping materials by their properties",
+       "hi": "गुणों के आधार पर पदार्थों का समूह बनाना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 7,
+     "kind": "book",
+     "title": {
+      "en": "Temperature and its Measurement",
+      "hi": "ताप और उसका मापन"
+     },
+     "topics": [
+      {
+       "id": "sci.07.01",
+       "en": "Hot and cold: touch can mislead us",
+       "hi": "गर्म और ठंडा: छूकर बताना भ्रम पैदा कर सकता है"
+      },
+      {
+       "id": "sci.07.02",
+       "en": "Temperature and the Celsius scale",
+       "hi": "ताप और सेल्सियस पैमाना"
+      },
+      {
+       "id": "sci.07.03",
+       "en": "Clinical thermometer and how to read it; normal body temperature",
+       "hi": "डॉक्टरी तापमापी और उसे पढ़ना; शरीर का सामान्य ताप"
+      },
+      {
+       "id": "sci.07.04",
+       "en": "Laboratory thermometer and digital thermometer; safety (mercury)",
+       "hi": "प्रयोगशाला तापमापी और डिजिटल तापमापी; सावधानी (पारा)"
+      },
+      {
+       "id": "sci.07.05",
+       "en": "Reading daily maximum and minimum temperatures",
+       "hi": "दिन का अधिकतम और न्यूनतम ताप पढ़ना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 8,
+     "kind": "book",
+     "title": {
+      "en": "A Journey through States of Water",
+      "hi": "जल की अवस्थाओं की यात्रा"
+     },
+     "topics": [
+      {
+       "id": "sci.08.01",
+       "en": "Three states of water: ice, water, water vapour",
+       "hi": "जल की तीन अवस्थाएँ: बर्फ़, पानी, जलवाष्प"
+      },
+      {
+       "id": "sci.08.02",
+       "en": "Melting, freezing, evaporation and condensation",
+       "hi": "पिघलना, जमना, वाष्पन और संघनन"
+      },
+      {
+       "id": "sci.08.03",
+       "en": "Things that speed up evaporation: heat, wind, spread-out surface",
+       "hi": "वाष्पन को तेज़ करने वाली बातें: गर्मी, हवा, फैली हुई सतह"
+      },
+      {
+       "id": "sci.08.04",
+       "en": "Evaporation causes cooling (matka, sweating)",
+       "hi": "वाष्पन से ठंडक (मटका, पसीना)"
+      },
+      {
+       "id": "sci.08.05",
+       "en": "The water cycle",
+       "hi": "जल चक्र"
+      }
+     ]
+    },
+    {
+     "chapter_no": 9,
+     "kind": "book",
+     "title": {
+      "en": "Methods of Separation in Everyday Life",
+      "hi": "रोज़मर्रा के जीवन में पृथक्करण की विधियाँ"
+     },
+     "topics": [
+      {
+       "id": "sci.09.01",
+       "en": "Why we separate mixtures",
+       "hi": "मिश्रण को अलग क्यों करते हैं"
+      },
+      {
+       "id": "sci.09.02",
+       "en": "Hand-picking, threshing, winnowing, sieving",
+       "hi": "हाथ से चुनना, थ्रेशिंग (गहाई), फटकना (ओसाना), छानना (चलनी)"
+      },
+      {
+       "id": "sci.09.03",
+       "en": "Sedimentation, decantation and filtration",
+       "hi": "अवसादन, निथारना और छानना (फ़िल्टर)"
+      },
+      {
+       "id": "sci.09.04",
+       "en": "Evaporation to get salt; churning to get butter",
+       "hi": "वाष्पन से नमक; मथकर मक्खन"
+      },
+      {
+       "id": "sci.09.05",
+       "en": "Using a magnet to separate iron pieces",
+       "hi": "चुंबक से लोहे के टुकड़े अलग करना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 10,
+     "kind": "book",
+     "title": {
+      "en": "Living Creatures: Exploring their Characteristics",
+      "hi": "सजीव: उनकी विशेषताओं की खोज"
+     },
+     "topics": [
+      {
+       "id": "sci.10.01",
+       "en": "Living and non-living things",
+       "hi": "सजीव और निर्जीव"
+      },
+      {
+       "id": "sci.10.02",
+       "en": "Features of living things: growth, need for food, breathing, movement, response, reproduction, excretion",
+       "hi": "सजीवों के लक्षण: वृद्धि, भोजन की ज़रूरत, श्वसन, गति, प्रतिक्रिया, जनन, उत्सर्जन"
+      },
+      {
+       "id": "sci.10.03",
+       "en": "Seeds and germination: what a seed needs to sprout",
+       "hi": "बीज और अंकुरण: अंकुर निकलने के लिए क्या चाहिए"
+      },
+      {
+       "id": "sci.10.04",
+       "en": "Life cycles of a plant, a frog and a mosquito",
+       "hi": "पौधे, मेंढक और मच्छर का जीवन चक्र"
+      }
+     ]
+    },
+    {
+     "chapter_no": 11,
+     "kind": "book",
+     "title": {
+      "en": "Nature's Treasures",
+      "hi": "प्रकृति के खज़ाने"
+     },
+     "topics": [
+      {
+       "id": "sci.11.01",
+       "en": "Air and its uses; wind energy",
+       "hi": "वायु और उसके उपयोग; पवन ऊर्जा"
+      },
+      {
+       "id": "sci.11.02",
+       "en": "Water as a precious resource; saving water",
+       "hi": "जल एक कीमती संसाधन; पानी की बचत"
+      },
+      {
+       "id": "sci.11.03",
+       "en": "Sunlight and solar energy",
+       "hi": "सूर्य का प्रकाश और सौर ऊर्जा"
+      },
+      {
+       "id": "sci.11.04",
+       "en": "Soil, forests, minerals and fossil fuels",
+       "hi": "मिट्टी, वन, खनिज और जीवाश्म ईंधन"
+      },
+      {
+       "id": "sci.11.05",
+       "en": "Renewable and non-renewable resources; using resources wisely",
+       "hi": "नवीकरणीय और अनवीकरणीय संसाधन; संसाधनों का समझदारी से उपयोग"
+      }
+     ]
+    },
+    {
+     "chapter_no": 12,
+     "kind": "book",
+     "title": {
+      "en": "Beyond Earth",
+      "hi": "पृथ्वी से परे"
+     },
+     "topics": [
+      {
+       "id": "sci.12.01",
+       "en": "Stars and constellations in the night sky",
+       "hi": "रात के आकाश में तारे और तारामंडल"
+      },
+      {
+       "id": "sci.12.02",
+       "en": "The Sun and the planets of the solar system",
+       "hi": "सूर्य और सौर मंडल के ग्रह"
+      },
+      {
+       "id": "sci.12.03",
+       "en": "The Moon and its phases",
+       "hi": "चंद्रमा और उसकी कलाएँ"
+      },
+      {
+       "id": "sci.12.04",
+       "en": "Other objects: asteroids, comets, meteors",
+       "hi": "अन्य पिंड: क्षुद्रग्रह, धूमकेतु, उल्का"
+      },
+      {
+       "id": "sci.12.05",
+       "en": "India in space: satellites and space missions",
+       "hi": "अंतरिक्ष में भारत: उपग्रह और अंतरिक्ष मिशन",
+       "verify": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "social",
+   "code": "sst",
+   "book": {
+    "en": "Exploring Society: India and Beyond",
+    "hi": "समाज का अध्ययन: भारत और उसके आगे"
+   },
+   "chapters": [
+    {
+     "chapter_no": 1,
+     "kind": "book",
+     "title": {
+      "en": "Locating Places on the Earth",
+      "hi": "पृथ्वी पर स्थानों की स्थिति"
+     },
+     "topics": [
+      {
+       "id": "sst.01.01",
+       "en": "Maps: distance (scale), directions and symbols",
+       "hi": "मानचित्र: दूरी (पैमाना), दिशाएँ और चिह्न"
+      },
+      {
+       "id": "sst.01.02",
+       "en": "Cardinal and intermediate directions; using the sun and a compass",
+       "hi": "मुख्य और उप दिशाएँ; सूरज और कंपास से दिशा"
+      },
+      {
+       "id": "sst.01.03",
+       "en": "The globe, the equator and the two hemispheres",
+       "hi": "ग्लोब, भूमध्य रेखा और दो गोलार्ध"
+      },
+      {
+       "id": "sst.01.04",
+       "en": "Latitudes and longitudes; the prime meridian",
+       "hi": "अक्षांश और देशांतर; प्रधान मध्याह्न रेखा"
+      },
+      {
+       "id": "sst.01.05",
+       "en": "Time zones and Indian Standard Time",
+       "hi": "समय क्षेत्र और भारतीय मानक समय"
+      }
+     ]
+    },
+    {
+     "chapter_no": 2,
+     "kind": "book",
+     "title": {
+      "en": "Oceans and Continents",
+      "hi": "महासागर और महाद्वीप"
+     },
+     "topics": [
+      {
+       "id": "sst.02.01",
+       "en": "Land and water on the Earth; why it is called the blue planet",
+       "hi": "पृथ्वी पर स्थल और जल; इसे नीला ग्रह क्यों कहते हैं"
+      },
+      {
+       "id": "sst.02.02",
+       "en": "The seven continents and where India lies",
+       "hi": "सात महाद्वीप और भारत की स्थिति"
+      },
+      {
+       "id": "sst.02.03",
+       "en": "The five oceans and their importance (food, trade, weather)",
+       "hi": "पाँच महासागर और उनका महत्व (भोजन, व्यापार, मौसम)"
+      },
+      {
+       "id": "sst.02.04",
+       "en": "Islands, seas and the movement of ocean water (waves, tides, currents)",
+       "hi": "द्वीप, सागर और समुद्री जल की गति (तरंगें, ज्वार, धाराएँ)"
+      }
+     ]
+    },
+    {
+     "chapter_no": 3,
+     "kind": "book",
+     "title": {
+      "en": "Landforms and Life",
+      "hi": "भू-आकृतियाँ और जीवन"
+     },
+     "topics": [
+      {
+       "id": "sst.03.01",
+       "en": "Mountains and life in the hills",
+       "hi": "पर्वत और पहाड़ों का जीवन"
+      },
+      {
+       "id": "sst.03.02",
+       "en": "Plateaus and their minerals",
+       "hi": "पठार और उनके खनिज"
+      },
+      {
+       "id": "sst.03.03",
+       "en": "Plains and river valleys: farming and big towns",
+       "hi": "मैदान और नदी घाटियाँ: खेती और बड़े नगर"
+      },
+      {
+       "id": "sst.03.04",
+       "en": "Deserts, coasts and islands: how people adapt",
+       "hi": "रेगिस्तान, तट और द्वीप: लोग कैसे ढलते हैं"
+      },
+      {
+       "id": "sst.03.05",
+       "en": "Caring for landforms: landslides, floods and our actions",
+       "hi": "भू-आकृतियों की देखभाल: भूस्खलन, बाढ़ और हमारे काम"
+      }
+     ]
+    },
+    {
+     "chapter_no": 4,
+     "kind": "book",
+     "title": {
+      "en": "Timeline and Sources of History",
+      "hi": "समयरेखा और इतिहास के स्रोत"
+     },
+     "topics": [
+      {
+       "id": "sst.04.01",
+       "en": "Timelines, BCE and CE, counting years and centuries",
+       "hi": "समयरेखा, ईसा पूर्व और ईसवी, वर्ष और शताब्दी गिनना"
+      },
+      {
+       "id": "sst.04.02",
+       "en": "Sources of history: objects, bones, tools, inscriptions, coins, texts",
+       "hi": "इतिहास के स्रोत: वस्तुएँ, हड्डियाँ, औज़ार, अभिलेख, सिक्के, ग्रंथ"
+      },
+      {
+       "id": "sst.04.03",
+       "en": "Archaeologists and how they study the past",
+       "hi": "पुरातत्वविद् और वे अतीत को कैसे पढ़ते हैं"
+      },
+      {
+       "id": "sst.04.04",
+       "en": "Early humans: hunting and gathering, stone tools, rock paintings",
+       "hi": "आरंभिक मानव: शिकार और भोजन संग्रह, पत्थर के औज़ार, शैल चित्र"
+      },
+      {
+       "id": "sst.04.05",
+       "en": "The beginning of farming and settled villages",
+       "hi": "खेती की शुरुआत और स्थायी गाँव"
+      }
+     ]
+    },
+    {
+     "chapter_no": 5,
+     "kind": "book",
+     "title": {
+      "en": "India, That Is Bharat",
+      "hi": "भारत, जो कि भारत है"
+     },
+     "verify": true,
+     "verify_note": "Title confirmed; topics from memory.",
+     "topics": [
+      {
+       "id": "sst.05.01",
+       "en": "Names of our country in old texts (Bharata, Jambudvipa)",
+       "hi": "पुराने ग्रंथों में हमारे देश के नाम (भारत, जंबूद्वीप)"
+      },
+      {
+       "id": "sst.05.02",
+       "en": "Names given by people from other lands (Hindu, India, Hindustan)",
+       "hi": "दूसरे देशों के लोगों के दिए नाम (हिंदू, इंडिया, हिंदुस्तान)"
+      },
+      {
+       "id": "sst.05.03",
+       "en": "The Constitution's words 'India, that is Bharat'",
+       "hi": "संविधान के शब्द 'इंडिया, दैट इज़ भारत'",
+       "verify": true
+      },
+      {
+       "id": "sst.05.04",
+       "en": "Regions and peoples of ancient India",
+       "hi": "प्राचीन भारत के क्षेत्र और जन"
+      }
+     ]
+    },
+    {
+     "chapter_no": 6,
+     "kind": "book",
+     "title": {
+      "en": "The Beginnings of Indian Civilisation",
+      "hi": "भारतीय सभ्यता का आरंभ"
+     },
+     "topics": [
+      {
+       "id": "sst.06.01",
+       "en": "The Harappan (Sindhu-Sarasvati) civilisation: where and when",
+       "hi": "हड़प्पा (सिंधु-सरस्वती) सभ्यता: कहाँ और कब"
+      },
+      {
+       "id": "sst.06.02",
+       "en": "Planned cities: streets, drains, houses, great bath, reservoirs",
+       "hi": "योजनाबद्ध नगर: सड़कें, नालियाँ, घर, विशाल स्नानागार, जलाशय"
+      },
+      {
+       "id": "sst.06.03",
+       "en": "Farming, crafts, seals, beads and trade",
+       "hi": "खेती, शिल्प, मुहरें, मनके और व्यापार"
+      },
+      {
+       "id": "sst.06.04",
+       "en": "Important sites: Mohenjo-daro, Harappa, Dholavira, Lothal, Rakhigarhi",
+       "hi": "प्रमुख स्थल: मोहनजोदड़ो, हड़प्पा, धोलावीरा, लोथल, राखीगढ़ी"
+      },
+      {
+       "id": "sst.06.05",
+       "en": "Why the cities declined",
+       "hi": "नगरों का पतन क्यों हुआ"
+      }
+     ]
+    },
+    {
+     "chapter_no": 7,
+     "kind": "book",
+     "title": {
+      "en": "India's Cultural Roots",
+      "hi": "भारत की सांस्कृतिक जड़ें"
+     },
+     "verify": true,
+     "verify_note": "Title confirmed; topics from memory.",
+     "topics": [
+      {
+       "id": "sst.07.01",
+       "en": "The Vedas and the early ideas they hold",
+       "hi": "वेद और उनके आरंभिक विचार"
+      },
+      {
+       "id": "sst.07.02",
+       "en": "Schools of thought: Upanishads, Buddhism, Jainism",
+       "hi": "विचारधाराएँ: उपनिषद, बौद्ध धर्म, जैन धर्म"
+      },
+      {
+       "id": "sst.07.03",
+       "en": "Teachings of the Buddha and Mahavira (in simple words)",
+       "hi": "बुद्ध और महावीर की शिक्षाएँ (सरल शब्दों में)"
+      },
+      {
+       "id": "sst.07.04",
+       "en": "Folk and tribal traditions and their respect for nature",
+       "hi": "लोक और जनजातीय परंपराएँ और प्रकृति का सम्मान"
+      }
+     ]
+    },
+    {
+     "chapter_no": 8,
+     "kind": "book",
+     "title": {
+      "en": "Unity in Diversity, or 'Many in the One'",
+      "hi": "विविधता में एकता"
+     },
+     "topics": [
+      {
+       "id": "sst.08.01",
+       "en": "Diversity of languages, food, clothing and festivals in India",
+       "hi": "भारत में भाषा, भोजन, पहनावे और त्योहारों की विविधता"
+      },
+      {
+       "id": "sst.08.02",
+       "en": "Things that unite us: shared stories, epics told in many languages",
+       "hi": "जो हमें जोड़ता है: साझा कहानियाँ, कई भाषाओं में कही गई महाकाव्य कथाएँ"
+      },
+      {
+       "id": "sst.08.03",
+       "en": "Festivals celebrated across India in different ways",
+       "hi": "पूरे भारत में अलग-अलग ढंग से मनाए जाने वाले त्योहार"
+      },
+      {
+       "id": "sst.08.04",
+       "en": "Respecting differences; the national symbols",
+       "hi": "भिन्नताओं का सम्मान; राष्ट्रीय प्रतीक"
+      }
+     ]
+    },
+    {
+     "chapter_no": 9,
+     "kind": "book",
+     "title": {
+      "en": "Family and Community",
+      "hi": "परिवार और समुदाय"
+     },
+     "topics": [
+      {
+       "id": "sst.09.01",
+       "en": "Kinds of families: joint and nuclear",
+       "hi": "परिवार के प्रकार: संयुक्त और एकल"
+      },
+      {
+       "id": "sst.09.02",
+       "en": "Roles and sharing work in a family",
+       "hi": "परिवार में भूमिकाएँ और काम का बँटवारा"
+      },
+      {
+       "id": "sst.09.03",
+       "en": "Community: neighbours, helping each other, community work",
+       "hi": "समुदाय: पड़ोसी, एक-दूसरे की मदद, सामुदायिक काम"
+      },
+      {
+       "id": "sst.09.04",
+       "en": "Values: caring, respect for elders, fairness for all members",
+       "hi": "मूल्य: देखभाल, बड़ों का सम्मान, सब सदस्यों के साथ न्याय"
+      }
+     ]
+    },
+    {
+     "chapter_no": 10,
+     "kind": "book",
+     "title": {
+      "en": "Grassroots Democracy - Part 1: Governance",
+      "hi": "ज़मीनी लोकतंत्र - भाग 1: शासन"
+     },
+     "topics": [
+      {
+       "id": "sst.10.01",
+       "en": "Why we need rules and government",
+       "hi": "नियमों और सरकार की ज़रूरत क्यों"
+      },
+      {
+       "id": "sst.10.02",
+       "en": "Democracy: people choose their representatives",
+       "hi": "लोकतंत्र: जनता अपने प्रतिनिधि चुनती है"
+      },
+      {
+       "id": "sst.10.03",
+       "en": "Three organs: legislature, executive, judiciary",
+       "hi": "तीन अंग: विधायिका, कार्यपालिका, न्यायपालिका"
+      },
+      {
+       "id": "sst.10.04",
+       "en": "Three levels: union, state and local government",
+       "hi": "तीन स्तर: केंद्र, राज्य और स्थानीय सरकार"
+      }
+     ]
+    },
+    {
+     "chapter_no": 11,
+     "kind": "book",
+     "title": {
+      "en": "Grassroots Democracy - Part 2: Local Government in Rural Areas",
+      "hi": "ज़मीनी लोकतंत्र - भाग 2: ग्रामीण क्षेत्रों में स्थानीय सरकार"
+     },
+     "topics": [
+      {
+       "id": "sst.11.01",
+       "en": "Gram sabha: all adult voters of the village",
+       "hi": "ग्राम सभा: गाँव के सभी वयस्क मतदाता"
+      },
+      {
+       "id": "sst.11.02",
+       "en": "Gram panchayat, sarpanch (mukhiya) and ward members",
+       "hi": "ग्राम पंचायत, सरपंच (मुखिया) और वार्ड सदस्य"
+      },
+      {
+       "id": "sst.11.03",
+       "en": "Work of the panchayat: water, roads, schools, records",
+       "hi": "पंचायत के काम: पानी, सड़क, स्कूल, रिकॉर्ड"
+      },
+      {
+       "id": "sst.11.04",
+       "en": "Three tiers: gram panchayat, panchayat samiti, zila parishad",
+       "hi": "तीन स्तर: ग्राम पंचायत, पंचायत समिति, ज़िला परिषद"
+      }
+     ]
+    },
+    {
+     "chapter_no": 12,
+     "kind": "book",
+     "title": {
+      "en": "Grassroots Democracy - Part 3: Local Government in Urban Areas",
+      "hi": "ज़मीनी लोकतंत्र - भाग 3: शहरी क्षेत्रों में स्थानीय सरकार"
+     },
+     "topics": [
+      {
+       "id": "sst.12.01",
+       "en": "Municipal corporation, municipality (nagar parishad) and nagar panchayat",
+       "hi": "नगर निगम, नगरपालिका (नगर परिषद) और नगर पंचायत"
+      },
+      {
+       "id": "sst.12.02",
+       "en": "Ward councillor and mayor",
+       "hi": "वार्ड पार्षद और महापौर"
+      },
+      {
+       "id": "sst.12.03",
+       "en": "Services of a city government: water, waste, streetlights, health",
+       "hi": "नगर सरकार की सेवाएँ: पानी, कचरा, स्ट्रीट लाइट, स्वास्थ्य"
+      },
+      {
+       "id": "sst.12.04",
+       "en": "Citizens' duties: taxes, cleanliness, complaints",
+       "hi": "नागरिकों के कर्तव्य: कर, सफ़ाई, शिकायत"
+      }
+     ]
+    },
+    {
+     "chapter_no": 13,
+     "kind": "book",
+     "title": {
+      "en": "The Value of Work",
+      "hi": "काम का मूल्य"
+     },
+     "topics": [
+      {
+       "id": "sst.13.01",
+       "en": "Economic and non-economic activities",
+       "hi": "आर्थिक और गैर-आर्थिक गतिविधियाँ"
+      },
+      {
+       "id": "sst.13.02",
+       "en": "Paid and unpaid work; work done at home",
+       "hi": "वेतन वाला और बिना वेतन का काम; घर का काम"
+      },
+      {
+       "id": "sst.13.03",
+       "en": "Every kind of work has value and dignity",
+       "hi": "हर प्रकार का काम मूल्यवान और सम्मानजनक है"
+      },
+      {
+       "id": "sst.13.04",
+       "en": "Volunteering and seva",
+       "hi": "स्वैच्छिक काम और सेवा"
+      }
+     ]
+    },
+    {
+     "chapter_no": 14,
+     "kind": "book",
+     "title": {
+      "en": "Economic Activities Around Us",
+      "hi": "हमारे आस-पास की आर्थिक गतिविधियाँ"
+     },
+     "topics": [
+      {
+       "id": "sst.14.01",
+       "en": "Primary activities: farming, fishing, mining",
+       "hi": "प्राथमिक गतिविधियाँ: खेती, मछली पकड़ना, खनन"
+      },
+      {
+       "id": "sst.14.02",
+       "en": "Secondary activities: making goods in factories and workshops",
+       "hi": "द्वितीयक गतिविधियाँ: कारखानों और कार्यशालाओं में वस्तुएँ बनाना"
+      },
+      {
+       "id": "sst.14.03",
+       "en": "Tertiary activities: services like transport, shops, banks, teaching",
+       "hi": "तृतीयक गतिविधियाँ: परिवहन, दुकान, बैंक, पढ़ाने जैसी सेवाएँ"
+      },
+      {
+       "id": "sst.14.04",
+       "en": "How the three sectors depend on each other (cotton to shirt)",
+       "hi": "तीनों क्षेत्र एक-दूसरे पर कैसे निर्भर हैं (कपास से कमीज़)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "english",
+   "code": "eng",
+   "book": {
+    "en": "Poorvi",
+    "hi": "पूर्वी"
+   },
+   "chapters": [
+    {
+     "chapter_no": 1,
+     "kind": "book",
+     "title": {
+      "en": "A Bottle of Dew",
+      "hi": "ओस की एक बोतल"
+     },
+     "unit": "Fables and Folk Tales",
+     "topics": [
+      {
+       "id": "eng.01.01",
+       "en": "A folk tale: a lazy man looks for a magic potion and learns what the real magic is",
+       "hi": "एक लोककथा: आलसी आदमी जादुई दवा ढूँढता है और असली जादू समझता है"
+      },
+      {
+       "id": "eng.01.02",
+       "en": "Message: hard work and patience bring success",
+       "hi": "संदेश: मेहनत और धैर्य से सफलता मिलती है"
+      },
+      {
+       "id": "eng.01.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.01.04",
+       "en": "Telling a folk tale in your own words, in the right order",
+       "hi": "लोककथा को अपने शब्दों में सही क्रम से सुनाना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 2,
+     "kind": "book",
+     "title": {
+      "en": "The Raven and the Fox",
+      "hi": "कौआ और लोमड़ी"
+     },
+     "unit": "Fables and Folk Tales",
+     "topics": [
+      {
+       "id": "eng.02.01",
+       "en": "A fable poem: a clever fox flatters a raven to get its food",
+       "hi": "एक कविता-कथा: चालाक लोमड़ी कौए की झूठी तारीफ़ करके उसका खाना ले लेती है"
+      },
+      {
+       "id": "eng.02.02",
+       "en": "Message: do not trust flattery",
+       "hi": "संदेश: झूठी तारीफ़ पर भरोसा मत करो"
+      },
+      {
+       "id": "eng.02.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.02.04",
+       "en": "Reading a poem aloud: rhyme and rhythm",
+       "hi": "कविता को ज़ोर से पढ़ना: तुक और लय"
+      }
+     ]
+    },
+    {
+     "chapter_no": 3,
+     "kind": "book",
+     "title": {
+      "en": "Rama to the Rescue",
+      "hi": "राम बचाव के लिए"
+     },
+     "unit": "Fables and Folk Tales",
+     "verify": true,
+     "verify_note": "Chapter title confirmed; our topic description of the story is from memory, check the plot before writing Q&A.",
+     "topics": [
+      {
+       "id": "eng.03.01",
+       "en": "A light-hearted story about children, a pretend game and an unexpected rescue",
+       "hi": "बच्चों, एक कल्पना के खेल और अचानक हुए बचाव की हल्की-फुल्की कहानी"
+      },
+      {
+       "id": "eng.03.02",
+       "en": "Message: presence of mind and imagination",
+       "hi": "संदेश: सूझ-बूझ और कल्पना"
+      },
+      {
+       "id": "eng.03.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.03.04",
+       "en": "Words for feelings and actions in a story",
+       "hi": "कहानी में भावनाओं और कामों के शब्द"
+      }
+     ]
+    },
+    {
+     "chapter_no": 4,
+     "kind": "book",
+     "title": {
+      "en": "The Unlikely Best Friends",
+      "hi": "अनोखे पक्के दोस्त"
+     },
+     "unit": "Friendship",
+     "verify": true,
+     "verify_note": "Title confirmed; story details from memory, check before writing Q&A.",
+     "topics": [
+      {
+       "id": "eng.04.01",
+       "en": "A true-style story of friendship between two very different animals",
+       "hi": "दो बिल्कुल अलग जानवरों की दोस्ती की कहानी"
+      },
+      {
+       "id": "eng.04.02",
+       "en": "Message: friendship needs care, not sameness",
+       "hi": "संदेश: दोस्ती के लिए एक जैसा होना नहीं, परवाह ज़रूरी है"
+      },
+      {
+       "id": "eng.04.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.04.04",
+       "en": "Describing a friend: adjectives for qualities",
+       "hi": "दोस्त का वर्णन: गुण बताने वाले विशेषण"
+      }
+     ]
+    },
+    {
+     "chapter_no": 5,
+     "kind": "book",
+     "title": {
+      "en": "A Friend's Prayer",
+      "hi": "एक मित्र की प्रार्थना"
+     },
+     "unit": "Friendship",
+     "verify": true,
+     "verify_note": "Title confirmed; poem details from memory, check before writing Q&A.",
+     "topics": [
+      {
+       "id": "eng.05.01",
+       "en": "A poem in which a friend wishes to be kind, honest and loyal",
+       "hi": "एक कविता जिसमें मित्र दयालु, सच्चा और वफ़ादार बनने की इच्छा रखता है"
+      },
+      {
+       "id": "eng.05.02",
+       "en": "Message: qualities of a good friend",
+       "hi": "संदेश: अच्छे मित्र के गुण"
+      },
+      {
+       "id": "eng.05.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.05.04",
+       "en": "Writing a short poem or wish list about friendship",
+       "hi": "दोस्ती पर छोटी कविता या इच्छाओं की सूची लिखना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 6,
+     "kind": "book",
+     "title": {
+      "en": "The Chair",
+      "hi": "कुर्सी"
+     },
+     "unit": "Friendship",
+     "verify": true,
+     "verify_note": "Title confirmed; story details from memory, check before writing Q&A.",
+     "topics": [
+      {
+       "id": "eng.06.01",
+       "en": "A story about friends, a chair and a misunderstanding that is cleared",
+       "hi": "दोस्तों, एक कुर्सी और दूर हुई गलतफ़हमी की कहानी"
+      },
+      {
+       "id": "eng.06.02",
+       "en": "Message: talk honestly to keep friendships",
+       "hi": "संदेश: दोस्ती बचाने के लिए ईमानदारी से बात करो"
+      },
+      {
+       "id": "eng.06.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.06.04",
+       "en": "Dialogue writing and using quotation marks",
+       "hi": "संवाद लेखन और उद्धरण चिह्न"
+      }
+     ]
+    },
+    {
+     "chapter_no": 7,
+     "kind": "book",
+     "title": {
+      "en": "Neem Baba",
+      "hi": "नीम बाबा"
+     },
+     "unit": "Nurturing Nature",
+     "topics": [
+      {
+       "id": "eng.07.01",
+       "en": "A neem tree talks about its life and how it helps people",
+       "hi": "एक नीम का पेड़ अपने जीवन और लोगों की मदद के बारे में बताता है"
+      },
+      {
+       "id": "eng.07.02",
+       "en": "Message: trees are our elders; care for them",
+       "hi": "संदेश: पेड़ हमारे बुज़ुर्ग हैं; उनकी देखभाल करो"
+      },
+      {
+       "id": "eng.07.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.07.04",
+       "en": "Uses of neem and other trees around us",
+       "hi": "नीम और आस-पास के अन्य पेड़ों के उपयोग"
+      }
+     ]
+    },
+    {
+     "chapter_no": 8,
+     "kind": "book",
+     "title": {
+      "en": "What a Bird Thought",
+      "hi": "एक चिड़िया ने क्या सोचा"
+     },
+     "unit": "Nurturing Nature",
+     "topics": [
+      {
+       "id": "eng.08.01",
+       "en": "A poem: a young bird's idea of the world grows as it grows (egg, nest, sky)",
+       "hi": "कविता: बड़ी होती चिड़िया की दुनिया की समझ भी बढ़ती है (अंडा, घोंसला, आकाश)"
+      },
+      {
+       "id": "eng.08.02",
+       "en": "Message: our world grows as we learn more",
+       "hi": "संदेश: सीखने के साथ हमारी दुनिया बड़ी होती जाती है"
+      },
+      {
+       "id": "eng.08.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.08.04",
+       "en": "Stages of growing up and changing ideas",
+       "hi": "बड़े होने के चरण और बदलते विचार"
+      }
+     ]
+    },
+    {
+     "chapter_no": 9,
+     "kind": "book",
+     "title": {
+      "en": "Spices that Heal Us",
+      "hi": "मसाले जो हमें ठीक करते हैं"
+     },
+     "unit": "Nurturing Nature",
+     "topics": [
+      {
+       "id": "eng.09.01",
+       "en": "Common Indian spices (turmeric, ginger, pepper, cinnamon) and their home uses",
+       "hi": "आम भारतीय मसाले (हल्दी, अदरक, काली मिर्च, दालचीनी) और उनके घरेलू उपयोग"
+      },
+      {
+       "id": "eng.09.02",
+       "en": "Message: traditional knowledge, used carefully",
+       "hi": "संदेश: पारंपरिक ज्ञान, सावधानी से इस्तेमाल"
+      },
+      {
+       "id": "eng.09.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.09.04",
+       "en": "Reading for information: making notes and a table",
+       "hi": "जानकारी के लिए पढ़ना: नोट्स और तालिका बनाना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 10,
+     "kind": "book",
+     "title": {
+      "en": "Change of Heart",
+      "hi": "हृदय परिवर्तन"
+     },
+     "unit": "Sports and Wellness",
+     "verify": true,
+     "verify_note": "Title confirmed; story details from memory, check before writing Q&A.",
+     "topics": [
+      {
+       "id": "eng.10.01",
+       "en": "A sports story in which a player learns fair play over winning",
+       "hi": "खेल की कहानी जिसमें खिलाड़ी जीत से बढ़कर खेल-भावना सीखता है"
+      },
+      {
+       "id": "eng.10.02",
+       "en": "Message: sportsmanship and honesty",
+       "hi": "संदेश: खेल-भावना और ईमानदारी"
+      },
+      {
+       "id": "eng.10.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.10.04",
+       "en": "Words from sports and games",
+       "hi": "खेलों से जुड़े शब्द"
+      }
+     ]
+    },
+    {
+     "chapter_no": 11,
+     "kind": "book",
+     "title": {
+      "en": "The Winner",
+      "hi": "विजेता"
+     },
+     "unit": "Sports and Wellness",
+     "verify": true,
+     "verify_note": "Title confirmed; poem details from memory, check before writing Q&A.",
+     "topics": [
+      {
+       "id": "eng.11.01",
+       "en": "A poem about what it really means to be a winner",
+       "hi": "कविता: असल में विजेता होने का मतलब"
+      },
+      {
+       "id": "eng.11.02",
+       "en": "Message: trying again after failing",
+       "hi": "संदेश: हारकर फिर से कोशिश करना"
+      },
+      {
+       "id": "eng.11.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.11.04",
+       "en": "Talking about a time you did not give up",
+       "hi": "उस समय के बारे में बोलना जब तुमने हार नहीं मानी"
+      }
+     ]
+    },
+    {
+     "chapter_no": 12,
+     "kind": "book",
+     "title": {
+      "en": "Yoga - A Way of Life",
+      "hi": "योग - जीवन जीने का तरीका"
+     },
+     "unit": "Sports and Wellness",
+     "topics": [
+      {
+       "id": "eng.12.01",
+       "en": "What yoga is and how asanas and breathing help body and mind",
+       "hi": "योग क्या है और आसन व श्वास से तन-मन को कैसे लाभ"
+      },
+      {
+       "id": "eng.12.02",
+       "en": "Message: a healthy daily routine",
+       "hi": "संदेश: स्वस्थ दिनचर्या"
+      },
+      {
+       "id": "eng.12.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.12.04",
+       "en": "Writing instructions in steps (imperative sentences)",
+       "hi": "क्रम से निर्देश लिखना (आज्ञावाचक वाक्य)"
+      }
+     ]
+    },
+    {
+     "chapter_no": 13,
+     "kind": "book",
+     "title": {
+      "en": "Hamara Bharat - Incredible India!",
+      "hi": "हमारा भारत - अतुल्य भारत!"
+     },
+     "unit": "Culture and Tradition",
+     "topics": [
+      {
+       "id": "eng.13.01",
+       "en": "India's variety: food, festivals, clothes, languages and places",
+       "hi": "भारत की विविधता: भोजन, त्योहार, पहनावा, भाषाएँ और स्थान"
+      },
+      {
+       "id": "eng.13.02",
+       "en": "Message: pride in our shared heritage",
+       "hi": "संदेश: अपनी साझी विरासत पर गर्व"
+      },
+      {
+       "id": "eng.13.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.13.04",
+       "en": "Describing a festival or dish from your region",
+       "hi": "अपने क्षेत्र के किसी त्योहार या व्यंजन का वर्णन"
+      }
+     ]
+    },
+    {
+     "chapter_no": 14,
+     "kind": "book",
+     "title": {
+      "en": "The Kites",
+      "hi": "पतंगें"
+     },
+     "unit": "Culture and Tradition",
+     "topics": [
+      {
+       "id": "eng.14.01",
+       "en": "A poem on flying kites: colours, wind and joy",
+       "hi": "पतंग उड़ाने पर कविता: रंग, हवा और खुशी"
+      },
+      {
+       "id": "eng.14.02",
+       "en": "Message: simple joys of play",
+       "hi": "संदेश: खेल की छोटी-छोटी खुशियाँ"
+      },
+      {
+       "id": "eng.14.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.14.04",
+       "en": "Sound and action words in poems",
+       "hi": "कविता में ध्वनि और क्रिया शब्द"
+      }
+     ]
+    },
+    {
+     "chapter_no": 15,
+     "kind": "book",
+     "title": {
+      "en": "Ila Sachani: Embroidering Dreams with her Feet",
+      "hi": "इला सचानी: पैरों से सपनों की कढ़ाई"
+     },
+     "unit": "Culture and Tradition",
+     "topics": [
+      {
+       "id": "eng.15.01",
+       "en": "A true story: a woman from Gujarat who does fine embroidery with her feet",
+       "hi": "सच्ची कहानी: गुजरात की एक महिला जो पैरों से सुंदर कढ़ाई करती है"
+      },
+      {
+       "id": "eng.15.02",
+       "en": "Message: courage and skill beyond disability",
+       "hi": "संदेश: अक्षमता से आगे साहस और हुनर"
+      },
+      {
+       "id": "eng.15.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.15.04",
+       "en": "Crafts of India: words for embroidery and handwork",
+       "hi": "भारत के शिल्प: कढ़ाई और हस्तकला के शब्द"
+      }
+     ]
+    },
+    {
+     "chapter_no": 16,
+     "kind": "book",
+     "title": {
+      "en": "National War Memorial",
+      "hi": "राष्ट्रीय युद्ध स्मारक"
+     },
+     "unit": "Culture and Tradition",
+     "verify": true,
+     "verify_note": "Sources disagree on 15 or 16 chapters; this is the last piece of Unit 5 in the 16-chapter lists.",
+     "topics": [
+      {
+       "id": "eng.16.01",
+       "en": "The National War Memorial in New Delhi and why it honours soldiers",
+       "hi": "नई दिल्ली का राष्ट्रीय युद्ध स्मारक और यह सैनिकों का सम्मान क्यों करता है"
+      },
+      {
+       "id": "eng.16.02",
+       "en": "Message: respect for those who protect the nation",
+       "hi": "संदेश: देश की रक्षा करने वालों का सम्मान"
+      },
+      {
+       "id": "eng.16.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "eng.16.04",
+       "en": "Writing a short report of a visit to a place",
+       "hi": "किसी स्थान की यात्रा का छोटा विवरण लिखना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 101,
+     "kind": "skill",
+     "title": {
+      "en": "Grammar: Nouns",
+      "hi": "व्याकरण: संज्ञा (Nouns)"
+     },
+     "topics": [
+      {
+       "id": "eng.101.01",
+       "en": "Common, proper, collective and abstract nouns",
+       "hi": "Common, proper, collective और abstract nouns"
+      },
+      {
+       "id": "eng.101.02",
+       "en": "Singular and plural (s, es, ies, irregular plurals)",
+       "hi": "Singular और plural (s, es, ies, अनियमित plural)"
+      },
+      {
+       "id": "eng.101.03",
+       "en": "Countable and uncountable nouns (many/much, few/little)",
+       "hi": "Countable और uncountable nouns (many/much, few/little)"
+      },
+      {
+       "id": "eng.101.04",
+       "en": "Gender of nouns and possessive 's",
+       "hi": "Nouns का gender और possessive 's"
+      }
+     ]
+    },
+    {
+     "chapter_no": 102,
+     "kind": "skill",
+     "title": {
+      "en": "Grammar: Pronouns",
+      "hi": "व्याकरण: सर्वनाम (Pronouns)"
+     },
+     "topics": [
+      {
+       "id": "eng.102.01",
+       "en": "Personal pronouns as subject and object (I/me, he/him)",
+       "hi": "Subject और object के रूप में personal pronouns (I/me, he/him)"
+      },
+      {
+       "id": "eng.102.02",
+       "en": "Possessive pronouns (mine, yours) and possessive adjectives (my, your)",
+       "hi": "Possessive pronouns (mine, yours) और possessive adjectives (my, your)"
+      },
+      {
+       "id": "eng.102.03",
+       "en": "Reflexive and demonstrative pronouns (myself; this, that)",
+       "hi": "Reflexive और demonstrative pronouns (myself; this, that)"
+      }
+     ]
+    },
+    {
+     "chapter_no": 103,
+     "kind": "skill",
+     "title": {
+      "en": "Grammar: Adjectives and Adverbs",
+      "hi": "व्याकरण: विशेषण और क्रियाविशेषण"
+     },
+     "topics": [
+      {
+       "id": "eng.103.01",
+       "en": "Kinds of adjectives (quality, quantity, number)",
+       "hi": "Adjectives के प्रकार (गुण, मात्रा, संख्या)"
+      },
+      {
+       "id": "eng.103.02",
+       "en": "Degrees of comparison (tall, taller, tallest; good, better, best)",
+       "hi": "तुलना की अवस्थाएँ (tall, taller, tallest; good, better, best)"
+      },
+      {
+       "id": "eng.103.03",
+       "en": "Adverbs of manner, time and place",
+       "hi": "रीति, समय और स्थान के adverbs"
+      }
+     ]
+    },
+    {
+     "chapter_no": 104,
+     "kind": "skill",
+     "title": {
+      "en": "Grammar: Verbs and Tenses",
+      "hi": "व्याकरण: क्रिया और काल"
+     },
+     "topics": [
+      {
+       "id": "eng.104.01",
+       "en": "Action verbs, helping verbs (is, am, are, has, do)",
+       "hi": "Action verbs, helping verbs (is, am, are, has, do)"
+      },
+      {
+       "id": "eng.104.02",
+       "en": "Simple present, past and future",
+       "hi": "Simple present, past और future"
+      },
+      {
+       "id": "eng.104.03",
+       "en": "Present and past continuous",
+       "hi": "Present और past continuous"
+      },
+      {
+       "id": "eng.104.04",
+       "en": "Regular and irregular past forms",
+       "hi": "Regular और irregular past forms"
+      },
+      {
+       "id": "eng.104.05",
+       "en": "Subject-verb agreement",
+       "hi": "Subject और verb का मेल"
+      }
+     ]
+    },
+    {
+     "chapter_no": 105,
+     "kind": "skill",
+     "title": {
+      "en": "Grammar: Articles, Prepositions and Conjunctions",
+      "hi": "व्याकरण: आर्टिकल, प्रिपोज़िशन और संयोजक"
+     },
+     "topics": [
+      {
+       "id": "eng.105.01",
+       "en": "Articles a, an, the",
+       "hi": "Articles a, an, the"
+      },
+      {
+       "id": "eng.105.02",
+       "en": "Prepositions of place and time (in, on, at, under, between)",
+       "hi": "स्थान और समय के prepositions (in, on, at, under, between)"
+      },
+      {
+       "id": "eng.105.03",
+       "en": "Joining sentences with and, but, or, because, so",
+       "hi": "and, but, or, because, so से वाक्य जोड़ना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 106,
+     "kind": "skill",
+     "title": {
+      "en": "Grammar: Sentences and Punctuation",
+      "hi": "व्याकरण: वाक्य और विराम चिह्न"
+     },
+     "topics": [
+      {
+       "id": "eng.106.01",
+       "en": "Kinds of sentences: statement, question, command, exclamation",
+       "hi": "वाक्य के प्रकार: कथन, प्रश्न, आदेश, विस्मय"
+      },
+      {
+       "id": "eng.106.02",
+       "en": "Subject and predicate; word order",
+       "hi": "Subject और predicate; शब्दों का क्रम"
+      },
+      {
+       "id": "eng.106.03",
+       "en": "Making negatives and questions (do/does/did)",
+       "hi": "Negative और question बनाना (do/does/did)"
+      },
+      {
+       "id": "eng.106.04",
+       "en": "Capital letters, full stop, comma, question mark, apostrophe",
+       "hi": "Capital letters, full stop, comma, question mark, apostrophe"
+      }
+     ]
+    },
+    {
+     "chapter_no": 107,
+     "kind": "skill",
+     "title": {
+      "en": "Vocabulary",
+      "hi": "शब्द भंडार (Vocabulary)"
+     },
+     "topics": [
+      {
+       "id": "eng.107.01",
+       "en": "Synonyms and antonyms",
+       "hi": "Synonyms (पर्यायवाची) और antonyms (विलोम)"
+      },
+      {
+       "id": "eng.107.02",
+       "en": "Homophones and words often confused",
+       "hi": "Homophones और अक्सर भ्रम पैदा करने वाले शब्द"
+      },
+      {
+       "id": "eng.107.03",
+       "en": "Prefixes and suffixes (un-, re-, -ful, -less)",
+       "hi": "Prefixes और suffixes (un-, re-, -ful, -less)"
+      },
+      {
+       "id": "eng.107.04",
+       "en": "Compound words and simple phrasal words",
+       "hi": "Compound words और सरल phrases"
+      }
+     ]
+    },
+    {
+     "chapter_no": 108,
+     "kind": "skill",
+     "title": {
+      "en": "Writing Skills",
+      "hi": "लेखन कौशल"
+     },
+     "topics": [
+      {
+       "id": "eng.108.01",
+       "en": "Writing a paragraph with a topic sentence",
+       "hi": "मुख्य वाक्य के साथ अनुच्छेद लिखना"
+      },
+      {
+       "id": "eng.108.02",
+       "en": "Notice writing for school",
+       "hi": "स्कूल के लिए notice लिखना"
+      },
+      {
+       "id": "eng.108.03",
+       "en": "Informal letter and simple email",
+       "hi": "अनौपचारिक पत्र और सरल email"
+      },
+      {
+       "id": "eng.108.04",
+       "en": "Diary entry and story from an outline",
+       "hi": "डायरी लिखना और रूपरेखा से कहानी"
+      }
+     ]
+    },
+    {
+     "chapter_no": 109,
+     "kind": "skill",
+     "title": {
+      "en": "Reading Skills",
+      "hi": "पठन कौशल"
+     },
+     "topics": [
+      {
+       "id": "eng.109.01",
+       "en": "Reading an unseen passage: main idea and details",
+       "hi": "अपठित गद्यांश: मुख्य विचार और विवरण"
+      },
+      {
+       "id": "eng.109.02",
+       "en": "Reading an unseen poem: feelings and images",
+       "hi": "अपठित कविता: भाव और चित्र"
+      },
+      {
+       "id": "eng.109.03",
+       "en": "Finding word meanings from context",
+       "hi": "संदर्भ से शब्दों का अर्थ निकालना"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "hindi",
+   "code": "hin",
+   "book": {
+    "en": "Malhar",
+    "hi": "मल्हार"
+   },
+   "chapters": [
+    {
+     "chapter_no": 1,
+     "kind": "book",
+     "title": {
+      "en": "Matribhoomi (Motherland)",
+      "hi": "मातृभूमि"
+     },
+     "topics": [
+      {
+       "id": "hin.01.01",
+       "en": "A poem praising the motherland: its rivers, fields and people",
+       "hi": "मातृभूमि की प्रशंसा की कविता: उसकी नदियाँ, खेत और लोग"
+      },
+      {
+       "id": "hin.01.02",
+       "en": "Message: love and respect for our country",
+       "hi": "संदेश: अपने देश से प्रेम और सम्मान"
+      },
+      {
+       "id": "hin.01.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.01.04",
+       "en": "Reciting a poem with feeling",
+       "hi": "भाव के साथ कविता पाठ"
+      }
+     ]
+    },
+    {
+     "chapter_no": 2,
+     "kind": "book",
+     "title": {
+      "en": "Goal",
+      "hi": "गोल"
+     },
+     "topics": [
+      {
+       "id": "hin.02.01",
+       "en": "A hockey legend recalls his early games and the spirit of play (Major Dhyan Chand)",
+       "hi": "हॉकी के महान खिलाड़ी अपने खेल के अनुभव याद करते हैं (मेजर ध्यानचंद)"
+      },
+      {
+       "id": "hin.02.02",
+       "en": "Message: team spirit, practice and not losing temper",
+       "hi": "संदेश: टीम भावना, अभ्यास और गुस्सा न करना"
+      },
+      {
+       "id": "hin.02.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.02.04",
+       "en": "Sports in India and writing about your favourite game",
+       "hi": "भारत के खेल और अपने पसंदीदा खेल पर लिखना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 3,
+     "kind": "book",
+     "title": {
+      "en": "Pehli Boond (The First Drop)",
+      "hi": "पहली बूँद"
+     },
+     "topics": [
+      {
+       "id": "hin.03.01",
+       "en": "A poem on the first raindrop of the rainy season and the dry earth waking up",
+       "hi": "वर्षा की पहली बूँद और सूखी धरती के जाग उठने की कविता"
+      },
+      {
+       "id": "hin.03.02",
+       "en": "Message: rain brings new life",
+       "hi": "संदेश: वर्षा नया जीवन लाती है"
+      },
+      {
+       "id": "hin.03.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.03.04",
+       "en": "Words for the rainy season and nature",
+       "hi": "वर्षा ऋतु और प्रकृति के शब्द"
+      }
+     ]
+    },
+    {
+     "chapter_no": 4,
+     "kind": "book",
+     "title": {
+      "en": "Haar ki Jeet (Victory in Defeat)",
+      "hi": "हार की जीत"
+     },
+     "topics": [
+      {
+       "id": "hin.04.01",
+       "en": "A story: a kind sage, his beloved horse and a bandit who tricks him",
+       "hi": "कहानी: एक दयालु बाबा, उनका प्यारा घोड़ा और उन्हें धोखा देने वाला डाकू"
+      },
+      {
+       "id": "hin.04.02",
+       "en": "Message: trust and goodness can change a person",
+       "hi": "संदेश: भरोसा और भलाई किसी इंसान को बदल सकते हैं"
+      },
+      {
+       "id": "hin.04.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.04.04",
+       "en": "Describing characters and their change",
+       "hi": "पात्रों और उनमें आए बदलाव का वर्णन"
+      }
+     ]
+    },
+    {
+     "chapter_no": 5,
+     "kind": "book",
+     "title": {
+      "en": "Rahim ke Dohe (Couplets of Rahim)",
+      "hi": "रहीम के दोहे"
+     },
+     "topics": [
+      {
+       "id": "hin.05.01",
+       "en": "Couplets of the poet Rahim on friendship, patience, speech and helping others",
+       "hi": "कवि रहीम के दोहे: मित्रता, धैर्य, वाणी और परोपकार पर"
+      },
+      {
+       "id": "hin.05.02",
+       "en": "Message: life lessons in two lines",
+       "hi": "संदेश: दो पंक्तियों में जीवन की सीख"
+      },
+      {
+       "id": "hin.05.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.05.04",
+       "en": "What a doha is; explaining a couplet's meaning in simple Hindi",
+       "hi": "दोहा क्या है; दोहे का अर्थ सरल हिंदी में समझाना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 6,
+     "kind": "book",
+     "title": {
+      "en": "Meri Maa (My Mother)",
+      "hi": "मेरी माँ"
+     },
+     "verify": true,
+     "verify_note": "Chapter 6 title from memory (not in the third-party lists we read); confirm on the NCERT site.",
+     "topics": [
+      {
+       "id": "hin.06.01",
+       "en": "A freedom fighter's memories of his mother and her influence (Ram Prasad Bismil)",
+       "hi": "एक क्रांतिकारी की अपनी माँ से जुड़ी यादें और उनका प्रभाव (रामप्रसाद बिस्मिल)"
+      },
+      {
+       "id": "hin.06.02",
+       "en": "Message: a mother's love, courage and values",
+       "hi": "संदेश: माँ का प्रेम, साहस और संस्कार"
+      },
+      {
+       "id": "hin.06.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.06.04",
+       "en": "Writing about a person who inspires you",
+       "hi": "अपने प्रेरक व्यक्ति के बारे में लिखना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 7,
+     "kind": "book",
+     "title": {
+      "en": "Jalate Chalo (Keep Lighting Lamps)",
+      "hi": "जलाते चलो"
+     },
+     "topics": [
+      {
+       "id": "hin.07.01",
+       "en": "A poem asking us to keep lighting lamps to remove darkness",
+       "hi": "अंधेरा मिटाने के लिए दीप जलाते रहने को कहती कविता"
+      },
+      {
+       "id": "hin.07.02",
+       "en": "Message: spread light, hope and knowledge",
+       "hi": "संदेश: प्रकाश, आशा और ज्ञान फैलाओ"
+      },
+      {
+       "id": "hin.07.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.07.04",
+       "en": "Symbols in poems: lamp, darkness, light",
+       "hi": "कविता में प्रतीक: दीपक, अंधेरा, प्रकाश"
+      }
+     ]
+    },
+    {
+     "chapter_no": 8,
+     "kind": "book",
+     "title": {
+      "en": "Satriya aur Bihu Nritya (Sattriya and Bihu Dances)",
+      "hi": "सत्रिया और बिहू नृत्य"
+     },
+     "topics": [
+      {
+       "id": "hin.08.01",
+       "en": "Two dances of Assam: the classical Sattriya and the folk Bihu",
+       "hi": "असम के दो नृत्य: शास्त्रीय सत्रिया और लोकनृत्य बिहू"
+      },
+      {
+       "id": "hin.08.02",
+       "en": "Message: dance and festivals keep culture alive",
+       "hi": "संदेश: नृत्य और त्योहार संस्कृति को जीवित रखते हैं"
+      },
+      {
+       "id": "hin.08.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.08.04",
+       "en": "Classical and folk dances of India and their states",
+       "hi": "भारत के शास्त्रीय और लोकनृत्य और उनके राज्य"
+      }
+     ]
+    },
+    {
+     "chapter_no": 9,
+     "kind": "book",
+     "title": {
+      "en": "Maiya Main Nahin Makhan Khayo (Surdas)",
+      "hi": "मैया मैं नहिं माखन खायो"
+     },
+     "topics": [
+      {
+       "id": "hin.09.01",
+       "en": "A Surdas verse: little Krishna's sweet excuses to his mother about the butter",
+       "hi": "सूरदास का पद: नन्हे कृष्ण के माखन को लेकर माँ से मीठे बहाने"
+      },
+      {
+       "id": "hin.09.02",
+       "en": "Message: the love between mother and child, and Braj Bhasha poetry",
+       "hi": "संदेश: माँ और बच्चे का प्रेम, और ब्रजभाषा की कविता"
+      },
+      {
+       "id": "hin.09.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.09.04",
+       "en": "Braj Bhasha words and their standard Hindi forms",
+       "hi": "ब्रजभाषा के शब्द और उनके मानक हिंदी रूप"
+      }
+     ]
+    },
+    {
+     "chapter_no": 10,
+     "kind": "book",
+     "title": {
+      "en": "Pariksha (The Test)",
+      "hi": "परीक्षा"
+     },
+     "topics": [
+      {
+       "id": "hin.10.01",
+       "en": "A Premchand story: how a state chooses an officer by a hidden test of kindness",
+       "hi": "प्रेमचंद की कहानी: दया की छिपी परीक्षा से एक अधिकारी का चुनाव"
+      },
+      {
+       "id": "hin.10.02",
+       "en": "Message: kindness and honesty matter more than show",
+       "hi": "संदेश: दिखावे से बढ़कर दया और ईमानदारी"
+      },
+      {
+       "id": "hin.10.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.10.04",
+       "en": "Old Urdu-Hindi words in the story and their meanings",
+       "hi": "कहानी के पुराने उर्दू-हिंदी शब्द और उनके अर्थ"
+      }
+     ]
+    },
+    {
+     "chapter_no": 11,
+     "kind": "book",
+     "title": {
+      "en": "Chetak ki Veerta (Chetak's Bravery)",
+      "hi": "चेतक की वीरता"
+     },
+     "topics": [
+      {
+       "id": "hin.11.01",
+       "en": "A poem on the speed and courage of Maharana Pratap's horse Chetak in battle",
+       "hi": "महाराणा प्रताप के घोड़े चेतक की युद्ध में फुर्ती और साहस की कविता"
+      },
+      {
+       "id": "hin.11.02",
+       "en": "Message: bravery and loyalty",
+       "hi": "संदेश: वीरता और वफ़ादारी"
+      },
+      {
+       "id": "hin.11.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.11.04",
+       "en": "Veer ras: words that show speed and courage",
+       "hi": "वीर रस: गति और साहस दिखाने वाले शब्द"
+      }
+     ]
+    },
+    {
+     "chapter_no": 12,
+     "kind": "book",
+     "title": {
+      "en": "Hind Mahasagar mein Chhota-sa Hindustan",
+      "hi": "हिंद महासागर में छोटा-सा हिंदुस्तान"
+     },
+     "topics": [
+      {
+       "id": "hin.12.01",
+       "en": "A travel account of Mauritius, where many people of Indian origin live (Ramdhari Singh Dinkar)",
+       "hi": "मॉरीशस का यात्रा-वर्णन, जहाँ भारतीय मूल के बहुत लोग रहते हैं (रामधारी सिंह दिनकर)"
+      },
+      {
+       "id": "hin.12.02",
+       "en": "Message: Indian culture and language abroad",
+       "hi": "संदेश: विदेश में भारतीय संस्कृति और भाषा"
+      },
+      {
+       "id": "hin.12.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.12.04",
+       "en": "What a travelogue is; writing about a trip",
+       "hi": "यात्रा-वृत्तांत क्या है; किसी यात्रा के बारे में लिखना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 13,
+     "kind": "book",
+     "title": {
+      "en": "Ped ki Baat (The Tree's Story)",
+      "hi": "पेड़ की बात"
+     },
+     "topics": [
+      {
+       "id": "hin.13.01",
+       "en": "A scientist tells the life of a tree from a seed (Jagadish Chandra Bose)",
+       "hi": "एक वैज्ञानिक बीज से पेड़ बनने तक का जीवन बताते हैं (जगदीशचंद्र बसु)"
+      },
+      {
+       "id": "hin.13.02",
+       "en": "Message: trees are living, feeling beings that give us life",
+       "hi": "संदेश: पेड़ जीवित और संवेदनशील हैं और हमें जीवन देते हैं"
+      },
+      {
+       "id": "hin.13.03",
+       "en": "Key words from the chapter: meanings and using them in our own sentences",
+       "hi": "पाठ के मुख्य शब्द: अर्थ और अपने वाक्यों में प्रयोग"
+      },
+      {
+       "id": "hin.13.04",
+       "en": "Seed, sprouting and growth; caring for trees",
+       "hi": "बीज, अंकुरण और वृद्धि; पेड़ों की देखभाल"
+      }
+     ]
+    },
+    {
+     "chapter_no": 101,
+     "kind": "skill",
+     "title": {
+      "en": "Letters, sounds and spelling",
+      "hi": "वर्ण-विचार और वर्तनी"
+     },
+     "topics": [
+      {
+       "id": "hin.101.01",
+       "en": "Vowels, consonants and matras",
+       "hi": "स्वर, व्यंजन और मात्राएँ"
+      },
+      {
+       "id": "hin.101.02",
+       "en": "Conjunct letters, anusvara and chandrabindu",
+       "hi": "संयुक्त व्यंजन, अनुस्वार और अनुनासिक (चंद्रबिंदु)"
+      },
+      {
+       "id": "hin.101.03",
+       "en": "Common spelling mistakes and their correct forms",
+       "hi": "वर्तनी की आम गलतियाँ और सही रूप"
+      }
+     ]
+    },
+    {
+     "chapter_no": 102,
+     "kind": "skill",
+     "title": {
+      "en": "Nouns",
+      "hi": "संज्ञा"
+     },
+     "topics": [
+      {
+       "id": "hin.102.01",
+       "en": "Kinds of nouns: proper, common and abstract (vyaktivachak, jativachak, bhavvachak)",
+       "hi": "संज्ञा के भेद: व्यक्तिवाचक, जातिवाचक, भाववाचक"
+      },
+      {
+       "id": "hin.102.02",
+       "en": "Gender (ling): masculine and feminine",
+       "hi": "लिंग: पुल्लिंग और स्त्रीलिंग"
+      },
+      {
+       "id": "hin.102.03",
+       "en": "Number (vachan): singular and plural",
+       "hi": "वचन: एकवचन और बहुवचन"
+      }
+     ]
+    },
+    {
+     "chapter_no": 103,
+     "kind": "skill",
+     "title": {
+      "en": "Pronouns",
+      "hi": "सर्वनाम"
+     },
+     "topics": [
+      {
+       "id": "hin.103.01",
+       "en": "What a pronoun is and why we use it",
+       "hi": "सर्वनाम क्या है और क्यों प्रयोग करते हैं"
+      },
+      {
+       "id": "hin.103.02",
+       "en": "Kinds of pronouns (main, tum, vah; yah, vah; kaun, kya)",
+       "hi": "सर्वनाम के भेद (मैं, तुम, वह; यह, वह; कौन, क्या)"
+      }
+     ]
+    },
+    {
+     "chapter_no": 104,
+     "kind": "skill",
+     "title": {
+      "en": "Adjectives",
+      "hi": "विशेषण"
+     },
+     "topics": [
+      {
+       "id": "hin.104.01",
+       "en": "Adjective and the noun it describes (visheshya)",
+       "hi": "विशेषण और विशेष्य"
+      },
+      {
+       "id": "hin.104.02",
+       "en": "Kinds: quality, number, quantity, pronoun-adjective",
+       "hi": "भेद: गुणवाचक, संख्यावाचक, परिमाणवाचक, सार्वनामिक"
+      }
+     ]
+    },
+    {
+     "chapter_no": 105,
+     "kind": "skill",
+     "title": {
+      "en": "Verbs and Tenses",
+      "hi": "क्रिया और काल"
+     },
+     "topics": [
+      {
+       "id": "hin.105.01",
+       "en": "Verb and root (dhatu)",
+       "hi": "क्रिया और धातु"
+      },
+      {
+       "id": "hin.105.02",
+       "en": "Transitive and intransitive verbs",
+       "hi": "सकर्मक और अकर्मक क्रिया"
+      },
+      {
+       "id": "hin.105.03",
+       "en": "Present, past and future tense",
+       "hi": "वर्तमान, भूत और भविष्य काल"
+      }
+     ]
+    },
+    {
+     "chapter_no": 106,
+     "kind": "skill",
+     "title": {
+      "en": "Word power",
+      "hi": "शब्द भंडार"
+     },
+     "topics": [
+      {
+       "id": "hin.106.01",
+       "en": "Opposites (vilom) and synonyms (paryayvachi)",
+       "hi": "विलोम और पर्यायवाची शब्द"
+      },
+      {
+       "id": "hin.106.02",
+       "en": "Prefixes and suffixes (upsarg, pratyay)",
+       "hi": "उपसर्ग और प्रत्यय"
+      },
+      {
+       "id": "hin.106.03",
+       "en": "Words with many meanings and one word for many words",
+       "hi": "अनेकार्थी शब्द और अनेक शब्दों के लिए एक शब्द"
+      },
+      {
+       "id": "hin.106.04",
+       "en": "Tatsam and tadbhav words",
+       "hi": "तत्सम और तद्भव शब्द"
+      }
+     ]
+    },
+    {
+     "chapter_no": 107,
+     "kind": "skill",
+     "title": {
+      "en": "Idioms and proverbs",
+      "hi": "मुहावरे और लोकोक्तियाँ"
+     },
+     "topics": [
+      {
+       "id": "hin.107.01",
+       "en": "Meaning of common idioms",
+       "hi": "आम मुहावरों के अर्थ"
+      },
+      {
+       "id": "hin.107.02",
+       "en": "Using idioms in sentences",
+       "hi": "मुहावरों का वाक्य में प्रयोग"
+      },
+      {
+       "id": "hin.107.03",
+       "en": "Common proverbs (lokokti)",
+       "hi": "प्रचलित लोकोक्तियाँ"
+      }
+     ]
+    },
+    {
+     "chapter_no": 108,
+     "kind": "skill",
+     "title": {
+      "en": "Sentences and punctuation",
+      "hi": "वाक्य और विराम चिह्न"
+     },
+     "topics": [
+      {
+       "id": "hin.108.01",
+       "en": "Correcting sentences (gender, number, verb agreement)",
+       "hi": "वाक्य शुद्ध करना (लिंग, वचन, क्रिया का मेल)"
+      },
+      {
+       "id": "hin.108.02",
+       "en": "Punctuation: purn viram, comma, question and exclamation marks",
+       "hi": "विराम चिह्न: पूर्ण विराम, अल्प विराम, प्रश्नवाचक, विस्मयादिबोधक"
+      }
+     ]
+    },
+    {
+     "chapter_no": 109,
+     "kind": "skill",
+     "title": {
+      "en": "Writing",
+      "hi": "लेखन"
+     },
+     "topics": [
+      {
+       "id": "hin.109.01",
+       "en": "Letter writing: informal and formal (application)",
+       "hi": "पत्र लेखन: अनौपचारिक और औपचारिक (प्रार्थना पत्र)"
+      },
+      {
+       "id": "hin.109.02",
+       "en": "Paragraph (anuchchhed) writing",
+       "hi": "अनुच्छेद लेखन"
+      },
+      {
+       "id": "hin.109.03",
+       "en": "Dialogue writing and notice",
+       "hi": "संवाद लेखन और सूचना"
+      }
+     ]
+    },
+    {
+     "chapter_no": 110,
+     "kind": "skill",
+     "title": {
+      "en": "Reading unseen passages",
+      "hi": "अपठित गद्यांश और पद्यांश"
+     },
+     "topics": [
+      {
+       "id": "hin.110.01",
+       "en": "Unseen prose passage: questions and title",
+       "hi": "अपठित गद्यांश: प्रश्न और शीर्षक"
+      },
+      {
+       "id": "hin.110.02",
+       "en": "Unseen poem: meaning and feeling",
+       "hi": "अपठित पद्यांश: अर्थ और भाव"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
