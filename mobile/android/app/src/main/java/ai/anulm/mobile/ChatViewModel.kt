@@ -316,6 +316,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             val t0 = System.currentTimeMillis()
             val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
+            // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
+            a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
             a.packs = runCatching { StudyPack.loadAll(getApplication()) }.getOrDefault(emptyList())
             val study = a.packs.filter { it.demo == null }
             val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }

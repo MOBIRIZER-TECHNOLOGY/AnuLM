@@ -129,6 +129,7 @@ def vectors(subject: str, chunks_file: Path, n: int) -> tuple[bytes, dict]:
                    "Gemma Terms of Use found at gemma.ai/resources/terms",
         "model_sha256": meta["model_sha256"], "file": "vectors.f16", "dtype": "float16", "dims": DIMS, "count": n,
         "normalised": True, "prompt_doc": meta["prompt_doc"], "prompt_query": meta["prompt_query"],
+        "prompt_version": meta.get("prompt_version"),
         "pooling": "model output sentence_embedding, first dims kept, L2-normalised again",
         "fusion": {"method": "rrf", "k": 60, "depth": 20}, "min_cosine": MIN_COSINE,
     }

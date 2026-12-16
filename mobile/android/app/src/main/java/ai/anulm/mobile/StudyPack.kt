@@ -149,7 +149,8 @@ class StudyPack private constructor(
     }
 
     companion object {
-        fun tokens(t: String): List<String> = PageText.words(t).toList()
+        /** Search words; ZWJ/ZWNJ removed and NFC first (TextNorm.clean), so typed and OCR Hindi match the pack. */
+        fun tokens(t: String): List<String> = PageText.words(ai.anulm.sdk.rag.TextNorm.clean(t)).toList()
 
         /** Words that ask, not what is asked about ("समझाइए", "कैसे", "explain"): left out of a question's
          *  words, so "त्रिभुज आसान भाषा में समझाइए" is one word long, not four. */

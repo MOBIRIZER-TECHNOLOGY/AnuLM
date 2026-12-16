@@ -112,7 +112,7 @@ object Answers {
         return Normalizer.normalize(b.toString(), Normalizer.Form.NFC)
     }
 
-    fun words(s: String): List<String> = PointCheck.norm(soft(ascii(s))).split(' ').filter { it.isNotEmpty() }
+    fun words(s: String): List<String> = PointCheck.norm(soft(ascii(ai.anulm.sdk.rag.TextNorm.clean(s)))).split(' ').filter { it.isNotEmpty() }
 
     private val NEG = setOf("non", "un", "dis")
 
