@@ -110,7 +110,7 @@ The Hindi rows were written separately, not translated line by line; most use di
   assembler now places the right option by a hash of the row id; keys are now 47 / 36 / 33 by position.
 - **Right option was much the longest** in 18 MCQs (a test-wise child could guess it). Distractors were
   lengthened to similar size (and in one case the right option shortened); where an answer quoted a changed
-  distractor, the answer was reworded. Now the right option is the strictly longest in 40 of 116, about the
+  distractor, the answer was reworded. Now the right option is the strictly longest in 39 of 116, about the
   one-in-three you would get by chance.
 - One English concept question ("What is a hypothesis?") was word-for-word a question in an eval set; it
   was reworded to a longer, different question.
