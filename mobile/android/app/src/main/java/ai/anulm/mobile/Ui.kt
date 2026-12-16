@@ -258,6 +258,8 @@ fun AnuApp(vm: ChatViewModel) {
     var showHistory by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showDemos by remember { mutableStateOf(false) }
+    /** The Learn / Practice chapter picker: (practice?, the packs it offers or null for all). */
+    var picker by remember { mutableStateOf<Pair<Boolean, List<String>?>?>(null) }
     val lang = vm.lang
     Box {
     Scaffold(
@@ -268,8 +270,8 @@ fun AnuApp(vm: ChatViewModel) {
             onDemos = if (vm.demos.isNotEmpty() && !vm.busy) ({ showDemos = true }) else null) },
         bottomBar = {
             if (vm.load is ChatViewModel.Load.Ready) Column {
-                DemoBar(vm, lang)
-                InputBar(lang, vm, onSend = { vm.ask(it) }, onStop = { vm.stop() })
+                DemoBar(vm, lang, onLearn = { picker = false to listOf(it) }, onPractice = { picker = true to listOf(it) })
+                InputBar(lang, vm, onSend = { vm.send(it) }, onStop = { vm.stop() })
             }
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -281,7 +283,7 @@ fun AnuApp(vm: ChatViewModel) {
                 is ChatViewModel.Load.Missing -> OfflineMode(vm, lang, l.path)
                 is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
-                    if (vm.messages.isEmpty()) { if (vm.studyMode) StudyHome(vm, lang) else Welcome(lang, onAsk = { vm.ask(it) }) }
+                    if (vm.messages.isEmpty()) { if (vm.studyMode) StudyHome(vm, lang, onPicker = { picker = it to null }) else Welcome(lang, onAsk = { vm.ask(it) }) }
                     else Chat(vm, lang)
             }
         }
@@ -292,6 +294,18 @@ fun AnuApp(vm: ChatViewModel) {
         onAsk = { vm.closeTutorial(); if (vm.load is ChatViewModel.Load.Ready) vm.ask(it) else vm.editQuestion(it) },
         onDraft = { vm.closeTutorial(); vm.editQuestion(it) }, onClose = { vm.closeTutorial() })
     }
+    // Learn and Practice (LearnUi.kt) cover the chat while open; the chat keeps its state underneath.
+    vm.lesson?.let { l -> LearnScreen(vm, l.packId, l.chapterNo, l.lang, onClose = { vm.closeLearn() },
+        onPractice = { vm.closeLearn(); vm.startPractice(l.packId, l.chapterNo, l.lang) }) }
+    if (vm.lesson == null) vm.practiceSet?.let { s -> PracticeScreen(vm, s.packId, s.chapterNo, s.lang, onClose = { vm.closePractice() }) }
+    picker?.let { (practice, ids) -> ChapterPicker(vm, lang, practice, ids, onClose = { picker = null }, onPick = { id, no ->
+        picker = null
+        when {
+            !practice && no != null -> vm.startLearn(id, no, lang)
+            no != null -> vm.startPractice(id, no, lang)
+            vm.pack(id)?.demo != null -> vm.practiceDemoPage(id, lang)
+            else -> vm.startPracticeFromPage(id, lang)
+        } }) }
     if (showAbout) About(vm, onDismiss = { showAbout = false })
     if (showDemos) DemoPicker(vm, lang, onClose = { showDemos = false })
     if (showHistory) History(vm, lang, onDismiss = { showHistory = false })
@@ -517,7 +531,7 @@ private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String
 /** The learning-first home: the voice tutor first, then the four study tools, then the pack's chapters. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StudyHome(vm: ChatViewModel, lang: String) {
+private fun StudyHome(vm: ChatViewModel, lang: String, onPicker: (Boolean) -> Unit = {}) {
     val c = MaterialTheme.colorScheme
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp)) {
         item {
@@ -540,6 +554,29 @@ private fun StudyHome(vm: ChatViewModel, lang: String) {
                 }
             }
             Spacer(Modifier.height(12.dp))
+            // Learn and Practice for any pack, with the streak and stars (kept on this phone)
+            if (vm.allPacks.isNotEmpty()) {
+                Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest,
+                    modifier = Modifier.fillMaxWidth().border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
+                    Column(Modifier.padding(14.dp)) {
+                        StreakLine(vm, lang)
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            for ((practice, title, sub) in listOf(Triple(false, LS.learn, LS.learnSub), Triple(true, LS.practice, LS.practiceSub)))
+                                Surface(shape = RoundedCornerShape(16.dp), color = if (practice) c.secondaryContainer else c.primaryContainer,
+                                    modifier = Modifier.weight(1f).heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp)).clickable { onPicker(practice) }) {
+                                    Column(Modifier.padding(12.dp)) {
+                                        Icon(if (practice) Icons.Rounded.EditNote else Icons.Rounded.AutoStories, null, Modifier.size(24.dp), tint = c.primary)
+                                        Spacer(Modifier.height(6.dp))
+                                        Text(title.of(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                        Text(sub.of(lang), style = Caption, color = c.onSurfaceVariant)
+                                    }
+                                }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
             val tools = listOf(
                 Triple(Icons.Rounded.DocumentScanner, S.scanPage, "scan"), Triple(Icons.Rounded.FactCheck, S.checkCopy, "copy"),
                 Triple(Icons.Rounded.School, S.practiceQ, "practice"), Triple(Icons.Rounded.RecordVoiceOver, S.readAloud, "read"))
@@ -1512,6 +1549,9 @@ private fun DemoList(vm: ChatViewModel, lang: String, onPick: () -> Unit = {}) {
                 Text(p.demo?.optJSONObject("intro")?.optString(lang).orEmpty(), style = MaterialTheme.typography.bodySmall,
                     color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
+            vm.progress.version.collectAsState().value
+            val sp = vm.progress.subject(p.id)
+            if (sp.stars > 0) Text("⭐ ${sp.stars}", style = Caption, modifier = Modifier.padding(horizontal = 6.dp))
             Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = c.primary)
         }
     }
@@ -1531,8 +1571,9 @@ private fun DemoPicker(vm: ChatViewModel, lang: String, onClose: () -> Unit) {
 
 /** Above the input while a demo is open: its four examples and its sample questions. */
 @Composable
-private fun DemoBar(vm: ChatViewModel, lang: String) {
+private fun DemoBar(vm: ChatViewModel, lang: String, onLearn: (String) -> Unit = {}, onPractice: (String) -> Unit = {}) {
     val p = vm.demo ?: return
+    if (vm.lesson != null || vm.practiceSet != null) return
     val c = MaterialTheme.colorScheme
     val idle = !vm.busy && !vm.live
     Surface(color = c.surfaceContainerLow) {
@@ -1543,6 +1584,13 @@ private fun DemoBar(vm: ChatViewModel, lang: String) {
                 IconButton(onClick = { vm.closeDemo() }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Close, S.closeDemo.of(lang), Modifier.size(18.dp)) }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = { onLearn(p.id) }, enabled = idle, label = { Text(LS.learn.of(lang)) },
+                    leadingIcon = { Icon(Icons.Rounded.AutoStories, null, Modifier.size(18.dp)) })
+                AssistChip(onClick = { onPractice(p.id) }, enabled = idle, label = { Text(LS.practice.of(lang)) },
+                    leadingIcon = { Icon(Icons.Rounded.EditNote, null, Modifier.size(18.dp)) })
+                if (p.demo?.optJSONObject("answer_sheet")?.has(lang) == true)
+                    AssistChip(onClick = { vm.openSheet(p.id, lang) }, enabled = idle, label = { Text(LS.checkAnswers.of(lang)) },
+                        leadingIcon = { Icon(Icons.Rounded.Grading, null, Modifier.size(18.dp)) })
                 AssistChip(onClick = { vm.demoPage() }, enabled = idle, label = { Text(S.scanPage.of(lang)) },
                     leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(18.dp)) })
                 AssistChip(onClick = { vm.demoCopy() }, enabled = idle, label = { Text(S.checkCopy.of(lang)) },

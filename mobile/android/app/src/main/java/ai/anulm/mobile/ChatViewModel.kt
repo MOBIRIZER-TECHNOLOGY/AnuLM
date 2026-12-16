@@ -110,6 +110,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** When the last voice answer started to sound (for the timing log of the hands-free loop). */
     @Volatile var firstSoundAt = 0L
     private val stopFlag = AtomicBoolean(false)
+    private val LEARN_SPEECH = -7L
     private var nextId = 0L
 
     var assistant: Assistant? = null; private set
@@ -320,7 +321,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
             val pq = study.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
                 Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
-            set { packInfo = info; packPractice = pq; demos = a.packs.filter { it.demo != null }.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } } }
+            set { allPacks = a.packs.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } }; packInfo = info; packPractice = pq; demos = a.packs.filter { it.demo != null }.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } } }
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             set { betterSearch = if (a.embedder != null) "on" else "off" }
             android.util.Log.i("AnuLM", "meaning search: " + (if (a.embedder != null) "on" else "off (keyword search)"))
@@ -659,11 +660,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val a = assistant ?: return
         if (audio.size < Mel.RATE / 2) { voiceNote = if (lang == "hi") "बहुत छोटा — बटन दबाकर बोलें" else "Too short — hold on and speak"; return }
         busy = true; hearing = true
+        val forLearn = learnVoice && lesson?.waiting == true
+        val learnLang = lesson?.lang ?: lang
         viewModelScope.launch {
-            val h = try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
+            // A Learn answer in Hindi goes to the Hindi ear when it is ready (far better on Hindi than the model's ear).
+            val hiText = if (forLearn && learnLang == "hi") try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
+            val h = if (hiText != null) Assistant.Heard(hiText, audio.size / 16000f, 0, 0, 0, 0) else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
             val target = readTarget
-            if (h == null || h.text.isBlank()) voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again"
+            if (h == null || h.text.isBlank()) { learnVoice = false; voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again" }
+            else if (forLearn) learnHeardText(h.text.trim())
             else if (target != null) readResult(target, h.text, audio)
             else { heard = (nextId++ to h.text); voiceTurn = true }
         }
@@ -716,7 +722,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 voiceNote = if (hi) "पेज पर पढ़ने लायक कुछ नहीं मिला: सीधा और रोशनी में फ़ोटो लें" else "No readable text on that page: take it straight, in good light"
                 return@launch
             }
-            a.page = pieces; pageLines = lines!!.size
+            a.page = pieces; pageLines = lines!!.size; pageRaw = lines.map { it.text }
             val ans = Assistant.Answer(Assistant.Kind.NOTE, lang, if (hi) "पेज पढ़ लिया (${lines.size} पंक्तियाँ)। अब इस पेज के बारे में पूछिए।"
                 else "Page read (${lines.size} lines). Now ask about it.")
             messages.add(Msg(nextId++, user = false, text = ans.text, answer = ans))
@@ -930,7 +936,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (busy) return
         if (live) stopLive()
         clear(); clearPage(); setStudy(true)
-        demo = p; assistant?.only = p
+        demo = p; assistant?.only = p; scope = null
         val hi = lang == "hi"
         val intro = p.demo?.optJSONObject("intro")?.optString(lang).orEmpty()
         val t = "${p.titleIn(lang)} · ${if (hi) "डेमो" else "demo"}\n\n$intro\n\n" +
@@ -1044,6 +1050,239 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             while (speaker.speaking != null && System.currentTimeMillis() - t1 < 60_000) kotlinx.coroutines.delay(200)
             live = false; liveState = "listening"
             android.util.Log.i("AnuLM", "DEMO voice ${p.id} $lang $lastLiveTiming")
+        }
+    }
+
+    // ---------------------------------------------------------------- subjects and chapters
+    /** Every pack on the phone (study packs and the Class 6 demo packs), for Learn, Practice and subject chats. */
+    var allPacks by mutableStateOf<List<StudyPack>>(emptyList()); private set
+    fun pack(id: String): StudyPack? = allPacks.firstOrNull { it.id == id }
+
+    /** The chapters of a pack, with names in English and Hindi and their topics. */
+    fun chapters(packId: String): List<ChapterInfo> = pack(packId)?.let { ChapterInfo.of(it) }.orEmpty()
+
+    /** The child's progress (stars, streak, chapter progress): on this phone only. */
+    val progress = Progress(Progress.prefs(app))
+
+    /** The open subject or chapter chat (not a demo): its title, for the screen. */
+    var scope by mutableStateOf<String?>(null); private set
+
+    /** A chat answered only from one subject's pack (like a demo, without the demo examples). */
+    fun openSubjectChat(packId: String) {
+        val p = pack(packId) ?: return
+        if (busy) return
+        if (live) stopLive()
+        clear(); clearPage(); setStudy(true); closeDemo()
+        assistant?.only = p
+        scope = p.titleIn(lang)
+        note((if (lang == "hi") "${p.titleIn(lang)}: इस विषय के बारे में कुछ भी पूछो।" else "${p.titleIn(lang)}: ask anything about this subject."))
+    }
+
+    /** A chat answered only from one chapter of a pack. */
+    fun openChapterChat(packId: String, chapterNo: Int) {
+        val p = pack(packId) ?: return
+        if (busy) return
+        if (live) stopLive()
+        clear(); clearPage(); setStudy(true); closeDemo()
+        val ch = chapters(packId).firstOrNull { it.no == chapterNo } ?: return
+        assistant?.only = p.onlyChapter(chapterNo)
+        scope = "${p.titleIn(lang)} · ${ch.title(lang)}"
+        note(if (lang == "hi") "${ch.title(lang)}: इस अध्याय के बारे में पूछो।" else "${ch.title(lang)}: ask about this chapter.")
+    }
+
+    fun closeScope() { scope = null; if (demo == null) assistant?.only = null }
+
+    // ---------------------------------------------------------------- Learn mode
+    /** The Learn session on screen; null when none. */
+    var lesson by mutableStateOf<Lesson?>(null); private set
+    /** What the ear heard for the last spoken Learn answer (shown under the question). */
+    var learnHeard by mutableStateOf<String?>(null); private set
+    private var learnVoice = false
+
+    /** Starts chapter [chapterNo] of [packId] in [lang]: the pack's learn steps, or steps made from its chunks. */
+    fun startLearn(packId: String, chapterNo: Int, lang: String = this.lang): Lesson? {
+        val p = pack(packId) ?: return null
+        val steps = Learn.steps(p, chapterNo, lang)
+        if (steps.isEmpty()) { voiceNote = if (lang == "hi") "इस अध्याय के लिए अभी पाठ नहीं है" else "No lessons for this chapter yet"; return null }
+        speaker.stop()
+        val ch = chapters(packId).firstOrNull { it.no == chapterNo }
+        lesson = Lesson(p.id, p.titleIn(lang), lang, chapterNo, ch?.title(lang) ?: steps.first().chapter, steps)
+        learnHeard = null
+        if (lang == "hi") prepareHindiEar()
+        return lesson
+    }
+
+    /** The child's answer to the step on screen (typed, tapped or heard). */
+    fun learnAnswer(text: String) {
+        val l = lesson ?: return
+        if (!l.waiting) return
+        val n = l.answer(text)
+        lesson = n
+        val f = n.feedback ?: return
+        if (n.step != null && (f.kind == Lesson.Kind.RIGHT || f.kind == Lesson.Kind.REVEAL)) {
+            val finished = n.results.size
+            if (finished == n.steps.size) progress.learned(n.packId, n.chapterNo, finished, n.steps.size, n.stars, n.revisit.map { it.q })
+        }
+    }
+
+    fun learnNext() {
+        val l = lesson ?: return
+        speaker.stop(); learnHeard = null
+        lesson = l.next()
+    }
+
+    fun closeLearn() {
+        val l = lesson
+        if (l != null && l.results.isNotEmpty() && l.results.size < l.steps.size)
+            progress.learned(l.packId, l.chapterNo, l.results.size, l.steps.size, l.stars, l.revisit.map { it.q })
+        speaker.stop(); lesson = null; learnHeard = null
+        if (listening) { listening = false; level = 0f; runCatching { recorder.stop() } }
+    }
+
+    /** Reads the step's bit and question aloud (the phone's offline voice). */
+    fun speakStep() {
+        val l = lesson ?: return
+        val s = l.step ?: return
+        if (speaker.speaking == LEARN_SPEECH) { speaker.stop(); return }
+        if (!speaker.speak(LEARN_SPEECH, s.bit + " " + s.q.replace("____", if (l.lang == "hi") "खाली जगह" else "blank"), l.lang)) voiceNote = noVoice(l.lang)
+    }
+
+    /** Speaks the answer: the microphone until a pause, then the ear's words are the answer. */
+    fun learnListen() {
+        if (lesson?.waiting != true) return
+        learnVoice = true
+        startListening()
+        if (!listening) learnVoice = false
+    }
+
+    private fun learnHeardText(text: String) {
+        learnVoice = false
+        learnHeard = text
+        learnAnswer(text)
+    }
+
+    /** The send button: a Learn answer while a lesson waits for one, else a question. */
+    fun send(text: String) { if (lesson?.waiting == true) learnAnswer(text) else ask(text) }
+
+    // ---------------------------------------------------------------- Practice mode and the answer sheet
+    /** A practice set on screen: its questions, the child's answers, and once submitted the marks; [sheet] is the
+     *  check of a photographed answer sheet. */
+    data class PracticeState(val packId: String, val lang: String, val chapterNo: Int?, val title: String, val qs: List<ai.anulm.mobile.Practice.Q>,
+                             val answers: Map<Int, String> = emptyMap(), val marked: List<ai.anulm.mobile.Practice.Marked>? = null,
+                             val sheet: List<ai.anulm.mobile.Practice.Marked>? = null, val sheetLines: List<String> = emptyList(),
+                             val sheetImage: android.graphics.Bitmap? = null, val sheetExample: Boolean = false, val ms: Long = 0,
+                             /** Showing the answer-sheet check (write on paper, photo, marks) rather than the in-app answers. */
+                             val sheetMode: Boolean = false)
+    var practiceSet by mutableStateOf<PracticeState?>(null); private set
+    /** The OCR lines of the last scanned page (for a practice set from it). */
+    var pageRaw: List<String> = emptyList(); private set
+
+    fun startPractice(packId: String, chapterNo: Int, lang: String = this.lang): PracticeState? {
+        val p = pack(packId) ?: return null
+        val t0 = System.currentTimeMillis()
+        val qs = ai.anulm.mobile.Practice.fromChapter(p, chapterNo, lang)
+        if (qs.isEmpty()) { voiceNote = if (lang == "hi") "इस अध्याय से सवाल नहीं बन सके" else "Could not make questions for this chapter"; return null }
+        val ch = chapters(packId).firstOrNull { it.no == chapterNo }
+        practiceSet = PracticeState(p.id, lang, chapterNo, "${p.titleIn(lang)} · ${ch?.title(lang) ?: ""}", qs, ms = System.currentTimeMillis() - t0)
+        return practiceSet
+    }
+
+    /** A practice set from page lines (a scanned page's, else [lines]); [packId] gives the subject's key words. */
+    fun startPracticeFromPage(packId: String?, lang: String = this.lang, lines: List<String> = pageRaw): PracticeState? {
+        val p = packId?.let { pack(it) }
+        if (lines.isEmpty()) { voiceNote = if (lang == "hi") "पहले किताब का पेज स्कैन करो" else "Scan a book page first"; return null }
+        val t0 = System.currentTimeMillis()
+        val qs = ai.anulm.mobile.Practice.fromPage(lines, lang, p)
+        if (qs.isEmpty()) { voiceNote = if (lang == "hi") "इस पेज से सवाल नहीं बन सके" else "Could not make questions from this page"; return null }
+        practiceSet = PracticeState(p?.id ?: "", lang, null, if (lang == "hi") "आपके पेज से अभ्यास" else "Practice from your page", qs,
+            ms = System.currentTimeMillis() - t0)
+        return practiceSet
+    }
+
+    /** The demo's example page, read by the phone's OCR as a camera photo would be, then a practice set from it. */
+    fun practiceDemoPage(packId: String, lang: String = this.lang): kotlinx.coroutines.Job? {
+        val p = pack(packId) ?: return null
+        if (busy) return null
+        busy = true
+        return viewModelScope.launch {
+            val f = demoFile(p, "page_$lang.jpg")
+            val lines = f?.let { runCatching { withContext(Dispatchers.IO) { Ocr.lines(android.graphics.BitmapFactory.decodeFile(it.path)).map { l -> l.text } } }.getOrNull() }
+            busy = false
+            if (lines.isNullOrEmpty()) { voiceNote = if (lang == "hi") "पेज पढ़ा नहीं जा सका" else "Could not read the page"; return@launch }
+            pageRaw = lines
+            startPracticeFromPage(p.id, lang, lines)
+        }
+    }
+
+    fun practiceAnswer(no: Int, text: String) {
+        val s = practiceSet ?: return
+        if (s.marked != null) return
+        practiceSet = s.copy(answers = s.answers + (no to text))
+    }
+
+    /** Marks every answer; the best score is kept for the chapter. */
+    fun submitPractice() {
+        val s = practiceSet ?: return
+        val m = s.qs.map { q -> ai.anulm.mobile.Practice.mark(q, s.answers[q.no].orEmpty(), s.lang) }
+        practiceSet = s.copy(marked = m)
+        val (sc, of) = ai.anulm.mobile.Practice.total(m)
+        progress.practised(s.packId, s.chapterNo, sc, of, m.filter { !it.ok }.map { it.q.topic.ifEmpty { it.q.q } }.distinct())
+    }
+
+    fun closePractice() { practiceSet = null }
+
+    /** The answer-sheet check for the set on screen, or for the demo sheet's set of [packId] when none is open. */
+    fun openSheet(packId: String, lang: String = this.lang) {
+        val s = practiceSet
+        practiceSet = if (s != null && s.packId == packId) s.copy(sheetMode = true) else sheetSet(packId, lang)?.copy(sheetMode = true) ?: return
+    }
+
+    fun closeSheet() { practiceSet = practiceSet?.copy(sheetMode = false) }
+
+    /** The demo answer sheet's question set (demo.json answer_sheet.<lang>.questions), or null. */
+    fun sheetSet(packId: String, lang: String = this.lang): PracticeState? {
+        val p = pack(packId) ?: return null
+        val sh = p.demo?.optJSONObject("answer_sheet")?.optJSONObject(lang) ?: return null
+        val ids = sh.optJSONArray("questions")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+        val qs = ai.anulm.mobile.Practice.fromIds(p, ids)
+        if (qs.isEmpty()) return null
+        return PracticeState(p.id, lang, null, (if (lang == "hi") "उत्तर-पत्र जाँच · " else "Answer sheet check · ") + p.titleIn(lang), qs)
+    }
+
+    /** Checks a photographed answer sheet against the practice set on screen (or the demo sheet's set). */
+    fun checkSheet(uri: android.net.Uri, deleteAfter: Boolean = false, example: Boolean = false): kotlinx.coroutines.Job? {
+        val s = practiceSet ?: return null
+        if (busy) return null
+        busy = true
+        val hi = s.lang == "hi"
+        return viewModelScope.launch {
+            val t0 = System.currentTimeMillis()
+            val cr = getApplication<Application>().contentResolver
+            val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } } catch (e: Throwable) { null }
+            val lines = try { bmp?.let { withContext(Dispatchers.IO) { Ocr.lines(it).map { l -> l.text } } } } catch (e: Throwable) { null }
+            if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
+            busy = false
+            if (bmp == null || lines.isNullOrEmpty()) {
+                voiceNote = if (hi) "उत्तर-पत्र पढ़ा नहीं जा सका: सीधी, पास से और रोशनी में फ़ोटो लें" else "Could not read the sheet: take the photo straight, close and in good light"
+                return@launch
+            }
+            val m = Paper.check(s.qs, lines, s.lang)
+            practiceSet = practiceSet?.copy(sheet = m, sheetLines = lines, sheetImage = bmp, sheetExample = example, ms = System.currentTimeMillis() - t0)
+            val (sc, of) = ai.anulm.mobile.Practice.total(m)
+            if (!example) progress.practised(s.packId, s.chapterNo, sc, of)
+            android.util.Log.i("AnuLM", "SHEET lines=${lines.size} score=$sc/$of")
+        }
+    }
+
+    /** The demo's bundled answer sheet (sheet_<lang>.jpg) checked against its question set. */
+    fun demoSheet(packId: String, lang: String = this.lang): kotlinx.coroutines.Job? {
+        val p = pack(packId) ?: return null
+        val set = sheetSet(packId, lang) ?: return null
+        if (busy) return null
+        practiceSet = set.copy(sheetMode = true)
+        return viewModelScope.launch {
+            val f = demoFile(p, "sheet_$lang.jpg") ?: run { voiceNote = "no example sheet"; return@launch }
+            checkSheet(android.net.Uri.fromFile(f), example = true)?.join()
         }
     }
 

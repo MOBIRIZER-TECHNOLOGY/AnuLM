@@ -17,13 +17,26 @@ object PointCheck {
     fun norm(s: String): String = NON_WORD.replace(Normalizer.normalize(s.lowercase(), Normalizer.Form.NFC), " ").trim()
 
     /** One alternative is in [text]: each of its words is there (a word of 5+ letters may differ by one
-     *  letter, a misread by the camera; a word of 4+ letters may carry an ending: "repairs" for "repair"). */
+     *  letter, a misread by the camera; a word of 4+ letters may carry an ending: "repairs" for "repair").
+     *  Never the opposite word: no loose match across a negating prefix (अनवीकरणीय / नवीकरणीय, unhappy / happy),
+     *  and a word right after "non" / "un" does not count unless the alternative has that word too
+     *  ("non-renewable" is not "renewable"). */
     fun found(alts: List<String>, text: String): Boolean {
         val words = norm(text).split(' ').filter { it.isNotEmpty() }
-        fun has(w: String) = words.any { t -> t == w || (w.length >= 5 && kotlin.math.abs(t.length - w.length) <= 1 && edit1(t, w)) ||
-            (w.length >= 4 && t.startsWith(w)) }
-        return alts.any { a -> val ws = norm(a).split(' ').filter { it.isNotEmpty() }; ws.isNotEmpty() && ws.all { has(it) } }
+        fun close(t: String, w: String) = t == w || (!negated(t, w) && ((w.length >= 5 && kotlin.math.abs(t.length - w.length) <= 1 && edit1(t, w)) ||
+            (w.length >= 4 && t.startsWith(w))))
+        fun has(w: String, ws: List<String>) = words.indices.any { k -> close(words[k], w) &&
+            !(k > 0 && words[k - 1] in NEG_WORDS && words[k - 1] !in ws) }
+        return alts.any { a -> val ws = norm(a).split(' ').filter { it.isNotEmpty() }; ws.isNotEmpty() && ws.all { has(it, ws) } }
     }
+
+    /** Prefixes that turn a word into its opposite, Hindi and English. */
+    private val NEG_PREFIX = listOf("अन", "अ", "नि", "बे", "ना", "non", "un", "in", "im", "ir", "il", "dis")
+    /** Prefixes written as a separate word ("non-renewable" is read as "non renewable"); not "not": "a stone does not grow" names growing. */
+    private val NEG_WORDS = setOf("non", "un", "dis")
+
+    /** [a] is [b] with a negating prefix, or [b] is [a] with one. */
+    fun negated(a: String, b: String): Boolean = a != b && NEG_PREFIX.any { p -> a == p + b || b == p + a }
 
     fun edit1(a: String, b: String): Boolean {
         if (a == b) return true

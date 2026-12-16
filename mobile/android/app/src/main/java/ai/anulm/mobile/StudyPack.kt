@@ -13,6 +13,8 @@ import kotlin.math.ln
  *   manifest.json  pack_id, class, subject, lang, version, files {name: {sha256, size}}, retrieval, embedding
  *   chunks.jsonl   {"id","chapter_no","chapter","topic","lang","text","keys","src"} short explanations
  *   questions.jsonl {"id","chapter_no","lang","marks","question","steps","answers","answer_text","src"}
+ *   learn.jsonl    (optional) Learn-mode steps: {"id","chapter_no","chapter","lang","step","chunk","bit","type","q",
+ *                  "options","answer","accept","hint","explain"} (edtech/packs/CLASS6_DEMO_SPEC.md; Learn.kt)
  *   vectors.f16    (optional, v2) one EmbeddingGemma vector per chunk, chunks.jsonl order, float16 little-endian,
  *                  manifest "embedding" {dims, count, model_sha256, prompt_query, min_cosine, fusion}
  * Every file is checked against the manifest's sha256 before the pack is used.
@@ -34,6 +36,8 @@ class StudyPack private constructor(
     val demo: org.json.JSONObject? = null,
     /** Other files of a demo pack (its example photos), by name. */
     private val extras: Map<String, ByteArray> = emptyMap(),
+    /** Learn-mode steps (learn.jsonl), empty when the pack has none (Learn then makes steps from the chunks). */
+    val learn: List<Learn.Step> = emptyList(),
 ) {
     fun extra(name: String): ByteArray? = extras[name]
     /** The demo's title in [lang] ("Class 6 Science" / "कक्षा 6 विज्ञान"); the pack title otherwise. */
@@ -41,7 +45,8 @@ class StudyPack private constructor(
     /** The manifest's "embedding": how the chunk vectors were made, so a query vector can match them. */
     class Embedding(val dims: Int, val modelSha256: String, val promptQuery: String, val minCosine: Double,
                     val rrfK: Int, val depth: Int)
-    class Chunk(val id: String, val chapter: String, val topic: String, val lang: String, val text: String, val keys: String, val src: String)
+    class Chunk(val id: String, val chapter: String, val topic: String, val lang: String, val text: String, val keys: String, val src: String,
+                val chapterNo: Int = 0)
     class Question(val id: String, val chapter: String, val lang: String, val marks: Int, val question: String,
                    val steps: List<String>, val answers: List<Double>, val answerText: String,
                    /** Key points a written answer must have, each as alternative words (PointCheck); empty for maths. */
@@ -123,6 +128,16 @@ class StudyPack private constructor(
 
     private fun tokensOf(i: Int): Set<String> = docs[i].keys
 
+    /** The same pack with only chapter [no]'s chunks, questions and steps (vectors kept for those rows), so a
+     *  chapter chat searches that chapter alone. */
+    fun onlyChapter(no: Int): StudyPack {
+        val keep = chunks.indices.filter { chunks[it].chapterNo == no }
+        val v = vectors?.let { m -> val d = embedding!!.dims
+            FloatArray(keep.size * d).also { out -> keep.forEachIndexed { r, i -> System.arraycopy(m, i * d, out, r * d, d) } } }
+        return StudyPack(id, title, version, keep.map { chunks[it] }, questions.filter { it.chapter.toIntOrNull() == no },
+            v, embedding.takeIf { v != null }, classNo, subject, demo, extras, learn.filter { it.chapterNo == no })
+    }
+
     /** The chunks of the chapter whose name the question contains ("त्रिभुज: आसान भाषा में समझाइए", a tap
      *  on the study home), best first by the rest of the question; empty when it names no chapter. */
     fun chapter(q: String): List<Chunk> {
@@ -163,10 +178,15 @@ class StudyPack private constructor(
             }
             fun lines(name: String) = String(files[name] ?: ByteArray(0), Charsets.UTF_8).lineSequence()
                 .map { it.trim() }.filter { it.isNotEmpty() }.map { JSONObject(it) }.toList()
-            val chunks = lines("chunks.jsonl").map { o ->
+            val rows = lines("chunks.jsonl")
+            // A pack without chapter numbers: its chapters numbered in order of first appearance.
+            val names = rows.map { it.optString("chapter") }.distinct()
+            val chunks = rows.map { o ->
                 Chunk(o.getString("id"), o.optString("chapter"), o.optString("topic"), o.optString("lang", "hi"),
-                    o.getString("text"), o.optString("keys"), o.optString("src"))
+                    o.getString("text"), o.optString("keys"), o.optString("src"),
+                    o.optInt("chapter_no", 0).takeIf { it > 0 } ?: (names.indexOf(o.optString("chapter")) + 1))
             }
+            val learn = lines("learn.jsonl").takeIf { listed.has("learn.jsonl") }.orEmpty().mapNotNull { runCatching { Learn.parse(it) }.getOrNull() }
             val questions = lines("questions.jsonl").map { o ->
                 Question(o.getString("id"), o.optString("chapter_no"), o.optString("lang", "hi"), o.optInt("marks", 1), o.getString("question"),
                     o.optJSONArray("steps")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
@@ -179,7 +199,7 @@ class StudyPack private constructor(
             val demo = files["demo.json"]?.takeIf { listed.has("demo.json") }?.let { JSONObject(String(it, Charsets.UTF_8)) }
             val extras = if (demo == null) emptyMap() else files.filterKeys { listed.has(it) && it.endsWith(".jpg") }
             return StudyPack(man.getString("pack_id"), title, man.optString("version"), chunks, questions, vectors, embedding,
-                man.optInt("class"), man.optString("subject"), demo, extras)
+                man.optInt("class"), man.optString("subject"), demo, extras, learn)
         }
 
         /** The pack's vectors and their manifest entry; (null, null) when it has none or they do not fit the chunks

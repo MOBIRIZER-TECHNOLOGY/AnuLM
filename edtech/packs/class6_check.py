@@ -24,18 +24,35 @@ def norm(s: str) -> str:
     return re.sub(r"[\u0964\u0965_]+", " ", s).strip()      # danda and double danda are punctuation, as in PointCheck.kt
 
 
+NEG_PREFIX = ["अन", "अ", "नि", "बे", "ना", "non", "un", "in", "im", "ir", "il", "dis"]
+NEG_WORDS = {"non", "un", "dis"}
+
+
+def negated(a: str, b: str) -> bool:
+    """[a] is [b] with a negating prefix or the other way round (अनवीकरणीय / नवीकरणीय, unhappy / happy)."""
+    return a != b and any(a == p + b or b == p + a for p in NEG_PREFIX)
+
+
 def point_found(alts: list[str], text: str) -> bool:
     """Same rule as PointCheck.kt: an alternative counts when each of its words is in the text
-    (a word of 5+ letters may differ by one letter)."""
+    (a word of 5+ letters may differ by one letter, a word of 4+ may carry an ending), never across a negating
+    prefix, and not right after "non"/"un" unless the alternative has that word too."""
     words = norm(text).split()
-    def has(w: str) -> bool:
-        for t in words:
-            if t == w or (len(w) >= 5 and abs(len(t) - len(w)) <= 1 and edit1(t, w)):
-                return True
-            if len(w) >= 4 and t.startswith(w):          # "repairs" for "repair"
-                return True
-        return False
-    return any(all(has(w) for w in norm(a).split()) for a in alts if norm(a))
+    def close(t: str, w: str) -> bool:
+        if t == w:
+            return True
+        if negated(t, w):
+            return False
+        return (len(w) >= 5 and abs(len(t) - len(w)) <= 1 and edit1(t, w)) or (len(w) >= 4 and t.startswith(w))
+    def has(w: str, ws: list[str]) -> bool:
+        return any(close(t, w) and not (k > 0 and words[k - 1] in NEG_WORDS and words[k - 1] not in ws) for k, t in enumerate(words))
+    out = False
+    for a in alts:
+        ws = norm(a).split()
+        if ws and all(has(w, ws) for w in ws):
+            out = True
+            break
+    return out
 
 
 def edit1(a: str, b: str) -> bool:
@@ -154,7 +171,7 @@ def check(subject: str) -> list[str]:
                 if not 3 <= len(o) <= 4 or a not in o: e(f"{i}: mcq needs 3-4 options including the answer")
                 elif len(set(map(norm, o))) != len(o): e(f"{i}: mcq options repeat")
                 else:
-                    wrong = [x for x in o if x != a and point_found([w for g in r.get("accept", []) for w in g], x)]
+                    wrong = [x for x in o if x != a and all(point_found(g, x) for g in r.get("accept", []))]
                     if wrong: e(f"{i}: wrong option(s) {wrong} would pass accept")
             if t == "blank":
                 if q.count("____") != 1: e(f"{i}: blank q needs one ____")
