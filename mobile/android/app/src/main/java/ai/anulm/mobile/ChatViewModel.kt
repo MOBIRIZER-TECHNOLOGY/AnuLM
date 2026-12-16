@@ -320,6 +320,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val pq = a.packs.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
                 Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
             set { packInfo = info; packPractice = pq }
+            a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
+            set { betterSearch = if (a.embedder != null) "on" else "off" }
+            android.util.Log.i("AnuLM", "meaning search: " + (if (a.embedder != null) "on" else "off (keyword search)"))
             android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
             val ms = System.currentTimeMillis() - t0
             assistant = a
@@ -533,13 +536,60 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var live by mutableStateOf(false); private set
     /** The last hands-free turn's timings (audio length, speech recognition, answer, first sound). */
     var lastLiveTiming = ""; private set
+    private var lastEar = "model"
     /** What the loop is doing, for the screen: listening, hearing (speech to text), thinking, speaking. */
     var liveState by mutableStateOf("listening"); private set
     private var liveVoice: LiveVoice? = null
 
+    /** Hindi ear: indic-lekhan (sherpa-onnx), used for hands-free turns when the language is Hindi and its
+     *  files are on the phone (private asr_hi, or asr_hi in the external files dir for a dev push).
+     *  Twice as accurate as the model's own ear on Hindi (WER 24% vs 45%) and ~100x faster; see
+     *  docs/REVIEW_indic_lekhan_asr.md. English and Hinglish stay on the model's ear. */
+    private var hindiEar: SherpaEngine? = null
+    private var hindiEarLoading = false
+
+    private fun hindiDir(): java.io.File? {
+        val ctx = getApplication<android.app.Application>()
+        return listOfNotNull(java.io.File(ctx.filesDir, "asr_hi"), ctx.getExternalFilesDir(null)?.let { java.io.File(it, "asr_hi") })
+            .firstOrNull { IndicLekhanFiles.missing(it).isEmpty() }
+    }
+
+    /** Loads the Hindi ear, downloading its 28.5 MB first (checksummed, resumable) if it is not on the phone. */
+    private fun prepareHindiEar() {
+        if (hindiEar != null || hindiEarLoading) return
+        if (NativeGuard.translated) { android.util.Log.i("AnuLM", "hindi ear off: arm translation (emulator)"); return }
+        hindiEarLoading = true
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val ctx = getApplication<android.app.Application>()
+                var dir = hindiDir()
+                if (dir == null) {
+                    val m = ai.anulm.sdk.ModelManifest.parse(ctx.assets.open("asr_manifest.json").bufferedReader().readText())
+                    val d = java.io.File(ctx.filesDir, "asr_hi").apply { mkdirs() }
+                    ModelStore.downloader().download(m, d)
+                    dir = d
+                }
+                val t0 = System.currentTimeMillis()
+                hindiEar = SherpaEngine(dir)
+                android.util.Log.i("AnuLM", "hindi ear ready in ${System.currentTimeMillis() - t0} ms from $dir")
+            } catch (e: Throwable) {
+                android.util.Log.w("AnuLM", "hindi ear not ready: ${e.message}")
+            } finally { hindiEarLoading = false }
+        }
+    }
+
+    /** The whole utterance through the Hindi ear (null: not ready or it heard nothing). */
+    private fun hearHindi(audio: FloatArray): String? {
+        val e = hindiEar ?: return null
+        val asr = StreamingAsr(e)
+        asr.begin(); asr.feed(audio)
+        return asr.end().takeIf { it.isNotBlank() }
+    }
+
     fun startLive() {
         if (live || assistant?.engine?.multimodal != true) return
         if (listening) stopListening()
+        if (lang == "hi") prepareHindiEar()
         val v = LiveVoice(
             onStart = { viewModelScope.launch(Dispatchers.Main) {
                 // Barge-in: the person talks over the answer being read.
@@ -567,10 +617,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         busy = true; liveState = "hearing"
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
-            val h = try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
+            val hi = if (lang == "hi") try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
+            val h = if (hi != null) null else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             val heardMs = System.currentTimeMillis() - t0
             busy = false
-            val text = h?.text?.trim().orEmpty()
+            val text = (hi ?: h?.text)?.trim().orEmpty()
+            lastEar = if (hi != null) "indic-lekhan" else "model"
             if (text.isEmpty() || !live) { liveVoice?.paused = false; liveState = "listening"; return@launch }
             firstSoundAt = 0L
             // Hands-free: no check in the input box; the question goes straight in, the answer is read aloud.
@@ -580,7 +632,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             while (busy) kotlinx.coroutines.delay(50)
             val doneMs = System.currentTimeMillis() - t0
             if (firstSoundAt == 0L && speaker.speaking != null) firstSoundAt = System.currentTimeMillis()
-            lastLiveTiming = "audio=${audio.size * 1000L / Mel.RATE}ms hear=${heardMs}ms answer_done=${doneMs}ms " +
+            lastLiveTiming = "ear=$lastEar heard=\"$text\" audio=${audio.size * 1000L / Mel.RATE}ms hear=${heardMs}ms answer_done=${doneMs}ms " +
                 "first_sound=${if (firstSoundAt > 0) (firstSoundAt - t0).toString() + "ms" else "none"}"
             android.util.Log.i("AnuLM", "LIVE timing $lastLiveTiming")
             liveVoice?.paused = false
@@ -713,6 +765,31 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 o.getJSONArray("answers").let { x -> (0 until x.length()).map { x.getDouble(it) } })
         }
     }
+    /** Meaning search (EmbeddingGemma, 193 MB, optional): "off", "downloading 40%", "on", or an error line. */
+    var betterSearch by mutableStateOf("off"); private set
+
+    /** Downloads the meaning-search model (checksummed, resumable) and turns it on. */
+    fun getBetterSearch() {
+        if (betterSearch == "on" || betterSearch.startsWith("downloading")) return
+        if (NativeGuard.translated) { betterSearch = "error: not on this device (emulator)"; return }
+        betterSearch = "downloading 0%"
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val ctx = getApplication<android.app.Application>()
+                val m = ai.anulm.sdk.ModelManifest.parse(ctx.assets.open("embed_manifest.json").bufferedReader().readText())
+                val d = File(ctx.getExternalFilesDir(null), Embedder.DIR)
+                ModelStore.downloader().download(m, d, progress = { done, total ->
+                    val pct = if (total > 0) done * 100 / total else 0
+                    viewModelScope.launch(Dispatchers.Main) { betterSearch = "downloading $pct%" } })
+                val e = Embedder.open(ctx) ?: error("the model did not open")
+                assistant?.embedder = e
+                set { betterSearch = "on" }
+            } catch (e: Throwable) {
+                set { betterSearch = "error: ${e.message}" }
+            }
+        }
+    }
+
     /** Practice questions with numeric answers from the study packs (set when the model has loaded). */
     private var packPractice: List<Practice> = emptyList()
     private val allPractice get() = practice + packPractice
@@ -889,6 +966,23 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             speaker.stop()
         }
         stopLive()
+        // 4b. Hindi hands-free through the Hindi ear (downloaded on first use)
+        val hiClips = listOf("study_live_hi1.wav", "study_live_hi2.wav").map { File(dir, it) }.filter { it.exists() }
+        if (hiClips.isNotEmpty()) {
+            val before = lang; lang = "hi"
+            val t0 = System.currentTimeMillis()
+            prepareHindiEar()
+            while (hindiEar == null && hindiEarLoading) kotlinx.coroutines.delay(200)
+            log("HINDI_EAR ready=${hindiEar != null} prepare_ms=${System.currentTimeMillis() - t0}")
+            live = true; liveState = "listening"
+            for (f in hiClips) {
+                liveHeard(Mel.readWav(f)); idle()
+                kotlinx.coroutines.delay(300)
+                log("LIVE_HI ${f.name} $lastLiveTiming ${last()}")
+                speaker.stop()
+            }
+            stopLive(); lang = before
+        }
         // 5. questions the study pack should answer (our own Class 10 maths pack), and one it should not
         log("PACKS ${packInfo.joinToString { "${it.first}: ${it.second.size} chapters" }}")
         for (q in listOf("द्विघात समीकरण के मूल कैसे निकालते हैं?", "समांतर श्रेढ़ी का n वाँ पद कैसे निकालें?",

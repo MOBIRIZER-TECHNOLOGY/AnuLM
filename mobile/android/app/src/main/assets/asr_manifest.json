@@ -1,0 +1,14 @@
+{
+  "version": "indic-lekhan-640ms-int8",
+  "note": "Hindi streaming speech recogniser (indic-lekhan by Henil1, CC BY 4.0), 640 ms chunk int8 export with the Hindi joiner, pinned to commit d13a346 so the files cannot change under these checksums. See docs/REVIEW_indic_lekhan_asr.md.",
+  "files": [
+    {"name": "encoder.int8.onnx", "url": "https://huggingface.co/Henil1/indic-lekhan/resolve/d13a34654cf84f5db266d3e36737f9f22e1183f4/640ms/encoder.int8.onnx",
+     "sha256": "ff41c9251933ae3623b014ce42b502b9ade32d7646330286bdf3992d6aee85b9", "size": 26600262},
+    {"name": "decoder.int8.onnx", "url": "https://huggingface.co/Henil1/indic-lekhan/resolve/d13a34654cf84f5db266d3e36737f9f22e1183f4/640ms/decoder.int8.onnx",
+     "sha256": "ffd6830adb9da04c91dfea514a8a5b546ee55dd3b0d61e82cb61ed1966db4100", "size": 1052689},
+    {"name": "joiner-hi.int8.onnx", "url": "https://huggingface.co/Henil1/indic-lekhan/resolve/d13a34654cf84f5db266d3e36737f9f22e1183f4/640ms/joiner-hi.int8.onnx",
+     "sha256": "c78586bd1b181b739c68dde3ce1b966176bd56044ab9401a6ebd70eee167d0ed", "size": 781479},
+    {"name": "tokens.txt", "url": "https://huggingface.co/Henil1/indic-lekhan/resolve/d13a34654cf84f5db266d3e36737f9f22e1183f4/640ms/tokens.txt",
+     "sha256": "7b954984d94ed30f54a41e1f24e397f97c81d77bf0436f1102b05fe2d5605c67", "size": 20578}
+  ]
+}

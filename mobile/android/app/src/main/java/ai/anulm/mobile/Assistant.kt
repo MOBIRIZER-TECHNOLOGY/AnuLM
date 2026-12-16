@@ -188,6 +188,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** A question the study packs answer: the reader's checked answer from the best chunks, else those chunks
      *  shown as the source (the book's own words, no model text). Null when no chunk shares enough of the
      *  question's words (at least two, and at least half of them). */
+    /** EmbeddingGemma for meaning search in the packs (optional download); null: keyword search only. */
+    @Volatile var embedder: Embedder? = null
+
     fun fromPack(raw: String): Answer? {
         if (packs.isEmpty()) return null
         val q = sentenceCase(raw.trim())
@@ -195,8 +198,12 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val byChapter = packs.firstNotNullOfOrNull { p -> p.chapter(q).takeIf { it.isNotEmpty() }?.let { p to it } }
         val qn = StudyPack.query(q).size
         val hits = byChapter?.let { (p, cs) -> cs.take(2).map { p to StudyPack.Hit(it, 1.0, qn) } }
-            ?: packs.flatMap { p -> p.search(q, k = 3).map { p to it } }
-                .filter { (_, h) -> h.shared >= 2 && h.shared * 2 >= qn }.sortedByDescending { it.second.score }.take(2)
+            ?: run {
+                // Meaning search when the embedder and the pack's vectors are there; the keyword rule otherwise.
+                val qv = embedder?.let { e -> runCatching { e.query(q) }.getOrNull() }
+                packs.flatMap { p -> p.searchHybrid(q, qv?.takeIf { p.hasVectors() }, k = 3).filter { p.accept(it, q) }.map { p to it } }
+                    .sortedByDescending { it.second.score }.take(2)
+            }
         if (hits.isEmpty()) return null
         val lang = kb.langOf(q)
         val (pack, best) = hits[0]

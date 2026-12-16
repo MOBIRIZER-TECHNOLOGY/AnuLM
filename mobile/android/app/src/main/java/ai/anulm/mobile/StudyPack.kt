@@ -13,21 +13,34 @@ import kotlin.math.ln
  *   manifest.json  pack_id, class, subject, lang, version, files {name: {sha256, size}}, retrieval, embedding
  *   chunks.jsonl   {"id","chapter_no","chapter","topic","lang","text","keys","src"} short explanations
  *   questions.jsonl {"id","chapter_no","lang","marks","question","steps","answers","answer_text","src"}
+ *   vectors.f16    (optional, v2) one EmbeddingGemma vector per chunk, chunks.jsonl order, float16 little-endian,
+ *                  manifest "embedding" {dims, count, model_sha256, prompt_query, min_cosine, fusion}
  * Every file is checked against the manifest's sha256 before the pack is used.
  *
  * Search is BM25 over the chunk's words and its "keys" (Hindi, English and Hinglish search words), with
  * Hindi words matched without vowel signs (PageText.words), so "नयिम" from OCR or a typo still finds नियम.
- * The plan is to add vectors (a small embedding model, sqlite-vec) once that model is approved; the
- * manifest's "embedding" says which, null for now.
+ * A pack with vectors is also searched by meaning ([searchHybrid]): the question's EmbeddingGemma vector
+ * (Embedder) against the chunks' vectors, fused with the keyword ranking by reciprocal rank fusion. Without
+ * the model or without vectors, keyword search alone, as before (edtech/packs/REVIEW_vector_search.md).
  */
 class StudyPack private constructor(
     val id: String, val title: String, val version: String,
     val chunks: List<Chunk>, val questions: List<Question>,
+    /** Row-major chunk vectors (normalised), null for a keyword-only pack. */
+    private val vectors: FloatArray? = null, val embedding: Embedding? = null,
 ) {
+    /** The manifest's "embedding": how the chunk vectors were made, so a query vector can match them. */
+    class Embedding(val dims: Int, val modelSha256: String, val promptQuery: String, val minCosine: Double,
+                    val rrfK: Int, val depth: Int)
     class Chunk(val id: String, val chapter: String, val topic: String, val lang: String, val text: String, val keys: String, val src: String)
     class Question(val id: String, val chapter: String, val lang: String, val marks: Int, val question: String,
                    val steps: List<String>, val answers: List<Double>, val answerText: String)
-    class Hit(val chunk: Chunk, val score: Double, val shared: Int)
+    /** [cosine] is the vector match (NaN when the hit came from keywords alone). */
+    class Hit(val chunk: Chunk, val score: Double, val shared: Int, val cosine: Double = Double.NaN)
+
+    /** Vectors are here and were made by the model with [modelSha256] (the Embedder's). */
+    fun hasVectors(modelSha256: String = Embedder.MODEL_SHA256): Boolean =
+        vectors != null && embedding != null && embedding.modelSha256.equals(modelSha256, ignoreCase = true)
 
     private val docs: List<Map<String, Int>> = chunks.map { c ->
         val m = HashMap<String, Int>()
@@ -56,6 +69,48 @@ class StudyPack private constructor(
             Hit(chunks[i], s, shared)
         }.sortedByDescending { it.score }.take(k)
     }
+
+    /** Keyword + meaning: the keyword ranking (one shared word is enough here) and the chunks nearest to [queryVec]
+     *  (the Embedder's full 768-number vector for the question; cut to the pack's dims here) fused by reciprocal
+     *  rank fusion. [Hit.score] is the fused score, [Hit.shared] the question words the chunk has, [Hit.cosine] the
+     *  vector match. Plain [search] when there is no query vector or the pack has no vectors. Use [accept] to
+     *  decide whether a hit answers the question. */
+    fun searchHybrid(q: String, queryVec: FloatArray?, k: Int = 3): List<Hit> {
+        val e = embedding
+        val m = vectors
+        if (queryVec == null || m == null || e == null) return search(q, k)
+        val kw = search(q, e.depth, minShared = 1)
+        val qv = VecMath.truncate(queryVec, e.dims)
+        if (qv.size != e.dims) return search(q, k)
+        val vec = VecMath.top(m, e.dims, qv, e.depth)
+        val byIdx = chunks.indices.associateBy { chunks[it].id }
+        val shared = kw.associate { byIdx.getValue(it.chunk.id) to it.shared }
+        val cos = vec.toMap()
+        val qw = query(q)
+        return VecMath.rrf(listOf(kw.map { byIdx.getValue(it.chunk.id) }, vec.map { it.first }), e.rrfK).take(k).map { (i, s) ->
+            val c = cos[i]?.toDouble() ?: dot(m, e.dims, qv, i)
+            Hit(chunks[i], s, shared[i] ?: tokensOf(i).count { it in qw }, c)
+        }
+    }
+
+    /** A hit that answers the question: the keyword rule (at least two of the question's words, and at least half
+     *  of them, as Assistant.fromPack asks) or, from meaning search, a vector match of at least the pack's
+     *  min_cosine (0.40 for EmbeddingGemma 256d: our pack questions score 0.38-0.79, off-topic questions such as
+     *  "भारत की राजधानी" at most 0.37). */
+    fun accept(h: Hit, q: String): Boolean {
+        val qn = query(q).size
+        if (h.shared >= 2 && h.shared * 2 >= qn) return true
+        val e = embedding ?: return false
+        return !h.cosine.isNaN() && h.cosine >= e.minCosine
+    }
+
+    private fun dot(m: FloatArray, dims: Int, q: FloatArray, row: Int): Double {
+        var s = 0.0
+        for (j in 0 until dims) s += m[row * dims + j] * q[j]
+        return s
+    }
+
+    private fun tokensOf(i: Int): Set<String> = docs[i].keys
 
     /** The chunks of the chapter whose name the question contains ("त्रिभुज: आसान भाषा में समझाइए", a tap
      *  on the study home), best first by the rest of the question; empty when it names no chapter. */
@@ -108,20 +163,47 @@ class StudyPack private constructor(
                     o.optString("answer_text"))
             }
             val title = man.optString("title").ifEmpty { "Class ${man.optString("class")} ${man.optString("subject")}" }
-            return StudyPack(man.getString("pack_id"), title, man.optString("version"), chunks, questions)
+            val (vectors, embedding) = vectorsOf(man, files, chunks.size)
+            return StudyPack(man.getString("pack_id"), title, man.optString("version"), chunks, questions, vectors, embedding)
         }
 
-        /** Packs on the phone: downloaded ones (files/packs/) first, then the starter pack in the app. */
+        /** The pack's vectors and their manifest entry; (null, null) when it has none or they do not fit the chunks
+         *  (the pack is still used, by keyword). The file's sha256 was already checked with the others. */
+        private fun vectorsOf(man: JSONObject, files: Map<String, ByteArray>, n: Int): Pair<FloatArray?, Embedding?> {
+            val e = man.optJSONObject("embedding") ?: return null to null
+            val name = e.optString("file", "vectors.f16")
+            if (!man.getJSONObject("files").has(name)) return null to null
+            val b = files[name] ?: return null to null
+            val dims = e.optInt("dims"); val count = e.optInt("count", n)
+            if (dims <= 0 || count != n || e.optString("dtype", "float16") != "float16" || b.size != n * dims * 2) return null to null
+            val sha = e.optJSONObject("model_sha256")?.optString("onnx/model_q4.onnx").orEmpty()
+            val fusion = e.optJSONObject("fusion")
+            val emb = Embedding(dims, sha, e.optString("prompt_query", Embedder.PROMPT_QUERY), e.optDouble("min_cosine", 0.40),
+                fusion?.optInt("k", 60) ?: 60, fusion?.optInt("depth", 20) ?: 20)
+            return VecMath.readF16(b, n, dims) to emb
+        }
+
+        /** Packs on the phone: downloaded ones (files/packs/) and the starter packs in the app; of several with one
+         *  pack_id, the highest version (a downloaded one on a tie), so a v2 pack with vectors replaces v1. */
         fun loadAll(ctx: android.content.Context): List<StudyPack> {
-            val out = ArrayList<StudyPack>()
-            val seen = HashSet<String>()
+            val all = ArrayList<StudyPack>()
             File(ctx.filesDir, "packs").listFiles { f -> f.name.endsWith(".pack") }?.sortedBy { it.name }?.forEach { f ->
-                runCatching { f.inputStream().use { read(it) } }.getOrNull()?.let { if (seen.add(it.id)) out += it }
+                runCatching { f.inputStream().use { read(it) } }.getOrNull()?.let { all += it }
             }
-            runCatching { ctx.assets.list("packs") }.getOrNull()?.filter { it.endsWith(".pack") }?.forEach { n ->
-                runCatching { ctx.assets.open("packs/$n").use { read(it) } }.getOrNull()?.let { if (seen.add(it.id)) out += it }
+            runCatching { ctx.assets.list("packs") }.getOrNull()?.filter { it.endsWith(".pack") }?.sorted()?.forEach { n ->
+                runCatching { ctx.assets.open("packs/$n").use { read(it) } }.getOrNull()?.let { all += it }
             }
-            return out
+            return newest(all)
+        }
+
+        /** One pack per pack_id: the highest numeric version, the first listed on a tie; order of first appearance. */
+        fun newest(packs: List<StudyPack>): List<StudyPack> {
+            val best = LinkedHashMap<String, StudyPack>()
+            for (p in packs) {
+                val have = best[p.id]
+                if (have == null || (p.version.toDoubleOrNull() ?: 0.0) > (have.version.toDoubleOrNull() ?: 0.0)) best[p.id] = p
+            }
+            return best.values.toList()
         }
 
         fun sha256(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }

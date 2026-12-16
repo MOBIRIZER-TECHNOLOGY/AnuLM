@@ -7,6 +7,16 @@ plugins {
 }
 
 android {
+    // Hindi streaming speech (sherpa-onnx); the AAR is in app/libs, not in git (docs/REVIEW_indic_lekhan_asr.md).
+    sourceSets["main"].java.srcDir("src/sherpa/java")
+    // 32-bit x86 only: sherpa-onnx ships its own libonnxruntime.so there, clashing with onnxruntime-android's.
+    // No phone we target is 32-bit x86 (OPPO arm64, emulator x86_64).
+    packaging { jniLibs {
+        excludes += "lib/x86/**"
+        // -PnoOnnx: a build without ONNX Runtime and sherpa-onnx's native code (the x86 emulator's arm
+        // translation crashes loading them). The app then uses the model's ear and keyword search.
+        if (project.hasProperty("noOnnx")) excludes += listOf("**/libonnxruntime.so", "**/libonnxruntime4j_jni.so", "**/libsherpa-onnx-jni.so")
+    } }
     namespace = "ai.anulm.mobile"
     compileSdk = 36
     defaultConfig {
@@ -47,6 +57,8 @@ android {
 }
 
 dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")  // meaning search (EmbeddingGemma)
+    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar"))  // Hindi speech: ONNX Runtime linked inside
     implementation(project(":anulm-sdk"))       // runtime, gated tools, model downloader
     // Page scan and copy check: printed and handwritten text in a photo, on the phone (ML Kit, bundled model, offline).
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")

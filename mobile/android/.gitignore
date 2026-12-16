@@ -1,0 +1,3 @@
+
+# Third-party AARs (sherpa-onnx, 42 MB): copied from C:/workspace/AnuLM/data/models, never in git
+app/libs/*.aar

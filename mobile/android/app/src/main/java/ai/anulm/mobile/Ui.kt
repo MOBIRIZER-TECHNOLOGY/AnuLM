@@ -108,6 +108,10 @@ private object S {
     val talkTutorSub = L("Hands-free: ask, listen, interrupt any time", "बिना बटन: पूछो, सुनो, बीच में भी टोक सकते हो")
     val chapters = L("Chapters", "अध्याय")
     val explain = L("explain simply", "आसान भाषा में समझाइए")
+    val betterSearch = L("Better book search", "किताब में बेहतर खोज")
+    val betterSearchHint = L("Finds the right page even when the words differ. 193 MB download, Wi-Fi is best. Uses Google's EmbeddingGemma (Gemma Terms of Use).",
+        "शब्द अलग हों तब भी सही हिस्सा ढूँढता है। 193 MB download, Wi-Fi अच्छा रहेगा। Google का EmbeddingGemma (Gemma Terms of Use)।")
+    val downloading = L("Downloading", "Download हो रहा है")
     val noPack = L("No book pack yet: questions are answered by the model alone, and marked as not sure.",
         "अभी कोई किताब पैक नहीं है: जवाब सिर्फ़ मॉडल देगा, और उन पर \"पक्का नहीं\" लिखा होगा।")
     val modelGuess = L("Not sure · model's guess", "पक्का नहीं · मॉडल का अनुमान")
@@ -541,6 +545,23 @@ private fun StudyHome(vm: ChatViewModel, lang: String) {
             Spacer(Modifier.height(8.dp))
         }
         if (vm.packInfo.isEmpty()) item { Text(S.noPack.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
+        // Meaning search: an optional 193 MB download; keyword search works without it.
+        if (vm.packInfo.isNotEmpty() && vm.betterSearch != "on") item {
+            val st = vm.betterSearch
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceVariant.copy(alpha = 0.5f))
+                .clickable(enabled = !st.startsWith("downloading")) { vm.getBetterSearch() }
+                .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(S.betterSearch.of(lang), style = MaterialTheme.typography.bodyLarge)
+                    Text(when {
+                        st.startsWith("downloading") -> st.replace("downloading", S.downloading.of(lang))
+                        st.startsWith("error") -> st
+                        else -> S.betterSearchHint.of(lang)
+                    }, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
         for ((title, chapters) in vm.packInfo) {
             item {
                 Text(labelCase("${S.chapters.of(lang)} · $title"), style = MaterialTheme.typography.labelMedium,
