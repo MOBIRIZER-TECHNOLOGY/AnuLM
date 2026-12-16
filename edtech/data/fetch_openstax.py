@@ -181,7 +181,8 @@ def main():
                 "url": f"{rex}/pages/{p.get('slug', pid)}" if rex else url,
                 "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/",
                 "attribution": f"{arch['title']} by {', '.join(authors)}, OpenStax (Rice University), "
-                               f"CC BY 4.0. Access for free at {rex or 'openstax.org'}. Text only; images not used.",
+                               f"CC BY 4.0. Access for free at {rex or 'openstax.org'}. Text only; images not used."
+                               + (f" OpenStax licence note: {arch['title']} {b['license_text'].strip()}." if b.get("license_text") else ""),
                 "share_alike": False, "lang": "en", "subject": subject, "class_hint": cls,
                 "checked": TODAY, "text": text})
         print(f"{slug}: {n_take} pages")

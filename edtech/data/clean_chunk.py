@@ -1,7 +1,7 @@
 """Clean, chunk, tag, de-duplicate and eval-check the open study material.
 
-Reads data/edtech/open/<source>/docs.jsonl (made by fetch_openstax.py, fetch_wiki.py, fetch_diksha.py,
-fetch_gutenberg.py) and writes data/edtech/open/chunks.jsonl, one row per chunk:
+Reads data/edtech/open/<source>/docs.jsonl (made by fetch_openstax.py, fetch_wiki.py, fetch_wikibooks.py,
+fetch_diksha.py, fetch_gutenberg.py) and writes data/edtech/open/chunks.jsonl, one row per chunk:
 
   id, src (licence-manifest id), text, lang (hi/en), subject, topic, class_hint, words,
   title, url, source_name, licence, licence_url, attribution, share_alike, doc_id, part
@@ -36,8 +36,8 @@ from pathlib import Path
 from common import OPEN, ROOT, read_jsonl, write_jsonl
 import topics
 
-PRIORITY = ["openstax", "wikipedia", "diksha", "gutenberg"]
-SRC_ORDER = ["openstax_cc_by", "simple_english_wikipedia", "english_wikipedia", "hindi_wikipedia", "diksha_cc_by",
+PRIORITY = ["openstax", "wikipedia", "wikibooks", "diksha", "gutenberg"]
+SRC_ORDER = ["openstax_cc_by", "simple_english_wikipedia", "english_wikipedia", "hindi_wikipedia", "wikibooks_wikiversity", "diksha_cc_by",
              "gutenberg_pd"]
 MIN_W, MAX_W = 150, 500
 EVAL_GLOBS = [

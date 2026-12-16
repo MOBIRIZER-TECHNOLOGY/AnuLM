@@ -6,9 +6,12 @@ the answer, the URL and the date go to data/edtech/open/wikipedia/licence_check.
 
 Only the articles named in topics.py are fetched (no dumps), through the MediaWiki API:
   1. titles -> canonical page, redirects, disambiguation flag, Hindi language link (50 titles a request)
-  2. one plain-text extract per article (prop=extracts&explaintext), with its revision id for attribution
-Etiquette: User-Agent "AnuLM-edu-research/0.1" (no personal details), about one request a second,
-maxlag=5 (back off when the servers are busy), and a disk cache so a rebuild does not refetch.
+  2. article text with its revision id for attribution: the latest wikitext, 20 articles a request,
+     turned into plain text by wikitext.py (a first run used one plain-text extract per article; those
+     cached extracts are still used where present)
+Etiquette: User-Agent "AnuLM-edu-research/0.1" (no personal details), one request every GAP seconds
+(Wikimedia rate-limits anonymous clients), Retry-After obeyed, maxlag=5, and a disk cache so a rebuild
+does not refetch.
 
 Cleaning: reference / "See also" / external-link sections are dropped, "== X ==" becomes "## X", and an
 article is cut at a word cap (the lead and first sections carry the school-level part). Output:
@@ -27,6 +30,7 @@ import urllib.parse
 
 from common import OPEN, TODAY, cached, get_json, safe_name, save_licence_check, write_jsonl
 import topics
+import wikitext
 
 OUT = OPEN / "wikipedia"
 WIKIS = {"en": "en.wikipedia.org", "simple": "simple.wikipedia.org", "hi": "hi.wikipedia.org"}
@@ -35,6 +39,11 @@ SRC = {"en": "english_wikipedia", "simple": "simple_english_wikipedia", "hi": "h
 NAME = {"en": "English Wikipedia", "simple": "Simple English Wikipedia", "hi": "Hindi Wikipedia (हिन्दी विकिपीडिया)"}
 CAP = {"en": 1600, "simple": 2500, "hi": 3000}   # words kept per article
 WANT = "Creative Commons Attribution-Share Alike 4.0"
+# Wikimedia answers an anonymous User-Agent (no contact details, on purpose) with HTTP 429 above a few
+# requests a minute, so: one request every GAP seconds, Retry-After is obeyed (common.http), and article
+# text comes 20 articles per request as wikitext (wikitext.py) instead of one plain-text extract each.
+GAP = 8.0
+BATCH = 20
 DROP_SECTIONS = re.compile(
     r"^(see also|references|notes|external links|further reading|bibliography|sources|gallery|citations|"
     r"footnotes|works cited|explanatory notes|related pages|other websites|"
@@ -47,7 +56,7 @@ def api(wiki: str, **params) -> dict:
     params = {"format": "json", "formatversion": "2", "maxlag": "5", **params}
     url = f"https://{WIKIS[wiki]}/w/api.php?" + urllib.parse.urlencode(params)
     for k in range(6):
-        d = get_json(url, gap=1.0)
+        d = get_json(url, gap=GAP)
         err = d.get("error", {})
         if err.get("code") == "maxlag":
             time.sleep(5 * (k + 1))
@@ -114,6 +123,55 @@ def _all(wiki, params):
         cont = d["continue"]
     merged["pages"] = list(merged["pages"].values())
     return merged
+
+
+def fetch_texts(wiki: str, titles: list[str]) -> dict:
+    """title -> {title, pageid, revid, text} for many titles: cached single extracts first (older runs),
+    the rest as the latest wikitext, BATCH titles a request (with API continuation)."""
+    out, need = {}, []
+    for t in titles:
+        key = OUT / "cache" / wiki / "text" / (safe_name(t) + ".json")
+        if key.exists():
+            x = extract(wiki, t)
+            if x:
+                out[t] = x
+            continue
+        need.append(t)
+    for i in range(0, len(need), BATCH):
+        batch = need[i:i + BATCH]
+        key = OUT / "cache" / wiki / "wikitext" / (safe_name("|".join(batch), 40) + ".json")
+        def fetch():
+            pages, norm, redir, cont = {}, [], [], {}
+            while True:
+                d = api(wiki, action="query", prop="revisions|info", rvprop="content|ids", rvslots="main",
+                        titles="|".join(batch), redirects="1", **cont)
+                q = d.get("query", {})
+                norm += q.get("normalized", [])
+                redir += q.get("redirects", [])
+                for p in q.get("pages", []):
+                    m = pages.setdefault(p["title"], p)
+                    if m is not p and p.get("revisions"):
+                        m["revisions"] = p["revisions"]
+                if "continue" not in d:
+                    break
+                cont = d["continue"]
+            return json.dumps({"pages": list(pages.values()), "normalized": norm, "redirects": redir},
+                              ensure_ascii=False)
+        d = json.loads(cached(key, fetch))
+        nm = {x["from"]: x["to"] for x in d["normalized"]}
+        rd = {x["from"]: x["to"] for x in d["redirects"]}
+        pages = {p["title"]: p for p in d["pages"]}
+        for t in batch:
+            c = rd.get(nm.get(t, t), nm.get(t, t))
+            p = pages.get(c)
+            if not p or p.get("missing") or not p.get("revisions"):
+                continue
+            rv = p["revisions"][0]
+            wt = rv.get("slots", {}).get("main", {}).get("content", "")
+            out[t] = {"title": p["title"], "pageid": p.get("pageid"), "revid": rv.get("revid"),
+                      "text": wikitext.to_text(wt)}
+        print(f"  {wiki}: {min(i + BATCH, len(need))}/{len(need)} articles fetched", flush=True)
+    return out
 
 
 def extract(wiki: str, title: str) -> dict | None:
@@ -201,12 +259,22 @@ def main():
                 skipped["missing" if r["missing"] else "disambig"].append(f"hi:{t}")
             else:
                 jobs.append(("hi", r["title"], tp))
-    seen, docs = set(), []
-    for i, (w, title, tp) in enumerate(jobs):
-        if (w, title) in seen:
+    seen, uniq = set(), []
+    for w, title, tp in jobs:
+        if (w, title) not in seen:
+            seen.add((w, title))
+            uniq.append((w, title, tp))
+    texts = {}
+    for w in wikis:
+        got = fetch_texts(w, [t for ww, t, _ in uniq if ww == w])
+        texts.update({(w, t): x for t, x in got.items()})
+    docs, seen_page = [], set()
+    for i, (w, title, tp) in enumerate(uniq):
+        x = texts.get((w, title))
+        if x and (w, x["pageid"]) in seen_page:
             continue
-        seen.add((w, title))
-        x = extract(w, title)
+        if x:
+            seen_page.add((w, x["pageid"]))
         if not x:
             skipped["missing"].append(f"{w}:{title}")
             continue
@@ -225,8 +293,6 @@ def main():
                            f"(plain text extract, shortened and split into parts).",
             "share_alike": True, "lang": LANG[w], "subject": tp["subject"], "topic": tp["topic"],
             "class_hint": tp["cls"], "checked": TODAY, "text": text})
-        if (i + 1) % 100 == 0:
-            print(f"  {i + 1}/{len(jobs)} fetched", flush=True)
     n = write_jsonl(OUT / "docs.jsonl", docs)
     (OUT / "skipped.json").write_text(json.dumps(skipped, ensure_ascii=False, indent=1), encoding="utf-8")
     by = {}
