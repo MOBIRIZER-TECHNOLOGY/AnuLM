@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash icon option B (Speaking अ): the round launcher icon. Android 12+ shows the middle two thirds of it, which is exactly this circle.
+     Made by docs/screens/branding/make_branding.py: edit that and run it again rather than this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <clip-path android:pathData="M18,54A36,36 0 1 1 90,54A36,36 0 1 1 18,54Z"/>
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="18" android:startY="18" android:endX="90" android:endY="90">
+                <item android:offset="0" android:color="#FF26337A"/>
+                <item android:offset="1" android:color="#FFD9730D"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M43,31 H65 A12,12 0 0 1 77,43 V57 A12,12 0 0 1 65,69 H52 L37,79 L43,69 A12,12 0 0 1 31,57 V43 A12,12 0 0 1 43,31 Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M56.73,53.41Q56.73,56.13 54.97,57.62Q53.22,59.12 50.33,59.12Q48.10,59.12 46.31,58.20Q44.51,57.28 42.97,55.12Q41.42,52.96 39.95,49.20L43.26,47.67Q44.72,51.71 46.25,53.69Q47.79,55.67 49.88,55.67Q51.23,55.67 52.03,54.98Q52.83,54.28 52.83,52.96Q52.83,52.05 52.38,51.31Q51.93,50.56 51.16,49.90Q49.74,50.28 47.89,50.42L47.26,47.25Q50.19,46.90 51.20,46.24Q52.21,45.58 52.21,44.43Q52.21,42.41 49.74,42.41Q47.61,42.41 45.42,43.66L44.27,40.46Q45.52,39.77 47.00,39.38Q48.48,39.00 50.15,39.00Q52.28,39.00 53.62,39.71Q54.96,40.43 55.57,41.63Q56.18,42.83 56.18,44.29Q56.18,46.90 54.23,48.47Q55.55,48.75 57.12,48.75Q57.99,48.75 58.86,48.62Q59.73,48.50 60.56,48.26V42.69H58.26V39.35H68.05V42.69H64.67V61.00H60.56V51.71Q59.38,51.98 57.95,51.98Q57.25,51.98 56.49,51.88Q56.73,52.61 56.73,53.41Z" android:fillColor="#FF26337A"/>
+</vector>

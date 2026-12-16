@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon option C (Star and pencil): foreground layer (inside the 66 dp safe circle).
+     Made by docs/screens/branding/make_branding.py: edit that and run it again rather than this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M49.00,26.00L54.29,38.72L68.02,39.82L57.56,48.78L60.76,62.18L49.00,55.00L37.24,62.18L40.44,48.78L29.98,39.82L43.71,38.72Z" android:fillColor="#FFFFB627" android:strokeColor="#FFFFB627" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M63.68,73.68L77.68,59.68L70.32,52.32L56.32,66.32Z" android:fillColor="#FFFF6F61"/>
+    <path android:pathData="M77.68,59.68L79.18,58.18L71.82,50.82L70.32,52.32Z" android:fillColor="#FFFFF7EA"/>
+    <path android:pathData="M79.18,58.18L82.68,54.68L75.32,47.32L71.82,50.82Z" android:fillColor="#FFFFB3A8"/>
+    <path android:pathData="M54.00,76.00L63.68,73.68L56.32,66.32Z" android:fillColor="#FFFFE0B0"/>
+    <path android:pathData="M54.00,76.00L57.65,75.15L54.85,72.35Z" android:fillColor="#FF26337A"/>
+    <path android:pathData="M50,77 Q42,82 34,76" android:strokeColor="#FFFFF7EA" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash icon option A (Book and spark): the round launcher icon. Android 12+ shows the middle two thirds of it, which is exactly this circle.
+     Made by docs/screens/branding/make_branding.py: edit that and run it again rather than this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <clip-path android:pathData="M18,54A36,36 0 1 1 90,54A36,36 0 1 1 18,54Z"/>
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108">
+                <item android:offset="0" android:color="#FF2E3D93"/>
+                <item android:offset="1" android:color="#FF1A2360"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M54,60 Q42,54 29,55 L29,75 Q42,74 54,79 Q66,74 79,75 L79,55 Q66,54 54,60 Z" android:fillColor="#FFFFB627"/>
+    <path android:pathData="M53,57 Q42,50 31,52 L31,72 Q42,71 53,76 Z" android:fillColor="#FFFFF7EA"/>
+    <path android:pathData="M55,57 Q66,50 77,52 L77,72 Q66,71 55,76 Z" android:fillColor="#FFFFF7EA"/>
+    <path android:pathData="M35,58 Q42,57 49,61" android:strokeColor="#FF7CC6FF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M35,64 Q42,63 49,67" android:strokeColor="#FF7CC6FF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M59,61 Q66,57 73,58" android:strokeColor="#FF7CC6FF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M59,67 Q66,63 73,64" android:strokeColor="#FF7CC6FF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M54,22Q56.08,32.92 67,35Q56.08,37.08 54,48Q51.92,37.08 41,35Q51.92,32.92 54,22Z" android:fillColor="#FFFFB627"/>
+    <path android:pathData="M71,26.5Q71.81,30.19 75.5,31Q71.81,31.81 71,35.5Q70.19,31.81 66.5,31Q70.19,30.19 71,26.5Z" android:fillColor="#FFFFF7EA"/>
+    <path android:pathData="M37,27.5Q37.63,30.37 40.5,31Q37.63,31.63 37,34.5Q36.37,31.63 33.5,31Q36.37,30.37 37,27.5Z" android:fillColor="#FF7CC6FF"/>
+</vector>
