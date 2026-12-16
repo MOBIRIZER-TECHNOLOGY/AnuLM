@@ -139,6 +139,28 @@ object DevRagBench {
         out.put("rag_graph", rag)
         emb?.close()
         store.close()
+
+        // The query vectors (768 float32 LE per question, input order), to compare with the PC's EmbeddingGemma.
+        java.io.DataOutputStream(File(dir, "ragbench_qvecs.f32").outputStream().buffered()).use { o ->
+            for (v in vecs) for (x in (v ?: FloatArray(768))) o.writeInt(Integer.reverseBytes(java.lang.Float.floatToRawIntBits(x)))
+        }
+
+        // Build again once the app has settled, by phase: read and check the pack, then write the store.
+        val phases = JSONArray()
+        repeat(3) {
+            val d = File(ctx.cacheDir, "ragbench_store2").apply { deleteRecursively(); mkdirs() }
+            val t0 = System.nanoTime()
+            val pack = ai.anulm.sdk.rag.Pack.read(bytes)
+            val t1 = System.nanoTime()
+            NativeSqlite.open(File(d, "s.sqlite")).use { db ->
+                db.exec("PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF")
+                ai.anulm.sdk.rag.PackStore.build(db, pack)
+            }
+            val t2 = System.nanoTime()
+            phases.put(JSONObject().put("read_pack_ms", (t1 - t0) / 1e6).put("write_store_ms", (t2 - t1) / 1e6))
+            d.deleteRecursively()
+        }
+        out.put("build_phases_settled", phases)
     }
 
     /** The same numbers as score_store.py: chapter / chunk top-1 and top-3, answered and right (first accepted hit

@@ -11,6 +11,8 @@ Maven repository, and the model is not uploaded anywhere (see "Not done yet").
 | Runtime | `AnuLMEngine`, `BpeTokenizer` (+ `assets/tokenizer.json`), `AdapterGate`, `Mel`, `Vision`, `RepeatGuard` | Loads the exported `.pte` (ExecuTorch 1.5.1, memory-mapped), text generation, the one-file adapter switch, speech (log-mel) and photo (SigLIP) inputs |
 | Tools | `ToolRegistry`, `Tool`, `Param`, `Policy`, `Call`, `Outcome`, `PolicyStore` | Tools the model may call; the gate is checked in code on every call |
 | Download | `ModelDownloader`, `ModelManifest`, `ModelFile`, `DownloadException` | Resumable, checksum-checked, free-space-checked download of the model files |
+| Retrieval | `PackStores`, `PackStore`, `SearchMode`, `Filter`, `QueryEmbedder`, `NativeSqlite` (`libanulm_sqlite.so`: SQLite 3.55 FTS5 + sqlite-vec 0.1.9) | One SQLite store per study pack, built on the phone; keyword / vector / hybrid (RRF) search with filters ([docs/SDK_RAG_SPEC.md](../../../docs/SDK_RAG_SPEC.md)) |
+| Workflows | `StateGraph`, `Graph`, `RunResult`, `AgentGraph`, `RagGraph` | LangGraph-style graphs; tool nodes behind the Allow / Ask / Never gate (Ask interrupts and resumes); the standard retrieve -> answer -> check RAG graph |
 
 ### Tools
 
