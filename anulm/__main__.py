@@ -32,6 +32,7 @@ COMMANDS = {
     "fetch_speech": "anulm.data.fetch_speech",
     "fetch_web": "anulm.data.fetch_web",
     "filter_prose": "anulm.data.filter_prose",
+    "licences": "anulm.data.licences",
     "make_bench": "anulm.data.make_bench",
     "make_chat": "anulm.data.make_chat",
     "make_golden": "anulm.data.make_golden",
