@@ -76,11 +76,12 @@ class ToolRegistry(private val store: PolicyStore = MemoryPolicyStore()) {
     }
 
     /**
-     * Runs [call] if its gate lets it. [confirm] is asked only for an ASK tool, with the checked call;
-     * it returns true only when the person said yes. A handler that throws gives HANDLER_FAILED.
+     * Why [call] would be refused before any gate is asked (unknown tool, undeclared or missing arguments), or
+     * null when it is well formed. The policy is not looked at here (see [policy]); the graph engine uses this to
+     * avoid asking the person about a call that cannot run.
      */
-    suspend fun invoke(call: Call, confirm: suspend (Call) -> Boolean): Outcome {
-        val (tool, handler) = tools[call.tool] ?: return Outcome.Refused(call, Outcome.Reason.UNKNOWN_TOOL)
+    fun check(call: Call): Outcome.Refused? {
+        val (tool, _) = tools[call.tool] ?: return Outcome.Refused(call, Outcome.Reason.UNKNOWN_TOOL)
         val declared = tool.params.map { it.name }.toSet()
         val extra = call.args.keys - declared
         val missing = tool.params.filter { it.required && call.args[it.name].isNullOrBlank() }.map { it.name }
@@ -88,6 +89,16 @@ class ToolRegistry(private val store: PolicyStore = MemoryPolicyStore()) {
             return Outcome.Refused(call, Outcome.Reason.BAD_ARGUMENTS,
                 listOfNotNull(extra.takeIf { it.isNotEmpty() }?.let { "not declared: ${it.sorted()}" },
                               missing.takeIf { it.isNotEmpty() }?.let { "missing: $it" }).joinToString("; "))
+        return null
+    }
+
+    /**
+     * Runs [call] if its gate lets it. [confirm] is asked only for an ASK tool, with the checked call;
+     * it returns true only when the person said yes. A handler that throws gives HANDLER_FAILED.
+     */
+    suspend fun invoke(call: Call, confirm: suspend (Call) -> Boolean): Outcome {
+        check(call)?.let { return it }
+        val handler = tools.getValue(call.tool).second
         when (policy(call.tool)) {
             Policy.NEVER -> return Outcome.Refused(call, Outcome.Reason.POLICY_NEVER)
             Policy.ASK -> {

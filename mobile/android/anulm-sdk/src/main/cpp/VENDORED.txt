@@ -1,0 +1,38 @@
+Third-party C sources compiled into libanulm_sqlite.so (CMakeLists.txt). Unmodified copies.
+
+sqlite/sqlite3.c, sqlite/sqlite3.h
+  SQLite 3.55.0 amalgamation
+  from:     https://sqlite.org/2026/sqlite-amalgamation-3550000.zip (3,076,745 B)
+  zip sha3-256 (as listed on sqlite.org/download.html): d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214
+  zip sha256: c3408626159420e3096ff78825648787eb92e3e1250ecbae1ea096cfeb1fd782
+  sqlite3.c 9,796,105 B sha256 d16663a4682aed21b2e595c68d94758b94c1efba655636093cf18f12b4c1df5a
+  sqlite3.h   699,967 B sha256 40f64c4288bb9ec835d5f8926bfcbb610e715af625d4041a4d82beaaa3945ed6
+  licence:  public domain (https://sqlite.org/copyright.html)
+
+sqlite-vec/sqlite-vec.c, sqlite-vec/sqlite-vec.h
+  sqlite-vec v0.1.9 (source commit e9f598abfa0c06b328d8fe5da9c3760cce74be10), by Alex Garcia
+  from:     https://github.com/asg017/sqlite-vec/releases/download/v0.1.9/sqlite-vec-0.1.9-amalgamation.tar.gz
+  tar.gz 53,872 B sha256 3acd67cb4aff080c7050926fd3cf8227905fe5b7ee3829d8ee5024ab1283cf61 (matches the GitHub asset digest)
+  sqlite-vec.c 320,026 B sha256 ba081a47fa02eadc3cf6b16c314b695b84081269349aac722b4efa338fe8fd85
+  sqlite-vec.h     830 B sha256 8e4d7bfcd779c89bd19a6b2959fce24ee391b2eaf79a85a979377a36627cb060
+  licence:  MIT OR Apache-2.0, at your option (https://github.com/asg017/sqlite-vec/blob/main/LICENSE-MIT,
+            https://github.com/asg017/sqlite-vec/blob/main/LICENSE-APACHE). Copyright (c) 2024 Alex Garcia.
+  The PC tools use the same version from PyPI: sqlite-vec==0.1.9
+  (sqlite_vec-0.1.9-py3-none-win_amd64.whl sha256 4a28dc12fa4b53d7b1dced22da2488fade444e96b5d16fd2d698cd670675cf32).
+
+MIT licence text for sqlite-vec (the licence we take it under):
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+  associated documentation files (the "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+  following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or substantial
+  portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+  LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+  EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+  IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+  USE OR OTHER DEALINGS IN THE SOFTWARE.
