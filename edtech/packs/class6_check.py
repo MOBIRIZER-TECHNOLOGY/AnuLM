@@ -119,6 +119,61 @@ def check(subject: str) -> list[str]:
             else:
                 miss = [x[0] for x in p if not point_found(x, r.get("answer_text", ""))]
                 if miss: e(f"{i}: answer_text misses point(s) {miss}")
+    # learn steps (optional until written; once the file exists every chapter needs steps in both languages)
+    lp = d / "learn.jsonl"
+    if lp.exists():
+        lb = lp.read_bytes()
+        if b"\r\n" in lb: e("learn.jsonl has CRLF line endings")
+        learn = []
+        for n, line in enumerate(lb.decode("utf-8").splitlines(), 1):
+            if not line.strip(): continue
+            try: learn.append(json.loads(line))
+            except Exception as x: e(f"learn.jsonl:{n} bad JSON: {x}")
+        cid = {r.get("id"): r for r in chunks}
+        lids = [r.get("id") for r in learn]
+        for i in {x for x in lids if lids.count(x) > 1}: e(f"duplicate learn id {i}")
+        groups: dict = {}
+        for r in learn:
+            i = r.get("id", "?")
+            for k in ("id", "chapter_no", "chapter", "lang", "step", "chunk", "bit", "type", "q", "answer", "accept", "hint", "explain", "src"):
+                if k not in r: e(f"{i}: learn step lacks {k}")
+            if r.get("src") != "anulm_written": e(f"{i}: src must be anulm_written")
+            lang, ch = r.get("lang"), r.get("chapter_no")
+            if i != f"l6{short}_{lang}_{int(ch or 0):02d}_{r.get('step')}": e(f"{i}: id should be l6{short}_{lang}_{int(ch or 0):02d}_{r.get('step')}")
+            c = cid.get(r.get("chunk"))
+            if not c: e(f"{i}: unknown chunk {r.get('chunk')}")
+            elif c.get("chapter_no") != ch or c.get("lang") != lang: e(f"{i}: chunk {c['id']} is another chapter or language")
+            elif c.get("chapter") != r.get("chapter"): e(f"{i}: chapter name differs from the chunk's")
+            bit = r.get("bit", "")
+            if not 20 <= len(bit) <= 220: e(f"{i}: bit {len(bit)} chars (want 20-220)")
+            if lang == "hi" and subject != "english" and len(DEV.findall(bit)) < len(bit) * 0.25: e(f"{i}: hi bit is mostly not Devanagari")
+            t, q, a = r.get("type"), r.get("q", ""), str(r.get("answer", ""))
+            if t not in ("mcq", "blank", "short"): e(f"{i}: type {t}")
+            if t == "mcq":
+                o = r.get("options") or []
+                if not 3 <= len(o) <= 4 or a not in o: e(f"{i}: mcq needs 3-4 options including the answer")
+                elif len(set(map(norm, o))) != len(o): e(f"{i}: mcq options repeat")
+                else:
+                    wrong = [x for x in o if x != a and point_found([w for g in r.get("accept", []) for w in g], x)]
+                    if wrong: e(f"{i}: wrong option(s) {wrong} would pass accept")
+            if t == "blank":
+                if q.count("____") != 1: e(f"{i}: blank q needs one ____")
+                if norm(a) and norm(a) in norm(q.replace("____", " ")).split(): e(f"{i}: blank q gives away its answer")
+            acc = r.get("accept") or []
+            if not 1 <= len(acc) <= 2 or not all(isinstance(g, list) and g and all(isinstance(w, str) and w for w in g) for g in acc):
+                e(f"{i}: accept must be 1-2 lists of strings")
+            elif not all(point_found(g, a) for g in acc): e(f"{i}: answer '{a}' does not pass its own accept")
+            if not r.get("hint") or not r.get("explain"): e(f"{i}: empty hint or explain")
+            groups.setdefault((lang, ch), []).append(r)
+        for (lang, ch), rs in groups.items():
+            steps = sorted(x.get("step", 0) for x in rs)
+            if steps != list(range(1, len(steps) + 1)): e(f"learn {lang} ch{ch}: steps {steps} not 1..n")
+            if not 3 <= len(rs) <= 5: e(f"learn {lang} ch{ch}: {len(rs)} steps (want 3-5)")
+            ts = {x.get("type") for x in rs}
+            if "mcq" not in ts or not ts & {"blank", "short"}: e(f"learn {lang} ch{ch}: needs an mcq and a blank or short")
+        for lang in ("hi", "en"):
+            for ch in sorted({r["chapter_no"] for r in chunks if r.get("lang") == lang}):
+                if (lang, ch) not in groups: e(f"learn: no steps for {lang} chapter {ch}")
     qid = {r.get("id"): r for r in qs}
     # demo
     if demo.get("pack_id") != f"class6_{subject}": e("demo.json pack_id")

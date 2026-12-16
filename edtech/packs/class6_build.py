@@ -134,6 +134,7 @@ def build(subject: str, with_vectors: bool) -> Path:
     if r.returncode != 0:
         raise SystemExit(f"class6_check.py {subject} failed:\n{r.stdout}")
     data = {f: (d / f).read_bytes() for f in ("chunks.jsonl", "questions.jsonl", "demo.json")}
+    if (d / "learn.jsonl").exists(): data["learn.jsonl"] = (d / "learn.jsonl").read_bytes()
     demo = json.loads(data["demo.json"])
     chunks = [json.loads(l) for l in data["chunks.jsonl"].decode("utf-8").splitlines() if l.strip()]
     qs = [json.loads(l) for l in data["questions.jsonl"].decode("utf-8").splitlines() if l.strip()]
@@ -151,7 +152,7 @@ def build(subject: str, with_vectors: bool) -> Path:
         "licence": {"src": sorted({x["src"] for x in chunks + qs}),
                     "summary": "Own work of the AnuLM team (edtech/licences.json source 'anulm_written'): explanations, questions, "
                                "the example page and the example copy written for this demo; no NCERT, Bihar Board or UP Board text."},
-        "counts": {"chunks": len(chunks), "questions": len(qs), "chapters": len({x["chapter_no"] for x in chunks})},
+        "counts": {"chunks": len(chunks), "questions": len(qs), "learn_steps": data.get("learn.jsonl", b"").count(b"\n"), "chapters": len({x["chapter_no"] for x in chunks})},
         "files": {f: {"sha256": sha(b), "size": len(b)} for f, b in data.items()},
         "min_app_version": "0.3.0",
         "retrieval": "bm25-v1+vec-rrf-v1" if embedding else "bm25-v1",

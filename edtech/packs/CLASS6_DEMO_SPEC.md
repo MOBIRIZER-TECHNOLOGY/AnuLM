@@ -93,3 +93,34 @@ All UTF-8, LF line endings, one JSON object per line for `.jsonl`.
 Write `REVIEW_class6_<subject>.md` (short): topics covered, counts, how you checked facts and maths, the
 licence statement, and anything you are unsure of. Run `python -X utf8 edtech/packs/class6_check.py <subject>`
 and fix every error before you finish.
+
+### `learn.jsonl`: step-by-step lessons for Learn mode (added 2026-12-16)
+
+For **every chapter that has chunks, in both languages**, 3-5 small teaching steps. The app shows one step's
+`bit`, asks its question, waits for the child's answer (typed, spoken or a tapped option), praises or gently
+corrects with `hint` / `explain`, then moves on. Own writing only, based on that chapter's chunks (never NCERT text).
+
+```json
+{"id": "l6sci_en_03_1", "chapter_no": 3, "chapter": "<exactly the chunks' chapter name in this lang>", "lang": "en",
+ "step": 1, "chunk": "c6sci_en_03_01",
+ "bit": "Food gives our body nutrients. Rice, roti and potato have carbohydrates. They give us energy to run and play.",
+ "type": "mcq", "q": "Which nutrient gives us energy?",
+ "options": ["Carbohydrates", "Water", "Fibre"], "answer": "Carbohydrates",
+ "accept": [["carbohydrate", "carbohydrates", "carbs"]],
+ "hint": "Think of rice and roti.", "explain": "Rice, roti and potato are rich in carbohydrates, which give energy.",
+ "src": "anulm_written"}
+```
+
+- ids `l6<subj>_<lang>_<chapter 2 digits>_<step>`; `step` 1..n in teaching order; `chunk` = a chunk id of the
+  same chapter and language that the bit is based on.
+- `bit`: 1-3 short sentences, at most 220 characters, words a 11-year-old knows, one idea only. Hindi rows in
+  natural Hindi (Devanagari), English rows in English; the language-subject rule above applies (English pack's
+  Hindi rows keep English example sentences, Hindi pack's English rows keep Hindi examples).
+- `type`: `mcq` (3-4 `options`, `answer` is exactly one of them, the others plainly wrong for a child who read
+  the bit), `blank` (`q` has `____` once; `answer` is the missing word or number), or `short` (one-line answer).
+  Each chapter and language has at least one `mcq` and one `blank` or `short`.
+- `accept`: like `points` in questions: a list of groups, each a list of alternative words; ALL groups must be in
+  the child's answer for it to count right. 1-2 groups, short words (maths: the number, e.g. `[["46"]]`).
+  `answer` must itself pass `accept`.
+- `hint`: a gentle nudge that does not give the answer away. `explain`: one sentence with the right answer and why.
+- No `q` gives away its own answer (for `blank`, the answer word is not elsewhere in `q`).
