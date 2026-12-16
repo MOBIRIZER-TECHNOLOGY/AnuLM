@@ -2,11 +2,11 @@
 
     python -X utf8 edtech/packs/class6_build.py [subject ...] [--no-vectors] [--no-assets]
 
-For each subject: class6_check.py must pass; the demo's page-scan and copy-check examples (demo.json) are
-drawn as photos (page_<lang>.jpg, copy_<lang>.jpg) by headless Chrome, which lays out Hindi correctly (PIL
+For each subject: class6_check.py must pass; the demo's page-scan, copy-check and answer-sheet examples (demo.json)
+are drawn as photos (page_<lang>.jpg, copy_<lang>.jpg, sheet_<lang>.jpg) by headless Chrome, which lays out Hindi correctly (PIL
 here cannot), then tilted and softened a little like a phone photo; the chunks get EmbeddingGemma vectors
 (edtech/packs/vectors/embed.py, as class10_maths_hi --vectors); the pack zip has manifest.json, chunks.jsonl,
-questions.jsonl, demo.json, the four photos and vectors.f16, every file with its sha256 in the manifest.
+questions.jsonl, learn.jsonl, demo.json, the photos and vectors.f16, every file with its sha256 in the manifest.
 All text is our own (edtech/licences.json source anulm_written).
 """
 from __future__ import annotations
@@ -82,7 +82,7 @@ from PIL import Image, ImageFilter
 src, dst, seed, kind = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 random.seed(seed)
 im = Image.open(src).convert("RGB")
-bg = (246, 243, 236) if kind == "page" else (252, 252, 246)
+bg = (246, 243, 236) if kind == "page" else (252, 252, 246)   # copy and sheet: ruled paper
 angle = random.choice([-1, 1]) * random.uniform(0.5, 1.1)
 im = im.rotate(angle, resample=Image.BICUBIC, expand=False, fillcolor=bg).filter(ImageFilter.GaussianBlur(0.6))
 im.save(dst, quality=86, optimize=True)
@@ -100,7 +100,13 @@ def photos(subject: str, demo: dict, work: Path) -> dict[str, bytes]:
         cc = demo["copy_check"][lang]
         doc, h = copy_html(cc["handwritten"], lang)
         shoot(doc, h, work / f"copy_{lang}.png", work)
-        for kind in ("page", "copy"):
+        kinds = ["page", "copy"]
+        sh = demo.get("answer_sheet", {}).get(lang)
+        if sh:   # the demo answer sheet: numbered answers in the same handwriting as the copy
+            doc, h = copy_html(sh["handwritten"], lang)
+            shoot(doc, h, work / f"sheet_{lang}.png", work)
+            kinds.append("sheet")
+        for kind in kinds:
             jpg = work / f"{kind}_{lang}.jpg"
             subprocess.run([VENV_PY, "-I", str(script), str(work / f"{kind}_{lang}.png"), str(jpg), f"{subject}-{kind}-{lang}", kind], check=True)
             out[jpg.name] = jpg.read_bytes()

@@ -99,5 +99,53 @@
  "voice": {
   "en": "What are the seven continents?",
   "hi": "विविधता में एकता का क्या मतलब है"
+ },
+ "answer_sheet": {
+  "en": {
+   "questions": [
+    "l6sst_en_01_1",
+    "l6sst_en_01_3",
+    "l6sst_en_08_1",
+    "q6sst_en_03",
+    "q6sst_en_06"
+   ],
+   "handwritten": [
+    "1. Imaginary lines",
+    "2. Southern",
+    "3. Everything the same",
+    "4. A raised land with a flat",
+    "top. Example: Deccan Plateau",
+    "5. Straight streets and",
+    "covered drains."
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 is wrong: diversity means many different kinds. 5 misses a Harappan city in Gujarat (Dholavira or Lothal)."
+  },
+  "hi": {
+   "questions": [
+    "l6sst_hi_01_1",
+    "l6sst_hi_01_3",
+    "l6sst_hi_06_2",
+    "q6sst_hi_03",
+    "q6sst_hi_05"
+   ],
+   "handwritten": [
+    "1. काल्पनिक रेखाएँ",
+    "2. दक्षिणी",
+    "3. हड़प्पा",
+    "4. ऊँची उठी समतल भूमि।",
+    "उदाहरण: दक्कन का पठार",
+    "5. पुरातात्विक और साहित्यिक",
+    "स्रोत।"
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 गलत: गुजरात में लोथल है। 5 में पुरातात्विक स्रोत का उदाहरण छूट गया।"
+  }
  }
 }

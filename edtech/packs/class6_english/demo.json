@@ -98,5 +98,52 @@
  "voice": {
   "en": "When do we use an instead of a",
   "hi": "अंग्रेज़ी में विशेषण किसे कहते हैं, उदाहरण के साथ बताओ"
+ },
+ "answer_sheet": {
+  "en": {
+   "questions": [
+    "l6eng_en_01_1",
+    "l6eng_en_01_3",
+    "l6eng_en_06_3",
+    "q6eng_en_01",
+    "q6eng_en_02"
+   ],
+   "handwritten": [
+    "1. chair",
+    "2. capital",
+    "3. on",
+    "4. Proper: Tara, Agra",
+    "Common: uncle",
+    "5. Raju planted a tree.",
+    "Raju plants a tree."
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 is wrong: the lamp does not touch the desk, so it is above it. 5 misses the future tense: Raju will plant a tree."
+  },
+  "hi": {
+   "questions": [
+    "l6eng_hi_01_1",
+    "l6eng_hi_01_3",
+    "l6eng_hi_06_3",
+    "q6eng_hi_01",
+    "q6eng_hi_04"
+   ],
+   "handwritten": [
+    "1. chair",
+    "2. capital",
+    "3. on",
+    "4. विलोम: sad",
+    "पर्यायवाची: glad",
+    "5. tall"
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 गलत: लैंप मेज़ को छूता नहीं, इसलिए above सही है। 5 में दूसरा adjective 'red' छूट गया।"
+  }
  }
 }

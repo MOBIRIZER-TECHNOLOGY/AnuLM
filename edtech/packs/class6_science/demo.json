@@ -101,5 +101,53 @@
  "voice": {
   "en": "how many planets go around the sun",
   "hi": "सूरज के चारों ओर कितने ग्रह घूमते हैं"
+ },
+ "answer_sheet": {
+  "en": {
+   "questions": [
+    "l6sci_en_03_1",
+    "l6sci_en_02_2",
+    "l6sci_en_08_4",
+    "q6sci_en_06",
+    "q6sci_en_08"
+   ],
+   "handwritten": [
+    "1. Carbohydrates",
+    "2. parallel",
+    "3. The folded towel",
+    "4. They grow, breathe, need",
+    "food and reproduce.",
+    "5. It reflects the light of",
+    "the Sun."
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 is wrong: the spread-open towel dries first. 5 misses that the Moon has no light of its own."
+  },
+  "hi": {
+   "questions": [
+    "l6sci_hi_03_1",
+    "l6sci_hi_02_2",
+    "l6sci_hi_08_4",
+    "q6sci_hi_06",
+    "q6sci_hi_08"
+   ],
+   "handwritten": [
+    "1. कार्बोहाइड्रेट",
+    "2. समानांतर",
+    "3. तह करके रखा तौलिया",
+    "4. वृद्धि, श्वसन, भोजन और",
+    "प्रजनन।",
+    "5. चंद्रमा सूर्य का प्रकाश",
+    "परावर्तित करता है।"
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 गलत: खोलकर फैलाया तौलिया पहले सूखता है। 5 में यह छूट गया कि चंद्रमा का अपना प्रकाश नहीं है।"
+  }
  }
 }

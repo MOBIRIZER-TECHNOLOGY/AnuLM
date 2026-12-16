@@ -96,5 +96,51 @@
  "voice": {
   "en": "How many kinds of nouns are there in Hindi?",
   "hi": "संज्ञा के कितने भेद होते हैं"
+ },
+ "answer_sheet": {
+  "en": {
+   "questions": [
+    "l6hin_en_01_1",
+    "l6hin_en_01_3",
+    "l6hin_en_05_2",
+    "q6hin_en_02",
+    "q6hin_en_04"
+   ],
+   "handwritten": [
+    "1. वर्ण",
+    "2. अ",
+    "3. बच्चे",
+    "4. A word used in place of a",
+    "noun. मैं, तुम",
+    "5. पुल्लिंग and स्त्रीलिंग"
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 is wrong: the क्रिया is खेलते हैं. 5 misses the feminine of शेर: शेरनी."
+  },
+  "hi": {
+   "questions": [
+    "l6hin_hi_01_1",
+    "l6hin_hi_01_3",
+    "l6hin_hi_05_2",
+    "q6hin_hi_02",
+    "q6hin_hi_04"
+   ],
+   "handwritten": [
+    "1. वर्ण",
+    "2. अ",
+    "3. बच्चे",
+    "4. संज्ञा के स्थान पर आने",
+    "वाला शब्द। जैसे मैं, तुम",
+    "5. खेलते हैं"
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 गलत: क्रिया 'खेलते हैं' है। 5 में क्रिया की परिभाषा (काम का होना या करना) छूट गई।"
+  }
  }
 }

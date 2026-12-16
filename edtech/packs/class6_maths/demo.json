@@ -97,5 +97,52 @@
  "voice": {
   "en": "How do I find the area of a rectangle?",
   "hi": "आयत का क्षेत्रफल कैसे निकालते हैं?"
+ },
+ "answer_sheet": {
+  "en": {
+   "questions": [
+    "l6mat_en_01_1",
+    "l6mat_en_01_2",
+    "l6mat_en_06_1",
+    "q6mat_en_02",
+    "q6mat_en_03"
+   ],
+   "handwritten": [
+    "1. 16",
+    "2. 10",
+    "3. 60 cm",
+    "4. 9 × 9 = 81 sq m",
+    "5. 6 × 10 = 60",
+    "60 minutes"
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 is wrong: 3 + 4 + 5 = 12 cm, not 60 cm. 5 is wrong: the bells ring together after the LCM of 6 and 10, 30 minutes, not 6 × 10."
+  },
+  "hi": {
+   "questions": [
+    "l6mat_hi_01_1",
+    "l6mat_hi_01_2",
+    "l6mat_hi_06_1",
+    "q6mat_hi_02",
+    "q6mat_hi_03"
+   ],
+   "handwritten": [
+    "1. 16",
+    "2. 10",
+    "3. 9 cm",
+    "4. 7 × 5 = 35 टाइलें",
+    "5. 16 = 2 × 2 × 2 × 2",
+    "24 = 2 × 2 × 2 × 3",
+    "म.स. = 2 × 2 = 4"
+   ],
+   "wrong": [
+    3,
+    5
+   ],
+   "expect": "3 गलत: 3 + 4 + 5 = 12 cm। 5 गलत: साझा गुणनखंड 2 × 2 × 2 हैं, इसलिए म.स. 8 है, 4 नहीं।"
+  }
  }
 }

@@ -138,6 +138,7 @@ def check(subject: str) -> list[str]:
                 if miss: e(f"{i}: answer_text misses point(s) {miss}")
     # learn steps (optional until written; once the file exists every chapter needs steps in both languages)
     lp = d / "learn.jsonl"
+    learn_rows: list[dict] = []
     if lp.exists():
         lb = lp.read_bytes()
         if b"\r\n" in lb: e("learn.jsonl has CRLF line endings")
@@ -146,6 +147,7 @@ def check(subject: str) -> list[str]:
             if not line.strip(): continue
             try: learn.append(json.loads(line))
             except Exception as x: e(f"learn.jsonl:{n} bad JSON: {x}")
+        learn_rows = learn
         cid = {r.get("id"): r for r in chunks}
         lids = [r.get("id") for r in learn]
         for i in {x for x in lids if lids.count(x) > 1}: e(f"duplicate learn id {i}")
@@ -219,7 +221,56 @@ def check(subject: str) -> list[str]:
             miss = [p[0] for p in q["points"] if not point_found(p, text)]
             if len(miss) != 1: e(f"copy_check.{lang}: {len(miss)} points missing {miss} (want exactly 1)")
         if not demo["voice"].get(lang): e(f"voice.{lang} empty")
+        if "answer_sheet" in demo: check_sheet(demo["answer_sheet"].get(lang), lang, qid, {r.get("id"): r for r in learn_rows}, subject, e)
     return err
+
+
+def last_number(t: str) -> float | None:
+    t = t.translate(str.maketrans("०१२३४५६७८९−", "0123456789-"))
+    m = re.findall(r"-?\d+(?:\.\d+)?(?:/\d+)?", t)
+    if not m: return None
+    x = m[-1]
+    if "/" in x:
+        a, b = x.split("/"); return float(a) / float(b)
+    return float(x)
+
+
+def check_sheet(sh: dict | None, lang: str, qid: dict, lid: dict, subject: str, e) -> None:
+    """The demo answer sheet (demo.json answer_sheet.<lang>): known question ids, short numbered lines, and the
+    questions that lose marks (simulated as the app marks them) are exactly the listed `wrong` ones."""
+    if not sh: e(f"answer_sheet lacks {lang}"); return
+    ids, hw, wrong = sh.get("questions", []), sh.get("handwritten", []), sh.get("wrong", [])
+    if not 4 <= len(ids) <= 6: e(f"answer_sheet.{lang}: {len(ids)} questions (want 4-6)")
+    if not 1 <= len(wrong) <= 2: e(f"answer_sheet.{lang}: wrong should list 1-2 question numbers")
+    if not sh.get("expect"): e(f"answer_sheet.{lang}: no expect")
+    by: dict[int, list[str]] = {}
+    cur = None
+    for l in hw:
+        if len(l) > 34: e(f"answer_sheet.{lang}: line over 34 chars: {l}")
+        m = re.match(r"^\s*(\d{1,2})[.)]\s*(.*)$", l)
+        if m and int(m[1]) not in by and 1 <= int(m[1]) <= len(ids):
+            cur = int(m[1]); by[cur] = [m[2]] if m[2] else []
+        elif cur is not None: by[cur].append(l)
+    lost = []
+    for n, i in enumerate(ids, 1):
+        given = " ".join(by.get(n, []))
+        if n not in by: e(f"answer_sheet.{lang}: no line for question {n}")
+        if i in qid:
+            q = qid[i]
+            if q.get("answers"):
+                v = last_number(given)
+                if v is None or not any(abs(v - a) < 1e-6 for a in q["answers"]): lost.append(n)
+            elif not all(point_found(p, given) for p in q["points"]): lost.append(n)
+        elif i in lid:
+            r = lid[i]
+            if r["type"] == "mcq":
+                hit = [o for o in r["options"] if norm(o) == norm(given)]
+                if not hit: e(f"answer_sheet.{lang}: answer {n} '{given}' is not one of the options")
+                elif hit[0] != r["answer"]: lost.append(n)
+            elif not all(point_found(g, given) or (last_number(g) is not None and last_number(given) == last_number(g)) for g in r["accept"]):
+                lost.append(n)
+        else: e(f"answer_sheet.{lang}: unknown id {i}")
+    if sorted(lost) != sorted(wrong): e(f"answer_sheet.{lang}: questions losing marks {lost} != wrong {wrong}")
 
 
 def main() -> int:

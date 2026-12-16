@@ -124,3 +124,19 @@ corrects with `hint` / `explain`, then moves on. Own writing only, based on that
   `answer` must itself pass `accept`.
 - `hint`: a gentle nudge that does not give the answer away. `explain`: one sentence with the right answer and why.
 - No `q` gives away its own answer (for `blank`, the answer word is not elsewhere in `q`).
+
+### `demo.json` `answer_sheet`: the paper answer-sheet example (added 2026-12-16)
+
+```json
+"answer_sheet": {
+  "en": {"questions": ["l6sci_en_03_1", "l6sci_en_02_2", "l6sci_en_08_4", "q6sci_en_06", "q6sci_en_08"],
+         "handwritten": ["1. Carbohydrates", "2. parallel", "3. The folded towel", "4. They grow, breathe, need", "food and reproduce.", "..."],
+         "wrong": [3, 5], "expect": "3 is wrong: ...; 5 misses ..."},
+  "hi": {...}
+}
+```
+- `questions`: 4-6 ids of this pack's learn steps (`l6…`) or questions (`q6…`); the app makes the practice set from them
+  in this order (numbered 1..n). `handwritten`: what a child wrote on paper, each answer starting with its number
+  ("1. …"), longer answers carried on to the next lines; lines at most 34 characters; an mcq answer is one option's
+  exact text. `wrong`: the 1-2 question numbers that lose marks (a wrong option, a missing key point or a wrong
+  final number); the checker simulates the marking and they must match. The builder draws it as `sheet_<lang>.jpg`.
