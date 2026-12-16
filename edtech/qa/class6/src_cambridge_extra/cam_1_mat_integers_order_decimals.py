@@ -57,7 +57,7 @@ en("misconception", 2, "Kabir worked out 12 − 5 + 3 by adding first: 5 and 3 m
 en("real_life", 2, "Pooja buys 3 notebooks at ₹25 each and a pen for ₹10. She pays with a ₹100 note. Write one calculation with brackets for her change and work it out.",
    "The cost is 3 × 25 + 10, and the change is 100 minus all of that, so the cost goes in brackets: 100 − (3 × 25 + 10). Inside the bracket, <<3 × 25=75>> and <<75 + 10=85>>. Then the change is <<100 - 85=15>>. Pooja gets ₹15 back.")
 en("hots", 3, "Put one pair of brackets into 2 + 3 × 4 + 5 to make the answer as large as possible. What is the largest answer?",
-   "Try the places that change the order. With no brackets it is <<2 + 3 × 4 + 5=19>>. (2 + 3) × 4 + 5 gives <<(2 + 3) × 4 + 5=25>>. 2 + 3 × (4 + 5) gives <<2 + 3 × (4 + 5)=29>>. Brackets around the multiplication alone, or around the whole thing, change nothing. So the largest answer is 29, with brackets around 4 + 5.")
+   "Try the places that change the order. With no brackets it is <<2 + 3 × 4 + 5=19>>. (2 + 3) × 4 + 5 gives <<(2 + 3) × 4 + 5=25>>. 2 + 3 × (4 + 5) gives <<2 + 3 × (4 + 5)=29>>. Any other place for the brackets, such as around 3 × 4 or around the whole sum, still gives 19. So the largest answer is 29, with brackets around 4 + 5.")
 
 hi("concept", 1, "कोष्ठक (brackets) वाले प्रश्न में सबसे पहले क्या हल करते हैं, और क्यों?",
    "सबसे पहले कोष्ठक के अंदर का भाग हल करते हैं, क्योंकि कोष्ठक बताता है कि यह हिस्सा एक साथ गिना जाए। उसके बाद गुणा-भाग और फिर जोड़-घटाव, दोनों बाएँ से दाएँ। जैसे (3 + 5) × 2 में पहले <<3 + 5=8>>, फिर <<8 × 2=16>>।")
