@@ -40,6 +40,15 @@ class LearnTest {
         assertEquals(Learn.Verdict.RIGHT, Learn.judge(s, "A"))
     }
 
+    @Test fun mcqMisreadOrMisheardOptionIsTheNearestOne() {
+        val s = step("mcq", "Which gives energy?", "कार्बोहाइड्रेट", listOf(listOf("कार्बोहाइड्रेट")), listOf("कार्बोहाइड्रेट", "विटामिन", "खनिज लवण"), "hi")
+        assertEquals(Learn.Verdict.RIGHT, Learn.judge(s, "काबोहाइड्रे"))
+        assertEquals(Learn.Verdict.WRONG, Learn.judge(s, "विटामीन"))
+        val n = step("mcq", "What is a web like?", "Like a net", listOf(listOf("net")), listOf("Like a net", "Like a ball", "Like a stick"))
+        assertEquals(Learn.Verdict.RIGHT, Learn.judge(n, "like anet"))
+        assertEquals(Learn.Verdict.WRONG, Learn.judge(n, "like a bal"))
+    }
+
     @Test fun mcqPartOfAnOption() {
         val s = step("mcq", "Where is -6?", "To the left of 0", listOf(listOf("left")), listOf("To the left of 0", "To the right of 0", "Exactly at 0"))
         assertEquals(Learn.Verdict.RIGHT, Learn.judge(s, "left"))
@@ -201,6 +210,14 @@ class LearnTest {
         assertEquals(listOf("Carbohydrates"), by[1])
         assertEquals(listOf("2 × (15 + 9)", "= 2 × 24", "= 48 m"), by[2])
         assertEquals(listOf("leaves", "3. again"), by[3])                 // a number seen again goes on the answer
+    }
+
+    @Test fun paperNumberWrittenCloseToTheAnswer() {
+        // OCR reads "4. 9 x 9" written close as "4.9 x 9": question 4 when 4 comes next, else a decimal going on
+        val by = Paper.split(listOf("1. 16", "2. 10", "3.9 cm", "4.9 x 9 = 81", "2.5 m more", "5.6 x 10 = 60"), 5)
+        assertEquals(listOf("9 cm"), by[3])
+        assertEquals(listOf("9 x 9 = 81", "2.5 m more"), by[4])
+        assertEquals(listOf("6 x 10 = 60"), by[5])
     }
 
     @Test fun paperCheckMarksEachQuestion() {

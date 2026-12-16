@@ -191,7 +191,28 @@ object Learn {
         }
         if (g.isEmpty()) return Pick.None
         val holds = options.indices.filter { i -> val ow = content(options[i]); g.all { w -> ow.any { o -> o == w || (w.length >= 4 && o.startsWith(w)) } } }
-        return when (holds.size) { 1 -> Pick.One(holds[0]); 0 -> Pick.None; else -> Pick.Several }
+        return when (holds.size) { 1 -> Pick.One(holds[0]); 0 -> near(options, given); else -> Pick.Several }
+    }
+
+    /** Last try for a misread or misheard option ("काबोहाइड्रे" for "कार्बोहाइड्रेट", "like anet" for "Like a net"):
+     *  letters only, spaces ignored; the one option within a third of its length in edits, clearly nearer than the rest. */
+    private fun near(options: List<String>, given: String): Pick {
+        val g = Answers.words(given).joinToString("")
+        if (g.length < 4) return Pick.None
+        val d = options.map { o -> Answers.words(o).joinToString("").let { edits(it, g).toDouble() / maxOf(it.length, g.length, 1) } }
+        val best = d.indices.minBy { d[it] }
+        val second = d.indices.filter { it != best }.minOfOrNull { d[it] } ?: 1.0
+        return if (d[best] <= 0.34 && second - d[best] >= 0.2) Pick.One(best) else Pick.None
+    }
+
+    private fun edits(a: String, b: String): Int {
+        var prev = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val cur = IntArray(b.length + 1); cur[0] = i
+            for (j in 1..b.length) cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            prev = cur
+        }
+        return prev[b.length]
     }
 
     enum class Verdict { RIGHT, WRONG, PICK }

@@ -181,6 +181,8 @@ object Paper {
     private val PREFIXED = Regex("""^\s*(?:q|que|ques|qn|प्र|प्रश्न)\s*\.?\s*(?:no\.?\s*)?([0-9०-९]{1,2})\s*[.):\-।]?\s*(.*)$""", RegexOption.IGNORE_CASE)
     private val PLAIN = Regex("""^\s*[(\[]?\s*([0-9०-९]{1,2}|[lI|])\s*(?:[)\]:।]|\.(?!\d))\s*(.*)$""")
 
+    private val STUCK = Regex("""^\s*([0-9०-९]{1,2})\.([0-9०-९].*)$""")
+
     /** The question number a line starts with, and the rest of the line; null for a line that carries on. */
     fun label(line: String): Pair<Int, String>? {
         val m = PREFIXED.find(line) ?: PLAIN.find(line) ?: return null
@@ -195,7 +197,9 @@ object Paper {
         for (raw in lines) {
             val l = raw.trim()
             if (l.isEmpty()) continue
-            val lab = label(l)
+            // "4.9 x 9 = 81": a number written close after "4." reads as 4.9; taken as question 4 only when 4 comes next
+            val lab = label(l) ?: STUCK.find(l)?.let { m -> Answers.ascii(m.groupValues[1]).toIntOrNull()
+                ?.takeIf { it == (cur ?: 0) + 1 }?.let { it to m.groupValues[2].trim() } }
             if (lab != null && lab.first in 1..n && lab.first !in out) {
                 cur = lab.first
                 out[cur] = mutableListOf<String>().also { if (lab.second.isNotEmpty()) it += lab.second }
