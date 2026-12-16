@@ -76,4 +76,28 @@ class CopyCheckReadTest {
         assertEquals(Mark.GIVEN, r.lines[0].mark)
         assertEquals(1, r.firstWrong); assertEquals(false, r.finalOk); assertEquals(0, r.score)
     }
+
+    // Class 6 demo copies (edtech/packs/class6_maths/demo.json): units after numbers, one wrong step each.
+    @Test fun unitsAreNotUnknowns() {
+        val r = CopyCheck.check(listOf("2 × (15 + 9)", "= 2 × 23", "= 46 m"), listOf(48.0), 2)
+        assertEquals(listOf(Mark.UNCHECKED, Mark.WRONG, Mark.RIGHT), r.lines.map { it.mark })
+        assertEquals(false, r.finalOk)
+        assertEquals(46.0, r.final!!, 1e-9)
+    }
+
+    @Test fun hindiDemoCopyOneWrongLine() {
+        val r = CopyCheck.check(listOf("2 × (18 + 12)", "= 2 × 20", "= 40 m", "40 × 2 = 80 m"), listOf(120.0), 2)
+        assertEquals(listOf(Mark.UNCHECKED, Mark.WRONG, Mark.RIGHT, Mark.RIGHT), r.lines.map { it.mark })
+        assertEquals(false, r.finalOk)
+    }
+
+    @Test fun rightWorkingWithUnitsGetsFullMarks() {
+        val r = CopyCheck.check(listOf("2 × (15 + 9)", "= 2 × 24", "= 48 m"), listOf(48.0), 2)
+        assertEquals(2, r.score)
+        assertEquals(true, r.finalOk)
+    }
+
+    @Test fun oneLetterAlgebraStaysAVariable() {
+        assertEquals(Mark.RIGHT, CopyCheck.checkLine("2m = 6", listOf(3.0)))
+    }
 }

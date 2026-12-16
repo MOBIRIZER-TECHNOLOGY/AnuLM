@@ -1,0 +1,103 @@
+{
+ "pack_id": "class6_social",
+ "subject": "social",
+ "title": {
+  "en": "Class 6 Social Science",
+  "hi": "कक्षा 6 सामाजिक विज्ञान"
+ },
+ "intro": {
+  "en": "Maps and the globe, continents, landforms, early history, the Harappan cities, local government and work around us.",
+  "hi": "नक्शा और ग्लोब, महाद्वीप, भू-आकृतियाँ, इतिहास के स्रोत, हड़प्पा के नगर, पंचायत और हमारे आस-पास के काम।"
+ },
+ "samples": {
+  "en": [
+   "q6sst_en_02",
+   "q6sst_en_01",
+   "q6sst_en_03",
+   "q6sst_en_04",
+   "q6sst_en_05",
+   "q6sst_en_06",
+   "q6sst_en_07",
+   "q6sst_en_08"
+  ],
+  "hi": [
+   "q6sst_hi_02",
+   "q6sst_hi_01",
+   "q6sst_hi_03",
+   "q6sst_hi_07",
+   "q6sst_hi_04",
+   "q6sst_hi_05",
+   "q6sst_hi_06",
+   "q6sst_hi_08"
+  ]
+ },
+ "page_scan": {
+  "en": {
+   "heading": "Chapter 6: The First Cities of India",
+   "lines": [
+    "About 4,500 years ago, planned cities grew",
+    "in the north-west of the subcontinent.",
+    "We call this the Harappan civilisation.",
+    "Harappa and Mohenjo-daro are in Pakistan.",
+    "Dholavira and Lothal are in Gujarat.",
+    "The streets were straight and wide.",
+    "Houses were built of baked bricks.",
+    "Covered drains carried dirty water away.",
+    "Mohenjo-daro had a big public tank.",
+    "We call this tank the Great Bath.",
+    "Lothal had a brick dockyard for boats."
+   ],
+   "ask": [
+    "Name two Harappan cities that are in Gujarat.",
+    "What was the Great Bath and in which city was it?"
+   ]
+  },
+  "hi": {
+   "heading": "अध्याय 11: गाँव की स्थानीय सरकार",
+   "lines": [
+    "गाँव की स्थानीय सरकार को पंचायती राज कहते हैं।",
+    "गाँव के सभी वयस्क मतदाता ग्राम सभा बनाते हैं।",
+    "ग्राम सभा हर पाँच साल में पंचायत चुनती है।",
+    "पंचायत के प्रमुख को सरपंच कहते हैं।",
+    "कई राज्यों में उसे प्रधान या मुखिया कहते हैं।",
+    "पंचायत गाँव की सड़कें और नालियाँ बनवाती है।",
+    "वह पीने के पानी का प्रबंध भी करती है।",
+    "ग्राम सभा की बैठक में लोग योजनाओं पर",
+    "बात करते हैं और खर्च का हिसाब पूछते हैं।",
+    "ब्लॉक के स्तर पर पंचायत समिति होती है।",
+    "ज़िले के स्तर पर ज़िला परिषद होती है।"
+   ],
+   "ask": [
+    "ग्राम सभा में कौन-कौन होते हैं?",
+    "ग्राम पंचायत कितने साल के लिए चुनी जाती है?"
+   ]
+  }
+ },
+ "copy_check": {
+  "en": {
+   "question_id": "q6sst_en_07",
+   "handwritten": [
+    "All adults of the village whose",
+    "names are in the voter list are",
+    "members of the gram sabha.",
+    "The head of the gram panchayat",
+    "is the sarpanch."
+   ],
+   "expect": "2/3: misses that the panchayat is elected every five years"
+  },
+  "hi": {
+   "question_id": "q6sst_hi_02",
+   "handwritten": [
+    "पृथ्वी पर सात महाद्वीप हैं।",
+    "महासागर पाँच हैं।",
+    "सबसे बड़ा महाद्वीप एशिया है।",
+    "सबसे बड़ा हिंद महासागर है।"
+   ],
+   "expect": "3/4: सबसे बड़ा महासागर प्रशांत महासागर है, हिंद महासागर नहीं"
+  }
+ },
+ "voice": {
+  "en": "What is the difference between a municipal corporation and a municipality",
+  "hi": "विविधता में एकता का क्या मतलब है"
+ }
+}

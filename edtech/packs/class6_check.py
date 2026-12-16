@@ -20,7 +20,8 @@ DEV = re.compile(r"[ऀ-ॿ]")
 
 def norm(s: str) -> str:
     s = unicodedata.normalize("NFC", s.lower())
-    return re.sub(r"[^\wऀ-ॿ]+", " ", s).strip()
+    s = re.sub(r"[^\w\u0900-\u097F]+", " ", s)
+    return re.sub(r"[\u0964\u0965_]+", " ", s).strip()      # danda and double danda are punctuation, as in PointCheck.kt
 
 
 def point_found(alts: list[str], text: str) -> bool:

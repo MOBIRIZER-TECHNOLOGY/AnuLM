@@ -1,0 +1,185 @@
+"""Builds the five Class 6 demo packs (edtech/packs/class6_<subject>/) into data/packs/ and the app's assets.
+
+    python -X utf8 edtech/packs/class6_build.py [subject ...] [--no-vectors] [--no-assets]
+
+For each subject: class6_check.py must pass; the demo's page-scan and copy-check examples (demo.json) are
+drawn as photos (page_<lang>.jpg, copy_<lang>.jpg) by headless Chrome, which lays out Hindi correctly (PIL
+here cannot), then tilted and softened a little like a phone photo; the chunks get EmbeddingGemma vectors
+(edtech/packs/vectors/embed.py, as class10_maths_hi --vectors); the pack zip has manifest.json, chunks.jsonl,
+questions.jsonl, demo.json, the four photos and vectors.f16, every file with its sha256 in the manifest.
+All text is our own (edtech/licences.json source anulm_written).
+"""
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+OUT = ROOT / "data" / "packs"
+ASSETS = ROOT / "mobile" / "android" / "app" / "src" / "main" / "assets" / "packs"
+SUBJECTS = ["maths", "science", "english", "hindi", "social"]
+TITLES = {"maths": "Maths", "science": "Science", "english": "English", "hindi": "Hindi", "social": "Social Science"}
+VERSION = 1
+CREATED = "2026-12-16"
+DIMS = 256
+MIN_COSINE = 0.40
+CHROME = next((p for p in [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                           r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"] if Path(p).exists()), None)
+VENV_PY = os.environ.get("ANULM_EMBED_PY", "C:/Users/mobirizer/.venvs/train/Scripts/python.exe")   # PIL, onnxruntime
+
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def page_html(heading: str, lines: list[str], lang: str) -> tuple[str, int]:
+    font = "'Nirmala UI', 'Mangal', sans-serif" if lang == "hi" else "Georgia, 'Times New Roman', serif"
+    body = "".join(f"<p>{html.escape(l)}</p>" for l in lines)
+    h = 230 + 66 * len(lines)
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{{margin:0;background:#f6f3ec}} .pg{{width:1080px;height:{h}px;box-sizing:border-box;padding:80px 90px;font-family:{font};color:#1b1b20}}
+h1{{font-size:50px;margin:0 0 34px;font-weight:700}} p{{font-size:38px;line-height:66px;margin:0}}
+</style></head><body><div class="pg"><h1>{html.escape(heading)}</h1>{body}</div></body></html>""", h
+
+
+def copy_html(lines: list[str], lang: str) -> tuple[str, int]:
+    font = "'Nirmala UI', sans-serif" if lang == "hi" else "'Ink Free', 'Segoe Print', cursive"
+    size = 46 if lang == "hi" else 52
+    body = "".join(f'<p style="margin-left:{(i * 7) % 18}px">{html.escape(l)}</p>' for i, l in enumerate(lines))
+    h = 200 + 96 * len(lines)
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{{margin:0}} .pg{{width:1080px;height:{h}px;box-sizing:border-box;padding:70px 60px 0 130px;font-family:{font};color:#1d3a8a;
+background:#fcfcf6 repeating-linear-gradient(#fcfcf6 0 94px,#a9c4e4 94px 96px);background-position:0 54px;position:relative}}
+.pg:before{{content:"";position:absolute;left:100px;top:0;bottom:0;width:2px;background:#e3a0a0}}
+p{{font-size:{size}px;line-height:96px;margin:0;white-space:nowrap}}
+</style></head><body><div class="pg">{body}</div></body></html>""", h
+
+
+def shoot(doc: str, h: int, png: Path, work: Path) -> None:
+    f = work / (png.stem + ".html")
+    f.write_text(doc, encoding="utf-8")
+    r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                        f"--user-data-dir={work / 'chrome'}", "--no-first-run", "--no-default-browser-check",
+                        f"--window-size=1080,{h}", f"--screenshot={png}", f.as_uri()], capture_output=True, text=True, timeout=120)
+    if not png.exists():
+        raise SystemExit(f"Chrome made no screenshot for {png.name}: {r.stderr[-800:]}")
+
+
+PHOTO = r"""
+import sys, random
+from PIL import Image, ImageFilter
+src, dst, seed, kind = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+random.seed(seed)
+im = Image.open(src).convert("RGB")
+bg = (246, 243, 236) if kind == "page" else (252, 252, 246)
+angle = random.choice([-1, 1]) * random.uniform(0.5, 1.1)
+im = im.rotate(angle, resample=Image.BICUBIC, expand=False, fillcolor=bg).filter(ImageFilter.GaussianBlur(0.6))
+im.save(dst, quality=86, optimize=True)
+"""
+
+
+def photos(subject: str, demo: dict, work: Path) -> dict[str, bytes]:
+    out: dict[str, bytes] = {}
+    script = work / "photo.py"
+    script.write_text(PHOTO, encoding="utf-8")
+    for lang in ("en", "hi"):
+        ps = demo["page_scan"][lang]
+        doc, h = page_html(ps["heading"], ps["lines"], lang)
+        shoot(doc, h, work / f"page_{lang}.png", work)
+        cc = demo["copy_check"][lang]
+        doc, h = copy_html(cc["handwritten"], lang)
+        shoot(doc, h, work / f"copy_{lang}.png", work)
+        for kind in ("page", "copy"):
+            jpg = work / f"{kind}_{lang}.jpg"
+            subprocess.run([VENV_PY, "-I", str(script), str(work / f"{kind}_{lang}.png"), str(jpg), f"{subject}-{kind}-{lang}", kind], check=True)
+            out[jpg.name] = jpg.read_bytes()
+    return out
+
+
+def vectors(subject: str, chunks_file: Path, n: int) -> tuple[bytes, dict]:
+    OUT.mkdir(parents=True, exist_ok=True)
+    out = OUT / f"class6_{subject}_v{VERSION}.vectors.f16"
+    r = subprocess.run([VENV_PY, "-X", "utf8", str(HERE / "vectors" / "embed.py"), "vectors", str(chunks_file), str(DIMS), str(out)],
+                       capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        raise SystemExit("embedding failed:\n" + r.stderr[-2000:])
+    meta = json.loads(r.stdout.strip().splitlines()[-1])
+    b = out.read_bytes()
+    assert len(b) == n * DIMS * 2 and meta["count"] == n
+    return b, {
+        "model": meta["model"], "revision": meta["revision"],
+        "licence": "Gemma Terms of Use (https://gemma.ai/resources/terms); notice: Gemma is provided under and subject to the "
+                   "Gemma Terms of Use found at gemma.ai/resources/terms",
+        "model_sha256": meta["model_sha256"], "file": "vectors.f16", "dtype": "float16", "dims": DIMS, "count": n,
+        "normalised": True, "prompt_doc": meta["prompt_doc"], "prompt_query": meta["prompt_query"],
+        "pooling": "model output sentence_embedding, first dims kept, L2-normalised again",
+        "fusion": {"method": "rrf", "k": 60, "depth": 20}, "min_cosine": MIN_COSINE,
+    }
+
+
+def build(subject: str, with_vectors: bool) -> Path:
+    d = HERE / f"class6_{subject}"
+    r = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "class6_check.py"), subject], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        raise SystemExit(f"class6_check.py {subject} failed:\n{r.stdout}")
+    data = {f: (d / f).read_bytes() for f in ("chunks.jsonl", "questions.jsonl", "demo.json")}
+    demo = json.loads(data["demo.json"])
+    chunks = [json.loads(l) for l in data["chunks.jsonl"].decode("utf-8").splitlines() if l.strip()]
+    qs = [json.loads(l) for l in data["questions.jsonl"].decode("utf-8").splitlines() if l.strip()]
+    work = Path(tempfile.mkdtemp(prefix=f"c6_{subject}_"))
+    try:
+        data.update(photos(subject, demo, work))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    embedding = None
+    if with_vectors:
+        data["vectors.f16"], embedding = vectors(subject, d / "chunks.jsonl", len(chunks))
+    manifest = {
+        "pack_id": f"class6_{subject}", "class": 6, "subject": subject, "lang": "hi+en",
+        "title": f"Class 6 {TITLES[subject]}", "version": VERSION, "created": CREATED, "demo": True,
+        "licence": {"src": sorted({x["src"] for x in chunks + qs}),
+                    "summary": "Own work of the AnuLM team (edtech/licences.json source 'anulm_written'): explanations, questions, "
+                               "the example page and the example copy written for this demo; no NCERT, Bihar Board or UP Board text."},
+        "counts": {"chunks": len(chunks), "questions": len(qs), "chapters": len({x["chapter_no"] for x in chunks})},
+        "files": {f: {"sha256": sha(b), "size": len(b)} for f, b in data.items()},
+        "min_app_version": "0.3.0",
+        "retrieval": "bm25-v1+vec-rrf-v1" if embedding else "bm25-v1",
+        "embedding": embedding,
+    }
+    mbytes = (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f"class6_{subject}_v{VERSION}.pack"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, b in [("manifest.json", mbytes)] + list(data.items()):
+            info = zipfile.ZipInfo(name, date_time=(2026, 12, 16, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED if name.endswith(".jpg") else zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, b)
+    b = path.read_bytes()
+    print(f"{path.name}  {len(b):,} bytes  sha256 {sha(b)}  chunks {len(chunks)} questions {len(qs)}")
+    return path
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not CHROME:
+        raise SystemExit("needs Chrome or Edge for the example photos")
+    for s in args or SUBJECTS:
+        p = build(s, "--no-vectors" not in sys.argv)
+        if "--no-assets" not in sys.argv:
+            ASSETS.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, ASSETS / p.name)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

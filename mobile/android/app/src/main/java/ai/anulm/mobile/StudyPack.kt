@@ -28,13 +28,24 @@ class StudyPack private constructor(
     val chunks: List<Chunk>, val questions: List<Question>,
     /** Row-major chunk vectors (normalised), null for a keyword-only pack. */
     private val vectors: FloatArray? = null, val embedding: Embedding? = null,
+    /** The manifest's class (6, 10) and subject. */
+    val classNo: Int = 0, val subject: String = "",
+    /** A demo pack's demo.json (sample questions, page-scan, copy-check and voice examples); null for a study pack. */
+    val demo: org.json.JSONObject? = null,
+    /** Other files of a demo pack (its example photos), by name. */
+    private val extras: Map<String, ByteArray> = emptyMap(),
 ) {
+    fun extra(name: String): ByteArray? = extras[name]
+    /** The demo's title in [lang] ("Class 6 Science" / "कक्षा 6 विज्ञान"); the pack title otherwise. */
+    fun titleIn(lang: String): String = demo?.optJSONObject("title")?.optString(lang)?.takeIf { it.isNotBlank() } ?: title
     /** The manifest's "embedding": how the chunk vectors were made, so a query vector can match them. */
     class Embedding(val dims: Int, val modelSha256: String, val promptQuery: String, val minCosine: Double,
                     val rrfK: Int, val depth: Int)
     class Chunk(val id: String, val chapter: String, val topic: String, val lang: String, val text: String, val keys: String, val src: String)
     class Question(val id: String, val chapter: String, val lang: String, val marks: Int, val question: String,
-                   val steps: List<String>, val answers: List<Double>, val answerText: String)
+                   val steps: List<String>, val answers: List<Double>, val answerText: String,
+                   /** Key points a written answer must have, each as alternative words (PointCheck); empty for maths. */
+                   val points: List<List<String>> = emptyList())
     /** [cosine] is the vector match (NaN when the hit came from keywords alone). */
     class Hit(val chunk: Chunk, val score: Double, val shared: Int, val cosine: Double = Double.NaN)
 
@@ -160,11 +171,15 @@ class StudyPack private constructor(
                 Question(o.getString("id"), o.optString("chapter_no"), o.optString("lang", "hi"), o.optInt("marks", 1), o.getString("question"),
                     o.optJSONArray("steps")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
                     o.optJSONArray("answers")?.let { a -> (0 until a.length()).map { a.getDouble(it) } }.orEmpty(),
-                    o.optString("answer_text"))
+                    o.optString("answer_text"),
+                    o.optJSONArray("points")?.let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { x -> (0 until x.length()).map { x.getString(it) } } } }.orEmpty())
             }
             val title = man.optString("title").ifEmpty { "Class ${man.optString("class")} ${man.optString("subject")}" }
             val (vectors, embedding) = vectorsOf(man, files, chunks.size)
-            return StudyPack(man.getString("pack_id"), title, man.optString("version"), chunks, questions, vectors, embedding)
+            val demo = files["demo.json"]?.takeIf { listed.has("demo.json") }?.let { JSONObject(String(it, Charsets.UTF_8)) }
+            val extras = if (demo == null) emptyMap() else files.filterKeys { listed.has(it) && it.endsWith(".jpg") }
+            return StudyPack(man.getString("pack_id"), title, man.optString("version"), chunks, questions, vectors, embedding,
+                man.optInt("class"), man.optString("subject"), demo, extras)
         }
 
         /** The pack's vectors and their manifest entry; (null, null) when it has none or they do not fit the chunks

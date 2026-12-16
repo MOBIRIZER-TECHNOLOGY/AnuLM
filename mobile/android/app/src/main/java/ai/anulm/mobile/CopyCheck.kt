@@ -53,7 +53,7 @@ object CopyCheck {
     /** One written line: "2x + 3 = 11", "= 4 + 6 = 10", "x = 4". [xs]: the right answers (a quadratic has
      *  two): a line is right when it holds for one of them. */
     fun checkLine(line0: String, xs: List<Double>): Mark {
-        val line = ANSWER.replace(line0, "")
+        val line = UNIT.replace(ANSWER.replace(line0, ""), "")
         // A side that is only words ("कुल = 250 + 175") is a label: left out.
         val sides = line.split('=').map { it.trim() }.filter { it.isNotEmpty() && (it.any { c -> c.isDigit() } || VAR.containsMatchIn(it)) }
         if (sides.size < 2) return Mark.UNCHECKED
@@ -65,6 +65,10 @@ object CopyCheck {
         }
         return if (unread && xs.size <= 1) Mark.UNCHECKED else if (unread) Mark.UNCHECKED else Mark.WRONG
     }
+
+    /** A unit after a number ("46 m", "120 cm", "25 sq cm", "80 मी"): left out, so "m" is not read as an unknown.
+     *  A one-letter unit needs a space before it ("2m" in algebra stays 2 × m). */
+    private val UNIT = Regex("""(?<=\d)(?:\s*(?:sq\.?\s*)?(?:cm|mm|km|kg|ml|cm²|m²)|\s+(?:sq\.?\s*)?(?:m|g|l|kg|cm|mm|km|ml|metres?|meters?|units?|rs\.?|मी\.?|सेमी\.?|किमी\.?|मीटर|सेंटीमीटर|रुपये|रु\.?))(?:²|2(?!\d))?(?![\p{L}\d])""", RegexOption.IGNORE_CASE)
 
     private val ANSWER = Regex("""(?:उत्तर|उ\.|ans(?:wer)?|अतः)\s*[:.\-]?\s*""", RegexOption.IGNORE_CASE)
     private val NUM = Regex("""-?\d+(?:\.\d+)?(?:/\d+)?""")

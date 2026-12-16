@@ -316,10 +316,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val t0 = System.currentTimeMillis()
             val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
             a.packs = runCatching { StudyPack.loadAll(getApplication()) }.getOrDefault(emptyList())
-            val info = a.packs.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
-            val pq = a.packs.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
+            val study = a.packs.filter { it.demo == null }
+            val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
+            val pq = study.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
                 Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
-            set { packInfo = info; packPractice = pq }
+            set { packInfo = info; packPractice = pq; demos = a.packs.filter { it.demo != null }.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } } }
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             set { betterSearch = if (a.embedder != null) "on" else "off" }
             android.util.Log.i("AnuLM", "meaning search: " + (if (a.embedder != null) "on" else "off (keyword search)"))
@@ -913,6 +914,139 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         busy = false
     }
 
+    // ---------------------------------------------------------------- Class 6 demos
+    /** Demo packs (edtech/packs/class6_*): one per subject, each with sample questions and four worked examples. */
+    var demos by mutableStateOf<List<StudyPack>>(emptyList()); private set
+    private val DEMO_ORDER = listOf("maths", "science", "english", "hindi", "social")
+    /** The open demo: its pack is the only one searched while it is open. */
+    var demo by mutableStateOf<StudyPack?>(null); private set
+
+    private fun demoPart(p: StudyPack, key: String): org.json.JSONObject? =
+        p.demo?.optJSONObject(key)?.let { it.optJSONObject(lang) ?: it.optJSONObject("en") }
+
+    /** Opens a subject's demo in a new chat (study mode); its pack alone answers until [closeDemo]. */
+    fun openDemo(id: String) {
+        val p = demos.firstOrNull { it.id == id } ?: return
+        if (busy) return
+        if (live) stopLive()
+        clear(); clearPage(); setStudy(true)
+        demo = p; assistant?.only = p
+        val hi = lang == "hi"
+        val intro = p.demo?.optJSONObject("intro")?.optString(lang).orEmpty()
+        val t = "${p.titleIn(lang)} · ${if (hi) "डेमो" else "demo"}\n\n$intro\n\n" +
+            (if (hi) "नीचे से कोई सवाल चुनें, या पेज स्कैन, कॉपी जाँच या आवाज़ वाला उदाहरण आज़माएँ।"
+             else "Pick a question below, or try the page scan, copy check or voice example.")
+        messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
+    }
+
+    fun closeDemo() { demo = null; assistant?.only = null; clearPage() }
+
+    /** The open demo's sample questions in the app's language. */
+    fun demoQuestions(): List<String> {
+        val p = demo ?: return emptyList()
+        val a = p.demo?.optJSONObject("samples")?.optJSONArray(lang) ?: return emptyList()
+        return (0 until a.length()).mapNotNull { i -> p.questions.firstOrNull { it.id == a.getString(i) }?.question }
+    }
+
+    private suspend fun demoFile(p: StudyPack, name: String): File? = withContext(Dispatchers.IO) {
+        val b = p.extra(name) ?: return@withContext null
+        File(getApplication<Application>().cacheDir, "demo_${p.id}_$name").apply { writeBytes(b) }
+    }
+
+    private fun note(t: String) { messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t))) }
+
+    private suspend fun idleWait(maxMs: Long = 180_000) {
+        val t = System.currentTimeMillis(); kotlinx.coroutines.delay(150)
+        while (busy && System.currentTimeMillis() - t < maxMs) kotlinx.coroutines.delay(100)
+    }
+
+    /** Page-scan example: the demo's printed page is read as a camera photo would be, then its first question asked. */
+    fun demoPage(): kotlinx.coroutines.Job? {
+        val p = demo ?: return null
+        if (busy) return null
+        return viewModelScope.launch {
+            val f = demoFile(p, "page_$lang.jpg") ?: return@launch
+            val bmp = withContext(Dispatchers.IO) { android.graphics.BitmapFactory.decodeFile(f.path) }
+            messages.add(Msg(nextId++, user = true, text = if (lang == "hi") "📄 पेज स्कैन (उदाहरण पेज)" else "📄 Page scan (example page)", image = bmp))
+            scanPage(android.net.Uri.fromFile(f)); idleWait()
+            val ask = demoPart(p, "page_scan")?.optJSONArray("ask") ?: return@launch
+            if (pageLines == 0 || ask.length() == 0) return@launch
+            ask(ask.getString(0)); idleWait()
+            if (ask.length() > 1) note((if (lang == "hi") "यह भी पूछ सकते हैं: " else "You can also ask: ") +
+                (1 until ask.length()).joinToString(" · ") { ask.getString(it) })
+        }
+    }
+
+    /** Copy-check example: a child's answer with one mistake, checked as a photo of the copy is (maths: each line
+     *  worked out, CopyCheck; other subjects: the key points, PointCheck). */
+    fun demoCopy(): kotlinx.coroutines.Job? {
+        val p = demo ?: return null
+        if (busy) return null
+        val cc = demoPart(p, "copy_check") ?: return null
+        val q = p.questions.firstOrNull { it.id == cc.optString("question_id") } ?: return null
+        return viewModelScope.launch {
+            val f = demoFile(p, "copy_$lang.jpg") ?: return@launch
+            val hi = lang == "hi"
+            note((if (hi) "प्रश्न (${q.marks} अंक): " else "Question (${q.marks} marks): ") + q.question)
+            val bmp = withContext(Dispatchers.IO) { android.graphics.BitmapFactory.decodeFile(f.path) }
+            messages.add(Msg(nextId++, user = true, text = if (hi) "📝 बच्चे की कॉपी (उदाहरण)" else "📝 A child's copy (example)", image = bmp))
+            if (q.points.isEmpty()) { copyQuestion = Practice(q.id, q.lang, q.marks, q.question, q.answers); checkCopy(android.net.Uri.fromFile(f), "") }
+            else checkPoints(android.net.Uri.fromFile(f), q)
+            idleWait()
+        }
+    }
+
+    /** A photo of a written answer checked against the question's key points (PointCheck); a practice estimate. */
+    fun checkPoints(uri: android.net.Uri, q: StudyPack.Question) {
+        if (busy) return
+        val hi = lang == "hi"
+        busy = true
+        viewModelScope.launch {
+            val cr = getApplication<Application>().contentResolver
+            val lines = try { withContext(Dispatchers.IO) { Ocr.lines(Vision.load(cr, uri)).map { it.text } } } catch (e: Throwable) { null }
+            busy = false
+            if (lines.isNullOrEmpty()) {
+                voiceNote = if (hi) "कॉपी पर लिखा हुआ पढ़ा नहीं जा सका: सीधी, पास से और रोशनी में फ़ोटो लें" else "Could not read the writing: take the photo straight, close and in good light"
+                return@launch
+            }
+            note(PointCheck.report(PointCheck.check(lines, q.points), q.question, q.answerText, hi))
+            persist()
+        }
+    }
+
+    /** Voice-tutor example: the phone's own offline voice asks the demo question into a file, as a child would
+     *  aloud; the hands-free tutor hears that recording (the Hindi ear for Hindi), answers from the pack and
+     *  reads the answer aloud. The real microphone is the voice tutor button. */
+    fun demoVoice(): kotlinx.coroutines.Job? {
+        val p = demo ?: return null
+        if (busy || live) return null
+        val q = p.demo?.optJSONObject("voice")?.optString(lang).orEmpty()
+        if (q.isEmpty()) return null
+        val hi = lang == "hi"
+        return viewModelScope.launch {
+            note(if (hi) "🎙 आवाज़ वाला उदाहरण: फ़ोन की आवाज़ बच्चे की तरह पूछती है: \"$q\"। ट्यूटर सुनकर किताब से जवाब देगा और पढ़कर सुनाएगा।"
+                 else "🎙 Voice example: the phone's voice asks, as a child would: \"$q\". The tutor hears it, answers from the book and reads the answer aloud.")
+            if (hi) {
+                prepareHindiEar()
+                val t0 = System.currentTimeMillis()
+                while (hindiEar == null && hindiEarLoading && System.currentTimeMillis() - t0 < 90_000) kotlinx.coroutines.delay(200)
+            }
+            val f = File(getApplication<Application>().cacheDir, "demo_voice.wav")
+            if (!speaker.synthesize(q, lang, f)) {
+                voiceNote = if (hi) "इस फ़ोन पर ऑफ़लाइन हिंदी आवाज़ नहीं है: सेटिंग › टेक्स्ट-टू-स्पीच में जोड़ें" else "No offline voice for this language: add one in Settings › Text-to-speech"
+                return@launch
+            }
+            val audio = withContext(Dispatchers.IO) { Mel.readWav(f) }
+            live = true; liveState = "listening"
+            liveHeard(audio); idleWait()
+            kotlinx.coroutines.delay(300)
+            val t1 = System.currentTimeMillis()
+            while (speaker.speaking != null && System.currentTimeMillis() - t1 < 60_000) kotlinx.coroutines.delay(200)
+            live = false; liveState = "listening"
+            android.util.Log.i("AnuLM", "DEMO voice ${p.id} $lang $lastLiveTiming")
+        }
+    }
+
     /** Debug builds only (adb `--es study <files>`): every study feature through the same functions the
      *  buttons call, with test files from the external files folder in place of the camera and the mic:
      *  study_page.jpg (page scan, then a question on it), study_copy_ok.jpg / study_copy_bad.jpg (copy
@@ -933,7 +1067,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         suspend fun idle() { kotlinx.coroutines.delay(100); while (busy) kotlinx.coroutines.delay(100) }
         fun last() = messages.lastOrNull()?.let { (if (it.user) "U: " else "A: ") + it.text.replace("\n", " | ").take(600) }
         fun uri(n: String) = File(dir, n).takeIf { it.exists() }?.let { android.net.Uri.fromFile(it) }
-        log("START model=${load} flags=$flags abi=${android.os.Build.SUPPORTED_ABIS.joinToString()} translated=${NativeGuard.translated}")
+        log("START model=${load} demos=${demos.size} flags=$flags abi=${android.os.Build.SUPPORTED_ABIS.joinToString()} translated=${NativeGuard.translated}")
         // 0a. Offline mode: the model download (same downloader, manifest and folder as the button), checked
         if ("model" in flags) {
             val m = ModelStore.manifest(app); val d = ModelStore.downloadDir(app)
@@ -946,6 +1080,27 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val ms = System.currentTimeMillis() - t0
             log("DL_MODEL ok=${r.getOrNull()} error=${r.exceptionOrNull()?.message} ms=$ms MB=${m.totalBytes / 1_000_000} " +
                 "MBps=${if (ms > 0) "%.1f".format(m.totalBytes / 1e3 / ms) else "-"} files=${d.listFiles()?.joinToString { "${it.name}:${it.length()}" }}")
+        }
+        // 0c. Class 6 demos: each subject in English and Hindi: sample questions, page scan, copy check, voice
+        if ("demo" in flags) {
+            val before = lang
+            fun lastAns() = messages.lastOrNull()?.let { m -> "kind=${m.answer?.kind} grounded=${m.answer?.grounded} title=${m.answer?.source?.title} text=${m.text.replace("\n", " | ").take(220)} src=${m.answer?.source?.text?.take(140)}" }
+            for (p in demos) for (l in listOf("en", "hi")) {
+                lang = l; openDemo(p.id)
+                for (q in demoQuestions().take(3)) { ask(q); idle(); log("DEMO ${p.id} $l Q q=$q ${lastAns()}") }
+                demoPage()?.join(); idle()
+                log("DEMO ${p.id} $l PAGE lines=$pageLines note=$voiceNote ${messages.takeLast(2).joinToString(" || ") { it.text.replace("\n", " | ").take(200) }} ${lastAns()}")
+                voiceNote = null
+                demoCopy()?.join(); idle()
+                log("DEMO ${p.id} $l COPY note=$voiceNote ${messages.lastOrNull()?.text?.replace("\n", " | ")?.take(600)}")
+                voiceNote = null
+                demoVoice()?.join(); idle()
+                log("DEMO ${p.id} $l VOICE note=$voiceNote $lastLiveTiming ${lastAns()}")
+                voiceNote = null
+                closeDemo()
+            }
+            lang = before
+            if (flags == setOf("demo")) { log("DONE"); return@launch }
         }
         // 0b. Meaning search: the "Better book search" download, then the model opened and handed to the assistant
         if ("search" in flags || "all" in flags) {

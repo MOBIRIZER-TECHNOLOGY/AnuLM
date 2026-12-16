@@ -48,6 +48,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -100,6 +101,13 @@ private object S {
     val fromPack = L("From the knowledge pack", "ज्ञान पैक से")
     val fullAssistant = L("Full assistant (phone actions)", "पूरा सहायक (फ़ोन के काम)")
     val studyOnly = L("Study mode", "पढ़ाई मोड")
+    val demos = L("Class 6 demos", "कक्षा 6 डेमो")
+    val demosSub = L("One demo per subject: book answers, a page scan, a copy check and the voice tutor, in Hindi and English. Our own short notes, offline.",
+        "हर विषय का एक डेमो: किताब से जवाब, पेज स्कैन, कॉपी जाँच और आवाज़ वाला ट्यूटर, हिंदी और अंग्रेज़ी में। हमारे अपने छोटे नोट्स, ऑफ़लाइन।")
+    val demo = L("demo", "डेमो")
+    val closeDemo = L("Close the demo", "डेमो बंद करें")
+    val demoVoice = L("Voice tutor", "आवाज़ से पूछें")
+    val close = L("Close", "बंद करें")
     val studyHint = L("Ask a study question…", "पढ़ाई का कोई सवाल पूछो…")
     val studyHello = L("Let's study", "चलो पढ़ाई करें")
     val studyIntro = L("Ask by voice, in Hindi or English. Answers come from the book pack on this phone; when it is not sure, it says so.",
@@ -249,16 +257,20 @@ fun AnuApp(vm: ChatViewModel) {
     var showAbout by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showDemos by remember { mutableStateOf(false) }
     val lang = vm.lang
     Box {
     Scaffold(
         topBar = { TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it }, onInfo = { showAbout = true },
             onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy,
             onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy, onSettings = { showSettings = true },
-            onTutorial = { vm.openTutorial() }, study = vm.studyMode, onStudy = { vm.setStudy(!vm.studyMode) }) },
+            onTutorial = { vm.openTutorial() }, study = vm.studyMode, onStudy = { vm.setStudy(!vm.studyMode) },
+            onDemos = if (vm.demos.isNotEmpty() && !vm.busy) ({ showDemos = true }) else null) },
         bottomBar = {
-            if (vm.load is ChatViewModel.Load.Ready)
+            if (vm.load is ChatViewModel.Load.Ready) Column {
+                DemoBar(vm, lang)
                 InputBar(lang, vm, onSend = { vm.ask(it) }, onStop = { vm.stop() })
+            }
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { pad ->
@@ -281,6 +293,7 @@ fun AnuApp(vm: ChatViewModel) {
         onDraft = { vm.closeTutorial(); vm.editQuestion(it) }, onClose = { vm.closeTutorial() })
     }
     if (showAbout) About(vm, onDismiss = { showAbout = false })
+    if (showDemos) DemoPicker(vm, lang, onClose = { showDemos = false })
     if (showHistory) History(vm, lang, onDismiss = { showHistory = false })
     if (showSettings) AgentSettings(vm.agentPrefs, lang, onDismiss = { showSettings = false },
         onTutorial = { showSettings = false; vm.openTutorial() })
@@ -298,7 +311,7 @@ private fun Logo(size: Int = 38) {
 @Composable
 private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInfo: () -> Unit,
                    onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean, onSettings: () -> Unit,
-                   onTutorial: () -> Unit, study: Boolean = true, onStudy: () -> Unit = {}) {
+                   onTutorial: () -> Unit, study: Boolean = true, onStudy: () -> Unit = {}, onDemos: (() -> Unit)? = null) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -326,6 +339,8 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
                     // Study mode hides the phone assistant's settings; the switch brings the full assistant back.
                     DropdownMenuItem(text = { Text((if (study) S.fullAssistant else S.studyOnly).of(lang)) }, onClick = { menu = false; onStudy() },
                         leadingIcon = { Icon(if (study) Icons.Rounded.Apps else Icons.Rounded.School, null) })
+                    if (onDemos != null) DropdownMenuItem(text = { Text(S.demos.of(lang)) }, onClick = { menu = false; onDemos() },
+                        leadingIcon = { Icon(Icons.Rounded.Science, null) })
                     if (!study) DropdownMenuItem(text = { Text(S.agentSettings.of(lang)) }, onClick = { menu = false; onSettings() },
                         leadingIcon = { Icon(Icons.Rounded.Tune, null) })
                     DropdownMenuItem(text = { Text(S.tutorial.of(lang)) }, onClick = { menu = false; onTutorial() },
@@ -543,6 +558,12 @@ private fun StudyHome(vm: ChatViewModel, lang: String) {
                 Spacer(Modifier.height(12.dp))
             }
             Spacer(Modifier.height(8.dp))
+        }
+        if (vm.demos.isNotEmpty()) item {
+            Text(labelCase(S.demos.of(lang)), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant, letterSpacing = labelSpacing)
+            Spacer(Modifier.height(8.dp))
+            DemoList(vm, lang)
+            Spacer(Modifier.height(16.dp))
         }
         if (vm.packInfo.isEmpty()) item { Text(S.noPack.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
         // Meaning search: an optional 193 MB download; keyword search works without it.
@@ -1466,6 +1487,72 @@ private fun ModeSwitch(mode: AgentPrefs.Mode, lang: String, name: String, onPick
                 .semantics { contentDescription = "$name: ${label.of(lang)}" }, contentAlignment = Alignment.Center) {
                 Text(label.of(lang), style = MaterialTheme.typography.labelLarge,
                     color = if (on) (if (m == AgentPrefs.Mode.OFF) c.onErrorContainer else c.onPrimary) else c.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ Class 6 demos
+private val SUBJECT_ICON = mapOf("maths" to "➗", "science" to "🔬", "english" to "🔤", "hindi" to "अ", "social" to "🌏")
+
+/** The subject list: one card per demo pack; picking one opens its demo in a new chat. */
+@Composable
+private fun DemoList(vm: ChatViewModel, lang: String, onPick: () -> Unit = {}) {
+    val c = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (p in vm.demos) Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
+            .border(1.dp, c.outlineVariant, RoundedCornerShape(16.dp)).clickable { onPick(); vm.openDemo(p.id) }
+            .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(38.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                Text(SUBJECT_ICON[p.subject] ?: "📘", style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(p.titleIn(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(p.demo?.optJSONObject("intro")?.optString(lang).orEmpty(), style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = c.primary)
+        }
+    }
+}
+
+@Composable
+private fun DemoPicker(vm: ChatViewModel, lang: String, onClose: () -> Unit) {
+    AlertDialog(onDismissRequest = onClose,
+        title = { Text(S.demos.of(lang)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(S.demosSub.of(lang), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(12.dp))
+            DemoList(vm, lang, onPick = onClose)
+        } },
+        confirmButton = { TextButton(onClick = onClose) { Text(S.close.of(lang)) } })
+}
+
+/** Above the input while a demo is open: its four examples and its sample questions. */
+@Composable
+private fun DemoBar(vm: ChatViewModel, lang: String) {
+    val p = vm.demo ?: return
+    val c = MaterialTheme.colorScheme
+    val idle = !vm.busy && !vm.live
+    Surface(color = c.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp)) {
+            Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${SUBJECT_ICON[p.subject] ?: "📘"}  ${p.titleIn(lang)} · ${S.demo.of(lang)}", style = MaterialTheme.typography.labelLarge,
+                    color = c.primary, modifier = Modifier.weight(1f))
+                IconButton(onClick = { vm.closeDemo() }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Close, S.closeDemo.of(lang), Modifier.size(18.dp)) }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = { vm.demoPage() }, enabled = idle, label = { Text(S.scanPage.of(lang)) },
+                    leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(18.dp)) })
+                AssistChip(onClick = { vm.demoCopy() }, enabled = idle, label = { Text(S.checkCopy.of(lang)) },
+                    leadingIcon = { Icon(Icons.Rounded.FactCheck, null, Modifier.size(18.dp)) })
+                AssistChip(onClick = { vm.demoVoice() }, enabled = idle, label = { Text(S.demoVoice.of(lang)) },
+                    leadingIcon = { Icon(Icons.Rounded.RecordVoiceOver, null, Modifier.size(18.dp)) })
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (q in vm.demoQuestions()) SuggestionChip(onClick = { vm.ask(q) }, enabled = idle,
+                    label = { Text(q, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 260.dp)) })
             }
         }
     }

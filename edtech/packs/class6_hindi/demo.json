@@ -1,0 +1,100 @@
+{
+ "pack_id": "class6_hindi",
+ "subject": "hindi",
+ "title": {
+  "en": "Class 6 Hindi",
+  "hi": "कक्षा 6 हिंदी"
+ },
+ "intro": {
+  "en": "Class 6 Hindi grammar: letters, noun, pronoun, adjective, verb, gender and number, opposites and synonyms, idioms, the informal letter and a short reading passage.",
+  "hi": "कक्षा 6 हिंदी व्याकरण: वर्ण, संज्ञा, सर्वनाम, विशेषण, क्रिया, लिंग-वचन, विलोम-पर्यायवाची, मुहावरे, अनौपचारिक पत्र और एक छोटा अपठित गद्यांश।"
+ },
+ "samples": {
+  "en": [
+   "q6hin_en_01",
+   "q6hin_en_02",
+   "q6hin_en_04",
+   "q6hin_en_05",
+   "q6hin_en_06",
+   "q6hin_en_07",
+   "q6hin_en_08",
+   "q6hin_en_03"
+  ],
+  "hi": [
+   "q6hin_hi_01",
+   "q6hin_hi_02",
+   "q6hin_hi_03",
+   "q6hin_hi_05",
+   "q6hin_hi_06",
+   "q6hin_hi_07",
+   "q6hin_hi_08",
+   "q6hin_hi_04"
+  ]
+ },
+ "page_scan": {
+  "en": {
+   "heading": "Hindi Grammar: संज्ञा (Noun)",
+   "lines": [
+    "A संज्ञा is the name of a person, thing,",
+    "place or feeling.",
+    "There are three main kinds of संज्ञा.",
+    "व्यक्तिवाचक संज्ञा names one particular",
+    "person or place, like सीमा or पटना.",
+    "जातिवाचक संज्ञा names a whole class,",
+    "like लड़का, नदी or शहर.",
+    "भाववाचक संज्ञा names a quality or feeling",
+    "that we cannot touch, like प्रेम or बचपन.",
+    "So पटना is व्यक्तिवाचक, but शहर is जातिवाचक."
+   ],
+   "ask": [
+    "Is पटना a व्यक्तिवाचक or a जातिवाचक संज्ञा?",
+    "Give one example of a भाववाचक संज्ञा."
+   ]
+  },
+  "hi": {
+   "heading": "अपठित गद्यांश: तालाब की सफ़ाई",
+   "lines": [
+    "रविवार की सुबह रानी अपने दादाजी के साथ",
+    "गाँव के तालाब पर गई। किनारे पर प्लास्टिक",
+    "की थैलियाँ और खाली बोतलें बिखरी पड़ी थीं।",
+    "रानी ने अपने दोस्तों को बुलाया और सबने",
+    "मिलकर दो घंटे में पूरा किनारा साफ़ कर दिया।",
+    "दादाजी ने कहा, “साफ़ पानी में मछलियाँ",
+    "और पक्षी दोनों स्वस्थ रहते हैं।”",
+    "अब गाँव के बच्चे हर महीने के पहले",
+    "रविवार को तालाब की सफ़ाई करते हैं।"
+   ],
+   "ask": [
+    "रानी किसके साथ तालाब पर गई थी?",
+    "गाँव के बच्चे तालाब की सफ़ाई कब करते हैं?"
+   ]
+  }
+ },
+ "copy_check": {
+  "en": {
+   "question_id": "q6hin_en_07",
+   "handwritten": [
+    "At the top I write the date.",
+    "Then I write प्रिय मित्र,",
+    "then नमस्ते and my news.",
+    "At the end I write my name."
+   ],
+   "expect": "2/3: misses the closing words before the name (तुम्हारा मित्र / आपका बेटा)"
+  },
+  "hi": {
+   "question_id": "q6hin_hi_01",
+   "handwritten": [
+    "किसी व्यक्ति, वस्तु या स्थान के",
+    "नाम को संज्ञा कहते हैं।",
+    "संज्ञा के भेद हैं:",
+    "1. व्यक्तिवाचक संज्ञा - पटना",
+    "2. जातिवाचक संज्ञा - नदी"
+   ],
+   "expect": "3/4: तीसरा भेद भाववाचक संज्ञा छूट गया"
+  }
+ },
+ "voice": {
+  "en": "what is a pronoun in hindi and give some examples",
+  "hi": "संज्ञा के कितने भेद होते हैं"
+ }
+}

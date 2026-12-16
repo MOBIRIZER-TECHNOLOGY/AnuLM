@@ -34,6 +34,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
             // Utterance ids: "<message id>" and, for parts queued later, "<message id>.<n>". The message is
             // being spoken until the last of its parts is done.
             override fun onDone(id: String) {
+                synthDone.remove(id)?.invoke(true)
                 outstanding.remove(id)
                 val base = id.substringBefore('.')
                 main.post { if (speaking?.toString() == base && outstanding.none { it.substringBefore('.') == base }) speaking = null }
@@ -41,7 +42,9 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
             // A voice listed as on the phone whose data was never downloaded fails here (Google's
             // Hindi voices do): the person is told how to add it, nothing goes to the network.
             @Suppress("OVERRIDE_DEPRECATION") override fun onError(id: String) { onError(id, TextToSpeech.ERROR) }
-            override fun onError(id: String, code: Int) { val l = speakingLang; onDone(id); main.post { onFail(l) } }
+            override fun onError(id: String, code: Int) {
+                synthDone.remove(id)?.let { it(false); return }
+                val l = speakingLang; onDone(id); main.post { onFail(l) } }
             override fun onStop(id: String, interrupted: Boolean) { onDone(id) }
         })
     }
@@ -80,6 +83,29 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
             }
             return out.toString().ifEmpty { text }
         }
+    }
+
+    private val synthDone = java.util.concurrent.ConcurrentHashMap<String, (Boolean) -> Unit>()
+
+    /** Speaks [text] into a WAV [file] instead of the speaker (the demo's "child asking aloud"), with the same
+     *  offline voice; false when there is no voice for the language or the engine fails. */
+    suspend fun synthesize(text: String, lang: String, file: java.io.File): Boolean {
+        if (!ready) return false
+        val voice = voiceFor(lang) ?: return false
+        val id = "synth.${System.nanoTime()}"
+        return kotlinx.coroutines.withTimeoutOrNull(20_000) {
+            kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+                synthDone[id] = { ok -> if (cont.isActive) cont.resumeWith(Result.success(ok)) }
+                cont.invokeOnCancellation { synthDone.remove(id) }
+                tts.voice = voice
+                @Suppress("DEPRECATION")
+                val params = android.os.Bundle().apply {
+                    putString(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS, "false")
+                    putString(TextToSpeech.Engine.KEY_FEATURE_EMBEDDED_SYNTHESIS, "true")
+                }
+                if (tts.synthesizeToFile(clean(text), params, file, id) != TextToSpeech.SUCCESS) synthDone.remove(id)?.invoke(false)
+            }
+        } ?: false
     }
 
     /** Reads [text] for message [id]; false when there is no voice for the language. */

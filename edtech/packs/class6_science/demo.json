@@ -1,0 +1,105 @@
+{
+ "pack_id": "class6_science",
+ "subject": "science",
+ "title": {
+  "en": "Class 6 Science",
+  "hi": "कक्षा 6 विज्ञान"
+ },
+ "intro": {
+  "en": "Food, magnets, length, temperature, water, separation, living things, resources and space, in simple words.",
+  "hi": "भोजन, चुंबक, लंबाई, ताप, पानी, पृथक्करण, सजीव, संसाधन और अंतरिक्ष, आसान शब्दों में।"
+ },
+ "samples": {
+  "en": [
+   "q6sci_en_03",
+   "q6sci_en_01",
+   "q6sci_en_02",
+   "q6sci_en_04",
+   "q6sci_en_05",
+   "q6sci_en_06",
+   "q6sci_en_07",
+   "q6sci_en_08"
+  ],
+  "hi": [
+   "q6sci_hi_03",
+   "q6sci_hi_01",
+   "q6sci_hi_02",
+   "q6sci_hi_04",
+   "q6sci_hi_05",
+   "q6sci_hi_06",
+   "q6sci_hi_07",
+   "q6sci_hi_08"
+  ]
+ },
+ "page_scan": {
+  "en": {
+   "heading": "Chapter 4: Exploring Magnets",
+   "lines": [
+    "Every magnet has two poles, north and south.",
+    "A magnet pulls hardest at its two poles.",
+    "It attracts iron, nickel and cobalt.",
+    "It does not attract wood, plastic or paper.",
+    "Hang a bar magnet freely from a thread.",
+    "It comes to rest pointing north and south.",
+    "The end that points north is its north pole.",
+    "Now bring two magnets close together.",
+    "Like poles repel: north pushes north away.",
+    "Unlike poles attract: north pulls south.",
+    "A compass needle is a small magnet too.",
+    "It helps sailors and hikers find direction."
+   ],
+   "ask": [
+    "Which way does a freely hanging magnet point?",
+    "What happens when the north poles of two magnets face each other?"
+   ]
+  },
+  "hi": {
+   "heading": "अध्याय 4: चुंबकों की खोज",
+   "lines": [
+    "हर चुंबक के दो ध्रुव हैं: उत्तर और दक्षिण।",
+    "चुंबक ध्रुवों पर सबसे ज़्यादा खींचता है।",
+    "चुंबक लोहा, निकल और कोबाल्ट को खींचता है।",
+    "लकड़ी, प्लास्टिक और कागज़ पर असर नहीं होता।",
+    "छड़ चुंबक को धागे से खुला लटकाओ।",
+    "वह उत्तर-दक्षिण दिशा में आकर रुकता है।",
+    "उत्तर की ओर वाला सिरा उत्तरी ध्रुव है।",
+    "अब दो चुंबकों को पास लाओ।",
+    "समान ध्रुव एक-दूसरे को दूर धकेलते हैं।",
+    "असमान ध्रुव एक-दूसरे को खींचते हैं।",
+    "कम्पास की सुई भी एक छोटा चुंबक है।",
+    "इससे नाविक और यात्री दिशा पहचानते हैं।"
+   ],
+   "ask": [
+    "खुला लटकाया गया चुंबक किस दिशा में रुकता है?",
+    "दो चुंबकों के उत्तरी ध्रुव आमने-सामने लाने पर क्या होगा?"
+   ]
+  }
+ },
+ "copy_check": {
+  "en": {
+   "question_id": "q6sci_en_02",
+   "handwritten": [
+    "A clinical thermometer is used",
+    "to check body temperature.",
+    "It reads from 35 °C to 42 °C.",
+    "A lab thermometer is used for",
+    "water and other things."
+   ],
+   "expect": "2/3: misses the kink that stops the mercury falling back"
+  },
+  "hi": {
+   "question_id": "q6sci_hi_05",
+   "handwritten": [
+    "मिश्रण को पानी में डालकर हिलाया।",
+    "नमक पानी में घुल गया।",
+    "फिर कपड़े से छान लिया।",
+    "रेत कपड़े पर रह गई।"
+   ],
+   "expect": "2/3: वाष्पन वाला चरण छूट गया (नमक वाले पानी को गरम करके नमक वापस पाना)"
+  }
+ },
+ "voice": {
+  "en": "how many planets go around the sun",
+  "hi": "सूरज के चारों ओर कितने ग्रह घूमते हैं"
+ }
+}

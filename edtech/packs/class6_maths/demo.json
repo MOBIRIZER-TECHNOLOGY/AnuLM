@@ -1,0 +1,101 @@
+{
+ "pack_id": "class6_maths",
+ "subject": "maths",
+ "title": {
+  "en": "Class 6 Maths",
+  "hi": "कक्षा 6 गणित"
+ },
+ "intro": {
+  "en": "Class 6 maths: number patterns, angles, primes, HCF and LCM, perimeter, area, fractions, symmetry and integers, with worked steps.",
+  "hi": "कक्षा 6 गणित: संख्या प्रतिरूप, कोण, अभाज्य संख्याएँ, म.स. और ल.स., परिमाप, क्षेत्रफल, भिन्न, सममिति और पूर्णांक, हल के चरणों के साथ।"
+ },
+ "samples": {
+  "en": [
+   "q6mat_en_01",
+   "q6mat_en_02",
+   "q6mat_en_04",
+   "q6mat_en_03",
+   "q6mat_en_06",
+   "q6mat_en_05",
+   "q6mat_en_07",
+   "q6mat_en_08"
+  ],
+  "hi": [
+   "q6mat_hi_01",
+   "q6mat_hi_02",
+   "q6mat_hi_04",
+   "q6mat_hi_03",
+   "q6mat_hi_06",
+   "q6mat_hi_05",
+   "q6mat_hi_07",
+   "q6mat_hi_08"
+  ]
+ },
+ "page_scan": {
+  "en": {
+   "heading": "Chapter 6: Perimeter and Area",
+   "lines": [
+    "Perimeter is the distance around a shape.",
+    "To find it, add the lengths of all sides.",
+    "A rectangle has two lengths and two breadths.",
+    "Rectangle: perimeter = 2 × (length + breadth)",
+    "Example: a card is 10 cm long and 6 cm wide.",
+    "Its perimeter = 2 × (10 + 6) = 32 cm.",
+    "All four sides of a square are equal.",
+    "Square: perimeter = 4 × side",
+    "Example: a square tile has a side of 15 cm.",
+    "Its perimeter = 4 × 15 = 60 cm.",
+    "Perimeter is measured in cm, m or km."
+   ],
+   "ask": [
+    "What is the perimeter of the card?",
+    "How do we find the perimeter of a square?"
+   ]
+  },
+  "hi": {
+   "heading": "अध्याय 6: परिमाप और क्षेत्रफल",
+   "lines": [
+    "किसी आकृति की सीमा की कुल लंबाई परिमाप है।",
+    "परिमाप के लिए सभी भुजाओं को जोड़ते हैं।",
+    "आयत में दो लंबाइयाँ और दो चौड़ाइयाँ होती हैं।",
+    "आयत का परिमाप = 2 × (लंबाई + चौड़ाई)",
+    "उदाहरण: एक कॉपी 20 cm लंबी, 15 cm चौड़ी है।",
+    "उसका परिमाप = 2 × (20 + 15) = 70 cm",
+    "वर्ग की चारों भुजाएँ बराबर होती हैं।",
+    "वर्ग का परिमाप = 4 × भुजा",
+    "उदाहरण: एक वर्गाकार टाइल की भुजा 12 cm है।",
+    "उसका परिमाप = 4 × 12 = 48 cm",
+    "परिमाप cm, m या km में मापा जाता है।"
+   ],
+   "ask": [
+    "कॉपी का परिमाप कितना है?",
+    "वर्ग का परिमाप कैसे निकालते हैं?"
+   ]
+  }
+ },
+ "copy_check": {
+  "en": {
+   "question_id": "q6mat_en_01",
+   "handwritten": [
+    "2 × (15 + 9)",
+    "= 2 × 23",
+    "= 46 m"
+   ],
+   "expect": "Wrong at line 2: 15 + 9 = 24, not 23, so 46 m is wrong; the correct perimeter is 48 m."
+  },
+  "hi": {
+   "question_id": "q6mat_hi_01",
+   "handwritten": [
+    "2 × (18 + 12)",
+    "= 2 × 20",
+    "= 40 m",
+    "40 × 2 = 80 m"
+   ],
+   "expect": "पंक्ति 2 गलत: 18 + 12 = 30 होता है, 20 नहीं; इसलिए 80 m गलत है, सही उत्तर 120 m है।"
+  }
+ },
+ "voice": {
+  "en": "How do I find the area of a rectangle?",
+  "hi": "आयत का क्षेत्रफल कैसे निकालते हैं?"
+ }
+}

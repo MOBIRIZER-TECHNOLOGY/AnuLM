@@ -1,0 +1,102 @@
+{
+ "pack_id": "class6_english",
+ "subject": "english",
+ "title": {
+  "en": "Class 6 English",
+  "hi": "कक्षा 6 अंग्रेज़ी"
+ },
+ "intro": {
+  "en": "Class 6 English grammar: nouns, pronouns, adjectives, tenses, articles, prepositions, opposites, punctuation, notice writing and a short story.",
+  "hi": "कक्षा 6 की अंग्रेज़ी व्याकरण हिंदी में: noun, pronoun, adjective, tense, a/an/the, preposition, विलोम, notice और एक छोटी कहानी।"
+ },
+ "samples": {
+  "en": [
+   "q6eng_en_01",
+   "q6eng_en_08",
+   "q6eng_en_03",
+   "q6eng_en_02",
+   "q6eng_en_04",
+   "q6eng_en_05",
+   "q6eng_en_06",
+   "q6eng_en_07"
+  ],
+  "hi": [
+   "q6eng_hi_06",
+   "q6eng_hi_02",
+   "q6eng_hi_04",
+   "q6eng_hi_07",
+   "q6eng_hi_03",
+   "q6eng_hi_05",
+   "q6eng_hi_01",
+   "q6eng_hi_08"
+  ]
+ },
+ "page_scan": {
+  "en": {
+   "heading": "Unit 5: Using a, an and the",
+   "lines": [
+    "A, an and the are called articles.",
+    "We use a before a consonant sound.",
+    "So we say a book, a cup and a tree.",
+    "We use an before a vowel sound.",
+    "So we say an egg, an owl and an ink pot.",
+    "We say an hour, because the h is silent.",
+    "We say a uniform, because uniform",
+    "begins with a yoo sound, not a vowel sound.",
+    "We use the for one particular thing.",
+    "We also say the sun and the moon,",
+    "because there is only one of each."
+   ],
+   "ask": [
+    "Why do we say an hour and not a hour?",
+    "Which article do we use before a consonant sound?"
+   ]
+  },
+  "hi": {
+   "heading": "पाठ 6: जगह बताने वाले शब्द",
+   "lines": [
+    "Preposition बताता है कि चीज़ कहाँ है।",
+    "in का अर्थ है अंदर।",
+    "The pen is in the box.",
+    "on का अर्थ है ऊपर, छूते हुए।",
+    "The cup is on the table.",
+    "above का अर्थ है ऊपर, बिना छुए।",
+    "The fan is above the bed.",
+    "under का अर्थ है नीचे।",
+    "The cat is under the chair.",
+    "behind का अर्थ है पीछे।"
+   ],
+   "ask": [
+    "'under' का हिंदी में अर्थ क्या है?",
+    "on और above में क्या अंतर है?"
+   ]
+  }
+ },
+ "copy_check": {
+  "en": {
+   "question_id": "q6eng_en_06",
+   "handwritten": [
+    "A notice has NOTICE on top.",
+    "Then a heading like Sports Day.",
+    "We write the date also.",
+    "It tells the time and place of",
+    "the event so all can come."
+   ],
+   "expect": "3/4: misses the name and post of the person who wrote the notice"
+  },
+  "hi": {
+   "question_id": "q6eng_hi_02",
+   "handwritten": [
+    "Pronoun noun की जगह आता है।",
+    "जैसे he, she, it, they.",
+    "Sita is my sister.",
+    "She is in class 6."
+   ],
+   "expect": "2/3: misses why we use it (so the same noun is not repeated again and again)"
+  }
+ },
+ "voice": {
+  "en": "When do we use an instead of a",
+  "hi": "pronoun किसे कहते हैं, उदाहरण के साथ बताओ"
+ }
+}

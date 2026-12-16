@@ -184,6 +184,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
 
     /** Study packs on the phone (StudyPack.loadAll), searched for every question. */
     @Volatile var packs: List<StudyPack> = emptyList()
+    /** The open demo's pack: while set, only it is searched. Demo packs are never searched otherwise. */
+    @Volatile var only: StudyPack? = null
+    private val searched get() = only?.let { listOf(it) } ?: packs.filter { it.demo == null }
 
     /** A question the study packs answer: the reader's checked answer from the best chunks, else those chunks
      *  shown as the source (the book's own words, no model text). Null when no chunk shares enough of the
@@ -192,6 +195,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     @Volatile var embedder: Embedder? = null
 
     fun fromPack(raw: String): Answer? {
+        val packs = searched
         if (packs.isEmpty()) return null
         val q = sentenceCase(raw.trim())
         // A question that names a chapter: that chapter's chunks, best first (one hit already counts).
@@ -207,7 +211,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         if (hits.isEmpty()) return null
         val lang = kb.langOf(q)
         val (pack, best) = hits[0]
-        val title = "${pack.title} · ${best.chunk.chapter}"
+        val title = "${pack.titleIn(lang)} · ${best.chunk.chapter}"
         val ps = hits.mapIndexed { i, (_, h) -> Knowledge.Passage("pack$i", h.chunk.lang, false, "", h.chunk.text, emptySet(), emptySet(), emptySet()) }
         val whole = Knowledge.Passage(best.chunk.id, lang, false, title, hits.joinToString(" ") { it.second.chunk.text }, emptySet(), emptySet(), emptySet())
         val (a, st) = readOnce(q, ps)
