@@ -143,6 +143,6 @@ en("long", 2, "Give the Sanskrit-origin Hindi equivalents of these Urdu-origin w
 en("misconception", 2, "Pinky wrote 'जरुरत' for the word meaning 'need'. What mistakes did she make?",
    "Two mistakes. She missed the nukta under ज; the word has the ज़ sound. She also wrote the short उ (रु) instead of the long ऊ (रू). The correct spelling is ज़रूरत.")
 en("real_life", 2, "A vegetable seller says, \"आज सब्ज़ी ताज़ा है, क़ीमत भी वाजिब है।\" Pick out the Urdu-origin words.",
-   "Everyday market talk is full of Urdu-origin words. Here सब्ज़ी (vegetables), ताज़ा (fresh), क़ीमत (price) and वाजिब (fair, reasonable) come from Urdu, through Persian and Arabic. This shows how closely Hindi and Urdu are mixed in daily life.")
+   "Everyday market talk is full of Urdu-origin words. Here सब्ज़ी (vegetables), ताज़ा (fresh), क़ीमत (price) and वाजिब (fair, reasonable) came into Hindi-Urdu from Persian and Arabic. This shows how closely Hindi and Urdu are mixed in daily life.")
 en("hots", 3, "Write one Hindi sentence in two ways: once with Urdu-origin words and once with Sanskrit-origin words. How do they feel different?",
    "Urdu-origin: 'उस क़ाबिल इंसान ने ग़रीब की मदद करके सबका दिल जीत लिया।' Sanskrit-origin: 'उस योग्य मनुष्य ने निर्धन की सहायता करके सबका हृदय जीत लिया।' Both mean 'That capable person won everyone's heart by helping the poor man.' The first sounds natural and conversational; the second sounds formal and bookish. A good writer picks words to suit the moment: easy words for dialogue, formal ones for a speech or essay.")

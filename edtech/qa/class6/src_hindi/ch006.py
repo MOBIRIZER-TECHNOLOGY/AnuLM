@@ -28,7 +28,7 @@ en("fill", 1, "A story of one's own life, written by oneself, is called an ____ 
 en("short", 2, "Why does the writer see his mother as the biggest inspiration of his life?",
    "She encouraged him to study, gave him good values and stood by him with courage in hard times. So he gives her the credit for all that was good in him.")
 en("long", 2, "Based on 'मेरी माँ', explain how a mother can shape her child's life.",
-   "The lesson shows that a mother is a child's first teacher. Bismil's mother encouraged his learning and always kept his interest in study alive. She gave him values such as honesty, kindness and respect for others. When her son chose the hard path of serving the nation, she stood by him and gave him courage. That is why the writer says that whatever good he had came from her. It shows how a mother's love and lessons can shape a whole life.")
+   "The lesson shows that a mother is a child's first teacher. Bismil's mother encouraged his learning and always kept his interest in study alive. She gave him values such as honesty, kindness and respect for others. When her son chose the hard path of serving the nation, she stood by him and gave him courage. That is why the writer gives her credit for the good in his life. It shows how a mother's love and lessons can shape a whole life.")
 en("misconception", 2, "Vikas says, \"'मेरी माँ' is a made-up story like a fairy tale.\" What is his mistake?",
    "This lesson is based on the real memories of a real person, Ram Prasad Bismil. He writes about his actual mother and true events of his life. Writing like this is part of an autobiography, not an imaginary story. So Vikas has mixed up two different kinds of writing.")
 en("real_life", 1, "Your mother asks you every evening what you learnt at school. How does this connect to 'मेरी माँ'?",
@@ -94,7 +94,7 @@ hi("hots", 3, "'आत्मकथा' और 'जीवनी' में क्
 
 en("concept", 1, "Freedom fighters like Bismil are called 'क्रांतिकारी'. What does this word mean? Show it in a Hindi sentence.",
    "क्रांतिकारी means a revolutionary: a person who struggles hard to change an unjust system. In India the word is used for the brave people who fought British rule. Sentence: चंद्रशेखर आज़ाद एक साहसी क्रांतिकारी थे। (Chandrashekhar Azad was a brave revolutionary.)")
-en("mcq", 1, "Bismil calls his mother his प्रेरणा. Choose the English meaning of this word.",
+en("mcq", 1, "Bismil saw his mother as his प्रेरणा. Choose the English meaning of this word.",
    "Inspiration. प्रेरणा is something that fills us with the wish to do good. For example, a hardworking athlete gives us प्रेरणा to practise. Tiredness and laziness are almost its opposite.",
    opts=["Tiredness", "Inspiration", "Laziness"])
 en("fill", 1, "India got its स्वतंत्रता (freedom) on 15 August ____.",
