@@ -43,11 +43,11 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** The model's own tool call (ToolCall.kt), decoded inside the tool grammar; null if it is not one.
      *  A one-file model writes it with its adapter on (AdapterGate); everything else runs with it off. */
     fun toolCall(q: String): Pair<String, Map<String, String>>? {
-        val msg = q.trim().toByteArray()
-        return ToolCall.parse(engine.withAdapter(true) {
-            engine.constrainedGreedy(engine.tok.encode(ToolCall.prompt(q)), 48) { ToolCall.state(it, msg) }
-        })
+        return ToolCall.parse(engine.withAdapter(true) { ToolCall.decode(engine, ToolCall.prompt(q), q, off = offTools()).text })
     }
+
+    /** Tools the person switched off (Settings); the token grammar never lets the model name them. */
+    @Volatile var offTools: () -> Set<String> = { emptySet() }
 
     /** One step of the multi-step loop (MultiStep.runLoop): [question] is the trace so far ("फ़ोन टूल कॉल: …"
      *  and its "नतीजा i: …" lines), wrapped as in training (make_qa.PROMPTS: Hindi for Hindi and Hinglish);
@@ -55,9 +55,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     fun stepCall(question: String, msg: String, results: List<String>): String {
         val hi = ToolCall.prompt(msg).startsWith("प्रश्न")
         val p = if (hi) "प्रश्न: $question\nउत्तर:" else "Question: $question\nAnswer:"
-        val m = msg.trim().toByteArray()
-        val rs = results.map { it.toByteArray() }
-        return engine.withAdapter(true) { engine.constrainedGreedy(engine.tok.encode(p), 48) { ToolCall.state(it, m, rs) } }
+        return engine.withAdapter(true) { ToolCall.decode(engine, p, msg, results, off = offTools()).text }
     }
 
     val agent = Agent(::intent, { kb.plan(it).mode }, { Calc.solve(it) }, if (toolCalls) ::toolCall else null,
