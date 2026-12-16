@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
             intent.hasExtra("asr") && savedInstanceState == null -> vm.runAsr(intent.getStringExtra("asr")!!)
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
             intent.hasExtra("agent") && savedInstanceState == null -> vm.runAgent()
-            intent.hasExtra("study") && savedInstanceState == null -> vm.runStudy()
+            intent.hasExtra("study") && savedInstanceState == null -> vm.runStudy(intent.getStringExtra("study") ?: "all")
         }
         // The Quick Settings tile and the launcher shortcut open the app listening.
         if (savedInstanceState == null && intent.getBooleanExtra("voice", false)) vm.autoListen = true

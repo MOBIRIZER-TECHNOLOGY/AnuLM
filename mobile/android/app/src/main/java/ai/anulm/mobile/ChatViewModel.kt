@@ -918,8 +918,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
      *  study_page.jpg (page scan, then a question on it), study_copy_ok.jpg / study_copy_bad.jpg (copy
      *  check of practice question p02), study_read.wav (read-aloud check of passage r05), study_live*.wav
      *  (hands-free turns: heard, answered, read aloud) and an animation question. One "STUDY" log line
-     *  per step; files/study.out.txt gets the same lines. Only the microphone and camera are left out. */
-    fun runStudy() = viewModelScope.launch {
+     *  per step; files/study.out.txt gets the same lines. Only the microphone and camera are left out.
+     *  [what] is a comma list: "all" the steps above; "model" first downloads the Offline-mode model
+     *  (model_manifest.json) into private storage as the button does, and checks it; "search" downloads
+     *  the meaning-search model as the "Better book search" row does, then asks reworded questions. */
+    fun runStudy(what: String = "all") = viewModelScope.launch {
+        val flags = what.split(',').map { it.trim() }.toSet()
         while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
         val a = assistant ?: return@launch
         val app = getApplication<Application>()
@@ -929,7 +933,28 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         suspend fun idle() { kotlinx.coroutines.delay(100); while (busy) kotlinx.coroutines.delay(100) }
         fun last() = messages.lastOrNull()?.let { (if (it.user) "U: " else "A: ") + it.text.replace("\n", " | ").take(600) }
         fun uri(n: String) = File(dir, n).takeIf { it.exists() }?.let { android.net.Uri.fromFile(it) }
-        log("START model=${load}")
+        log("START model=${load} flags=$flags abi=${android.os.Build.SUPPORTED_ABIS.joinToString()} translated=${NativeGuard.translated}")
+        // 0a. Offline mode: the model download (same downloader, manifest and folder as the button), checked
+        if ("model" in flags) {
+            val m = ModelStore.manifest(app); val d = ModelStore.downloadDir(app)
+            val t0 = System.currentTimeMillis(); var lastPct = -1L
+            val r = runCatching { withContext(Dispatchers.IO) {
+                ModelStore.downloader().download(m, d, progress = { done, total ->
+                    val pct = if (total > 0) done * 100 / total else 0
+                    if (pct / 10 != lastPct / 10) { lastPct = pct; android.util.Log.i("AnuLM", "STUDY DL_MODEL $pct%") } })
+                ModelStore.downloader().ready(m, d) } }
+            val ms = System.currentTimeMillis() - t0
+            log("DL_MODEL ok=${r.getOrNull()} error=${r.exceptionOrNull()?.message} ms=$ms MB=${m.totalBytes / 1_000_000} " +
+                "MBps=${if (ms > 0) "%.1f".format(m.totalBytes / 1e3 / ms) else "-"} files=${d.listFiles()?.joinToString { "${it.name}:${it.length()}" }}")
+        }
+        // 0b. Meaning search: the "Better book search" download, then the model opened and handed to the assistant
+        if ("search" in flags || "all" in flags) {
+            val t0 = System.currentTimeMillis()
+            getBetterSearch()
+            var shown = ""
+            while (betterSearch.startsWith("downloading")) { if (betterSearch != shown) { shown = betterSearch; android.util.Log.i("AnuLM", "STUDY SEARCH $shown") }; kotlinx.coroutines.delay(500) }
+            log("SEARCH state=$betterSearch embedder=${a.embedder != null} ms=${System.currentTimeMillis() - t0}")
+        }
         // 1. page scan, then a question answered from the page
         uri("study_page.jpg")?.let { u ->
             voiceNote = null; scanPage(u); idle()
@@ -987,7 +1012,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         log("PACKS ${packInfo.joinToString { "${it.first}: ${it.second.size} chapters" }}")
         for (q in listOf("द्विघात समीकरण के मूल कैसे निकालते हैं?", "समांतर श्रेढ़ी का n वाँ पद कैसे निकालें?",
                          "बेलन का आयतन और वक्र पृष्ठीय क्षेत्रफल का सूत्र क्या है?", "What is the formula for the probability of an event?",
-                         "${packInfo.firstOrNull()?.second?.getOrNull(5) ?: "त्रिभुज"}: आसान भाषा में समझाइए", "भारत की राजधानी क्या है?")) {
+                         "${packInfo.firstOrNull()?.second?.getOrNull(5) ?: "त्रिभुज"}: आसान भाषा में समझाइए", "भारत की राजधानी क्या है?",
+                         // reworded, no textbook words: keyword search missed these, meaning search should not
+                         "सिक्का उछालने पर चित आने का चांस कितना होता है?", "पाइप की टंकी में कितना पानी आएगा कैसे पता करें?",
+                         "how do I find how tall a tower is if I know the angle from the ground?", "आज क्रिकेट मैच कौन जीता?")) {
             ask(q); idle()
             val m = messages.lastOrNull()
             log("PACK q=$q kind=${m?.answer?.kind} grounded=${m?.answer?.grounded} title=${m?.answer?.source?.title} text=${m?.text?.replace("\n", " | ")?.take(160)} src=${m?.answer?.source?.text?.take(160)}")
