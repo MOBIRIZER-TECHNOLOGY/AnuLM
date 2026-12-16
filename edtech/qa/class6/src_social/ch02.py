@@ -112,7 +112,7 @@ hi("hots", 3, "बंगाल की खाड़ी के तट पर क�
 
 T("sst.02.04")
 en("concept", 1, "What is an island? Give two examples from India.",
-   "An island is a piece of land with water all around it. India has many islands, for example the Andaman and Nicobar Islands in the Bay of Bengal and the Lakshadweep Islands in the Arabian Sea.")
+   "An island is land, big or small, that has water on every side. India's island groups include Lakshadweep, a cluster of small coral islands off the Kerala coast, and the Andaman and Nicobar Islands, which lie far out to the east in the Bay of Bengal.")
 en("mcq", 2, "What mainly causes the rise and fall of sea water called tides?",
    "The pull of the moon. The moon's gravity, helped a little by the sun's, pulls the ocean water, making it rise and fall about twice a day. Waves are made mainly by wind, not by tides.",
    opts=["Strong winds", "The pull of the moon", "Ships moving on the sea", "Rivers flowing into the sea"])
