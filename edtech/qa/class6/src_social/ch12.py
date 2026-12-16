@@ -78,7 +78,7 @@ en("concept", 1, "What services does a city's municipal body provide?",
    "A municipal body provides the services that make city life possible. It supplies drinking water, builds and cleans drains and sewers, collects and disposes of garbage, maintains streetlights, roads and parks, runs some schools, dispensaries and public toilets, and registers births and deaths. It also fights mosquitoes and other health risks, for example by spraying against dengue.")
 en("mcq", 2, "Which of these is a service usually provided by the municipal corporation?",
    "Collecting garbage from homes and streets. Garbage collection is a basic municipal service. Running the railways and the army are union government jobs, and the High Court is part of the judiciary.",
-   opts=["Running the railways", "Collecting garbage from homes and streets", "Running the High Court", "Commanding the army"])
+   opts=["Running the trains of Indian Railways", "Collecting garbage from homes and streets", "Hearing cases in the High Court", "Recruiting soldiers for the army"])
 en("fill", 1, "Before the monsoon, municipal workers clean and remove silt from drains so that the streets do not suffer from ____.",
    "waterlogging. Clean drains carry rain water away quickly, while blocked drains make water collect on roads and in lanes.")
 en("short", 2, "Why is regular garbage collection important for the health of a city?",
@@ -96,7 +96,7 @@ hi("concept", 1, "नगर निकाय शहर के लोगों क
    "नगर निकाय वे सेवाएँ देता है जिनसे शहर का जीवन चलता है। यह पीने का पानी पहुँचाता है, नालियाँ और सीवर बनवाता और साफ़ करवाता है, घरों और सड़कों से कचरा उठवाता है, सड़क-बत्ती, सड़कें और पार्क ठीक रखता है, कुछ स्कूल, औषधालय और सार्वजनिक शौचालय चलाता है, और जन्म-मृत्यु का पंजीकरण करता है। डेंगू जैसे रोगों से बचाव के लिए मच्छर-रोधी दवा का छिड़काव भी करवाता है।")
 hi("mcq", 2, "इनमें से कौन-सी सेवा नगर निगम की है?",
    "सड़कों पर बत्ती लगवाना और ठीक रखना। सड़क-बत्ती नगर निगम की स्थानीय सेवा है। रेल और सेना केंद्र सरकार के काम हैं।",
-   opts=["रेलगाड़ी चलाना", "सड़कों पर बत्ती लगवाना और ठीक रखना", "सेना की भर्ती करना"])
+   opts=["रेलगाड़ियाँ चलाना और टिकट बेचना", "सड़कों पर बत्ती लगवाना और ठीक रखना", "सेना में सैनिकों की भर्ती करना"])
 hi("fill", 1, "घर का कचरा दो हिस्सों में बाँटना चाहिए: सब्ज़ी के छिलके जैसा ____ कचरा और प्लास्टिक-कागज़ जैसा सूखा कचरा।",
    "गीला। गीले कचरे से खाद बनाई जा सकती है और सूखे कचरे को फिर से उपयोग (recycle) के लिए भेजा जा सकता है।")
 hi("short", 2, "शहर में नियमित रूप से कचरा उठाना स्वास्थ्य के लिए क्यों ज़रूरी है?",

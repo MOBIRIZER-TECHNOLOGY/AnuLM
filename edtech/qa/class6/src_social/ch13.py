@@ -41,7 +41,7 @@ en("concept", 1, "What is the difference between paid and unpaid work?",
    "Paid work is work for which a person gets money, such as a salary, wages or a fee, like a nurse in a hospital or a mason building a house. Unpaid work is work for which no money is received, such as cooking, cleaning and caring for family members at home, or helping on the family farm without wages. Unpaid work still takes time, effort and skill.")
 en("mcq", 2, "Which of these is an example of unpaid work?",
    "A girl looking after her younger brother while her parents are at work. She is caring for the family without getting money. The cook at a dhaba and the bus conductor are paid for their work.",
-   opts=["A cook working at a dhaba", "A bus conductor collecting fares", "A girl looking after her younger brother while her parents are at work"])
+   opts=["A cook working for wages at a dhaba", "A bus conductor collecting fares from passengers", "A girl looking after her younger brother while her parents are at work"])
 en("fill", 1, "Cooking, cleaning, washing and caring for family members at home without any salary is called ____ work.",
    "unpaid. It is real, useful work even though no money is paid for it, and much of it is done by women and girls.")
 en("short", 2, "Why is housework often not counted as 'work', and why is that unfair?",

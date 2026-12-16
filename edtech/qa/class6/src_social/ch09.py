@@ -40,8 +40,8 @@ T("sst.09.02")
 en("concept", 1, "What do we mean by roles in a family?",
    "A role is the part a person plays and the work they do in the family. One member may earn money, another may cook, someone may look after the elders, and children study and help with small tasks. In a fair family, roles are not fixed by whether someone is a man or a woman; everyone shares the work according to their time and ability.")
 en("mcq", 2, "Which of these is the fairest way to share household work in a family?",
-   "Every member, girls and boys included, shares the chores according to age and time. When work is shared fairly, no one person gets overloaded, and everyone learns useful life skills. Leaving all chores to the mother or to the girls is unfair.",
-   opts=["Only the mother does all the chores", "Only the girls help in the house", "Every member, girls and boys included, shares the chores according to age and time"])
+   "Everyone, girls and boys alike, shares chores by age and time. When work is shared fairly, no one person gets overloaded, and everyone learns useful life skills. Leaving all chores to the mother or to the girls is unfair.",
+   opts=["The mother does all the chores while others rest", "Only the girls help in the house after school", "Everyone, girls and boys alike, shares chores by age and time"])
 en("fill", 1, "When all members of a family divide the housework among themselves fairly, it is called sharing or ____ of work.",
    "division. A fair division of work means each person, including children, gets tasks suited to their age, and no one carries the whole load alone.")
 en("short", 2, "Name two household tasks a Class 6 student can do to help the family.",
@@ -78,7 +78,7 @@ en("concept", 1, "What is a community?",
    "A community is a group of people who live in the same area or share something in common, and who depend on and help each other. Your neighbours, the people of your village or mohalla, and the shopkeepers, teachers and health workers nearby are all part of your community.")
 en("mcq", 1, "Which of these is an example of community work?",
    "Villagers cleaning the common pond together. Community work is done by many people together for everyone's benefit. Doing your own homework or watching TV helps only yourself.",
-   opts=["Doing your own homework", "Villagers cleaning the common pond together", "Watching TV at home"])
+   opts=["Doing your own homework at home", "Villagers cleaning the common pond together", "Watching TV with your family"])
 en("fill", 1, "Voluntarily giving one's physical labour for a common good, such as building a village path together, is called ____ in many parts of India.",
    "shramdaan. 'Shram' means labour and 'daan' means giving, so shramdaan means giving one's labour freely for everyone's benefit.")
 en("short", 2, "Give two ways neighbours help each other in times of need.",
@@ -96,7 +96,7 @@ hi("concept", 1, "समुदाय किसे कहते हैं?",
    "समुदाय ऐसे लोगों का समूह है जो एक ही इलाके में रहते हैं या जिनमें कुछ बातें साझा होती हैं, और जो एक-दूसरे पर निर्भर रहते हैं और मदद करते हैं। आपके पड़ोसी, गाँव या मोहल्ले के लोग, पास के दुकानदार, शिक्षक और स्वास्थ्यकर्मी, सब आपके समुदाय का हिस्सा हैं।")
 hi("mcq", 1, "इनमें से कौन-सा सामुदायिक काम है?",
    "गाँव वालों का मिलकर तालाब साफ़ करना। सामुदायिक काम बहुत से लोग मिलकर सबके भले के लिए करते हैं। अपना गृहकार्य करना केवल अपने लिए है।",
-   opts=["अपना गृहकार्य करना", "गाँव वालों का मिलकर तालाब साफ़ करना", "अकेले टीवी देखना"])
+   opts=["अपना गृहकार्य अकेले करना", "गाँव वालों का मिलकर तालाब साफ़ करना", "घर पर अकेले टीवी देखना"])
 hi("fill", 1, "सबके भले के लिए अपनी मर्ज़ी से बिना पैसे लिए मेहनत करना ____ कहलाता है।",
    "श्रमदान। 'श्रम' यानी मेहनत और 'दान' यानी देना; जैसे गाँव के लोग मिलकर रास्ता बनाते या तालाब साफ़ करते हैं।")
 hi("short", 2, "मुसीबत के समय पड़ोसी एक-दूसरे की मदद कैसे करते हैं? दो उदाहरण दीजिए।",

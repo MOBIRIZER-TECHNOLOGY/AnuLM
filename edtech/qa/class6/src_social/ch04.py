@@ -78,7 +78,7 @@ en("concept", 1, "Who is an archaeologist?",
    "An archaeologist is a person who studies the past by finding and examining things people left behind, such as tools, pots, bones, coins and the remains of buildings. They carefully dig at old sites, record exactly where each object is found, and then study the objects to understand how people lived.")
 en("mcq", 2, "Why do archaeologists record the exact layer of soil where each object is found?",
    "Deeper layers are usually older, so the layer helps date the object. Over time new soil and buildings pile up on old ones, so objects in lower layers are generally older than those above them.",
-   opts=["To decide its price", "Deeper layers are usually older, so the layer helps date the object", "To find which object is the heaviest"])
+   opts=["To decide how much each object can be sold for", "Deeper layers are usually older, so the layer helps date the object", "To find out which of the objects is the heaviest"])
 en("fill", 1, "The careful digging of an old site to find objects from the past is called an ____.",
    "excavation. Archaeologists dig slowly with small tools and brushes so that nothing is broken and every detail is recorded.")
 en("short", 2, "Why do archaeologists dig slowly with small tools and brushes instead of using big machines?",
@@ -115,7 +115,7 @@ en("concept", 1, "Who were hunter-gatherers?",
    "Hunter-gatherers were early humans who got their food by hunting animals, catching fish and gathering fruits, roots, nuts, seeds and honey from the wild. They did not grow crops. They moved from place to place following animals, water and seasonal plants, and lived in caves, rock shelters or simple huts.")
 en("mcq", 2, "Bhimbetka in Madhya Pradesh is famous for what?",
    "Rock shelters with ancient paintings. Early people painted animals, hunting scenes and dancing on the rock walls there, some of them many thousands of years old. It is a World Heritage Site.",
-   opts=["A Harappan dockyard", "Rock shelters with ancient paintings", "Ashoka's pillar", "An old university"])
+   opts=["A Harappan dockyard and bead workshop", "Rock shelters with ancient paintings", "A pillar carved with Ashoka's messages", "The ruins of an ancient university"])
 en("fill", 1, "Early humans made their first tools mainly from ____, by chipping one hard piece against another to make a sharp edge.",
    "stone. Hand-axes, scrapers and points made this way were used for cutting meat, digging roots and scraping skins.")
 en("short", 2, "Why did hunter-gatherers keep moving from place to place?",
@@ -152,7 +152,7 @@ en("concept", 1, "What does it mean that people began to farm and settle?",
    "At first people only collected wild food. Slowly, many thousands of years ago, some groups noticed that seeds dropped on the ground grew into plants. They began sowing seeds on purpose, caring for the plants and harvesting grain, and taming animals like goats, sheep and cattle. Since crops take months to grow, they stayed in one place and built lasting villages.")
 en("mcq", 2, "Why did farming lead people to build permanent homes?",
    "They had to stay near their fields to sow, protect and harvest crops. Crops take months to grow and need watching and watering, so farmers could not keep wandering like hunter-gatherers.",
-   opts=["They stopped needing water", "They had to stay near their fields to sow, protect and harvest crops", "Animals stopped moving"])
+   opts=["They no longer needed water from rivers and ponds", "They had to stay near their fields to sow, protect and harvest crops", "Wild animals stopped moving with the seasons"])
 en("fill", 1, "Taming wild animals and plants so that people can rear and grow them is called ____.",
    "domestication. The dog was one of the first animals to be domesticated, and later goats, sheep, cattle and buffaloes followed.")
 en("short", 2, "Name an early farming site in Bihar and one thing found there.",

@@ -115,7 +115,7 @@ en("concept", 1, "Name five important Harappan sites and the present-day place w
    "Mohenjo-daro is in Sindh and Harappa in Punjab, both in Pakistan. Dholavira is in the Kutch area of Gujarat, Lothal is also in Gujarat near the Gulf of Khambhat, and Rakhigarhi is in Haryana, all three in India. Kalibangan in Rajasthan is another well-known site.")
 en("mcq", 2, "Lothal in Gujarat is best known for which structure?",
    "A large brick basin thought to be a dockyard. Many archaeologists believe boats came into this basin from a nearby river to load and unload goods, showing Lothal was a trading port. The Great Bath is at Mohenjo-daro.",
-   opts=["The Great Bath", "A large brick basin thought to be a dockyard", "A ploughed field", "Rock paintings"])
+   opts=["The Great Bath built of fine bricks", "A large brick basin thought to be a dockyard", "Marks of a ploughed field", "Ancient rock paintings of animals"])
 en("fill", 1, "At ____ in Rajasthan, archaeologists found the marks of a ploughed field from Harappan times.",
    "Kalibangan. The furrows crossing each other suggest that farmers there grew two crops together in the same field.")
 en("short", 2, "Why is Dholavira special among Harappan sites?",

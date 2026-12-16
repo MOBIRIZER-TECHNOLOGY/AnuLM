@@ -1,12 +1,13 @@
 """Assemble the hand-written social science rows (chNN.py in this folder) into edtech/qa/class6/social.jsonl.
 
 Each chNN.py calls T(topic_id) then en(kind, difficulty, question, answer, opts=...) / hi(...).
-Ids are given in order per topic and language. Board is 'cbse': no Cambridge Stage 7 framework covers
+Ids are given in order per topic and language. MCQ options are shuffled by a fixed per-row seed. Board is 'cbse': no Cambridge Stage 7 framework covers
 social science, so no Cambridge topic maps to these topics.
 
     python -X utf8 edtech/qa/class6/src_social/assemble.py [ch01 ch02 ...]   # default: all chNN.py
 """
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -30,6 +31,10 @@ def _add(lang, kind, d, q, a, opts=None, steps=None):
          "topic_id": tid, "lang": lang, "kind": kind, "difficulty": d, "board": "cbse",
          "question": q, "answer": a}
     if opts is not None:
+        # the hand-written lists mostly put the right option second; shuffle by row id (repeatable) so the
+        # position of the right answer gives nothing away
+        opts = list(opts)
+        random.Random(r["id"]).shuffle(opts)
         r["options"] = opts
     if steps is not None:
         r["steps"] = steps

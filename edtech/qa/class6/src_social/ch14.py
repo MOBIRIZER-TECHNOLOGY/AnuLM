@@ -76,9 +76,9 @@ hi("hots", 3, "बिहार में खेती की उपज बहु
 T("sst.14.03")
 en("concept", 1, "What are tertiary activities?",
    "Tertiary activities do not produce goods themselves; instead they provide services that help people and support primary and secondary activities. Transport, shops and trade, banking, teaching, health care, communication and tourism are all tertiary activities. A truck driver, a shopkeeper, a bank clerk, a teacher and a doctor all work in the tertiary sector.")
-en("mcq", 1, "Look at these four jobs. Which one gives people a service instead of producing goods?",
+en("mcq", 1, "Look at these jobs. Which one gives people a service instead of producing goods?",
    "A doctor treating patients at a health centre. The doctor provides a service rather than growing or making goods. Fishing is primary and making bricks is secondary.",
-   opts=["Fishing in a pond", "Making bricks in a kiln", "A doctor treating patients at a health centre"])
+   opts=["Fishing for rohu in a village pond", "Making bricks in a kiln by the river", "A doctor treating patients at a health centre"])
 en("fill", 1, "Activities that provide services, such as transport, banking, teaching and health care, are called ____ activities.",
    "tertiary. They are also called the service sector, because they serve people and help goods move from farms and factories to the people who use them.")
 en("short", 2, "How does a bank help a farmer?",
@@ -96,7 +96,7 @@ hi("concept", 1, "सेवा क्षेत्र, यानी तृती�
    "तृतीयक गतिविधियाँ खुद कोई सामान नहीं बनातीं, बल्कि सेवाएँ देती हैं, जो लोगों की और प्राथमिक व द्वितीयक गतिविधियों की मदद करती हैं। परिवहन, दुकानें और व्यापार, बैंक, पढ़ाना, स्वास्थ्य सेवा, संचार और पर्यटन तृतीयक गतिविधियाँ हैं। ट्रक चालक, दुकानदार, बैंक कर्मचारी, शिक्षक और डॉक्टर सब तृतीयक क्षेत्र में काम करते हैं।")
 hi("mcq", 1, "इनमें से कौन-सी तृतीयक गतिविधि है?",
    "बस चलाकर लोगों को एक शहर से दूसरे शहर ले जाना। यह परिवहन की सेवा है। धान उगाना प्राथमिक और ईंट बनाना द्वितीयक गतिविधि है।",
-   opts=["खेत में धान उगाना", "भट्ठे पर ईंट बनाना", "बस चलाकर लोगों को एक शहर से दूसरे शहर ले जाना"])
+   opts=["खेत में धान की फ़सल उगाना", "भट्ठे पर मिट्टी से ईंटें बनाना", "बस चलाकर लोगों को एक शहर से दूसरे शहर ले जाना"])
 hi("fill", 1, "परिवहन, बैंक, पढ़ाना और स्वास्थ्य सेवा जैसी सेवा देने वाली गतिविधियों को ____ गतिविधियाँ कहते हैं।",
    "तृतीयक। इन्हें सेवा क्षेत्र भी कहते हैं, क्योंकि ये लोगों की सेवा करती हैं और खेत-कारखाने से सामान उपभोक्ता तक पहुँचाने में मदद करती हैं।")
 hi("short", 2, "बैंक किसान की मदद कैसे करता है?",

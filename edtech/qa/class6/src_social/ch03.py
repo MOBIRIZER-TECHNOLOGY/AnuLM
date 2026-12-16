@@ -78,7 +78,7 @@ en("concept", 1, "What are plains, and how are river plains formed?",
    "Plains are large areas of flat, low land. Many plains are made by rivers: as a river flows down from the mountains it carries fine soil, called alluvium, and spreads it over the land when it floods. Over thousands of years this builds a wide, flat and fertile plain, like the Ganga plain of Bihar.")
 en("mcq", 1, "Why are river plains usually crowded with people?",
    "Their flat, fertile land and water make farming and building easy. Fertile soil, plenty of water and level ground for roads and towns draw people to river plains. Cold weather and minerals are not the reasons.",
-   opts=["They are always cold", "Their flat, fertile land and water make farming and building easy", "They have many mines", "They are far from rivers"])
+   opts=["They are cool hills with thick forests and mines", "Their flat, fertile land and water make farming and building easy", "They are dry lands where very few crops grow", "They are far away from rivers and roads"])
 en("fill", 1, "The fine, fertile soil that rivers bring and spread over their plains is called ____ soil.",
    "alluvial. It is soft and rich in nutrients, which is why the Ganga plain grows so much rice, wheat, maize and lentils.")
 en("short", 2, "Name two big cities in India that grew up on the banks of the Ganga.",

@@ -75,7 +75,7 @@ hi("hots", 3, "रामायण की कथा भारत से बाह
 
 T("sst.08.03")
 en("concept", 1, "How can the same festival be celebrated in different ways across India? Give one example.",
-   "Many festivals are shared across India but have different names, foods and customs in each region. Around 14 January, the sun begins its northward journey and winter crops are ripening. People celebrate it as Makar Sankranti in Bihar with dahi-chura and tilkut, as Pongal in Tamil Nadu by cooking sweet rice, as Lohri in Punjab around bonfires, as Magh Bihu in Assam, and with kite flying in Gujarat.")
+   "Many festivals are shared across India but have different names, foods and customs in each region. Around 14 January, which the Indian calendar treats as the sun entering Makara (Capricorn) and the start of Uttarayan, its northward journey, winter crops are ripening. People celebrate it as Makar Sankranti in Bihar with dahi-chura and tilkut, as Pongal in Tamil Nadu by cooking sweet rice, as Lohri in Punjab around bonfires, as Magh Bihu in Assam, and with kite flying in Gujarat.")
 en("mcq", 1, "Onam, a harvest festival famous for boat races and flower carpets, is celebrated mainly in which state?",
    "Kerala. Onam is Kerala's great harvest festival, with flower rangolis called pookalam, snake-boat races and a grand vegetarian feast. Bihu belongs to Assam.",
    opts=["Assam", "Kerala", "Punjab", "Bihar"])
@@ -90,7 +90,7 @@ en("misconception", 2, "Mohan thinks that people should celebrate only the festi
 en("real_life", 2, "During Eid, Diwali and Chhath, markets in Patna become very busy. How do such festivals help people earn a living?",
    "Festivals increase demand for clothes, sweets, fruits, lamps, decorations, gifts and travel. Potters sell diyas, tailors stitch new clothes, sweet-makers and fruit sellers earn more, and transport workers get more passengers. So festivals bring income to many families of every community, not only joy.")
 en("hots", 3, "Makar Sankranti, Pongal, Lohri and Bihu fall around the same time of year. What does this tell you about India, and why might the names and customs differ?",
-   "It tells us that people across India share a link with the farming calendar and the seasons: mid-January is when the sun begins its northward journey, days start getting longer and winter crops are ripening. Names and customs differ because each region has its own language, crops, food and history. So the festival is shared in spirit but local in form, which is a good example of unity in diversity.")
+   "It tells us that people across India share a link with the farming calendar and the seasons: mid-January is when the Indian calendar marks the sun entering Makara and the start of Uttarayan, the coldest weeks are passing and winter crops are ripening. Names and customs differ because each region has its own language, crops, food and history. So the festival is shared in spirit but local in form, which is a good example of unity in diversity.")
 
 hi("concept", 1, "एक ही त्योहार भारत में अलग-अलग ढंग से कैसे मनाया जाता है? एक उदाहरण दीजिए।",
    "बहुत से त्योहार पूरे भारत में मनाए जाते हैं, पर हर क्षेत्र में उनका नाम, भोजन और रीति अलग होती है। जैसे 14 जनवरी के आसपास बिहार में मकर संक्रांति पर दही-चूड़ा और तिलकुट खाया जाता है, तमिलनाडु में पोंगल पर मीठा चावल बनता है, पंजाब में लोहड़ी पर अलाव जलता है, असम में माघ बिहू मनाया जाता है और गुजरात में पतंगें उड़ाई जाती हैं।")

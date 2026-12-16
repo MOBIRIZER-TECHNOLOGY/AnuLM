@@ -41,7 +41,7 @@ en("concept", 1, "What are the Upanishads?",
    "The Upanishads are texts that came after the early Vedas. Many of them are conversations between teachers and students about deep questions: What is the self? What is the ultimate reality? What happens after death? They introduced ideas like 'atman', the inner self, and 'brahman', the ultimate reality, and taught that true knowledge comes through thinking and inner search.")
 en("mcq", 2, "About 2,500 years ago, two new schools of thought, Buddhism and Jainism, grew in which region?",
    "The Ganga plain, including present-day Bihar. Both the Buddha and Mahavira lived and taught mainly in this region, in kingdoms like Magadha and Vajji. That is why Bihar has many places sacred to both traditions.",
-   opts=["The Ganga plain, including present-day Bihar", "The Thar desert", "The Andaman Islands", "The Deccan coast only"])
+   opts=["The Ganga plain, including present-day Bihar", "The Thar desert of Rajasthan", "The Andaman and Nicobar Islands", "The far southern coast of the Deccan"])
 en("fill", 1, "The word 'Upanishad' is often explained as 'sitting ____ the teacher', since students sat close to their teachers to learn and discuss.",
    "near. The texts often show students and teachers questioning and explaining ideas, which shows that learning through discussion was valued.")
 en("short", 2, "Why do we call the Upanishads, Buddhism and Jainism different 'schools of thought'?",
@@ -115,7 +115,7 @@ en("concept", 1, "What do we mean by folk and tribal traditions?",
    "Folk traditions are the customs, songs, dances, stories, festivals and crafts of ordinary people in villages and towns, passed down by families and communities. Tribal traditions belong to India's many tribal communities, such as the Santhal, Oraon, Munda, Gond and Bhil. Many of these traditions show deep respect for nature: forests, rivers, animals and the earth.")
 en("mcq", 2, "The Bishnoi community of Rajasthan is famous for which tradition?",
    "Protecting trees and wild animals. The Bishnois follow rules that forbid cutting green trees and harming animals like the blackbuck, and their history includes people who gave their lives to save khejri trees.",
-   opts=["Building big dams", "Protecting trees and wild animals", "Hunting tigers", "Making steel"])
+   opts=["Building big dams on rivers", "Protecting trees and wild animals", "Hunting tigers for sport", "Making steel in large factories"])
 en("fill", 1, "Patches of forest protected by a village community because they are considered holy are called sacred ____.",
    "groves. No one cuts trees in them, so they protect old trees, plants, birds and springs. They are found in many parts of India, such as Meghalaya, Kerala and Jharkhand.")
 en("short", 2, "Name a festival from Bihar or Jharkhand that shows respect for nature, and explain how.",
