@@ -105,8 +105,11 @@ object CopyCheck {
             if (top >= 0 && top <= 1 && near(normal(marked[top].text).lowercase(), given)) marked = marked.mapIndexed { i, l -> if (i == top) Line(l.text, Mark.GIVEN) else l }
         }
         // A false line read with low confidence, with a right line after it: most likely a misread.
+        // Not when the next line is "= …" carried on from it and right: the student built on that line, so it is
+        // what they wrote ("= 2 × 20" then "= 40 m": the mistake is theirs, not the camera's).
         if (conf != null) marked = marked.mapIndexed { i, l ->
-            if (l.mark == Mark.WRONG && conf[i] < UNSURE && marked.drop(i + 1).any { it.mark == Mark.RIGHT }) Line(l.text, Mark.UNCLEAR) else l
+            val builtOn = i + 1 < lines.size && lines[i + 1].startsWith("=") && marked[i + 1].mark == Mark.RIGHT
+            if (l.mark == Mark.WRONG && conf[i] < UNSURE && !builtOn && marked.drop(i + 1).any { it.mark == Mark.RIGHT }) Line(l.text, Mark.UNCLEAR) else l
         }
         val firstWrong = marked.indexOfFirst { it.mark == Mark.WRONG }.takeIf { it >= 0 }
         val fin = finalAnswer(lines)

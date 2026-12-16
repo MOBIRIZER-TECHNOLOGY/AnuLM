@@ -198,6 +198,16 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val packs = searched
         if (packs.isEmpty()) return null
         val q = sentenceCase(raw.trim())
+        // A question from the pack itself (a demo's sample question): its own worked answer, the book's words.
+        val key = PointCheck.norm(q)
+        packs.firstNotNullOfOrNull { p -> p.questions.firstOrNull { PointCheck.norm(it.question) == key }?.let { p to it } }?.let { (p, pq) ->
+            val l = if (pq.lang == "hi") "hi" else kb.langOf(q)
+            val body = (pq.steps + pq.answerText).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n")
+            val title = p.titleIn(l) + (p.chunks.firstOrNull { it.id.substringBeforeLast('_').substringAfterLast('_') ==
+                pq.chapter.padStart(2, '0') && it.lang == pq.lang }?.chapter?.let { " · $it" } ?: "")
+            return Answer(Kind.READ, l, body, source = Knowledge.Passage(pq.id, l, false, title, body, emptySet(), emptySet(), emptySet()),
+                grounded = true, modelText = body)
+        }
         // A question that names a chapter: that chapter's chunks, best first (one hit already counts).
         val byChapter = packs.firstNotNullOfOrNull { p -> p.chapter(q).takeIf { it.isNotEmpty() }?.let { p to it } }
         val qn = StudyPack.query(q).size
@@ -348,7 +358,20 @@ object Calc {
     private fun show(e: String, v: Double): String {
         val s = if (v == Math.rint(v) && kotlin.math.abs(v) < 1e15) v.toLong().toString()
                 else "%.4f".format(v).trimEnd('0').trimEnd('.')
+        // A sum of fractions ("1/2 + 1/8") answers as a fraction, as a class 6 copy writes it: 5/8 (0.625).
+        if (v != Math.rint(v) && FRACTION.containsMatchIn(e)) fraction(v)?.let { return "$e = $it ($s)" }
         return "$e = $s"
+    }
+
+    private val FRACTION = Regex("""\d\s*/\s*\d""")
+
+    /** [v] as n/d in lowest terms with d up to 1000, or null. */
+    fun fraction(v: Double): String? {
+        for (d in 2..1000) {
+            val n = Math.rint(v * d)
+            if (kotlin.math.abs(n / d - v) < 1e-9) return "${n.toLong()}/$d"
+        }
+        return null
     }
 
     class Parser(val s: String) {

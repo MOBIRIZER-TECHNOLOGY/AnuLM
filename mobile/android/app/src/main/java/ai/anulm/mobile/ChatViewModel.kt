@@ -1089,7 +1089,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 lang = l; openDemo(p.id)
                 for (q in demoQuestions().take(3)) { ask(q); idle(); log("DEMO ${p.id} $l Q q=$q ${lastAns()}") }
                 demoPage()?.join(); idle()
-                log("DEMO ${p.id} $l PAGE lines=$pageLines note=$voiceNote ${messages.takeLast(2).joinToString(" || ") { it.text.replace("\n", " | ").take(200) }} ${lastAns()}")
+                val pa = messages.lastOrNull { it.answer?.kind == Assistant.Kind.READ || it.answer?.kind == Assistant.Kind.FREE }
+                log("DEMO ${p.id} $l PAGE lines=$pageLines note=$voiceNote kind=${pa?.answer?.kind} title=${pa?.answer?.source?.title} text=${pa?.text?.replace("\n", " | ")?.take(160)} src=${pa?.answer?.source?.text?.replace("\n", " | ")?.take(200)}")
                 voiceNote = null
                 demoCopy()?.join(); idle()
                 log("DEMO ${p.id} $l COPY note=$voiceNote ${messages.lastOrNull()?.text?.replace("\n", " | ")?.take(600)}")
