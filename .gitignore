@@ -36,8 +36,14 @@ logs/
 # The demo's password file (the demo says it is ignored; keep it so).
 /.demo_auth
 
-# Assistant and editor state from this machine.
-/.claude/
+# Assistant and editor state from this machine. The shared Claude Code setup (settings.json with
+# the guard hooks, hooks/, agents/, skills/) is tracked; local settings and anything else are not.
+/.claude/*
+!/.claude/settings.json
+!/.claude/hooks/
+!/.claude/agents/
+!/.claude/skills/
+/.claude/hooks/__pycache__/
 
 # Packaging and tool caches.
 *.egg-info/
