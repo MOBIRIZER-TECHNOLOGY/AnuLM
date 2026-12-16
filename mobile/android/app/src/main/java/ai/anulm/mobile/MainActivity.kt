@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         val bench = if (dev) intent.getStringExtra("bench") else null
         val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") ||
             intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
-            intent.hasExtra("remindcheck") || intent.hasExtra("study"))
+            intent.hasExtra("remindcheck") || intent.hasExtra("study") || intent.hasExtra("ragbench"))
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
         // flag above holds and the phone does not throttle or freeze the run. So does
         // `--es open tutorial`, which checks the tutorial by screenshot.
@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
             intent.hasExtra("agent") && savedInstanceState == null -> vm.runAgent()
             intent.hasExtra("study") && savedInstanceState == null -> vm.runStudy(intent.getStringExtra("study") ?: "all")
+            intent.hasExtra("ragbench") && savedInstanceState == null -> Executors.newSingleThreadExecutor().execute { DevRagBench.run(this, intent.getStringExtra("ragbench")!!) }
         }
         // The Quick Settings tile and the launcher shortcut open the app listening.
         if (savedInstanceState == null && intent.getBooleanExtra("voice", false)) vm.autoListen = true

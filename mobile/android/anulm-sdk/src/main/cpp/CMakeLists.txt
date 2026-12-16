@@ -32,10 +32,10 @@ if(ANDROID_ABI STREQUAL "arm64-v8a")
     target_compile_definitions(anulm_sqlite PRIVATE SQLITE_VEC_ENABLE_NEON)
 endif()
 
-target_compile_options(anulm_sqlite PRIVATE -O2 -fvisibility=hidden -ffunction-sections -fdata-sections
+target_compile_options(anulm_sqlite PRIVATE -O2 -g0 -fvisibility=hidden -ffunction-sections -fdata-sections
     -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable)
 
-# 16 KB pages (Android 15+ devices) and dead-code removal.
-target_link_options(anulm_sqlite PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384)
+# 16 KB pages (Android 15+ devices), dead-code removal, no symbols (the app module may not strip: it has no NDK set).
+target_link_options(anulm_sqlite PRIVATE -s -Wl,--gc-sections -Wl,-z,max-page-size=16384)
 
 target_link_libraries(anulm_sqlite PRIVATE log m)
