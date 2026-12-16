@@ -187,15 +187,15 @@ private fun ClassStep(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, 
     Grid(Profile.CLASSES.toList(), columns = 3) { c, m ->
         val soon = loaded && c !in ready
         val t = tr(lang, "Class $c", "कक्षा $c")
-        TapCard({ onPick(c) }, m.aspectRatio(0.9f), color = Color(colors[(c - 6) % colors.size]), shape = RoundedCornerShape(26.dp),
+        TapCard({ onPick(c) }, m.aspectRatio(0.78f), color = Color(colors[(c - 6) % colors.size]), shape = RoundedCornerShape(26.dp),
             label = t + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
             Column(Modifier.fillMaxSize().padding(8.dp)
                 .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(20.dp)) else Modifier),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("$c", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text("$c", fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
                 Text(tr(lang, "Class", "कक्षा"), style = MaterialTheme.typography.labelLarge.fit(t), color = Color.White)
                 if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")),
-                    color = Color.White, modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 8.dp))
+                    color = Color.White, modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 10.dp, vertical = 1.dp))
             }
         }
     }

@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -222,4 +225,11 @@ fun <T> Grid(items: List<T>, columns: Int = 2, gap: Dp = 12.dp, cell: @Composabl
             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
+}
+
+/** A strip behind the status bar, so scrolled content does not run under the clock and icons. */
+@Composable
+fun StatusScrim() {
+    Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f)))
 }

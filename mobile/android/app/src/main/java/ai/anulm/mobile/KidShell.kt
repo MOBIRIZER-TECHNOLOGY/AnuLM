@@ -55,7 +55,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     BackHandler(enabled = nav.canBack) { kid.back() }
 
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
+    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         AnimatedContent(targetState = nav.top, label = "kid-nav", transitionSpec = {
             val fwd = NavState.depth(targetState) > NavState.depth(initialState) ||
                 (NavState.depth(targetState) == NavState.depth(initialState) && kid.nav.forward)

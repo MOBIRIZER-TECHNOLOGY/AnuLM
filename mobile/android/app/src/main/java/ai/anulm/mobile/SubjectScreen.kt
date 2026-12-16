@@ -45,13 +45,16 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: KidActions) {
     val lang = vm.lang
+    if (!kid.loaded) return                       // the subjects are still being read (a screen opened at start)
     val s = kid.subject(packId) ?: run { androidx.compose.runtime.LaunchedEffect(Unit) { kid.back() }; return }
     val st = s.style
     val ver by vm.progress.version.collectAsState()
     val rows = remember(ver, packId) { s.chapters.map { it to vm.progress.chapter(packId, it.no) } }
     val whole = KidProgressMath.subject(rows.map { (_, p) -> KidProgressMath.chapter(p.stepsDone, p.stepsTotal, p.bestPracticePct) })
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item { Banner(s, lang, whole, onBack = { kid.back() }) }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp).enter(1),
@@ -67,6 +70,9 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
                 Anim.forChapter(packId, ch.no).isNotEmpty(), Modifier.padding(horizontal = 18.dp, vertical = 6.dp).enter(2 + i)) { act.chapter(packId, ch.no) }
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
+    }
+    // The coloured banner reaches under the status bar; once it has scrolled away, a strip keeps the clock readable.
+    if (ls.firstVisibleItemIndex > 0) StatusScrim()
     }
 }
 

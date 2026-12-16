@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, act: KidActions) {
     val lang = vm.lang
+    if (!kid.loaded) return
     val s = kid.subject(packId)
     val ch = s?.chapter(no)
     if (s == null || ch == null) { LaunchedEffect(Unit) { kid.back() }; return }
@@ -57,7 +58,9 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
     val scenes = Anim.forChapter(packId, no)
     val title = ch.title(lang)
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)).background(subjectBrush(st))) {
                 Text("${ch.no}", fontSize = 140.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.14f),
@@ -161,6 +164,9 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                 Spacer(Modifier.navigationBarsPadding())
             }
         }
+    }
+    // The coloured banner reaches under the status bar; once it has scrolled away, a strip keeps the clock readable.
+    if (ls.firstVisibleItemIndex > 0) StatusScrim()
     }
 }
 

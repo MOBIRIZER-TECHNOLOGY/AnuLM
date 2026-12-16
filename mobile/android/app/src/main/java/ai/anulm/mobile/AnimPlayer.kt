@@ -49,6 +49,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 @Composable
 fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, start: Int) {
     val lang = vm.lang
+    if (!kid.loaded) return
     val scenes = Anim.forChapter(packId, no)
     val s = kid.subject(packId)
     if (scenes.isEmpty() || s == null) { LaunchedEffect(Unit) { kid.back() }; return }
@@ -75,7 +76,7 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                SceneView(scenes[i].json(lang), Modifier.fillMaxWidth().height(430.dp).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White),
+                SceneView(scenes[i].json(lang), Modifier.fillMaxWidth().height(372.dp).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White),
                     onStep = { _, _, text -> speakNow(text) }, onDone = { party.fire(CelebrateKind.STAR) })
                 Spacer(Modifier.height(14.dp))
                 val tip = tr(lang, "Tip: ⏸ pauses, ⏮ ⏭ go back and on, ↻ plays it again.", "सुझाव: ⏸ से रोको, ⏮ ⏭ से पीछे-आगे, ↻ से फिर से चलाओ।")

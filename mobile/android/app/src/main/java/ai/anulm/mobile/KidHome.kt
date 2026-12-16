@@ -54,7 +54,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val ver by vm.progress.version.collectAsState()
     val stars = remember(ver) { vm.progress.totalStars() }
     val streak = remember(ver, kid.days) { maxOf(vm.progress.streakDays(), Streak.days(kid.days)) }
-    val last = remember(ver, kid.nav) { kid.store.last()?.takeIf { l -> subjects.any { it.packId == l.packId } } }
+    val last = remember(ver, kid.nav, subjects) { kid.store.last()?.takeIf { l -> subjects.any { it.packId == l.packId } } }
     val party = rememberCelebrator()
     LaunchedEffect(kid.welcome) { if (kid.welcome) { party.fire(CelebrateKind.CONFETTI); kid.welcome = false } }
 
@@ -65,7 +65,9 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     TapCard({ kid.go(Route.Settings) }, shape = CircleShape, label = tr(lang, "My profile", "मेरी प्रोफ़ाइल")) { AvatarBubble(p.avatar, 58.dp, lang = lang) }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        val hello = if (p.name.isBlank()) tr(lang, "Hello! 👋", "नमस्ते! 👋") else tr(lang, "Hi, ${p.name}! 👋", "नमस्ते, ${p.name}! 👋")
+                        val hi = tr(lang, "Hello 👋", "नमस्ते 👋")
+                        Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val hello = p.name.ifBlank { tr(lang, "Friend", "दोस्त") }
                         Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
                             "कक्षा ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "बिहार बोर्ड" else "CBSE"}")
@@ -113,6 +115,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 Spacer(Modifier.navigationBarsPadding())
             }
         }
+        StatusScrim()
         CelebrationHost(party)
     }
 }
