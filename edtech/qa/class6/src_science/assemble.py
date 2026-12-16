@@ -2,7 +2,10 @@
 
 Each chNN.py calls T(topic_id) then en(kind, difficulty, question, answer, opts=..., steps=...) / hi(...).
 Ids are given in order per topic and language; board is 'both' when a Cambridge Stage 7 topic maps to the topic.
+MCQ options are written with the right one anywhere; here the right option is moved to a position picked from a
+hash of the row id, so the key is spread over all positions (the answer starts with the option text, not a letter).
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -29,6 +32,11 @@ def _add(lang, kind, d, q, a, opts=None, steps=None):
          "topic_id": tid, "lang": lang, "kind": kind, "difficulty": d,
          "board": "both" if tid in MAPPED else "cbse", "question": q, "answer": a}
     if opts is not None:
+        right = [o for o in opts if a.startswith(o)]
+        if len(right) == 1:
+            rest = [o for o in opts if o != right[0]]
+            k = int(hashlib.md5(r["id"].encode()).hexdigest(), 16) % len(opts)
+            opts = rest[:k] + right + rest[k:]
         r["options"] = opts
     if steps is not None:
         r["steps"] = steps

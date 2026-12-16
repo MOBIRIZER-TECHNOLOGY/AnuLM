@@ -115,7 +115,7 @@ en("concept", 1, "What is a habitat? Give one example.",
    "A habitat is the natural home of a plant or animal, where it finds food, water, shelter and a place to raise its young. A pond is the habitat of fish, frogs and lotus plants. A desert is the habitat of camels and cactus.")
 en("mcq", 1, "Which feature helps a camel walk on hot desert sand?",
    "Broad, padded feet. They spread the camel's weight so its feet do not sink into the loose sand. A camel does not have webbed feet like a duck, and thick fur suits cold mountains rather than hot deserts.",
-   opts=["Webbed feet", "Broad, padded feet", "Thick fur"])
+   opts=["Webbed toes like a duck", "Broad, padded feet", "Thick fur all over its body"])
 en("fill", 1, "A special feature that helps a living thing survive in its habitat is called an ____.",
    "The camel's hump, the fish's gills and the cactus's spines all help them live where they live. Such features are called adaptations.")
 en("short", 2, "How is a fish adapted to living in water?",
@@ -132,8 +132,8 @@ en("hots", 3, "If a camel were moved to live in a cold, wet hill forest, which o
 hi("concept", 1, "अनुकूलन (adaptation) किसे कहते हैं? एक उदाहरण दीजिए।",
    "किसी जीव के वे विशेष लक्षण जिनकी मदद से वह अपने आवास में आसानी से जी पाता है, अनुकूलन कहलाते हैं। जैसे मछली के गलफड़े उसे पानी में घुली ऑक्सीजन लेने में मदद करते हैं, इसलिए वह पानी में रह पाती है।")
 hi("mcq", 1, "कमल की पत्तियाँ पानी की सतह पर क्यों तैरती रहती हैं?",
-   "उनमें हवा भरी जगहें होती हैं और ऊपर मोम जैसी परत होती है। इससे वे हल्की रहती हैं और पानी उन पर टिकता नहीं। कमल की पत्तियाँ भारी नहीं होतीं और न ही उन पर काँटे होते हैं।",
-   opts=["वे बहुत भारी होती हैं", "उनमें हवा भरी जगहें होती हैं और ऊपर मोम जैसी परत होती है", "उन पर काँटे होते हैं"])
+   "उनमें हवा भरी जगहें होती हैं और ऊपर मोम जैसी परत होती है। इससे वे हल्की रहती हैं और पानी उन पर टिकता नहीं। जड़ें पत्तियों को ऊपर नहीं धकेलतीं, और कमल की पत्तियों पर काँटे भी नहीं होते।",
+   opts=["उनकी जड़ें पत्तियों को लगातार ऊपर धकेलती रहती हैं", "उनमें हवा भरी जगहें होती हैं और ऊपर मोम जैसी परत होती है", "उन पर नुकीले काँटे होते हैं जो पानी को दूर रखते हैं"])
 hi("fill", 1, "किसी जीव का वह प्राकृतिक घर जहाँ उसे भोजन, पानी और आश्रय मिलता है, उसका ____ कहलाता है।",
    "तालाब मछली का घर है और रेगिस्तान ऊँट का। जीव का यह प्राकृतिक घर उसका आवास कहलाता है।")
 hi("short", 2, "ऊँट रेगिस्तान में कई दिन बिना पानी के कैसे रह लेता है?",
@@ -152,7 +152,7 @@ en("concept", 1, "What is biodiversity?",
    "Biodiversity is the variety of all living things in a place: plants, animals, insects, fungi and tiny microbes. A forest with hundreds of kinds of trees, birds and insects has high biodiversity. A field with only one crop has low biodiversity.")
 en("mcq", 2, "Why are bees important for farmers?",
    "They carry pollen from flower to flower, which helps many crops form fruits and seeds. Bees do not plough the soil, and they do not remove weeds. Without bees and other pollinators, crops like mustard, many fruits and vegetables would give much less harvest.",
-   opts=["They plough the soil", "They carry pollen from flower to flower, which helps many crops form fruits and seeds", "They remove weeds from the field"])
+   opts=["They dig tiny tunnels that loosen and plough the soil", "They carry pollen from flower to flower", "They eat the weeds that grow between the crop plants"])
 en("fill", 1, "When the last member of a kind of plant or animal dies and none are left anywhere, we say it has become ____.",
    "The dodo bird, for example, can never be seen alive again. Such a kind of living thing is called extinct.")
 en("short", 2, "Give two ways in which people harm biodiversity.",
@@ -180,6 +180,6 @@ hi("explain", 2, "जंगल कटने से वहाँ के जंत
 hi("misconception", 2, "नेहा कहती है कि साँप सब खतरनाक होते हैं, इसलिए जहाँ दिखें उन्हें मार देना चाहिए। उसकी सोच में क्या गलती है?",
    "ज़्यादातर साँप ज़हरीले नहीं होते, और साँप खेतों में चूहों को खाकर अनाज बचाते हैं। साँप कम होने से चूहे बढ़ जाते हैं और फसलों का नुकसान होता है। साँप दिखे तो उससे दूर रहना चाहिए, उसे छूना या पकड़ना नहीं चाहिए, और बड़ों या वन विभाग को बताना चाहिए। मारने के बजाय दूरी बनाकर सुरक्षित रहना सही तरीका है।")
 hi("real_life", 2, "राजस्थान का बिश्नोई समुदाय पेड़ों और काले हिरण की रक्षा के लिए जाना जाता है। ऐसी परंपराएँ जैव विविधता के लिए क्यों ज़रूरी हैं?",
-   "बिश्नोई लोग खेजड़ी जैसे पेड़ नहीं काटते और जंगली जानवरों का शिकार नहीं होने देते। उनकी वजह से उनके इलाके में काले हिरण, चिंकारा और कई पक्षी सुरक्षित रहते हैं। जब लोग खुद मिलकर प्रकृति की रक्षा करते हैं, तो कानून से भी ज़्यादा असर होता है। ऐसी परंपराएँ दिखाती हैं कि इंसान और प्रकृति साथ रह सकते हैं।")
+   "बिश्नोई लोग खेजड़ी जैसे पेड़ नहीं काटते और जंगली जानवरों का शिकार नहीं होने देते। उनकी वजह से उनके इलाके में काले हिरण, चिंकारा और कई पक्षी सुरक्षित रहते हैं। जब लोग खुद मिलकर प्रकृति की रक्षा करते हैं, तो उसका असर बहुत गहरा और लंबा होता है। ऐसी परंपराएँ दिखाती हैं कि इंसान और प्रकृति साथ रह सकते हैं।")
 hi("hots", 3, "किसी गाँव में फसल पर कीड़े बढ़ गए। एक किसान कहता है कि बहुत तेज़ कीटनाशक डालकर सारे कीट मार दो। इसके क्या अच्छे-बुरे असर हो सकते हैं? कोई बेहतर उपाय सुझाइए।",
    "अच्छा असर यह होगा कि नुकसान करने वाले कीट कुछ समय के लिए मर जाएँगे। पर साथ में मधुमक्खियाँ, तितलियाँ और कीट खाने वाले मित्र कीट भी मर जाएँगे, ज़हर मिट्टी और पानी में जाएगा, और पक्षी व मेंढक भी प्रभावित होंगे। अगले साल कीट फिर लौट सकते हैं, क्योंकि उन्हें खाने वाले जीव कम हो गए। बेहतर उपाय है खेत के किनारे पेड़-पौधे रहने देना ताकि पक्षी आएँ, फसलें बदल-बदलकर लगाना, और कृषि विशेषज्ञ से पूछकर ज़रूरत भर ही दवा डालना।")

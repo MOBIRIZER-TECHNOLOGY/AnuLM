@@ -78,7 +78,7 @@ en("concept", 1, "What is a magnetic compass?",
    "A compass is a small instrument with a light magnetic needle that can turn freely on a pin inside a box with a glass cover. The needle always settles pointing north and south. Its north-pointing end is usually painted red, and the dial below it is marked N, S, E and W, so we can find all directions.")
 en("mcq", 1, "What is inside a compass that helps it show direction?",
    "A small magnetic needle that can turn freely. Like any freely moving magnet, it settles in the north-south direction. A compass has no battery inside and does not use a light bulb.",
-   opts=["A battery", "A small magnetic needle that can turn freely", "A tiny light bulb"])
+   opts=["A small battery that powers the pointer", "A small magnetic needle that can turn freely", "A tiny light bulb that glows towards north"])
 en("fill", 1, "Once we know north using a compass, east is on our right when we face ____.",
    "If you face north, your right hand points east, your left hand points west, and behind you is south. The answer is north.")
 en("short", 2, "Why should you keep a compass away from iron objects and other magnets when using it?",
@@ -133,7 +133,7 @@ hi("concept", 1, "दो चुंबकों के ध्रुवों क�
    "समान ध्रुव एक-दूसरे को दूर धकेलते हैं, इसे प्रतिकर्षण कहते हैं। असमान ध्रुव एक-दूसरे को अपनी ओर खींचते हैं, इसे आकर्षण कहते हैं। यानी उत्तरी-उत्तरी और दक्षिणी-दक्षिणी ध्रुव एक-दूसरे को दूर धकेलते हैं, पर उत्तरी और दक्षिणी ध्रुव चिपक जाते हैं।")
 hi("mcq", 1, "दो चुंबकों के दक्षिणी ध्रुव पास लाने पर क्या होगा?",
    "वे एक-दूसरे को दूर धकेलेंगे। दोनों दक्षिणी ध्रुव समान ध्रुव हैं, और समान ध्रुवों में प्रतिकर्षण होता है। चिपकना केवल असमान ध्रुवों में होता है।",
-   opts=["वे एक-दूसरे को दूर धकेलेंगे", "वे चिपक जाएँगे", "कुछ नहीं होगा"])
+   opts=["वे एक-दूसरे को दूर धकेलेंगे", "वे एक-दूसरे से चिपक जाएँगे", "उन पर कोई असर नहीं होगा"])
 hi("fill", 1, "चुंबक के असमान ध्रुव एक-दूसरे को ____ करते हैं।",
    "उत्तरी और दक्षिणी ध्रुव पास आते ही एक-दूसरे की ओर खिंचते हैं। इसलिए उत्तर है आकर्षित।")
 hi("short", 2, "किसी वस्तु के चुंबक होने की पक्की पहचान आकर्षण से क्यों नहीं, प्रतिकर्षण से होती है?",
@@ -152,7 +152,7 @@ en("concept", 1, "How can you make a magnet from an iron nail using a bar magnet
    "Place the nail on a table. Take one pole of the bar magnet and rub it along the nail from one end to the other, always in the same direction. At the end, lift the magnet high and bring it back to the starting end before rubbing again. After about 30 to 40 strokes, the nail becomes a weak magnet and can pick up small pins.")
 en("mcq", 2, "Which of these is a good way to keep a magnet strong for a long time?",
    "Store it with a keeper, a piece of soft iron, across its poles. Dropping, hammering or heating a magnet can make it lose its magnetism.",
-   opts=["Drop it on the floor often", "Store it with a keeper, a piece of soft iron, across its poles", "Heat it on the stove"])
+   opts=["Drop it on a hard floor now and then to wake it up", "Store it with a keeper, a piece of soft iron, across its poles", "Warm it on the stove before putting it away"])
 en("fill", 1, "Bar magnets should be stored in pairs with their ____ poles on the same side, with pieces of soft iron across the ends.",
    "Two bar magnets are kept side by side so that the north pole of one is next to the south pole of the other, with soft iron keepers across the ends. The answer is unlike (opposite).")
 en("short", 2, "Why should magnets be kept away from mobile phones, ATM cards and computers?",

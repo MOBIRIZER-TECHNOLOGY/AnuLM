@@ -77,8 +77,8 @@ T("sci.12.03")
 en("concept", 1, "Why does the Moon shine, and what are its phases?",
    "The Moon has no light of its own; it shines because it reflects sunlight. As the Moon goes around the Earth, we see different amounts of its sunlit half. These changing shapes, from no Moon (new moon, Amavasya) to a full round Moon (full moon, Purnima) and back, are called the phases of the Moon.")
 en("mcq", 1, "About how long does the Moon take to go from one full moon to the next?",
-   "About 29 and a half days. That is roughly one month, which is why many calendars, including several Indian ones, count months by the Moon. One day is the Earth's spin, and one year is the Earth's trip around the Sun.",
-   opts=["About 1 day", "About 29 and a half days", "About 1 year"])
+   "About 29 and a half days. That is roughly one month, which is why many calendars, including several Indian ones, count months by the Moon. A week is far too short, and 365 days is a year, the time of the Earth's trip around the Sun.",
+   opts=["About 7 days", "About 29 and a half days", "About 365 days"])
 en("fill", 1, "The night when we cannot see the Moon at all is called new moon, or ____ in Hindi.",
    "On this night the Moon's sunlit half faces away from us. It is called Amavasya; Diwali falls on an Amavasya night.")
 en("short", 2, "Is the Moon a star or a planet? What do we call it?",
@@ -104,7 +104,7 @@ hi("short", 2, "चंद्रमा पर हवा और पानी न �
 hi("explain", 2, "पृथ्वी से हमें चंद्रमा का हमेशा एक ही भाग क्यों दिखता है?",
    "चंद्रमा अपनी धुरी पर भी घूमता है और पृथ्वी के चारों ओर भी। उसे अपनी धुरी पर एक चक्कर लगाने में ठीक उतना ही समय लगता है जितना पृथ्वी की एक परिक्रमा में, लगभग 27 दिन। दोनों समय बराबर होने से उसका एक ही भाग हमेशा पृथ्वी की ओर रहता है।")
 hi("misconception", 2, "सीमा सोचती है कि चंद्रमा का आकार इसलिए बदलता है क्योंकि हर रात पृथ्वी की परछाईं उसके कुछ भाग को ढक लेती है। सही कारण बताइए।",
-   "कलाएँ पृथ्वी की परछाईं से नहीं बनतीं। सूर्य चंद्रमा के आधे भाग को हमेशा रोशन करता है, पर चंद्रमा के पृथ्वी के चारों ओर घूमने से हमें उस रोशन भाग का अलग-अलग हिस्सा दिखता है। पूर्णिमा को पूरा रोशन भाग हमारी ओर होता है और अमावस्या को उसकी पीठ। पृथ्वी की परछाईं चंद्रमा पर केवल चंद्र ग्रहण के समय पड़ती है, जो कुछ पूर्णिमाओं को ही होता है।")
+   "कलाएँ पृथ्वी की परछाईं से नहीं बनतीं। सूर्य चंद्रमा के आधे भाग को हमेशा रोशन करता है, पर चंद्रमा के पृथ्वी के चारों ओर घूमने से हमें उस रोशन भाग का अलग-अलग हिस्सा दिखता है। पूर्णिमा को पूरा रोशन भाग हमारी ओर होता है और अमावस्या को रोशन भाग हमसे उलटी ओर होता है। पृथ्वी की परछाईं चंद्रमा पर केवल चंद्र ग्रहण के समय पड़ती है, जो कुछ पूर्णिमाओं को ही होता है।")
 hi("real_life", 2, "करवा चौथ, होली, रक्षाबंधन और दिवाली की तारीखें हर साल अंग्रेज़ी कैलेंडर में बदलती क्यों रहती हैं?",
    "ये त्योहार चंद्रमा की कलाओं वाले हिंदू पंचांग के अनुसार मनाए जाते हैं, जैसे होली और रक्षाबंधन पूर्णिमा को और दिवाली अमावस्या को। चंद्र महीना लगभग साढ़े 29 दिन का होता है, जो अंग्रेज़ी कैलेंडर के महीनों से मेल नहीं खाता। इसलिए अंग्रेज़ी तारीखें हर साल आगे-पीछे होती रहती हैं।")
 hi("hots", 3, "किसी बड़े की मदद से अँधेरे कमरे में टॉर्च, एक गेंद और खुद को लेकर चंद्रमा की कलाओं का मॉडल कैसे बनाएँगे?",

@@ -3,8 +3,8 @@ T("sci.09.01")
 en("concept", 1, "What is a mixture, and why do we sometimes separate it?",
    "A mixture is two or more substances mixed together, where each keeps its own properties, like rice with small stones, or tea leaves in tea. We separate a mixture to remove things that are harmful or unwanted, like stones from rice, or to get a useful part out, like salt from sea water.")
 en("mcq", 1, "Why do we remove small stones from rice before cooking it?",
-   "To remove an unwanted part that can hurt our teeth. The stones are not useful in food. Removing them does not make the rice cook faster, and stones do not make rice tasty.",
-   opts=["To make the rice cook faster", "To remove an unwanted part that can hurt our teeth", "Because stones make rice tasty"])
+   "To remove an unwanted part that can hurt our teeth. The stones are not useful in food. Removing them does not make the rice cook faster, and stones do not change the taste of rice; the danger is to our teeth.",
+   opts=["To make the rice cook faster and use less fuel", "To remove an unwanted part that can hurt our teeth", "Because stones make the rice taste bitter"])
 en("fill", 1, "A substance made of two or more things mixed together, each keeping its own properties, is called a ____.",
    "Rice with stones, salt water and muddy water are all examples of this. It is called a mixture.")
 en("short", 2, "Give two reasons for separating the parts of a mixture.",
@@ -170,7 +170,7 @@ hi("concept", 1, "चुंबक से मिश्रण को कैसे 
    "अगर मिश्रण का कोई भाग लोहा या कोई दूसरा चुंबकीय पदार्थ है, तो चुंबक उसे खींचकर बाकी से अलग कर देता है। जैसे रेत और लोहे के बुरादे के मिश्रण में चुंबक घुमाने पर बुरादा उससे चिपक जाता है और रेत नीचे रह जाती है। यह विधि केवल चुंबकीय पदार्थों पर काम करती है।")
 hi("mcq", 1, "इनमें से किस मिश्रण को चुंबक से अलग किया जा सकता है?",
    "लोहे की कीलें और लकड़ी का बुरादा। लोहे की कीलें चुंबक से खिंच जाती हैं और लकड़ी का बुरादा पीछे रह जाता है। चीनी, नमक, रेत और चावल चुंबक से नहीं खिंचते।",
-   opts=["चीनी और नमक", "लोहे की कीलें और लकड़ी का बुरादा", "रेत और चावल"])
+   opts=["चीनी और पिसा हुआ नमक", "लोहे की कीलें और लकड़ी का बुरादा", "नदी की रेत और चावल के दाने"])
 hi("fill", 1, "कबाड़ में से लोहे और स्टील की चीज़ें बड़े ____ से अलग की जाती हैं।",
    "चुंबक लोहे और स्टील को खींच लेता है, जबकि प्लास्टिक और कागज़ पीछे रह जाते हैं। उत्तर है चुंबक।")
 hi("short", 2, "चुंबक से बुरादा निकालते समय उसे पॉलिथीन में लपेटना क्यों अच्छा है?",

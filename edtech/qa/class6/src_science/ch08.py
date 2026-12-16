@@ -19,7 +19,7 @@ en("hots", 3, "A sealed plastic bottle completely full of water is left in a fre
    "The water turns to ice and expands, taking up more space than before. Since the bottle is completely full and sealed, the expanding ice pushes on the bottle, which may bulge, split or crack. A glass bottle could even break into sharp pieces. Safe advice: never freeze a glass bottle full of water, and leave some empty space at the top of plastic bottles before freezing them.")
 
 hi("concept", 1, "जल की तीन अवस्थाएँ कौन-सी हैं? हर एक का उदाहरण दीजिए।",
-   "जल ठोस, द्रव और गैस, तीनों अवस्थाओं में मिलता है। बर्फ़ ठोस जल है, उसका अपना आकार होता है। नल का पानी द्रव है, वह बहता है और बर्तन का आकार ले लेता है। जलवाष्प गैस है, जो दिखाई नहीं देती और हवा में फैल जाती है, जैसे सूखते कपड़ों से निकलने वाला पानी।")
+   "जल ठोस, द्रव और गैस, तीनों अवस्थाओं में मिलता है। बर्फ़ ठोस जल है, उसका अपना आकार होता है। नल का पानी द्रव है, वह बहता है और बर्तन का आकार ले लेता है। जलवाष्प गैस है, जो दिखाई नहीं देती और हवा में फैल जाती है, जैसे सूखते कपड़ों से हवा में जाने वाली नमी।")
 hi("mcq", 1, "जल की कौन-सी अवस्था बर्तन का आकार ले लेती है पर पूरा बर्तन नहीं भरती?",
    "द्रव। पानी जिस बर्तन में डालें, उसका आकार ले लेता है, पर अपनी मात्रा जितनी जगह ही घेरता है। बर्फ़ का अपना आकार होता है और जलवाष्प पूरी जगह में फैल जाती है।",
    opts=["ठोस", "द्रव", "गैस"])
@@ -114,8 +114,8 @@ T("sci.08.04")
 en("concept", 1, "What does it mean that evaporation causes cooling?",
    "When water evaporates, it needs heat to turn into vapour, and it takes that heat from whatever it is touching. So the surface the water is drying from becomes cooler. You can feel this when a few drops of water dry on your arm: the spot feels cool.")
 en("mcq", 1, "Why does water stay cool in an earthen pot (matka) in summer?",
-   "Water seeping through the tiny pores evaporates from the outside and takes away heat. The clay itself does not make cold, and the water does not come from underground. A matka works best in dry air, where evaporation is fast.",
-   opts=["The clay itself makes the water cold", "Water seeping through the tiny pores evaporates from the outside and takes away heat", "The water comes from cold underground springs"])
+   "Water seeping through the tiny pores evaporates from the outside and takes away heat. The clay itself does not make cold, and the water need not come from any cold spring. A matka works best in dry air, where evaporation is fast.",
+   opts=["The clay of the pot is naturally cold and passes its coldness to the water", "Water seeping through the tiny pores evaporates from the outside and takes away heat", "Matka water is usually filled from cold springs deep under the ground"])
 en("fill", 1, "Our body cools itself on a hot day when ____ evaporates from our skin.",
    "Sweat is mostly water. As it evaporates, it takes heat from the skin, which cools us. The answer is sweat.")
 en("short", 2, "Why do we feel cold when we come out of a swimming pool or a river, even on a warm day?",
@@ -170,7 +170,7 @@ hi("concept", 1, "जल चक्र किसे कहते हैं?",
    "पृथ्वी की सतह और आकाश के बीच पानी के लगातार चलने वाले सफ़र को जल चक्र कहते हैं। समुद्र, नदियों, तालाबों और पौधों से पानी वाष्प बनकर ऊपर उठता है, ठंडा होकर संघनित होता है और बादल बनाता है। बादलों से पानी बारिश, बर्फ़ या ओले बनकर गिरता है और नदियों, ज़मीन और समुद्र में पहुँचकर फिर से चक्र शुरू होता है।")
 hi("mcq", 1, "बादल किससे बनते हैं?",
    "पानी की बहुत छोटी बूँदों या बर्फ़ के कणों से। ऊँचाई पर ठंडी होकर जलवाष्प संघनित होती है और ये बनते हैं। बादल धुआँ नहीं हैं, और केवल जलवाष्प भी नहीं, क्योंकि वाष्प दिखाई नहीं देती।",
-   opts=["धुएँ से", "पानी की बहुत छोटी बूँदों या बर्फ़ के कणों से", "केवल अदृश्य जलवाष्प से"])
+   opts=["चूल्हों और कारख़ानों के धुएँ से", "पानी की बहुत छोटी बूँदों या बर्फ़ के कणों से", "केवल अदृश्य जलवाष्प से, जिसमें कोई बूँद नहीं होती"])
 hi("fill", 1, "जल चक्र को चलाने वाली ऊर्जा ____ से मिलती है, जो समुद्र और नदियों का पानी गर्म करके वाष्पित करता है।",
    "सूरज की गर्मी से ही पानी वाष्प बनकर ऊपर उठता है। उत्तर है सूर्य।")
 hi("short", 2, "समुद्र का पानी खारा है, फिर बारिश का पानी खारा क्यों नहीं होता?",

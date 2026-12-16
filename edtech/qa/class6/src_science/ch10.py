@@ -41,7 +41,7 @@ en("concept", 1, "List the main features shared by all living things.",
    "All living things grow, need food for energy, breathe (take in air to release energy from food), respond to changes around them, get rid of waste (excretion), and reproduce. Most also move in some way, either from place to place, like animals, or by moving parts, like a plant's leaves and flowers.")
 en("mcq", 1, "When you touch the leaves of a touch-me-not (chhui-mui) plant, they fold up. Which feature of living things does this show?",
    "Response to stimulus. The plant reacts to the touch by folding its leaves. It is not growing or reproducing at that moment.",
-   opts=["Growth", "Response to stimulus", "Reproduction"])
+   opts=["Growth in size", "Response to stimulus", "Reproduction of new plants"])
 en("fill", 1, "Removing waste products from the body is called ____.",
    "Our body makes wastes, which leave through urine, sweat and breath. This is called excretion.")
 en("short", 2, "Do plants breathe? How do we know?",
@@ -59,7 +59,7 @@ hi("concept", 1, "सभी सजीवों में पाए जाने 
    "सभी सजीव बढ़ते हैं, ऊर्जा के लिए भोजन लेते हैं, श्वसन करते हैं, आस-पास के बदलाव पर प्रतिक्रिया करते हैं, अपशिष्ट बाहर निकालते हैं (उत्सर्जन) और जनन करते हैं। ज़्यादातर सजीव किसी न किसी तरह गति भी करते हैं, जैसे जंतु चलकर और पौधे अपने भागों को हिलाकर।")
 hi("mcq", 1, "पौधे को खिड़की के पास रखने पर उसका तना रोशनी की ओर झुक जाता है। यह सजीवों का कौन-सा लक्षण है?",
    "उद्दीपन के प्रति प्रतिक्रिया। पौधा रोशनी को महसूस करके उसकी ओर बढ़ता है। यह जनन या उत्सर्जन नहीं है।",
-   opts=["जनन", "उद्दीपन के प्रति प्रतिक्रिया", "उत्सर्जन"])
+   opts=["जनन (नए पौधे बनना)", "उद्दीपन के प्रति प्रतिक्रिया", "उत्सर्जन (अपशिष्ट निकालना)"])
 hi("fill", 1, "भोजन से ऊर्जा निकालने के लिए ऑक्सीजन लेने और कार्बन डाइऑक्साइड छोड़ने की क्रिया को ____ कहते हैं।",
    "सभी सजीव, पौधे भी, दिन-रात यह क्रिया करते हैं। इसे श्वसन कहते हैं।")
 hi("short", 2, "क्या पौधे भी अपशिष्ट निकालते हैं? एक उदाहरण दीजिए।",
