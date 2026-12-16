@@ -1177,7 +1177,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** The finished steps of a session of this chapter cut short in the last week, or empty. */
     private fun keptResults(packId: String, chapterNo: Int, lang: String, steps: Int): List<Int> = runCatching {
         val o = JSONObject(lessonPrefs.getString("open", null) ?: return emptyList())
-        if (o.getString("pack") != packId || o.getInt("ch") != chapterNo || o.getString("lang") != lang || o.getInt("n") != steps ||
+        // the other language's steps are the same steps in the same order (the chapter card counts them as one)
+        if (o.getString("pack") != packId || o.getInt("ch") != chapterNo || o.getInt("n") != steps ||
             System.currentTimeMillis() - o.getLong("at") > 7L * 86_400_000) return emptyList()
         val a = o.getJSONArray("results")
         (0 until a.length()).map { a.getInt(it) }.takeIf { it.size < steps }.orEmpty()

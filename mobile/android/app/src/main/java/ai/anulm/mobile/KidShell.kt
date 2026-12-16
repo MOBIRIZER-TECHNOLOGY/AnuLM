@@ -136,7 +136,8 @@ object KidSuggest {
     fun questions(vm: ChatViewModel, kid: KidViewModel, lang: String): List<String> {
         val pack = vm.scopePack
         val no = vm.scopeChapter
-        fun about(t: String) = tr(lang, "Tell me about $t", "$t के बारे में बताओ")
+        // a topic inside an English sentence: "Tell me about poles of a magnet" (not "Poles"; "DNA" stays)
+        fun about(t: String) = tr(lang, "Tell me about ${if (t.length > 1 && t[1].isLowerCase()) t.replaceFirstChar { it.lowercaseChar() } else t}", "$t के बारे में बताओ")
         fun explain(t: String) = tr(lang, "Explain $t in simple words", "$t आसान शब्दों में समझाओ")
         if (pack != null) {
             val chs = vm.chapters(pack)

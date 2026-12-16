@@ -408,7 +408,10 @@ private fun TotalCard(m: List<Practice.Marked>, lang: String) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(fmtL(LS.total, lang, sc, of), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(if (lang == "hi") "${m.count { it.ok }} सही, ${m.count { !it.ok }} गलत" else "${m.count { it.ok }} right, ${m.count { !it.ok }} to fix",
+                // questions left empty are "not tried yet", not "wrong"
+                val ok = m.count { it.ok }; val skip = m.count { !it.ok && it.given.isBlank() }; val fix = m.size - ok - skip
+                Text(if (lang == "hi") listOfNotNull("$ok सही", if (fix > 0) "$fix सुधारने हैं" else null, if (skip > 0) "$skip अभी बाकी" else null).joinToString(", ")
+                     else listOfNotNull("$ok right", if (fix > 0) "$fix to fix" else null, if (skip > 0) "$skip not tried yet" else null).joinToString(", "),
                     style = MaterialTheme.typography.bodyLarge)
             }
             Row { repeat(3) { k -> Icon(Icons.Rounded.Star, null, tint = if (k < st) Star else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(32.dp)) } }
@@ -568,7 +571,7 @@ fun StreakLine(vm: ChatViewModel, lang: String) {
         Text(when { d > 1 -> fmtL(LS.streak, lang, d); d == 1 -> LS.streak1.of(lang); else -> LS.noStreak.of(lang) },
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         if (st > 0) { Icon(Icons.Rounded.Star, null, tint = Star, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
-            Text(fmtL(LS.stars, lang, st), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
+            Text(if (st == 1 && lang != "hi") "1 star" else fmtL(LS.stars, lang, st), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
     }
 }
 

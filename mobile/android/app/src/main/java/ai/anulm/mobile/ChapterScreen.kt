@@ -146,7 +146,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     ProgressRing(f, Color(st.color), 64.dp, 7.dp) { Text("${(f * 100).toInt()}%", fontWeight = FontWeight.Bold, fontSize = 15.sp) }
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        val a = tr(lang, "⭐ ${p.stars} stars", "⭐ ${p.stars} सितारे")
+                        val a = tr(lang, if (p.stars == 1) "⭐ 1 star" else "⭐ ${p.stars} stars", "⭐ ${p.stars} सितारे")
                         Text(a, style = MaterialTheme.typography.titleMedium.fit(a), fontWeight = FontWeight.Bold)
                         val b = if (p.bestPracticePct >= 0) tr(lang, "Best practice: ${p.bestPracticePct}%", "सबसे अच्छा अभ्यास: ${p.bestPracticePct}%")
                                 else tr(lang, "No practice yet", "अभी अभ्यास नहीं किया")

@@ -77,10 +77,13 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग")) }
                 }
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()).enter(1), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(Modifier.enter(1), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatChip("🔥", tr(lang, if (streak == 1) "1 day" else "$streak days", "$streak दिन"), soft(0xFFFF6D00), onSoft(0xFFFF6D00),
                         onClick = { kid.go(Route.Progress()) })
-                    StatChip("⭐", tr(lang, "$stars stars", "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
+                    StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
                     StatChip("📊", tr(lang, "My progress", "मेरी प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1), onClick = { kid.go(Route.Progress()) })
                 }
             }
@@ -88,7 +91,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 val s = kid.subject(last.packId)
                 val ch = s?.chapter(last.chapterNo)
                 if (s != null && ch != null) {
-                    SectionTitle(tr(lang, "Continue where you left", "जहाँ छोड़ा था, वहीं से"), Modifier.enter(2))
+                    SectionTitle(tr(lang, "Pick up where you left off", "जहाँ छोड़ा था, वहीं से"), Modifier.enter(2))
                     ContinueCard(s, ch, lang, Modifier.enter(2)) { act.chapter(s.packId, ch.no) }
                 }
             }
