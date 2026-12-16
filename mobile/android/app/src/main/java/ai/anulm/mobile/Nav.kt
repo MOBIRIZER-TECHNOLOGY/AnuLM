@@ -71,9 +71,32 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "chapter" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Chapter(id, it) } }
                 "learn" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Learn(id, it) } }
                 "practice" -> p.getOrNull(1)?.let { id -> Route.Practice(id, n(2)) }
+                "sheet" -> p.getOrNull(1)?.let { Route.SheetCheck(it) }
                 "scene" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Scene(id, it, n(3) ?: 0) } }
                 else -> null
             }
+        }
+
+        /** The text for [r] that [route] reads back (the back stack is kept this way when Android ends the app in
+         *  the background). */
+        fun spec(r: Route): String = when (r) {
+            Route.Home -> "home"
+            Route.Onboarding -> "onboarding"
+            Route.Settings -> "settings"
+            Route.Chat -> "chat"
+            is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
+            is Route.Subject -> "subject:${r.packId}"
+            is Route.Chapter -> "chapter:${r.packId}:${r.no}"
+            is Route.Learn -> "learn:${r.packId}:${r.no}"
+            is Route.Practice -> if (r.no == null) "practice:${r.packId}" else "practice:${r.packId}:${r.no}"
+            is Route.SheetCheck -> "sheet:${r.packId}"
+            is Route.Scene -> "scene:${r.packId}:${r.no}:${r.index}"
+        }
+
+        /** A saved back stack read back; null if empty or any part is not understood (then the app starts afresh). */
+        fun restore(specs: List<String>?): NavState? {
+            val rs = specs?.map { route(it) ?: return null }?.takeIf { it.isNotEmpty() } ?: return null
+            return NavState(rs, forward = false)
         }
 
         /** Depth for the slide direction: deeper screens come in from the right. */
@@ -90,12 +113,17 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
  * The kid app's state: the profile, the subjects on the phone and where the child is. Lives as long as the
  * activity (survives turning the phone). The model, chat and study logic stay in [ChatViewModel].
  */
-class KidViewModel(app: Application) : AndroidViewModel(app) {
+class KidViewModel(app: Application, private val saved: androidx.lifecycle.SavedStateHandle) : AndroidViewModel(app) {
     val store = ProfileStore(PrefsKeyValue.of(app))
     var profile by mutableStateOf(store.load()); private set
     var subjects by mutableStateOf<List<KidSubject>>(emptyList()); private set
     var loaded by mutableStateOf(false); private set
-    var nav by mutableStateOf(NavState(listOf(Route.Home))); private set
+    private var navState by mutableStateOf(NavState(listOf(Route.Home)))
+    /** Where the child is. Every move is also written to the saved state, so a screen comes back after Android ends
+     *  the app in the background (a swipe from recents or a force stop starts at home, as it should). */
+    var nav: NavState
+        get() = navState
+        private set(n) { navState = n; saved[NAV_KEY] = ArrayList(n.stack.map(NavState::spec)) }
     private var started = false
     /** Study days, re-read after [studied] so the streak chip moves at once. */
     var days by mutableStateOf(store.studiedDays()); private set
@@ -115,7 +143,8 @@ class KidViewModel(app: Application) : AndroidViewModel(app) {
         if (started) return
         started = true
         this.devChat = devChat
-        nav = NavState.start(profile.onboarded && !forceOnboarding, devChat, voice)
+        val back = if (devChat || forceOnboarding || voice || !profile.onboarded) null else NavState.restore(saved.get<ArrayList<String>>(NAV_KEY))
+        nav = back ?: NavState.start(profile.onboarded && !forceOnboarding, devChat, voice)
     }
 
     fun go(r: Route) { nav = nav.go(r) }
@@ -142,5 +171,7 @@ class KidViewModel(app: Application) : AndroidViewModel(app) {
     fun debugOpen(spec: String) { NavState.route(spec)?.let { r -> nav = NavState(if (r == Route.Home) listOf(Route.Home) else listOf(Route.Home, r)) } }
 
     val classSubjects: List<KidSubject> get() = KidCatalog.forClass(subjects, profile.classNo)
+
+    private companion object { const val NAV_KEY = "kid_nav" }
     fun subject(packId: String) = subjects.firstOrNull { it.packId == packId }
 }

@@ -65,6 +65,15 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
                 Spacer(Modifier.height(12.dp))
                 StreakCalendar(days, lang, Modifier.enter(1))
             }
+            // A class with no chapters yet: say so kindly (the stars above are kept from any class).
+            if (subjects.isEmpty()) item(key = "none") {
+                Column(Modifier.fillMaxWidth().padding(top = 22.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(18.dp)) {
+                    Text("🚧", fontSize = 34.sp)
+                    val t = tr(lang, "Class ${kid.profile.classNo} chapters are coming soon. Your stars are safe!",
+                        "कक्षा ${kid.profile.classNo} के अध्याय जल्द आ रहे हैं। तुम्हारे सितारे सुरक्षित हैं!")
+                    Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold)
+                }
+            }
             for (s in subjects) {
                 val rows = vm.progress.let { pr -> s.chapters.map { it to pr.chapter(s.packId, it.no) } }
                 val f = KidProgressMath.subject(rows.map { (_, p) -> KidProgressMath.chapter(p.stepsDone, p.stepsTotal, p.bestPracticePct) })

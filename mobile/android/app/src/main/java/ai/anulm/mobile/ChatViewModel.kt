@@ -114,6 +114,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private var nextId = 0L
 
     var assistant: Assistant? = null; private set
+
+    companion object {
+        /** Debug only (`--ez nomodel true`): act as if no model were on the phone, to see the download screen
+         *  (the model files are not touched). Set by MainActivity before the view model is made. */
+        @Volatile var debugNoModel = false
+    }
     /** The pack (or one chapter of it) the open demo, subject or chapter chat is answered from. Kept here too: a
      *  chat opened while the model is still loading (the packs are listed before the assistant is ready) gets it
      *  when the assistant arrives, instead of answering from every pack. */
@@ -204,17 +210,47 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val ctx = getApplication<Application>()
         val m = ModelStore.manifest(ctx)
         val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        // With no network Android calls the (missing) network metered: say "no internet" instead, at once.
+        val on = online()
         return Download(ModelStore.downloader().have(m, ModelStore.downloadDir(ctx)) / 1_000_000, m.totalBytes / 1_000_000,
-                        running, error, m.placeholder, cm?.isActiveNetworkMetered == true)
+                        running, error ?: if (!on && !running) downloadProblem(null) else null, m.placeholder, on && cm?.isActiveNetworkMetered == true)
     }
 
-    /** Starts or resumes the download; when the files are in and checked, loads the model. */
+    /** Is there a network that reaches the internet? (Wi-Fi and mobile data off: no.) */
+    private fun online(): Boolean {
+        val cm = getApplication<Application>().getSystemService(android.net.ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    /** A download problem in plain words, in the screen's language (never an exception's text). */
+    private fun downloadProblem(e: Throwable?): String {
+        val hi = lang == "hi"
+        val kind = (e as? DownloadException)?.kind
+        return when {
+            e == null || kind == DownloadException.Kind.NETWORK || e is java.net.UnknownHostException || e is java.net.SocketTimeoutException ||
+                e is java.net.ConnectException || !online() ->
+                if (hi) "इंटरनेट नहीं मिल रहा। Wi-Fi या मोबाइल डेटा चालू करके फिर से दबाओ। जितना आ चुका है, वह रखा रहेगा।"
+                else "No internet right now. Turn on Wi-Fi or mobile data and press again. What came in so far is kept."
+            kind == DownloadException.Kind.NO_SPACE -> if (hi) "फ़ोन में जगह कम है। कुछ फ़ोटो या ऐप हटाकर फिर से कोशिश करो।"
+                else "Not enough space on the phone. Free some space and try again."
+            kind == DownloadException.Kind.CHECKSUM -> if (hi) "डाउनलोड पूरा ठीक नहीं आया। फिर से दबाओ, वह दोबारा लेगा।"
+                else "The download came in damaged. Press again to fetch it once more."
+            kind == DownloadException.Kind.HTTP -> if (hi) "डाउनलोड सर्वर अभी जवाब नहीं दे रहा। थोड़ी देर बाद फिर से कोशिश करो।"
+                else "The download server is not answering. Try again a little later."
+            else -> if (hi) "डाउनलोड नहीं हो पाया। फिर से कोशिश करो।" else "The download did not work. Please try again."
+        }
+    }
+
+    /** Starts or resumes the download; when the files are in and checked, loads the model. With no internet it says
+     *  so at once instead of waiting on the network. */
     fun startDownload() {
         if (download?.running == true) return
         downloadStop = false
         val ctx = getApplication<Application>()
+        if (!online()) { download = runCatching { downloadState(false, downloadProblem(null)) }.getOrElse { Download(0, 0, false, downloadProblem(null)) }; return }
         viewModelScope.launch(Dispatchers.IO) {
-            val start = runCatching { downloadState(true) }.getOrElse { set { download = Download(0, 0, false, it.toString()) }; return@launch }
+            val start = runCatching { downloadState(true) }.getOrElse { set { download = Download(0, 0, false, downloadProblem(it)) }; return@launch }
             set { download = start }
             try {
                 var shown = -1L
@@ -228,10 +264,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 set { download = null; load = Load.Loading }
                 loadModel()
             } catch (e: DownloadException) {
-                val msg = if (e.kind == DownloadException.Kind.CANCELLED) null else e.message
+                android.util.Log.w("AnuLM", "model download stopped", e)
+                val msg = if (e.kind == DownloadException.Kind.CANCELLED) null else if (e.kind == DownloadException.Kind.NOT_ALLOWED) e.message else downloadProblem(e)
                 set { download = runCatching { downloadState(false, msg) }.getOrElse { Download(0, 0, false, msg) } }
             } catch (e: Exception) {
-                set { download = runCatching { downloadState(false, e.toString()) }.getOrElse { Download(0, 0, false, e.toString()) } }
+                android.util.Log.w("AnuLM", "model download failed", e)
+                val msg = downloadProblem(e)
+                set { download = runCatching { downloadState(false, msg) }.getOrElse { Download(0, 0, false, msg) } }
             }
         }
     }
@@ -294,8 +333,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadModel() = withContext(worker) {
         val ctx = getApplication<Application>()
         try {
-            var found = ModelStore.find(ctx)
-            if (found == null && ModelStore.packed(ctx)) {
+            var found = if (debugNoModel) null else ModelStore.find(ctx)
+            if (found == null && !debugNoModel && ModelStore.packed(ctx)) {
                 var shown = -1L
                 found = ModelStore.unpack(ctx) { done, total ->
                     val mb = done / 1_000_000                    // decimal MB, as About shows the size
@@ -416,7 +455,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     }, stop = { stopFlag.get() })
                 }
             } catch (e: Throwable) {
-                update(id) { it.copy(text = "Something went wrong: $e", pending = false, streaming = false) }
+                android.util.Log.e("AnuLM", "answer failed", e)
+                val t = if (lang == "hi") "माफ़ करना, अभी जवाब नहीं बन पाया। फिर से पूछकर देखो।" else "Sorry, I could not make an answer just now. Please ask again."
+                update(id) { it.copy(text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), pending = false, streaming = false) }
                 busy = false
                 return@launch
             }
@@ -733,7 +774,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             busy = false
             val pieces = PageText.pieces(lines?.map { it.text }.orEmpty())
             if (pieces.isEmpty()) {
-                voiceNote = if (hi) "पेज पर पढ़ने लायक कुछ नहीं मिला: सीधा और रोशनी में फ़ोटो लें" else "No readable text on that page: take it straight, in good light"
+                voiceNote = if (hi) "इस फ़ोटो में पढ़ने लायक कुछ नहीं मिला। पेज सीधा रखकर, रोशनी में फिर से फ़ोटो लो।" else "I could not find words in that photo. Hold the page straight, in good light, and try again."
                 return@launch
             }
             a.page = pieces; pageLines = lines!!.size; pageRaw = lines.map { it.text }
@@ -793,6 +834,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun getBetterSearch() {
         if (betterSearch == "on" || betterSearch.startsWith("downloading")) return
         if (NativeGuard.translated) { betterSearch = "error: not on this device (emulator)"; return }
+        if (!online()) { betterSearch = "error: " + downloadProblem(null); return }
         betterSearch = "downloading 0%"
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -806,7 +848,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 assistant?.embedder = e
                 set { betterSearch = "on" }
             } catch (e: Throwable) {
-                set { betterSearch = "error: ${e.message}" }
+                android.util.Log.w("AnuLM", "meaning search download failed", e)
+                set { betterSearch = "error: " + downloadProblem(e) }
             }
         }
     }
@@ -848,7 +891,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
             busy = false
             if (bmp == null || lines.isNullOrEmpty()) {
-                voiceNote = if (hi) "कॉपी पर लिखा हुआ पढ़ा नहीं जा सका: सीधी, पास से और रोशनी में फ़ोटो लें" else "Could not read the writing: take the photo straight, close and in good light"
+                voiceNote = if (hi) "कॉपी का लिखा पढ़ नहीं पाया। कॉपी सीधी रखकर, पास से और रोशनी में फिर से फ़ोटो लो।" else "I could not read the writing. Take the photo straight, close up and in good light, and try again."
                 return@launch
             }
             val r = CopyCheck.check(lines.map { it.text }, q.answers, q.marks, q.question, lines.map { it.confidence })
@@ -880,7 +923,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 update(id) { it.copy(text = ans.text, answer = ans, pending = false, ms = System.currentTimeMillis() - t0) }
                 persist()
             } catch (e: Throwable) {
-                update(id) { it.copy(text = "Could not read the photo: $e", pending = false) }
+                android.util.Log.e("AnuLM", "look failed", e)
+                val t = if (lang == "hi") "माफ़ करना, यह फ़ोटो समझ नहीं पाया। फिर से फ़ोटो लेकर देखो।" else "Sorry, I could not understand that photo. Please try another one."
+                update(id) { it.copy(text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), pending = false) }
             }
             busy = false
         }
@@ -1026,7 +1071,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val lines = try { withContext(Dispatchers.IO) { Ocr.lines(Vision.load(cr, uri)).map { it.text } } } catch (e: Throwable) { null }
             busy = false
             if (lines.isNullOrEmpty()) {
-                voiceNote = if (hi) "कॉपी पर लिखा हुआ पढ़ा नहीं जा सका: सीधी, पास से और रोशनी में फ़ोटो लें" else "Could not read the writing: take the photo straight, close and in good light"
+                voiceNote = if (hi) "कॉपी का लिखा पढ़ नहीं पाया। कॉपी सीधी रखकर, पास से और रोशनी में फिर से फ़ोटो लो।" else "I could not read the writing. Take the photo straight, close up and in good light, and try again."
                 return@launch
             }
             note(PointCheck.report(PointCheck.check(lines, q.points), q.question, q.answerText, hi))
@@ -1119,14 +1164,36 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var learnHeard by mutableStateOf<String?>(null); private set
     private var learnVoice = false
 
-    /** Starts chapter [chapterNo] of [packId] in [lang]: the pack's learn steps, or steps made from its chunks. */
-    fun startLearn(packId: String, chapterNo: Int, lang: String = this.lang): Lesson? {
+    /** The Learn session in progress, kept on the phone after every finished step, so a session cut short (the app
+     *  closed, the phone off, Android ending the app) goes on from the next step. */
+    private val lessonPrefs = app.getSharedPreferences("lesson", android.content.Context.MODE_PRIVATE)
+
+    private fun keepLesson(l: Lesson?) {
+        if (l == null || l.done || l.results.isEmpty()) { lessonPrefs.edit().remove("open").apply(); return }
+        lessonPrefs.edit().putString("open", JSONObject().put("pack", l.packId).put("ch", l.chapterNo).put("lang", l.lang)
+            .put("n", l.steps.size).put("results", org.json.JSONArray(l.results)).put("at", System.currentTimeMillis()).toString()).apply()
+    }
+
+    /** The finished steps of a session of this chapter cut short in the last week, or empty. */
+    private fun keptResults(packId: String, chapterNo: Int, lang: String, steps: Int): List<Int> = runCatching {
+        val o = JSONObject(lessonPrefs.getString("open", null) ?: return emptyList())
+        if (o.getString("pack") != packId || o.getInt("ch") != chapterNo || o.getString("lang") != lang || o.getInt("n") != steps ||
+            System.currentTimeMillis() - o.getLong("at") > 7L * 86_400_000) return emptyList()
+        val a = o.getJSONArray("results")
+        (0 until a.length()).map { a.getInt(it) }.takeIf { it.size < steps }.orEmpty()
+    }.getOrDefault(emptyList())
+
+    /** Starts chapter [chapterNo] of [packId] in [lang]: the pack's learn steps, or steps made from its chunks.
+     *  [resume]: go on after the steps of a session cut short (the screens do; "again" and the tests start afresh). */
+    fun startLearn(packId: String, chapterNo: Int, lang: String = this.lang, resume: Boolean = false): Lesson? {
         val p = pack(packId) ?: return null
         val steps = Learn.steps(p, chapterNo, lang)
         if (steps.isEmpty()) { voiceNote = if (lang == "hi") "इस अध्याय के लिए अभी पाठ नहीं है" else "No lessons for this chapter yet"; return null }
         speaker.stop()
         val ch = chapters(packId).firstOrNull { it.no == chapterNo }
-        lesson = Lesson(p.id, p.titleIn(lang), lang, chapterNo, ch?.title(lang) ?: steps.first().chapter, steps)
+        val kept = if (resume) keptResults(p.id, chapterNo, lang, steps.size) else emptyList()
+        if (!resume) keepLesson(null)
+        lesson = Lesson(p.id, p.titleIn(lang), lang, chapterNo, ch?.title(lang) ?: steps.first().chapter, steps, i = kept.size, results = kept)
         learnHeard = null
         if (lang == "hi") prepareHindiEar()
         return lesson
@@ -1140,8 +1207,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         lesson = n
         val f = n.feedback ?: return
         if (n.step != null && (f.kind == Lesson.Kind.RIGHT || f.kind == Lesson.Kind.REVEAL)) {
+            // every finished step is saved at once (best kept), not only when the session ends
             val finished = n.results.size
-            if (finished == n.steps.size) progress.learned(n.packId, n.chapterNo, finished, n.steps.size, n.stars, n.revisit.map { it.q })
+            progress.learned(n.packId, n.chapterNo, finished, n.steps.size, n.stars, n.revisit.map { it.q })
+            keepLesson(if (finished == n.steps.size) null else n)
         }
     }
 
@@ -1228,7 +1297,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val f = demoFile(p, "page_$lang.jpg")
             val lines = f?.let { runCatching { withContext(Dispatchers.IO) { Ocr.lines(android.graphics.BitmapFactory.decodeFile(it.path)).map { l -> l.text } } }.getOrNull() }
             busy = false
-            if (lines.isNullOrEmpty()) { voiceNote = if (lang == "hi") "पेज पढ़ा नहीं जा सका" else "Could not read the page"; return@launch }
+            if (lines.isNullOrEmpty()) { voiceNote = if (lang == "hi") "पेज पढ़ नहीं पाया। फिर से कोशिश करो।" else "I could not read the page. Please try again."; return@launch }
             pageRaw = lines
             startPracticeFromPage(p.id, lang, lines)
         }
@@ -1283,7 +1352,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
             busy = false
             if (bmp == null || lines.isNullOrEmpty()) {
-                voiceNote = if (hi) "उत्तर-पत्र पढ़ा नहीं जा सका: सीधी, पास से और रोशनी में फ़ोटो लें" else "Could not read the sheet: take the photo straight, close and in good light"
+                voiceNote = if (hi) "उत्तर-पत्र पढ़ नहीं पाया। पेज सीधा रखकर, पास से और रोशनी में फिर से फ़ोटो लो।" else "I could not read the sheet. Take the photo straight, close up and in good light, and try again."
                 return@launch
             }
             val m = Paper.check(s.qs, lines, s.lang)

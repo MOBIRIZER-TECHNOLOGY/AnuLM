@@ -118,7 +118,7 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     val leave = { vm.closeLearn(); onClose() }
     LaunchedEffect(packId, chapterNo, lang) {
         val l = vm.lesson
-        if (l == null || l.packId != packId || l.chapterNo != chapterNo || l.lang != lang) vm.startLearn(packId, chapterNo, lang)
+        if (l == null || l.packId != packId || l.chapterNo != chapterNo || l.lang != lang) vm.startLearn(packId, chapterNo, lang, resume = true)
     }
     val l = vm.lesson?.takeIf { it.packId == packId && it.chapterNo == chapterNo }
     val party = rememberCelebrator()
@@ -185,7 +185,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String) {
     var text by rememberSaveable(l.i) { mutableStateOf("") }
     LaunchedEffect(f?.kind, f?.given) { if (f?.kind == Lesson.Kind.RETRY || f?.kind == Lesson.Kind.PICK) text = "" }
     val ctx = LocalContext.current
-    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.learnListen() }
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.learnListen() else vm.voiceNote = micNote(lang) }
     val mic = {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.learnListen()
         else micPermission.launch(Manifest.permission.RECORD_AUDIO)
@@ -254,7 +254,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String) {
         // the answer bar: type or say (an mcq can be tapped above)
         Surface(color = c.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(bottom = 4.dp)) }
+                vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }
                 if (l.waiting) {
                     if (s.type == "mcq") Text(LS.orSay.of(lang), style = Caption, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -381,7 +381,9 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
                 if (marked == null) {
                     Text(fmtL(LS.answered, lang, s.answers.count { it.value.isNotBlank() }, s.qs.size), style = Caption, color = c.onSurfaceVariant,
                         modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
-                    Button(onClick = { vm.submitPractice() }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(27.dp)) {
+                    // nothing answered yet: nothing to mark (a page of "wrong" would only discourage)
+                    Button(onClick = { vm.submitPractice() }, enabled = s.answers.any { it.value.isNotBlank() },
+                        modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(27.dp)) {
                         Icon(Icons.Rounded.FactCheck, null); Spacer(Modifier.width(8.dp)); Text(LS.submit.of(lang), style = MaterialTheme.typography.titleMedium)
                     }
                 }

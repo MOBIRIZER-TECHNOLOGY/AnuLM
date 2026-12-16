@@ -196,3 +196,21 @@ class KidProgressMathTest {
         assertTrue(KidProgressMath.cheer(0.5f, "hi").any { it in 'ऀ'..'ॿ' })
     }
 }
+
+class NavSaveTest {
+    @Test fun everyRouteSurvivesItsSavedText() {
+        val all = listOf(Route.Home, Route.Onboarding, Route.Settings, Route.Chat, Route.Progress(), Route.Progress("class6_maths"),
+            Route.Subject("class6_maths"), Route.Chapter("class6_maths", 7), Route.Learn("class6_science", 4),
+            Route.Practice("class6_maths", null), Route.Practice("class6_maths", 2), Route.SheetCheck("class6_maths"),
+            Route.Scene("class6_maths", 2, 1))
+        for (r in all) assertEquals(r, NavState.route(NavState.spec(r)))
+        val stack = NavState(listOf(Route.Home, Route.Subject("class6_maths"), Route.Chapter("class6_maths", 2), Route.Learn("class6_maths", 2)))
+        assertEquals(stack.stack, NavState.restore(stack.stack.map(NavState::spec))!!.stack)
+    }
+
+    @Test fun aDamagedSavedStackStartsAfresh() {
+        assertNull(NavState.restore(null))
+        assertNull(NavState.restore(emptyList()))
+        assertNull(NavState.restore(listOf("home", "nonsense:1")))
+    }
+}

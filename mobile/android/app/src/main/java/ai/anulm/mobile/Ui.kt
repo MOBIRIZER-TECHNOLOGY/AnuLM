@@ -248,6 +248,10 @@ val SAMPLE_QUESTIONS: List<String> get() = CATS.filter { it.icon != Icons.Rounde
     .flatMap { c -> c.qs.flatMap { listOf(it.en, it.hi) } }
 
 private val HELPLINES = listOf("1800-180-1551", "14555", "1930", "1947", "1098", "112", "108", "181", "101", "100")
+/** Said when the microphone is refused: what to do instead, kindly. */
+internal fun micNote(lang: String) = if (lang == "hi") "बोलने के लिए माइक चाहिए। कोई बात नहीं: लिखकर पूछो। (माइक बाद में फ़ोन की सेटिंग में चालू कर सकते हो।)"
+    else "I need the microphone to hear you. No problem: type instead. (You can turn the mic on later in the phone's settings.)"
+
 private fun helplines(text: String): List<String> =
     HELPLINES.filter { Regex("(?<![\\d-])" + Regex.escape(it) + "(?![\\d-])").containsMatchIn(text) }.take(3)
 
@@ -317,7 +321,7 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
     picker?.let { (practice, ids) -> ChapterPicker(vm, lang, practice, ids, onClose = { picker = null }, onPick = { id, no ->
         picker = null
         when {
-            !practice && no != null -> vm.startLearn(id, no, lang)
+            !practice && no != null -> vm.startLearn(id, no, lang, resume = true)
             no != null -> vm.startPractice(id, no, lang)
             vm.pack(id)?.demo != null -> vm.practiceDemoPage(id, lang)
             else -> vm.startPracticeFromPage(id, lang)
@@ -498,7 +502,7 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
                          else "You are on mobile data. Wi-Fi is better for ${d.totalMb} MB.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                 }
-                d.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error); Spacer(Modifier.height(8.dp)) }
+                d.error?.let { NoteBar(it); Spacer(Modifier.height(8.dp)) }
                 Button(onClick = { vm.startDownload() }) {
                     Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                     Text(when {
@@ -693,7 +697,7 @@ private fun StudyHome(vm: ChatViewModel, lang: String, onPicker: (Boolean) -> Un
                     Text(S.betterSearch.of(lang), style = MaterialTheme.typography.bodyLarge)
                     Text(when {
                         st.startsWith("downloading") -> st.replace("downloading", S.downloading.of(lang))
-                        st.startsWith("error") -> st
+                        st.startsWith("error") -> st.removePrefix("error: ")
                         else -> S.betterSearchHint.of(lang)
                     }, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                 }
@@ -1146,7 +1150,25 @@ private fun DoneMark(label: String, tint: Color, fresh: Boolean) {
 @Composable
 private fun NoteCard(text: String) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
+        Column(Modifier.padding(16.dp)) {
+            AnuBadge()
+            Spacer(Modifier.height(8.dp))
+            Text(text, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** A short note for the child (could not read the photo, no microphone, nothing heard): kind words on a soft
+ *  colour with a bulb, not red error text; the cross hides it. */
+@Composable
+internal fun NoteBar(text: String, onClose: (() -> Unit)? = null) {
+    val ex = LocalExtra.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(ex.caution)
+        .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("💡", fontSize = 18.sp)
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium.fit(text), color = ex.onCaution, modifier = Modifier.weight(1f))
+        if (onClose != null) IconButton(onClick = onClose, Modifier.size(36.dp)) { Icon(Icons.Rounded.Close, null, Modifier.size(18.dp), tint = ex.onCaution) }
     }
 }
 
@@ -1261,14 +1283,14 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     // A transcript lands in the box to be checked (and edited) before it is sent.
     LaunchedEffect(vm.heard) { vm.heard?.let { text = it.second } }
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) vm.startListening() else vm.voiceNote = if (lang == "hi") "माइक की अनुमति नहीं मिली" else "Microphone permission not given"
+        if (ok) vm.startListening() else vm.voiceNote = micNote(lang)
     }
     val mic = {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
             vm.startListening() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
     val livePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) vm.startLive() else vm.voiceNote = if (lang == "hi") "माइक की अनुमति नहीं मिली" else "Microphone permission not given"
+        if (ok) vm.startLive() else vm.voiceNote = micNote(lang)
     }
     val goLive = {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
@@ -1328,7 +1350,11 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     LaunchedEffect(vm.autoListen) { if (vm.autoListen) { vm.autoListen = false; mic() } }
     Surface(color = c.background) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
-        vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(start = 24.dp, top = 6.dp)) }
+        // Work with no answer bubble yet (reading a photo, making questions): a thin moving line, so it never looks stuck.
+        val last = vm.messages.lastOrNull()
+        if (vm.busy && last?.pending != true && last?.streaming != true)
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).clip(RoundedCornerShape(50)))
+        vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }
         if (vm.pageLines > 0) Row(Modifier.padding(start = 20.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.DocumentScanner, null, tint = c.primary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
