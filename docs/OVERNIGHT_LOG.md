@@ -213,3 +213,18 @@ hashes only in git. Not yet tried on the OPPO: install after v11.
   the retrain. Status and next steps: docs/LEARNING_APP_PLAN.md.
 - Emulator voice timings are not meaningful (recognition 10 s for 2.5 s of audio while v12 trains);
   measure on the OPPO.
+
+### v12 (calculator-step reasoning adapter), scored 10:28
+
+| check | v11 | v12 |
+|---|---|---|
+| reasoning, all | 66.0% | **77.1%** |
+| money / multiply / clock | 75 / 83 / 92 | 79 / 88 / 92 |
+| weekday / order / compare | 50 / 29 / 67 | 67 / 46 / 92 |
+| multi-step test | 93.2 | 91.8 |
+| multi-step fresh_s41 | 95.0 | 93.9 |
+| multi-query main (full / tools) | 94 / 97 | 94 / 97 (same) |
+| multi-query fresh (tools) | 96 | 94 |
+
+Word problems up 11 points; phone commands down 1-2 points. Not exported (rule: export only if
+nothing drops). Pawan to decide; v13 (toolkit data, experiments/toolkit) is the planned fix for the commands.
