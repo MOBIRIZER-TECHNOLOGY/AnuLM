@@ -64,3 +64,31 @@ from the syllabus; no NCERT (or other) text, exercise or example was copied, tra
 - Clinical thermometers are now mostly digital; the kink applies to the mercury type, which the chunk describes.
 - Keyword point-matching cannot judge sense: q_06 (four features of living things) accepts only grow,
   breathe, food and reproduce, so a child who writes "respond" or "excrete" loses that mark.
+
+## Learn steps (`learn.jsonl`, added 2026-12-16)
+
+- 86 steps: 43 `en` + 43 `hi`, the same lesson in both languages, for all 10 chapters that have chunks
+  (2, 3, 4, 5, 7, 8, 9, 10, 11, 12). 4 steps a chapter; 5 for chapters 3 and 9 (two chunks each) and 10.
+  Types: 46 mcq, 20 blank, 20 short. Every chapter and language has an mcq and a blank or short. Bits are
+  at most 158 characters.
+- Each step is based on one chunk of its chapter, and goes from naming a fact to using it (e.g. ch 5: SI unit ->
+  6 cm in mm -> best unit for towns -> length on a scale whose zero end is broken; ch 2: net veins -> parallel
+  veins -> taproot -> "wheat has parallel veins, so which root?").
+- `class6_check.py science`: 0 problems.
+- What I checked beyond the checker (small script, not committed): no hint passes its own `accept` (two did and
+  were reworded); every `explain` contains the answer; no `short` question already contains its accepted answer
+  (the towel question did, so it is now an mcq); a list of typical wrong typed answers (renewable, attract,
+  taproot, clinical, Venus, 600 mm, 9 cm, ...) is rejected.
+- Facts are the same as the chunks (see "How facts were checked" above), plus "over a thousand Earths fit
+  inside Jupiter" (about 1300 by volume). Hindi was read again for natural wording; Hindi `accept` groups
+  include the English term and a Hinglish spelling where children use one (protein, fibrous/jhakda, budh).
+
+Doubtful / known limits:
+- `l6sci_hi_11_3` (blank, answer अनवीकरणीय): the app's fuzzy match (one letter may differ in words of 5+
+  letters) also accepts the opposite word नवीकरणीय. The English row is safe ("non renewable" needs both words).
+  This needs a fix in the matcher (PointCheck.kt / class6_check.py, not my files), e.g. no fuzzy match
+  when the difference is a leading अ / "non" / "un".
+- Typed answers that negate the right word still pass in general (keyword matching); avoided where I could by
+  asking for the term that carries the negation (non-renewable) or by using mcq.
+- `l6sci_*_10_2` accepts "droop"/सिकुड़ as well as "close"/बंद for the touch-me-not; the leaflets fold and
+  the leaf droops, so both are fair for Class 6.
