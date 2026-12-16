@@ -107,6 +107,13 @@ elif [ "$MODE" = v12 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.47; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl"
   OUT=ckpt_agent_multistep_v12.pt; STEPS=2400; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v13 ]; then
+  # v12 + toolkit data (experiments/toolkit/build_toolkit_v13.py, REVIEW_toolkit_v13.md): email, reminder and
+  # calculator commands in en/hi/Hinglish with contrast rows, aimed at v12's 1-2 point drop on phone commands.
+  # Agent weight 0.47 -> 0.44 to make room for toolkit 0.03; everything else as v12.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.44; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8"
+  OUT=ckpt_agent_multistep_v13.pt; STEPS=2400; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
