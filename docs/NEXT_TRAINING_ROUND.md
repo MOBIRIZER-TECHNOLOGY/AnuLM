@@ -4,8 +4,8 @@ Pawan, 2026-12-16: fold the new licence-clean study data into the next training 
 Local only; open-sourcing waits for his yes.
 
 ## New data
-- `edtech/qa/class6/*.jsonl`: our own Class 6 Q&A (maths 864, hindi 1264, english 1552; science, social and
-  Cambridge-only topics in progress). Spec `edtech/qa/QA_SPEC.md`, checker `edtech/qa/check_qa.py`, reviews
+- `edtech/qa/class6/*.jsonl`: our own Class 6 Q&A, 5,888 rows (maths 864, hindi 1264, english 1552, science 928,
+  social 960, Cambridge-only 320; half Hindi, half English). Spec `edtech/qa/QA_SPEC.md`, checker `edtech/qa/check_qa.py`, reviews
   `edtech/qa/REVIEW_class6_*.md`.
 - `data/edtech/open/` (not in git): CC BY / CC BY-SA / public-domain chunks, builders and manifest in `edtech/data/`,
   licences in `edtech/licences.json`. Use as reading / grounded-answer material with attribution kept; CC BY-SA
