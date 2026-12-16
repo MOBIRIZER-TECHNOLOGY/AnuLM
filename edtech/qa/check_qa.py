@@ -56,7 +56,7 @@ EVAL_GLOBS = [
 
 DEV_LETTER = re.compile(r"[ऀ-ॣॱ-ॿ]")
 DEV_DIGIT = re.compile(r"[०-९]")
-STEP = re.compile(r"<<([^<>]*?)=([^<>=]*)>>")
+STEP = re.compile(r"<<((?:(?!<<|>>)[^=])+?)=([^<>=]*)>>")     # also <<a > b=yes>>
 
 
 # ------------------------------------------------------------------ text helpers
@@ -72,7 +72,14 @@ def words(s: str) -> list[str]:
 
 
 def runs(ws: list[str], n: int) -> set[tuple]:
-    return {tuple(ws[i:i + n]) for i in range(len(ws) - n + 1)}
+    """Word runs of length n that have at least 3 words with letters (a run of numbers like 1 2 3 4 ... is no
+    sign of copying)."""
+    out = set()
+    for i in range(len(ws) - n + 1):
+        g = tuple(ws[i:i + n])
+        if sum(1 for w in g if any(c.isalpha() for c in w)) >= 3:
+            out.add(g)
+    return out
 
 
 def letters(s: str) -> list[str]:
@@ -202,25 +209,44 @@ def eval_strings() -> tuple[list[str], list[str]]:
     return sorted(out), [str(Path(f).relative_to(ROOT)) for f in files]
 
 
-def copy_texts() -> tuple[list[str], list[str]]:
-    """Text under data/edtech/open/<source id>/ whose source is not CC licensed (or not in the manifest)."""
+def folder_licence(name: str) -> str:
+    """The licence of data/edtech/open/<name>/: a manifest source whose id is or starts with the folder name,
+    else an 'avoid' entry that names it ("OpenStax (CC BY-NC-SA)"), else unknown."""
+    man = json.loads((ROOT / "edtech" / "licences.json").read_text(encoding="utf-8"))
+    n = name.lower()
+    for s in man["sources"]:
+        if s["id"] == n or s["id"].startswith(n + "_") or s["id"].endswith("_" + n):
+            return s.get("licence", "")
+    for a in man.get("avoid", []):
+        if a.lower().startswith(n):
+            m = re.search(r"\(([^)]*)\)", a)
+            return m.group(1) if m else ""
+    return ""
+
+
+def is_cc(licence: str) -> bool:
+    u = licence.upper()
+    return u.startswith("CC") or " CC" in u or "/CC" in u
+
+
+def copy_texts() -> tuple[dict, dict]:
+    """Text under data/edtech/open/<folder>/, split into non-CC (or unknown licence) and CC sources:
+    {folder: [texts]} each."""
+    non_cc, cc = collections.defaultdict(list), collections.defaultdict(list)
     if not OPEN_DIR.exists():
-        return [], []
-    src = sources()
-    texts, files = [], []
+        return non_cc, cc
+    lic = {}
     for f in sorted(OPEN_DIR.rglob("*")):
         if not f.is_file() or f.suffix.lower() not in {".txt", ".jsonl", ".json", ".md", ".csv", ".tsv", ".html"}:
             continue
-        sid = f.relative_to(OPEN_DIR).parts[0]
-        lic = src.get(sid, {}).get("licence", "").upper()
-        if lic.startswith("CC") or " CC" in lic:
-            continue
+        top = f.relative_to(OPEN_DIR).parts[0] if len(f.relative_to(OPEN_DIR).parts) > 1 else "(top)"
+        if top not in lic:
+            lic[top] = folder_licence(top)
         try:
-            texts.append(f.read_text(encoding="utf-8", errors="ignore"))
-            files.append(str(f.relative_to(ROOT)))
+            (cc if is_cc(lic[top]) else non_cc)[top].append(f.read_text(encoding="utf-8", errors="ignore"))
         except OSError:
             pass
-    return texts, files
+    return non_cc, cc
 
 
 # ------------------------------------------------------------------ the check
@@ -363,7 +389,7 @@ def check(rows: list[tuple[str, int, dict]], full: bool, with_eval: bool, quiet:
         index = collections.defaultdict(set)
         for i, n in enumerate(ns):
             ws = n.split()
-            for g in runs(ws, 3) or {tuple(ws)}:
+            for g in {tuple(ws[k:k + 3]) for k in range(max(1, len(ws) - 2))}:
                 index[g].add(i)
         cand = set()
         for g, members in index.items():
@@ -408,19 +434,26 @@ def check(rows: list[tuple[str, int, dict]], full: bool, with_eval: bool, quiet:
                                    f"'{' '.join(next(iter(shared)))}'")
         if not quiet:
             print(f"eval overlap: {len(good)} rows against {len(ev)} strings from {len(files)} files")
-        texts, cfiles = copy_texts()
-        if cfiles:
+        non_cc, cc = copy_texts()
+        for group, fatal in ((non_cc, True), (cc, False)):
+            if not group:
+                continue
             cg = set()
-            for t in texts:
-                cg |= runs(words(t), COPY_RUN)
+            for texts in group.values():
+                for t in texts:
+                    cg |= runs(words(t), COPY_RUN)
             for r in good:
                 for fld in ("question", "answer"):
                     if runs(words(r.get(fld, "")), COPY_RUN) & cg:
-                        E(r.get("id"), f"{fld} shares a {COPY_RUN}-word run with non-CC text in data/edtech/open")
-            if not quiet:
-                print(f"copy guard: {len(cfiles)} non-CC files under data/edtech/open")
-        elif not quiet:
-            print("copy guard: data/edtech/open/ has no files (skipped)")
+                        msg = (f"{fld} shares a {COPY_RUN}-word run with "
+                               f"{'non-CC' if fatal else 'CC (needs credit, not our own words)'} text in data/edtech/open")
+                        (E(r.get("id"), msg) if fatal else warn.append(f"{r.get('id')}: {msg}"))
+        if not quiet:
+            if non_cc or cc:
+                print(f"copy guard: data/edtech/open non-CC {sorted(non_cc)} ({sum(map(len, non_cc.values()))} files), "
+                      f"CC {sorted(cc)} ({sum(map(len, cc.values()))} files)")
+            else:
+                print("copy guard: data/edtech/open/ has no files (skipped)")
 
     # coverage
     by_topic = collections.defaultdict(list)

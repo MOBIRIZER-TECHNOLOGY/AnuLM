@@ -83,7 +83,8 @@ also at least one `worked` and one `numeric`; at least one row of each difficult
   numerator and denominator arithmetic in steps (`3/4 = <<3 × 2=6>>/<<4 × 2=8>>`), since the calculator
   prints decimals.
 - Plain `a op b = c` written in the text or `steps` is also recomputed by the checker, so it must be right.
-  Write unit facts in words ("1 m is 100 cm"), not as `1 = 100`.
+  Write unit facts in words ("1 m is 100 cm"), not as `1 = 100`. When a question or a `misconception`
+  answer shows a child's wrong working, write it without `=` ("she wrote 2 × 3, that is 6, for 2 cubed").
 - Hindi rows: natural Hindi in Devanagari, the words a Hindi-medium school uses (परिमाप, क्षेत्रफल, भिन्न,
   अंश, हर); add the English term in brackets once where it helps (परिमाप (perimeter)). Digits 0-9 and
   symbols as in English rows. Use `।` at sentence ends. Not a word-by-word translation of the English row:
@@ -115,12 +116,14 @@ maths `numeric`/`worked` rows have a step and `worked` rows have `steps`; exact 
 duplicates (same language, similarity >= 0.9) across all files given; the licence manifest and private-eval
 hashes (`anulm.data.licences.check_rows`); overlap with every eval/test set in `CLAUDE.md` plus
 `data/edtech/eval_private/` (an exact question match, or any 8-word run shared by the question or answer);
-any 12-word run shared with text under `data/edtech/open/` from a source that is not CC licensed (NCERT
-copy guard; skipped when that folder does not exist).
+any 12-word run shared with text under `data/edtech/open/<folder>/` whose source is not CC licensed or not
+known (NCERT copy guard; the folder's licence comes from `edtech/licences.json`, by source id or the avoid
+list). A word run counts only if at least 3 of its words have letters (runs of plain numbers do not).
 
 With `--full`, also errors: a topic of the subject with fewer than 8 rows in a language, or missing a
 required kind. Warnings (do not fail): questions that are the same template with only the numbers changed;
-a topic without all three difficulties.
+a topic without all three difficulties; a 12-word run shared with CC-licensed text under `data/edtech/open/`
+(still not our own words: rewrite it).
 
 The checker prints counts by chapter, kind, language and difficulty; paste them into the review.
 
