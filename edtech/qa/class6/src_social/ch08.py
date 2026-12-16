@@ -7,8 +7,8 @@ en("mcq", 2, "How many languages are listed in the Eighth Schedule of the Consti
    opts=["2", "14", "22", "100"])
 en("fill", 1, "Maithili, a language spoken widely in north Bihar, was added to the Eighth Schedule of the Constitution in the year ____.",
    "2003. Maithili was added along with Bodo, Dogri and Santhali, which raised the number of scheduled languages to 22.")
-en("short", 2, "Why do people in different parts of India eat different staple foods?",
-   "People eat what grows well in their region. Rice grows well in rainy places like Bengal, Kerala and much of Bihar, so it is a staple there, while wheat and millets suit drier areas like Punjab and Rajasthan, where rotis are common.")
+en("short", 2, "Why are so many Indians able to speak two or three languages?",
+   "Many children grow up speaking a home language such as Maithili, Bhojpuri or Tamil, then learn the state's main language and English or Hindi at school. People also pick up languages at markets, at work and when they move to other states, so speaking more than one language is normal in India.")
 en("long", 2, "Give examples of how clothing in India varies with region and climate.",
    "Clothing in India suits the weather, the work people do and local traditions. In cold Ladakh and Kashmir, people wear thick woollen garments like the pheran. In hot, dry Rajasthan, men often wear turbans and loose cotton clothes that protect from the sun, and women wear colourful ghagras and odhnis. In Kerala's warm, humid climate, the light white mundu is common. In Bihar, people wear sarees, dhotis, kurtas and salwar-kameez, and woollen shawls in winter. Weaving traditions also differ, like Bhagalpur silk, Banarasi silk and Kanchipuram silk. This variety shows creativity and adaptation to nature.")
 en("misconception", 2, "Riya thinks that everyone in India speaks Hindi as their first language. Correct this idea.",
@@ -25,8 +25,8 @@ hi("mcq", 1, "इनमें से कौन-सी भाषा बिहा�
    opts=["मैथिली", "तमिल", "मलयालम"])
 hi("fill", 1, "भारत के संविधान की आठवीं अनुसूची में कुल ____ भाषाएँ शामिल हैं।",
    "22। इनमें हिंदी, बांग्ला, उर्दू, तमिल, तेलुगु, मैथिली जैसी भाषाएँ हैं। इनके अलावा भी भारत में सैकड़ों भाषाएँ और बोलियाँ बोली जाती हैं।")
-hi("short", 2, "भारत के अलग-अलग भागों में मुख्य भोजन अलग क्यों है?",
-   "लोग वही अनाज ज़्यादा खाते हैं जो उनके क्षेत्र में अच्छा उगता है। ज़्यादा बारिश वाले बंगाल, केरल और बिहार के बड़े भाग में धान होता है, इसलिए चावल मुख्य है; कम बारिश वाले पंजाब और राजस्थान में गेहूँ और बाजरा ज़्यादा खाए जाते हैं।")
+hi("short", 2, "बहुत से भारतीय दो या तीन भाषाएँ क्यों बोल लेते हैं?",
+   "बहुत से बच्चे घर में मैथिली, भोजपुरी, मगही या उर्दू जैसी भाषा बोलते हुए बड़े होते हैं, फिर स्कूल में हिंदी और अंग्रेज़ी सीखते हैं। बाज़ार, काम और दूसरे राज्यों में जाने से भी लोग नई भाषाएँ सीख लेते हैं। इसलिए भारत में कई भाषाएँ बोलना आम बात है।")
 hi("long", 2, "बिहार के भीतर ही भाषा और भोजन की विविधता के उदाहरण देकर समझाइए।",
    "बिहार अपने-आप में विविधता से भरा है। पश्चिमी बिहार में भोजपुरी, उत्तर में मैथिली और बज्जिका, दक्षिण-मध्य में मगही और पूर्व में अंगिका बोली जाती है, और हिंदी व उर्दू भी व्यापक हैं। भोजन में लिट्टी-चोखा, सत्तू, दाल-भात, मिथिला का मखाना और मछली, गया का तिलकुट और सिलाव का खाजा प्रसिद्ध हैं। त्योहारों में छठ, होली, दीवाली, ईद, सामा-चकेवा और सरहुल जैसे पर्व मनाए जाते हैं। इसलिए विविधता केवल पूरे भारत में नहीं, एक ही राज्य के भीतर भी दिखती है।")
 hi("misconception", 2, "अनु सोचती है, 'जो लोग हमारी भाषा नहीं बोलते या हमारा खाना नहीं खाते, वे हमसे कम भारतीय हैं।' उसकी सोच गलत क्यों है?",
