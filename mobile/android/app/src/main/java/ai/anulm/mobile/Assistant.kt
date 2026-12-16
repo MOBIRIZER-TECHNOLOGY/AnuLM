@@ -1,5 +1,10 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.Mel
+import ai.anulm.sdk.Vision
+import ai.anulm.sdk.AnuLMEngine
+import ai.anulm.sdk.AdapterGate
+
 /**
  * One question -> one answer, the way the app answers it. The UI and the on-device test runner
  * (DevTools.runScript) both call this, so what is tested is exactly what is shown.

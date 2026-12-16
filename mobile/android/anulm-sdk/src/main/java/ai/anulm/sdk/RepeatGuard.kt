@@ -1,4 +1,4 @@
-package ai.anulm.mobile
+package ai.anulm.sdk
 
 /**
  * Ends a decode loop that has started repeating itself: the phone's copy of serve.py's `RepeatGuard`,

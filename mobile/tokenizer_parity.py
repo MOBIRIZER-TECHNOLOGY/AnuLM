@@ -2,9 +2,9 @@
 
     python mobile/tokenizer_parity.py
 
-Reads mobile/android/app/src/main/assets/tokenizer.json with the `tokenizers` library (the
+Reads mobile/android/anulm-sdk/src/main/assets/tokenizer.json with the `tokenizers` library (the
 reference hf_tokenizer.py verified against bpe.py) and writes
-mobile/android/app/src/test/resources/tokenizer_parity.jsonl: {"text", "ids"} per line, for the
+mobile/android/anulm-sdk/src/test/resources/tokenizer_parity.jsonl: {"text", "ids"} per line, for the
 exporter's probes plus number- and script-heavy lines. BpeTokenizerTest.kt replays it, so rerun
 this whenever the asset changes (e.g. when a digit-isolating tokenizer ships).
 """
@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from anulm.hf.hf_tokenizer import PROBES  # noqa: E402
 
-ASSET = ROOT / "mobile/android/app/src/main/assets/tokenizer.json"
-OUT = ROOT / "mobile/android/app/src/test/resources/tokenizer_parity.jsonl"
+ASSET = ROOT / "mobile/android/anulm-sdk/src/main/assets/tokenizer.json"
+OUT = ROOT / "mobile/android/anulm-sdk/src/test/resources/tokenizer_parity.jsonl"
 EXTRA = [
     "Ravi had 710 rupees. He buys a pen for 40 rupees and a book for 80 rupees. How many rupees are left?",
     "रवि के पास 370 रुपये हैं। वह 110 रुपये का पेन खरीदता है।",

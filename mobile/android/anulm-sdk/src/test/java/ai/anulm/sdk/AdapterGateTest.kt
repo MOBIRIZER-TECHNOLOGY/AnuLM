@@ -1,4 +1,4 @@
-package ai.anulm.mobile
+package ai.anulm.sdk
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

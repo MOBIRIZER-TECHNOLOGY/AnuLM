@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "AnuLMMobile"
-include(":app", ":model_pack")
+include(":app", ":model_pack", ":anulm-sdk")

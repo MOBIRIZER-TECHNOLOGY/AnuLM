@@ -1,4 +1,4 @@
-package ai.anulm.mobile
+package ai.anulm.sdk
 
 /**
  * The switch of a one-file model with an adapter (anulm.json "adapter": true; export_omni.py

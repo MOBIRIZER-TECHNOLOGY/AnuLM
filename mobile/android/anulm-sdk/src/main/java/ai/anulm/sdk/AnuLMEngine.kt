@@ -1,4 +1,4 @@
-package ai.anulm.mobile
+package ai.anulm.sdk
 
 import org.pytorch.executorch.EValue
 import org.pytorch.executorch.Module

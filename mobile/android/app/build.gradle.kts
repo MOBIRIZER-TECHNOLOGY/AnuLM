@@ -47,7 +47,7 @@ android {
 }
 
 dependencies {
-    implementation("org.pytorch:executorch-android:1.5.1")
+    implementation(project(":anulm-sdk"))       // runtime, gated tools, model downloader
     // Page scan and copy check: printed and handwritten text in a photo, on the phone (ML Kit, bundled model, offline).
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     implementation("com.facebook.soloader:soloader:0.10.5")

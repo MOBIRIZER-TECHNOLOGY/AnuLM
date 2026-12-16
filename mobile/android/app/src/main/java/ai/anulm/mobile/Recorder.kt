@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.Mel
+
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord

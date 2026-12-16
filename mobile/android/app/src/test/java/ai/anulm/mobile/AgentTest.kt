@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.Vision
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,4 +1,4 @@
-package ai.anulm.mobile
+package ai.anulm.sdk
 
 import org.json.JSONArray
 import org.json.JSONObject

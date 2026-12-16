@@ -1,5 +1,8 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.Mel
+import ai.anulm.sdk.Vision
+
 import android.content.Context
 import android.util.Log
 import org.json.JSONArray
