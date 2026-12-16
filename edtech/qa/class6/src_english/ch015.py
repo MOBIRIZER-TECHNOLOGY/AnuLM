@@ -24,7 +24,7 @@ hi("concept", 1, "सच्ची कहानी (true story) किसे क�
    "सच्ची कहानी असली लोगों और असली घटनाओं के बारे में होती है, कल्पना नहीं। इला सचानी का पाठ एक सच्ची कहानी है, जो गुजरात की एक महिला के बारे में है जो अपने पैरों से सुंदर कढ़ाई करती हैं।")
 hi("mcq", 1, "इला सचानी किस काम के लिए जानी जाती हैं?",
    "पैरों से कढ़ाई करने के लिए। कढ़ाई (embroidery) आम तौर पर हाथों से की जाती है, इसलिए पैरों से इतना बारीक काम करना बहुत ख़ास है।",
-   opts=["पैरों से कढ़ाई करने के लिए", "गाना गाने के लिए", "खेती करने के लिए"])
+   opts=["पैरों से कढ़ाई करने के लिए", "मंच पर लोकगीत गाने के लिए", "नए तरीकों से खेती करने के लिए"])
 hi("fill", 1, "खाली जगह भरिए: Ila Sachani makes beautiful designs on cloth with her ____. (इला सचानी अपने पैरों से कपड़े पर सुंदर डिज़ाइन बनाती हैं।)",
    "feet. Feet, foot का बहुवचन है, जिसका अर्थ है पैर। एक पैर के लिए foot और दो के लिए feet कहते हैं।")
 hi("short", 2, "इला सचानी की कहानी पढ़कर हमें क्या प्रेरणा मिलती है?",
@@ -61,7 +61,7 @@ hi("concept", 1, "'Courage' (साहस) शब्द का अर्थ उ�
    "Courage का अर्थ है साहस, यानी डर या मुश्किल के बावजूद आगे बढ़ना। उदाहरण: Raju was afraid of the stage, but he showed courage and recited his poem in the assembly.")
 hi("mcq", 1, "किसी दिव्यांग सहपाठी के साथ सबसे अच्छा व्यवहार कौन-सा है?",
    "उसे बराबर का दोस्त मानकर साथ शामिल करना। सम्मान और साथ सबसे ज़रूरी हैं। उस पर दया दिखाना या उसे खेल से बाहर रखना ठीक नहीं है।",
-   opts=["उसे बराबर का दोस्त मानकर साथ शामिल करना", "सिर्फ़ उस पर दया दिखाना", "उसे खेल से बाहर रखना"])
+   opts=["उसे बराबर का दोस्त मानकर साथ शामिल करना", "सिर्फ़ उस पर दया दिखाना और कुछ न करने देना", "उसे बचाने के लिए खेल से बाहर रखना"])
 hi("fill", 1, "खाली जगह भरिए: She never gave ____, even when the work was hard. (काम कठिन होने पर भी उसने कभी हार नहीं मानी।)",
    "up. 'Give up' का अर्थ है हार मान लेना। 'Never gave up' यानी कभी हार नहीं मानी।")
 hi("short", 2, "'Disability' (दिव्यांगता) होने पर भी लोग सफल कैसे होते हैं?",
@@ -80,7 +80,7 @@ en("concept", 1, "We call a potter who shapes a perfect pot in minutes 'skilful'
    "Skilful means very good at doing something because of practice and training. Sentence: The skilful potter shaped a smooth pot on his wheel in just a few minutes.")
 en("mcq", 1, "What does 'inspire' mean?",
    "To fill someone with the wish to do something good. A brave person's story can inspire us to try harder. It does not mean to frighten or to forget.",
-   opts=["To fill someone with the wish to do something good", "To frighten someone", "To forget something"])
+   opts=["To fill someone with the wish to do something good", "To frighten someone so that they stop trying", "To forget something that happened long ago"])
 en("fill", 1, "Choose 'admire', 'ignore' or 'damage' to fill the blank: We ____ people who work hard and never give up.",
    "admire. To admire means to look up to someone with respect. 'Ignore' means to pay no attention and 'damage' means to harm, so they do not fit.")
 en("short", 2, "What is the difference between 'talent' and 'skill'?",

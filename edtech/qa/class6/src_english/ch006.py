@@ -7,7 +7,7 @@ en("concept", 1, "What is a 'misunderstanding'? Give a small example.",
    "A misunderstanding happens when someone understands a word or action wrongly and thinks something that is not true. Example: Ritu waved at Komal from the bus, but Komal thought Ritu was waving at someone else and felt ignored. Nobody meant any harm; it was only a misunderstanding.")
 en("mcq", 1, "The Chair is mainly a story about what?",
    "Friends and a misunderstanding that is cleared. The story uses a chair as part of a problem between friends that gets sorted out. It is not about making furniture or selling a chair.",
-   opts=["Friends and a misunderstanding that is cleared", "How to make furniture", "Selling a chair in a shop"])
+   opts=["Friends and a misunderstanding that is cleared", "How a carpenter makes furniture", "A shopkeeper selling chairs in a market"])
 en("fill", 1, "When a misunderstanding is explained and both friends see the truth, we say it is ____ up.",
    "cleared. 'Clear up' means to explain and remove the confusion, like clouds clearing to show the sun.")
 en("short", 2, "How can a small object like a chair start a problem between friends in a story?",
@@ -25,7 +25,7 @@ hi("concept", 1, "Misunderstanding (ग़लतफ़हमी) किसे �
    "जब कोई किसी की बात या काम का ग़लत मतलब निकाल ले, तो उसे ग़लतफ़हमी (misunderstanding) कहते हैं। जैसे: सोनू ने आरिफ़ को देखकर हाथ नहीं हिलाया, क्योंकि उसने चश्मा नहीं पहना था, पर आरिफ़ समझा कि सोनू नाराज़ है।")
 hi("mcq", 1, "The Chair कहानी का मुख्य विषय क्या है?",
    "दोस्तों के बीच ग़लतफ़हमी और उसका दूर होना। कहानी में कुर्सी दोस्तों की एक उलझन का हिस्सा है, जो अंत में सुलझ जाती है। यह कुर्सी बनाने या बेचने की कहानी नहीं है।",
-   opts=["दोस्तों के बीच ग़लतफ़हमी और उसका दूर होना", "कुर्सी बनाने का तरीका", "कुर्सी की दुकान"])
+   opts=["दोस्तों के बीच ग़लतफ़हमी और उसका दूर होना", "बढ़ई का कुर्सी बनाने का तरीका", "बाज़ार में कुर्सियों की दुकान"])
 hi("fill", 1, "खाली जगह भरिए: The friends talked and the ____ was cleared.",
    "misunderstanding. बातचीत करने से ग़लतफ़हमी दूर हो गई। 'Cleared' का अर्थ यहाँ 'साफ़ हो गई' या 'दूर हो गई' है।")
 hi("short", 2, "ग़लतफ़हमी अक्सर क्यों बढ़ जाती है?",

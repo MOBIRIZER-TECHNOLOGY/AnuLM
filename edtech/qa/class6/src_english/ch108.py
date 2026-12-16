@@ -6,7 +6,7 @@ en("concept", 1, "What is a topic sentence in a paragraph?",
    "A topic sentence is usually the first sentence of a paragraph. It tells the reader the main idea of the whole paragraph. The other sentences give details, reasons or examples about that idea. Example: 'Our village pond is the busiest place in the morning.'")
 en("mcq", 1, "Which sentence would make the best topic sentence for a paragraph about a school library?",
    "Our school library is my favourite place to spend free time. It states the main idea clearly. The other two are small details that could come later in the paragraph.",
-   opts=["Our school library is my favourite place to spend free time.", "It has a blue door.", "The fan makes a noise."])
+   opts=["Our school library is my favourite place to spend free time.", "The library has a blue door near the stairs.", "The fan in the library makes a noise."])
 en("fill", 1, "A good paragraph has one main idea, and every sentence in it should be about that ____.",
    "idea. If a sentence talks about something else, it belongs in a different paragraph.")
 en("short", 2, "Which sentence does not belong in this paragraph? 'Mangoes are loved all over India. They are sweet and juicy. My cousin has a new bicycle. People make pickles and aam panna from them.'",
@@ -24,7 +24,7 @@ hi("concept", 1, "अनुच्छेद (paragraph) में topic sentence 
    "Topic sentence अनुच्छेद का मुख्य वाक्य है, जो प्रायः सबसे पहले आता है और बताता है कि पूरा अनुच्छेद किस बारे में है। बाकी वाक्य उसी बात के उदाहरण और विवरण देते हैं। जैसे: My grandmother is the best storyteller in our family.")
 hi("mcq", 1, "'Importance of trees' पर अनुच्छेद के लिए सबसे अच्छा topic sentence कौन-सा है?",
    "Trees are very important for all living things. यह पूरे विषय का मुख्य विचार बताता है। बाकी दो वाक्य छोटे विवरण हैं, जो बाद में आ सकते हैं।",
-   opts=["Trees are very important for all living things.", "A crow sat on the tree.", "Neem leaves are bitter."])
+   opts=["Trees are very important for all living things.", "A crow sat on the tree near my window.", "Neem leaves are bitter to taste."])
 hi("fill", 1, "खाली जगह भरिए: अनुच्छेद के अंत में आने वाला वाक्य, जो पूरी बात को समेटता है, ____ sentence कहलाता है।",
    "closing. Closing sentence (समापन वाक्य) मुख्य विचार को दोबारा छोटे रूप में कहकर अनुच्छेद पूरा करता है।")
 hi("short", 2, "अनुच्छेद लिखने से पहले क्या तैयारी करनी चाहिए? दो बातें बताइए।",

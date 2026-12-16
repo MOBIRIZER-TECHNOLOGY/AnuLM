@@ -79,8 +79,8 @@ T("eng.08.03")
 en("concept", 1, "A hen sits on her eggs until the chicks 'hatch'. Explain the verb 'hatch' and write a sentence of your own using it.",
    "To hatch means to come out of an egg by breaking the shell. Sentence: The chicks will hatch in about three weeks.")
 en("mcq", 1, "Choose the correct meaning of 'fledgling'.",
-   "A young bird that is just learning to fly. It has new feathers but is not yet an expert flyer. An old bird or a bird's nest is something else.",
-   opts=["A young bird that is just learning to fly", "A very old bird", "A bird's nest"])
+   "A young bird that is just learning to fly. It has new feathers but is not yet an expert flyer. An old bird or a nest is something else.",
+   opts=["A young bird that is just learning to fly", "A very old bird that cannot fly", "A nest made of twigs and grass"])
 en("fill", 1, "Fill in the blank with 'shell', 'straw' or 'wings': The bird spread its ____ and flew up into the sky.",
    "wings. Birds fly by moving their wings. A shell is the hard cover of an egg, and straw is dry grass used to make nests.")
 en("short", 2, "What is the difference between a 'nest' and a 'cage'?",

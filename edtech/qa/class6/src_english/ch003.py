@@ -7,7 +7,7 @@ en("concept", 1, "What is a 'light-hearted' story? Give one sign that a story is
    "A light-hearted story is cheerful and fun to read, even if something exciting happens in it. One sign: the problems end well and the story makes you smile or laugh, instead of feeling sad or scared. Rama to the Rescue is a light-hearted story of this kind.")
 en("mcq", 1, "What is a 'pretend game'?",
    "A game in which children imagine they are someone else or somewhere else. For example, children may pretend to be shopkeepers, doctors or explorers. It is not a game with fixed scores like cricket, and it is not a real job.",
-   opts=["A game in which children imagine they are someone else or somewhere else", "A game with a ball and fixed scores", "A real job done by adults"])
+   opts=["A game in which children imagine they are someone else or somewhere else", "A game played with a ball, a bat and fixed scores", "A real job that adults do to earn money"])
 en("fill", 1, "Something that nobody expects to happen is called ____.",
    "unexpected. 'Un-' means 'not', so unexpected means 'not expected'. A rescue that suddenly happens in the middle of a game is an unexpected rescue.")
 en("short", 2, "In a story about children playing a pretend game, why might a real rescue be surprising?",
@@ -44,7 +44,7 @@ en("concept", 1, "What does 'presence of mind' mean? Give a small example.",
    "Presence of mind means thinking calmly and acting quickly in a sudden problem, instead of panicking. Example: when a pan of oil caught fire, Salma quickly covered it with a lid instead of pouring water on it. That was presence of mind.")
 en("mcq", 1, "Which action shows presence of mind?",
    "Switching off the main power when a wire sparks. It is calm, quick and safe. Screaming does not solve the problem, and touching the wire is dangerous.",
-   opts=["Switching off the main power when a wire sparks", "Screaming and running around", "Touching the sparking wire"])
+   opts=["Switching off the main power when a wire sparks", "Screaming loudly and running around the house", "Touching the sparking wire to check it"])
 en("fill", 1, "Using your mind to picture things that are not in front of you is called ____.",
    "imagination. With imagination we can make up stories, plan new games, and think of new ways to solve a problem.")
 en("short", 2, "How can imagination help in a real problem?",
@@ -62,7 +62,7 @@ hi("concept", 1, "'Presence of mind' (सूझ-बूझ) का क्या �
    "Presence of mind यानी अचानक आई मुश्किल में घबराए बिना शांत रहकर सही और जल्दी कदम उठाना। उदाहरण: खेलते समय दोस्त के घुटने से खून बहने लगा, तो रीना ने घबराने के बजाय साफ़ कपड़े से उसे दबाया और टीचर को बुलाया।")
 hi("mcq", 1, "इनमें से किसमें सूझ-बूझ (presence of mind) दिखती है?",
    "रसोई में गैस की गंध आने पर खिड़कियाँ खोलना और बड़ों को बताना। यह शांत और सुरक्षित कदम है। माचिस जलाना ख़तरनाक है और चुपचाप सो जाना लापरवाही।",
-   opts=["रसोई में गैस की गंध आने पर खिड़कियाँ खोलना और बड़ों को बताना", "गैस की गंध पर माचिस जलाकर देखना", "गंध को अनदेखा करके सो जाना"])
+   opts=["रसोई में गैस की गंध आने पर खिड़कियाँ खोलना और बड़ों को बताना", "गैस की गंध आने पर माचिस जलाकर देखना कि गैस कहाँ से निकल रही है", "रसोई में गैस की गंध को अनदेखा करके चुपचाप सो जाना"])
 hi("fill", 1, "खाली जगह भरिए: When there is trouble, do not panic; stay ____.",
    "calm. Calm का अर्थ है शांत। घबराहट (panic) में हम ग़लती करते हैं, शांत रहकर सही उपाय सोच पाते हैं।")
 hi("short", 2, "Imagination (कल्पना) पढ़ाई में कैसे मदद करती है?",

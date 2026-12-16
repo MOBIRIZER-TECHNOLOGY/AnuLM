@@ -25,7 +25,7 @@ hi("concept", 1, "A Friend's Prayer कविता किस बारे म�
    "यह कविता एक ऐसे मित्र की प्रार्थना या इच्छा है जो ख़ुद अच्छा दोस्त बनना चाहता है। वह दयालु (kind), सच्चा (honest) और वफ़ादार (loyal) बनने की कामना करता है।")
 hi("mcq", 1, "A Friend's Prayer में 'prayer' शब्द का सबसे सही अर्थ क्या है?",
    "दिल से की गई इच्छा। यहाँ prayer किसी पूजा-विधि की बात नहीं, बल्कि अच्छा दोस्त बनने की सच्ची कामना है।",
-   opts=["दिल से की गई इच्छा", "एक खेल", "एक शिकायत"])
+   opts=["दिल से की गई इच्छा", "दोस्तों के साथ खेला जाने वाला खेल", "किसी दोस्त के ख़िलाफ़ शिकायत"])
 hi("fill", 1, "खाली जगह भरिए: In the poem, the speaker wishes to be a ____ friend.",
    "good (या kind/loyal)। कविता का वक्ता अच्छा, दयालु और वफ़ादार मित्र बनना चाहता है।")
 hi("short", 2, "कविता का वक्ता (speaker) दूसरों से कुछ माँगने के बजाय ख़ुद को बदलने की बात क्यों करता है?",
@@ -118,7 +118,7 @@ en("concept", 1, "What is a 'wish list' about friendship? Give two example lines
    "A wish list is a short list of things you hope for, one wish per line. A friendship wish list names the kind of friend you want to be. Example lines: 'I wish to listen when my friend is sad.' 'I wish to share my things without being asked.'")
 en("mcq", 1, "Which line is the best start for a friendship wish?",
    "May I always be honest with my friends. It begins with 'May I', which is a polite way to make a wish. The other two are an order and a complaint, not wishes.",
-   opts=["May I always be honest with my friends.", "Give me your pencil now.", "My friend never helps me."])
+   opts=["May I always be honest with my friends.", "Give me your new pencil right now.", "My friend never helps me with homework."])
 en("fill", 1, "Complete the wish with a quality: May I be ____ when my friend is slow to understand a lesson.",
    "patient. A patient friend explains again calmly instead of getting annoyed. Other gentle qualities like 'kind' also fit.")
 en("short", 2, "Write two lines of a friendship poem that rhyme.",
@@ -136,7 +136,7 @@ hi("concept", 1, "दोस्ती पर छोटी कविता लि�
    "पहले सोचिए कि दोस्ती के बारे में आप क्या महसूस करते हैं, जैसे साथ, भरोसा या मदद। फिर हर पंक्ति में एक भाव लिखिए। चाहें तो पंक्तियों के अंत में तुक वाले शब्द रखिए, जैसे 'friend' और 'end'। सच्चे भाव सबसे ज़रूरी हैं।")
 hi("mcq", 1, "इच्छा (wish) लिखने के लिए कौन-सा अंग्रेज़ी वाक्य सबसे सही है?",
    "May I always help my friends. 'May I...' से विनम्र इच्छा व्यक्त होती है। बाकी दोनों वाक्य इच्छा नहीं, बल्कि आदेश और सवाल हैं।",
-   opts=["May I always help my friends.", "Help me now.", "Did you help me?"])
+   opts=["May I always help my friends.", "Help me with my homework now.", "Did you help me yesterday?"])
 hi("fill", 1, "तुक वाला शब्द भरिए: A friend is someone who will stay, / And come to help you every ____.",
    "day. 'Stay' और 'day' की तुक मिलती है, और अर्थ भी बनता है कि दोस्त रोज़ मदद को आता है।")
 hi("short", 2, "दोस्ती पर तीन इच्छाओं की एक सूची अंग्रेज़ी में लिखिए।",

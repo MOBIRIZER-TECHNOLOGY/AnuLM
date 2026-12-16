@@ -43,7 +43,7 @@ en("concept", 1, "What is flattery? Give a small example.",
    "Flattery is praise that is too much or not true, given to please someone, often to get something from them. Example: 'Your handwriting is the best in the whole world, so please do my homework for me!' The praise is only a trick to get the homework done.")
 en("mcq", 1, "Which sentence shows flattery, not honest praise?",
    "You are the greatest singer ever, so give me your sweets. The praise is far too big and is joined to a request, so it is a trick. The other two are honest and specific.",
-   opts=["You are the greatest singer ever, so give me your sweets.", "Your drawing of the tree is neat.", "You ran well in today's race."])
+   opts=["You are the greatest singer ever, so give me your sweets.", "Your drawing of the mango tree is neat and careful.", "You ran well in today's race, and your start was quick."])
 en("fill", 1, "A person who praises others falsely to get something is called a ____.",
    "flatterer. The fox in the poem is a flatterer: it praises the raven only to get its food.")
 en("short", 2, "Why is it unwise to trust flattery?",
@@ -98,7 +98,7 @@ hi("concept", 1, "कहानियों में लोमड़ी को �
    "Cunning का अर्थ है चालाक या धूर्त, यानी चाल चलकर अपना काम निकालने वाला। वाक्य: The cunning cat waited quietly near the kitchen for the milk.")
 hi("mcq", 1, "'Flatter' का सही अर्थ चुनिए।",
    "झूठी तारीफ़ करना। Flatter का मतलब किसी को खुश करने या उससे कुछ पाने के लिए ज़्यादा तारीफ़ करना है। डाँटना और सिखाना अलग क्रियाएँ हैं।",
-   opts=["झूठी तारीफ़ करना", "डाँटना", "सिखाना"])
+   opts=["झूठी तारीफ़ करना", "ग़लती पर डाँटना", "प्यार से सिखाना"])
 hi("fill", 1, "खाली जगह भरिए (beak / wing): The crow dropped the bread from its ____.",
    "beak. Beak का अर्थ है चोंच। खाना चोंच में पकड़ा जाता है, पंख (wing) में नहीं।")
 hi("short", 2, "'Praise' और 'flattery' में क्या अंतर है?",

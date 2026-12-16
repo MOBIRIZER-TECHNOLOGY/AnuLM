@@ -81,7 +81,7 @@ en("concept", 1, "Speeches on Independence Day often mention the 'sacrifice' of 
    "Sacrifice means giving up something very precious, sometimes even your life, for a bigger cause or for others. Sentence: The soldier made the greatest sacrifice to keep his village safe.")
 en("mcq", 1, "What does 'tribute' mean?",
    "Something said or done to show respect and thanks. Laying flowers at a memorial is a tribute. It does not mean a tax or a quarrel here.",
-   opts=["Something said or done to show respect and thanks", "A quarrel", "A kind of tax"])
+   opts=["Something said or done to show respect and thanks", "A loud quarrel between two groups", "Money paid to the government as tax"])
 en("fill", 1, "Choose 'wreath', 'brave' or 'border' to fill the blank: The soldiers guard the ____ between India and its neighbours.",
    "border. A border is the line where one country ends and another begins. A 'wreath' is a ring of flowers and 'brave' is an adjective, so they do not fit.")
 en("short", 2, "What is a 'wreath', and when is it used?",
@@ -136,7 +136,7 @@ hi("concept", 1, "किसी स्थान की यात्रा का 
    "शीर्षक और लिखने वाले का नाम, फिर कब, कहाँ और किनके साथ गए, वहाँ क्या देखा और किया, और अंत में क्या सीखा या महसूस किया। विवरण past tense में और सही क्रम में लिखा जाता है, जैसे: We went... We saw... We learnt...")
 hi("mcq", 1, "यात्रा के विवरण की पहली पंक्ति के लिए कौन-सा वाक्य सबसे अच्छा है?",
    "Last Saturday, our class visited the zoo in Patna. इसमें समय, लोग और जगह तीनों हैं। बाकी दो वाक्य बीच या अंत के लिए ठीक हैं, शुरुआत के लिए नहीं।",
-   opts=["Last Saturday, our class visited the zoo in Patna.", "It was a nice day.", "We were tired at the end."])
+   opts=["Last Saturday, our class visited the zoo in Patna.", "It was a nice and sunny day.", "We were all tired at the end of the day."])
 hi("fill", 1, "खाली जगह भरिए: Yesterday we ____ the old fort near our town. (कल हम अपने शहर के पास का पुराना किला देखने गए।)",
    "visited. यात्रा हो चुकी है, इसलिए past tense 'visited' आएगा। 'Yesterday' शब्द भी बीते समय का संकेत है।")
 hi("short", 2, "यात्रा विवरण के अंत में क्या लिखना चाहिए?",

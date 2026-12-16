@@ -7,7 +7,7 @@ en("concept", 1, "What does 'unlikely' mean in the title The Unlikely Best Frien
    "'Unlikely' means not expected, something you would not guess would happen. 'Unlikely best friends' are two who become very close even though they seem too different to be friends. That surprise is what the title points to.")
 en("mcq", 1, "The Unlikely Best Friends is mainly about what?",
    "A friendship between two very different animals. The title and the story are about friendship. It is not mainly about a race or about how to look after a farm.",
-   opts=["A friendship between two very different animals", "A race between two animals", "How to look after a farm"])
+   opts=["A friendship between two very different animals", "A race between two animals in a forest", "How a farmer looks after his farm animals"])
 en("fill", 1, "Two animals that are very different but still become best friends make an ____ pair.",
    "unlikely. It means people would not expect them to be together, which makes their friendship special.")
 en("short", 2, "Why do stories about unlikely animal friends surprise readers?",
@@ -62,7 +62,7 @@ hi("concept", 1, "'दोस्ती के लिए एक जैसा ह�
    "इसका अर्थ है कि दोस्त का रूप, भाषा या पसंद हमसे अलग हो सकती है, फिर भी दोस्ती पक्की हो सकती है, अगर दोनों एक-दूसरे का ख़याल रखें। अंग्रेज़ी में: Friendship needs care, not sameness.")
 hi("mcq", 1, "इनमें से कौन-सा काम दोस्त की परवाह (care) दिखाता है?",
    "बीमार दोस्त को स्कूल के नोट्स पहुँचाना। इससे दोस्त की ज़रूरत का ख़याल दिखता है। बाकी दोनों काम दोस्ती को चोट पहुँचाते हैं।",
-   opts=["बीमार दोस्त को स्कूल के नोट्स पहुँचाना", "दोस्त का मज़ाक उड़ाना", "दोस्त की बात अनसुनी करना"])
+   opts=["बीमार दोस्त को स्कूल के नोट्स पहुँचाना", "दोस्त की ग़लती पर सबके सामने मज़ाक उड़ाना", "दोस्त की परेशानी वाली बात अनसुनी करना"])
 hi("fill", 1, "खाली जगह भरिए: True friends ____ for each other. (सच्चे दोस्त एक-दूसरे की परवाह करते हैं।)",
    "care. 'Care for' का अर्थ है परवाह करना या ख़याल रखना।")
 hi("short", 2, "अलग-अलग पसंद वाले दोस्त एक-दूसरे से क्या सीख सकते हैं?",

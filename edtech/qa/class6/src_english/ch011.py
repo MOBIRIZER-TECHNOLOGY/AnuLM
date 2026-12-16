@@ -6,7 +6,7 @@ en("concept", 1, "What is the 'theme' of a poem? Give an example.",
    "The theme is the main idea or message a poem is about, beyond its story or pictures. For example, a poem about a runner who keeps going after falling may have the theme 'never give up'. The Winner is a poem whose theme is what it really means to be a winner.")
 en("mcq", 1, "The poem The Winner is mainly about which idea?",
    "What it really means to be a winner. The poem looks beyond medals and scores at the qualities of a true winner. It is not a guide to a sport's rules or a report of one match's score.",
-   opts=["What it really means to be a winner", "The rules of a sport", "The score of one match"])
+   opts=["What it really means to be a winner", "The rules of a sport and how to play it", "The final score of one important match"])
 en("fill", 1, "A true winner is not only someone who comes first, but someone who keeps ____ even after a loss.",
    "trying. Trying again after failing is a mark of a true winner. Coming first once is good, but not giving up lasts longer.")
 en("short", 2, "In your own words, who can be called a 'winner' even without a medal?",

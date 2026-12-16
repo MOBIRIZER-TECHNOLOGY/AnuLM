@@ -69,7 +69,7 @@ hi("short", 2, "'This is mine' और 'This is my' में कौन सही
 hi("explain", 2, "'Its' और 'it's' का अंतर समझाइए।",
    "'Its' possessive है, यानी 'उसका' (किसी चीज़ या जानवर का): The cow is eating its food. 'It's' का अर्थ है 'it is' या 'it has': It's raining. जाँच: अगर 'it is' रखकर वाक्य ठीक बने तो it's लिखिए, वरना its।")
 hi("misconception", 2, "पूजा ने लिखा: 'The red bicycle is our's.' ग़लती बताइए।",
-   "Possessive pronouns में कभी apostrophe नहीं लगता। सही शब्द 'ours' है। सही वाक्य: The red bicycle is ours. Apostrophe s सिर्फ़ nouns के साथ लगता है, जैसे Pooja's bicycle।")
+   "Possessive pronouns में कभी apostrophe नहीं लगता। सही शब्द 'ours' है। सही वाक्य: The red bicycle is ours. अधिकार दिखाने वाला apostrophe s nouns के साथ लगता है, जैसे Pooja's bicycle।")
 hi("real_life", 2, "स्कूल में दो बच्चों के टिफ़िन बदल गए। possessive pronouns से दो अंग्रेज़ी वाक्य लिखिए।",
    "उदाहरण: 'This steel tiffin is mine, and the green one is yours.' 'Your tiffin has parathas, but mine has poha.' यहाँ mine और yours अकेले आए हैं, उनके बाद noun नहीं है।")
 hi("hots", 3, "इन दोनों वाक्यों में से एक अधूरा लगता है: 'Her is the best drawing.' और 'Hers is the best drawing.' कौन-सा सही है और क्यों?",

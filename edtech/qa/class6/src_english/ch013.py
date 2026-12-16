@@ -80,7 +80,7 @@ en("concept", 1, "People often speak of Indian 'culture'. Explain this word to a
    "Culture is the way of life of a group of people: their language, food, clothes, festivals, music and beliefs. Sentence: Rangoli at the doorstep is a part of the culture of many Indian homes.")
 en("mcq", 1, "What does the word 'incredible' mean?",
    "Hard to believe because it is so amazing. We call something incredible when it surprises us by being wonderful. It does not mean 'ordinary' or 'very small'.",
-   opts=["Hard to believe because it is so amazing", "Ordinary", "Very small"])
+   opts=["Hard to believe because it is so amazing", "Plain and ordinary, like every other thing", "Very small and hard to see"])
 en("fill", 1, "Fill in the blank with 'tradition', 'cuisine' or 'monument': Eating sweets with family on Diwali is a ____ in many homes.",
    "tradition. A tradition is a custom passed on through the years. 'Cuisine' means a style of cooking and a 'monument' is a famous old building, so they do not fit.")
 en("short", 2, "What does 'cuisine' mean? Give an example.",
@@ -117,7 +117,7 @@ en("concept", 1, "What makes a good description of a festival? Name three things
    "A good festival description tells what the festival is and when it comes, what people do, and what they eat or wear. It also uses sense words, so the reader can almost see, hear and taste it, like 'the smell of fresh sweets' or 'the beat of drums'.")
 en("mcq", 1, "Which sentence uses a sense word to describe a festival?",
    "The air smelled of ghee and fresh jalebis. 'Smelled' makes the reader imagine the scene. The other two only give plain facts.",
-   opts=["The air smelled of ghee and fresh jalebis.", "The festival is in October.", "It is a holiday."])
+   opts=["The air smelled of ghee and fresh jalebis.", "The festival usually comes in October.", "It is a school holiday for everyone."])
 en("fill", 1, "Fill in the blank with an adjective: On Diwali, our street was full of ____ lamps.",
    "bright (or glowing, colourful). An adjective describes the noun 'lamps' and helps the reader picture the scene.")
 en("short", 2, "Write two sentences describing a dish from your region using taste words.",

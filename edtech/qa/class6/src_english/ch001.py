@@ -23,8 +23,8 @@ en("hots", 3, "In A Bottle of Dew, the wise person could have simply told the la
 hi("concept", 1, "Folk tale (लोककथा) किसे कहते हैं? एक उदाहरण दीजिए।",
    "Folk tale यानी लोककथा वह पुरानी कहानी है जो लिखे जाने से पहले बरसों तक लोग एक-दूसरे को सुनाते आए। इसे किसने बनाया, यह किसी को पता नहीं होता। इसमें आम तौर पर सीधे-सादे पात्र होते हैं और अंत में एक सीख मिलती है। A Bottle of Dew ऐसी ही एक लोककथा है।")
 hi("mcq", 1, "A Bottle of Dew कहानी का आलसी आदमी असल में क्या चाहता है?",
-   "बिना मेहनत के अमीर बनना। इसीलिए वह जादुई दवा (magic potion) ढूँढता है। वह न पढ़ाई करना चाहता है, न घर छोड़ना।",
-   opts=["बिना मेहनत के अमीर बनना", "पढ़ाई करना", "गाँव छोड़ना"])
+   "बिना मेहनत के अमीर बनना। इसीलिए वह जादुई दवा (magic potion) ढूँढता है। वह न शहर जाकर पढ़ना चाहता है, न गाँव छोड़कर भागना।",
+   opts=["बिना मेहनत के अमीर बनना", "शहर जाकर पढ़ाई करना", "गाँव छोड़कर भाग जाना"])
 hi("fill", 1, "खाली जगह भरिए: The lazy man wanted to get rich without ____. (आलसी आदमी बिना मेहनत के अमीर बनना चाहता था।)",
    "work. वाक्य का अर्थ है कि वह बिना काम किए अमीर बनना चाहता था। 'without' के बाद यहाँ noun 'work' आता है।")
 hi("short", 2, "A Bottle of Dew में आदमी को रोज़ सुबह जल्दी क्यों उठना पड़ता है?",
@@ -79,8 +79,8 @@ T("eng.01.03")
 en("concept", 1, "What is 'dew'? Use the word in a sentence of your own.",
    "Dew is the tiny drops of water that form on grass and leaves in the cool early morning. They come from water vapour in the air. Sentence: In winter, Arjun's feet got wet from the dew on the grass.")
 en("mcq", 1, "Choose the correct meaning of 'lazy'.",
-   "Not willing to work. A lazy person avoids effort. 'Very fast' and 'very kind' describe other qualities, not laziness.",
-   opts=["Not willing to work", "Very fast", "Very kind"])
+   "Not willing to work. A lazy person avoids effort. 'Moving very fast' and 'kind to everyone' describe other qualities, not laziness.",
+   opts=["Not willing to work", "Moving very fast", "Kind to everyone"])
 en("fill", 1, "Fill in the blank with 'potion', 'harvest' or 'dew': The farmers sang happily after the rice ____ was cut and stored.",
    "harvest. A harvest is the crop that is gathered when it is ready. 'Dew' is morning water drops and a 'potion' is a magic or medicine drink, so they do not fit here.")
 en("short", 2, "What is the difference between a 'potion' and a 'medicine'?",

@@ -43,7 +43,7 @@ en("concept", 1, "What is 'sportsmanship'? Give one example.",
    "Sportsmanship means playing fairly, following the rules, and treating your team-mates and opponents with respect, whether you win or lose. Example: after losing a football match, Nisha shakes hands with the winners and says, 'Well played.'")
 en("mcq", 1, "Which action shows good sportsmanship?",
    "Shaking hands with the other team after losing. It shows respect for their effort. Shouting at the referee or refusing to play again shows poor sportsmanship.",
-   opts=["Shaking hands with the other team after losing", "Shouting at the referee", "Refusing to play again"])
+   opts=["Shaking hands with the other team after losing", "Shouting at the referee after a bad call", "Refusing to play the other team again"])
 en("fill", 1, "A player who follows the rules and does not cheat is playing ____.",
    "fair. 'Fair play' means playing by the rules and giving everyone an equal chance. The opposite is cheating.")
 en("short", 2, "Why is honesty important in sport even when no one is watching?",

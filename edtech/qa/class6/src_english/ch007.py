@@ -61,7 +61,7 @@ hi("concept", 1, "'Trees are our elders' का क्या अर्थ है
    "इसका अर्थ है कि पेड़ हमारे बुज़ुर्गों जैसे हैं। जैसे दादा-दादी ने हमें बहुत कुछ दिया, वैसे ही पेड़ छाया, फल और हवा देते हैं। इसलिए हमें उनका आदर और देखभाल करनी चाहिए।")
 hi("mcq", 1, "इनमें से कौन-सा काम पेड़ों की देखभाल दिखाता है?",
    "पौधों के चारों ओर बाड़ लगाना। इससे बकरियाँ और जानवर छोटे पौधों को नहीं खा पाते। डालियाँ तोड़ना और तने पर कील ठोकना पेड़ को नुकसान पहुँचाते हैं।",
-   opts=["पौधों के चारों ओर बाड़ लगाना", "डालियाँ तोड़ना", "तने पर कील ठोकना"])
+   opts=["पौधों के चारों ओर बाड़ लगाना", "दातुन के लिए डालियाँ तोड़ना", "तने पर कील ठोककर बोर्ड लगाना"])
 hi("fill", 1, "खाली जगह भरिए: We must ____ trees, not cut them. (हमें पेड़ों को बचाना चाहिए, काटना नहीं।)",
    "save. Save का अर्थ है बचाना। वाक्य में 'not cut them' के उलट अर्थ वाला शब्द चाहिए, इसलिए save सही है।")
 hi("short", 2, "पेड़ों को बुज़ुर्ग मानने से हमारा व्यवहार कैसे बदल सकता है?",
@@ -79,8 +79,8 @@ T("eng.07.03")
 en("concept", 1, "On a hot afternoon, people in a village sit in the 'shade' of a big tree. What does 'shade' mean? Write your own sentence with it.",
    "Shade is a cool, darker place where sunlight is blocked, for example under a tree. Sentence: The goats rested in the shade of the neem tree at noon.")
 en("mcq", 1, "Choose the correct meaning of 'bark' in: 'The bark of the neem tree is rough and grey.'",
-   "The outer covering of a tree trunk. Here 'bark' is a part of the tree. 'The sound a dog makes' is another meaning of the same word, but it does not fit this sentence.",
-   opts=["The outer covering of a tree trunk", "The sound a dog makes", "A small boat"])
+   "The outer covering of a tree trunk. Here 'bark' is a part of the tree. 'The loud sound a dog makes' is another meaning of the same word, but it does not fit this sentence.",
+   opts=["The outer covering of a tree trunk", "The loud sound a dog makes", "A small boat with sails"])
 en("fill", 1, "Fill in the blank with 'roots', 'branches' or 'leaves': The ____ of a tree hold it firmly in the soil.",
    "roots. Roots grow under the ground and hold the tree in place. Branches and leaves are above the ground.")
 en("short", 2, "What is the difference between 'bitter' and 'sweet'? Give one food for each.",

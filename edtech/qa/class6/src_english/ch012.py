@@ -135,7 +135,7 @@ hi("concept", 1, "Imperative sentence (आज्ञावाचक वाक्�
    "Imperative sentence वह वाक्य है जिसमें कोई आदेश, निर्देश या अनुरोध हो। यह अक्सर verb से शुरू होता है और कर्ता 'you' छिपा रहता है। उदाहरण: Open your books. Please sit down.")
 hi("mcq", 1, "इनमें से कौन-सा वाक्य निर्देश (instruction) है?",
    "Close your eyes and breathe slowly. यह verb 'close' से शुरू होता है और बताता है कि क्या करना है। बाकी दोनों वाक्य सिर्फ़ जानकारी देते हैं।",
-   opts=["Close your eyes and breathe slowly.", "He closed his eyes.", "Eyes help us to see."])
+   opts=["Close your eyes and breathe slowly.", "He closed his eyes in the yoga class.", "Our eyes help us to see colours."])
 hi("fill", 1, "खाली जगह भरिए: ____ your legs straight in front of you. (अपने पैर सामने सीधे फैलाइए।)",
    "Stretch. निर्देश वाला वाक्य verb से शुरू होता है। यहाँ stretch का अर्थ है फैलाना।")
 hi("short", 2, "निर्देश लिखते समय हर चरण छोटा क्यों रखना चाहिए?",
