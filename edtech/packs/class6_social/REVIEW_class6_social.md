@@ -69,3 +69,29 @@ paraphrased; only chapter names/themes and general facts are shared with the syl
 - **Chapter numbers** (11 and 12 for the rural/urban local government parts, 14 for economic activities)
   are from memory of the 2024 table of contents; Hindi chapter names are our own, not the official Hindi titles.
 - "Australia" is used as the continent name (some books say Australia/Oceania).
+
+## Learn steps
+
+- `learn.jsonl`: 84 rows, 42 hi + 42 en, for all 9 chapters that have chunks (1, 2, 3, 4, 6, 8, 11, 12, 14):
+  4-5 steps per chapter and language (ch 3, 6, 8: 4 steps; the rest 5). Types per language: 21 mcq, 12 blank,
+  9 short. The hi and en steps of a chapter teach the same points in the same order; the Hindi is written as
+  Hindi, not translated word by word.
+- Every `bit` re-states one fact from that chapter's chunk in new, simpler words (chapter 4 steps 1-3 use the
+  BCE/CE chunk, 4-5 the sources chunk). Order goes easy to harder: recall a word, then pick or fill a fact,
+  then apply it (e.g. 400 BCE vs 200 BCE when the bit used 500/300; oldest of 300 BCE / 100 BCE / 200 CE;
+  which kind of activity a flour mill is).
+- Small facts added beyond the chunks, all standard: Equator around the middle of the Earth; "Pacific" means
+  peaceful; every BCE year is before every CE year; Patna has a municipal corporation; mukhiya is the Bihar
+  name for the sarpanch; Onam and Baisakhi also accepted as harvest festivals; "panch" means five.
+- `python -X utf8 edtech/packs/class6_check.py social`: 0 problems.
+- Teacher pass, beyond the checker: re-read every fact; made sure each mcq has one right option and the
+  others are plainly wrong after reading the bit; ran a script so no hint and no blank/short question already
+  passes its own `accept`. That pass changed five hints (they named "Pacific"/"प्रशांत", "soil"/"मिट्टी",
+  "fire" (matched "fired"), "service"/"सेवा", "farmers" (matched "farm")) and dropped "soil"/"मिट्टी" from
+  the Ganga-plains accept list, so "soil" alone no longer counts and the answer must say fertile, farming or crops.
+  The "400 BCE or 200 BCE?" question was changed to a blank ("400 BCE came ____ 200 BCE"), because a
+  question that names both years would also accept an answer that just repeats them.
+- Lenient on purpose: short answers accept the local term too (sarpanch / pradhan / mukhiya, councillor /
+  parshad / corporator, mayor / महापौर / मेयर); "service" counts for "tertiary", "tax" or "grant" for city money.
+- Unsure: the hints for 01_4 ("starts with G" / "'ग्री' से") and 02_1 (lists the continents to count) give a
+  lot of help; fine for a first lesson, but tighten them if Learn mode should be harder.
