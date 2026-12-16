@@ -91,8 +91,20 @@ class ModelDownloaderTest {
         assertEquals("bytes=$kept-", ranges.last())
     }
 
+    @Test fun aNewVersionOfTheSameSizeIsFetchedAgain() {
+        dl.download(manifest(), dir)
+        val other = body.reversedArray()
+        val otherSum = MessageDigest.getInstance("SHA-256").digest(other).joinToString("") { "%02x".format(it) }
+        val m2 = manifest(sha = otherSum)
+        assertFalse(dl.ready(m2, dir))
+        assertEquals(0L, dl.have(m2, dir))
+        File(dir, "anulm.pte.part").writeBytes(body.copyOfRange(0, 1000))      // a part begun for v1
+        assertEquals(0L, dl.have(m2, dir))
+    }
+
     @Test fun startsAgainWhenTheServerIgnoresRange() {
         File(dir, "anulm.pte.part").writeBytes(body.copyOfRange(0, 50_000))
+        File(dir, "anulm.pte.part.sha256").writeText(sum)
         honourRange = false
         dl.download(manifest(), dir)
         assertArrayEquals(body, File(dir, "anulm.pte").readBytes())

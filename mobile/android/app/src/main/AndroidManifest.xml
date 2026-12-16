@@ -2,11 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Voice questions only: audio is turned into text on the phone and never stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Read only, on first need: "call Ravi" finds the number. Nothing leaves the phone (no INTERNET). -->
+    <!-- Offline mode only: the one-time model download (the SDK's ModelDownloader), from the address in
+         assets/model_manifest.json, checked against its SHA-256. Nothing the person types, says or
+         photographs is ever sent; questions are answered on the phone. NETWORK_STATE: to warn on mobile data. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Read only, on first need: "call Ravi" finds the number. Nothing leaves the phone. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Lets the agent hand an alarm or timer to the Clock app, which shows it for the person to
          confirm. There is deliberately no CALL_PHONE or SEND_SMS: calls and messages open the
-         dialler or Messages, filled in, and the person sends them. Still no INTERNET. -->
+         dialler or Messages, filled in, and the person sends them. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- Reminders the app keeps itself (phones with no calendar app): a notification at the time,
          and scheduled again after a restart. -->

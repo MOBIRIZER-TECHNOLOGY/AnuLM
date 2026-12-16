@@ -9,7 +9,10 @@ What is in place, how it was checked, and what is still needed before a public r
 ## In place
 
 **Privacy and safety**
-- **No INTERNET permission.** The model, the knowledge pack, speech and photos all run on the phone.
+- **INTERNET only for the model download (Offline mode, 2026-12-16).** The model, the knowledge pack,
+  speech and photos all run on the phone. The one network use is the SDK's `ModelDownloader`, fetching the
+  files named in `assets/model_manifest.json` and checking their SHA-256; nothing the person types, says or
+  photographs is sent. (Before Offline mode the app had no INTERNET permission at all.)
 - **The agent cannot act on its own.**
   - No CALL_PHONE, SEND_SMS or READ_CONTACTS permission. Calls, messages, alarms and reminders open
     the phone's own screen, filled in, for the person to finish.
@@ -25,9 +28,14 @@ What is in place, how it was checked, and what is still needed before a public r
   them.
 
 **Getting the model onto a phone**
+- **Offline mode (APK without the model):** with no model on the phone the app opens on "Offline mode":
+  download the model once (resumable, free-space check first, SHA-256 checked, the address and checksums from
+  `assets/model_manifest.json` inside the APK). The address is a placeholder until a server is chosen, so a
+  release build offers only "Choose model file" until then. A debug build can read a developer manifest
+  from the external files folder; `tools/serve_model.py` serves the files from the PC through `adb reverse`.
 - **From the store bundle (the normal way):**
   - The model ships in the install-time asset pack `model_pack`. Play installs it with the app, with
-    no download code and no INTERNET permission.
+    no download code.
   - ExecuTorch needs a real file path, so on first launch `ModelStore` copies the model into
     private no-backup storage: "Setting up the model · first launch only".
   - On the OPPO this took about 4 s, and a fresh install was ready to chat 16 s after the first tap.

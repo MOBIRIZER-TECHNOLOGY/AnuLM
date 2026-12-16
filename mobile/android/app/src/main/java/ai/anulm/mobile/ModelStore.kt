@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.ModelDownloader
+import ai.anulm.sdk.ModelManifest
 import android.content.Context
 import android.os.StatFs
 import java.io.File
@@ -8,7 +10,9 @@ import java.io.File
  * Where the model file is, in order:
  *  1. the app's external files folder: a developer's `adb push`, or "Choose model file";
  *  2. the copy unpacked from the app bundle's install-time asset pack (model_pack), in no-backup
- *     private storage, stamped with the app version that unpacked it.
+ *     private storage, stamped with the app version that unpacked it;
+ *  3. Offline mode's download (the SDK's ModelDownloader): the files in assets/model_manifest.json,
+ *     each renamed into place only after its SHA-256 matched, in no-backup private storage.
  *
  * ExecuTorch opens a model by file path (and maps it into memory), so the model cannot be used from
  * inside the installed pack; it is copied out once, on first launch and after an app update. Copying
@@ -19,6 +23,18 @@ object ModelStore {
     private const val MARGIN = 64L shl 20        // keep this much free after the copy
 
     fun external(ctx: Context) = File(ctx.getExternalFilesDir(null), "anulm.pte")
+    fun downloadDir(ctx: Context) = File(ctx.noBackupFilesDir, "model_dl")
+
+    /** The model Offline mode downloads. A debug build reads a developer's manifest from the external files
+     *  folder first (model_manifest.json, e.g. pointing at a server on the PC through adb reverse). */
+    fun manifest(ctx: Context): ModelManifest {
+        val dev = File(ctx.getExternalFilesDir(null), "model_manifest.json")
+        val text = if (BuildConfig.DEBUG && dev.isFile) dev.readText()
+                   else ctx.assets.open("model_manifest.json").bufferedReader().readText()
+        return ModelManifest.parse(text)
+    }
+
+    fun downloader() = ModelDownloader(freeBytes = { StatFs(it.path).availableBytes }, marginBytes = MARGIN)
     private fun unpackedDir(ctx: Context) = File(ctx.noBackupFilesDir, PACK_DIR)
     private fun stamp(ctx: Context) = File(unpackedDir(ctx), "unpacked.version")
 
@@ -33,7 +49,9 @@ object ModelStore {
     fun find(ctx: Context): File? {
         external(ctx).takeIf { it.exists() }?.let { return it }
         val f = File(unpackedDir(ctx), "anulm.pte")
-        return f.takeIf { it.exists() && stamp(ctx).exists() && stamp(ctx).readText() == version(ctx) }
+        if (f.exists() && stamp(ctx).exists() && stamp(ctx).readText() == version(ctx)) return f
+        val d = downloadDir(ctx)
+        return runCatching { if (downloader().ready(manifest(ctx), d)) File(d, "anulm.pte") else null }.getOrNull()
     }
 
     /** Size of the packed model in bytes, or -1 when the pack stores it compressed. */

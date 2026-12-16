@@ -43,7 +43,7 @@ internal data class TutorialPage(val key: String, val title: L, val lines: List<
 /**
  * The tutorial's words and rules, with no Compose in them so TutorialTest checks them on the JVM.
  * Every fact here is the app's own (mobile/README.md, eval/OMNI_TOOLS.md, eval/DEEP_TEST_2026-12-14.md):
- * no internet permission, three languages, the phone tools, the "can't do this offline" card.
+ * internet only for the one-time model download, three languages, the phone tools, the "can't do this offline" card.
  */
 internal object Tutorial {
     /** SharedPreferences "ui" (the same file as the language): set once the tutorial was closed. */
@@ -59,8 +59,8 @@ internal object Tutorial {
 
     val PAGES: List<TutorialPage> = listOf(
         TutorialPage("welcome", L("Welcome to AnuLM", "AnuLM में आपका स्वागत है"), listOf(
-            L("AnuLM runs entirely on this phone. The app has no internet permission at all.",
-              "AnuLM पूरी तरह इसी फ़ोन पर चलता है। ऐप के पास इंटरनेट की अनुमति ही नहीं है।"),
+            L("AnuLM runs entirely on this phone. The internet is used only once, to download the model.",
+              "AnuLM पूरी तरह इसी फ़ोन पर चलता है। इंटरनेट सिर्फ़ एक बार, मॉडल डाउनलोड करने के लिए लगता है।"),
             L("Nothing you type, say or photograph leaves the device.",
               "आप जो लिखते, बोलते या फ़ोटो में दिखाते हैं, वह फ़ोन से बाहर नहीं जाता।"),
             L("Swipe left to see what it can do.",
@@ -101,8 +101,8 @@ internal object Tutorial {
             L("Answers outside the knowledge pack come from a small model and can be wrong: the badge on each card says how far to trust it.",
               "ज्ञान पैक से बाहर के जवाब एक छोटे मॉडल से आते हैं और गलत हो सकते हैं: हर कार्ड का बैज बताता है कि उस पर कितना भरोसा करें।"))),
         TutorialPage("privacy", L("Privacy and tips", "निजता और सुझाव"), listOf(
-            L("No internet permission, so nothing can be sent anywhere: past chats, notes and your agent rules stay on this phone.",
-              "इंटरनेट की अनुमति नहीं है, इसलिए कुछ भी कहीं भेजा नहीं जा सकता: पुरानी चैट, नोट और एजेंट के नियम इसी फ़ोन पर रहते हैं।"),
+            L("Nothing is ever sent anywhere: past chats, notes and your agent rules stay on this phone. The internet is used only for the one-time model download.",
+              "कुछ भी कहीं भेजा नहीं जाता: पुरानी चैट, नोट और एजेंट के नियम इसी फ़ोन पर रहते हैं। इंटरनेट सिर्फ़ एक बार मॉडल डाउनलोड के लिए लगता है।"),
             L("Speak naturally. One request can hold several things: \"set a timer for 10 minutes and remind me to call Ravi\".",
               "अपनी बोली में बोलें। एक ही बात में कई काम कह सकते हैं: \"10 मिनट का टाइमर लगाओ और रवि को कॉल करने की याद दिलाना\"।"),
             L("In Agent settings (⋮ menu) each tool can be set to Allow, Ask or Off. This tutorial is in the same menu.",

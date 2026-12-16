@@ -49,7 +49,9 @@ class DownloadException(val kind: Kind, message: String) : IOException(message) 
  *    or starts again if the server sends the whole file;
  *  - before any byte is fetched, free space must cover what is still missing plus [marginBytes];
  *  - the finished file's SHA-256 must equal the manifest's, else the part is deleted and it fails;
- *  - only then is it renamed to `<name>`, so a file under its real name is always complete and checked;
+ *  - only then is it renamed to `<name>`, and `<name>.sha256` records the checksum it was checked
+ *    against: a file counts as done only when that record is the manifest's (a new model version of the
+ *    same size is fetched again, and a part begun for another version is started over);
  *  - network errors are retried [retries] times, resuming each time;
  *  - only https, except plain http to this device or the emulator's host (local testing);
  *  - redirects are followed (Hugging Face sends files on to a CDN), at most 5, never https -> http.
@@ -64,13 +66,24 @@ class ModelDownloader(
     private val readTimeoutMs: Int = 30_000,
     private val sleep: (Long) -> Unit = { Thread.sleep(it) },
 ) {
-    /** True when every file is in [dir] under its real name with the manifest's size (checked on download). */
-    fun ready(m: ModelManifest, dir: File): Boolean = m.files.all { File(dir, it.name).let { f -> f.isFile && f.length() == it.size } }
+    /** True when every file of this manifest is in [dir], checked against this manifest's SHA-256. */
+    fun ready(m: ModelManifest, dir: File): Boolean = m.files.all { done(it, dir) }
 
-    /** Bytes already on disk (whole files and parts), for showing progress before a resume. */
+    private fun done(f: ModelFile, dir: File): Boolean {
+        val whole = File(dir, f.name)
+        return whole.isFile && whole.length() == f.size && record(File(dir, f.name + ".sha256")) == f.sha256
+    }
+
+    private fun record(f: File): String? = if (f.isFile) f.readText().trim() else null
+
+    /** Bytes already on disk for this manifest (whole files and parts), for showing progress before a resume. */
     fun have(m: ModelManifest, dir: File): Long = m.files.sumOf { f ->
-        val whole = File(dir, f.name); val part = File(dir, f.name + ".part")
-        if (whole.isFile && whole.length() == f.size) f.size else if (part.isFile) minOf(part.length(), f.size) else 0L
+        val part = File(dir, f.name + ".part")
+        when {
+            done(f, dir) -> f.size
+            part.isFile && record(File(dir, f.name + ".part.sha256")) == f.sha256 -> minOf(part.length(), f.size)
+            else -> 0L
+        }
     }
 
     /**
@@ -89,7 +102,7 @@ class ModelDownloader(
         var base = 0L
         for (f in m.files) {
             val dest = File(dir, f.name)
-            if (!(dest.isFile && dest.length() == f.size)) fetch(f, dest, { progress(base + it, m.totalBytes) }, cancelled)
+            if (!done(f, dir)) fetch(f, dest, { progress(base + it, m.totalBytes) }, cancelled)
             base += f.size
             progress(base, m.totalBytes)
         }
@@ -97,7 +110,9 @@ class ModelDownloader(
 
     private fun fetch(f: ModelFile, dest: File, progress: (Long) -> Unit, cancelled: () -> Boolean) {
         val part = File(dest.parentFile, dest.name + ".part")
-        if (part.isFile && part.length() > f.size) part.delete()
+        val partFor = File(dest.parentFile, dest.name + ".part.sha256")
+        if (part.isFile && (part.length() > f.size || record(partFor) != f.sha256)) part.delete()
+        partFor.writeText(f.sha256)
         var attempt = 0
         while (part.length() < f.size) {
             try {
@@ -112,11 +127,15 @@ class ModelDownloader(
         }
         val sum = sha256(part)
         if (sum != f.sha256) {
-            part.delete()
+            part.delete(); partFor.delete()
             throw DownloadException(DownloadException.Kind.CHECKSUM, "${f.name}: checksum does not match; the download was deleted")
         }
+        val rec = File(dest.parentFile, dest.name + ".sha256")
+        rec.delete()
         if (dest.exists()) dest.delete()
         if (!part.renameTo(dest)) throw IOException("Could not save ${f.name}")
+        rec.writeText(f.sha256)
+        partFor.delete()
     }
 
     private fun allowed(u: URL): Boolean = u.protocol == "https" ||

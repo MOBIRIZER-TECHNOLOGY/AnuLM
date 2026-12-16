@@ -12,7 +12,7 @@ import java.io.File
  * Memory of contacts, facts and past chats (memory audit 2026-12-15). The same rules as
  * mobile/agent/memory.py; MemoryTest.kt and tests/test_memory.py check the same cases.
  *
- * Everything stays on the phone: the app has no internet permission. Saved people are in the app's
+ * Everything stays on the phone (the internet is used only for the model download). Saved people are in the app's
  * private people.json; the phone's own contacts are read only, and only after the person allows it.
  *
  * - save_contact {name, number}: "remember Ravi's number is 98765 43210", "रवि का नंबर 9876543210 सेव करो".

@@ -5,6 +5,7 @@ import ai.anulm.sdk.Vision
 import ai.anulm.sdk.AnuLMEngine
 import ai.anulm.sdk.BpeTokenizer
 import ai.anulm.sdk.AdapterGate
+import ai.anulm.sdk.DownloadException
 
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -142,6 +143,52 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         chats = emptyList()
     }
 
+    /** Offline mode: the one-time model download. done/total in decimal MB; error is a plain message. */
+    data class Download(val doneMb: Long, val totalMb: Long, val running: Boolean, val error: String? = null,
+                        val placeholder: Boolean = false, val metered: Boolean = false)
+    var download by mutableStateOf<Download?>(null); private set
+    @Volatile private var downloadStop = false
+
+    /** What is already on the phone for the bundled manifest (a paused download), for the Offline mode screen. */
+    private fun downloadState(running: Boolean, error: String? = null): Download {
+        val ctx = getApplication<Application>()
+        val m = ModelStore.manifest(ctx)
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        return Download(ModelStore.downloader().have(m, ModelStore.downloadDir(ctx)) / 1_000_000, m.totalBytes / 1_000_000,
+                        running, error, m.placeholder, cm?.isActiveNetworkMetered == true)
+    }
+
+    /** Starts or resumes the download; when the files are in and checked, loads the model. */
+    fun startDownload() {
+        if (download?.running == true) return
+        downloadStop = false
+        val ctx = getApplication<Application>()
+        viewModelScope.launch(Dispatchers.IO) {
+            val start = runCatching { downloadState(true) }.getOrElse { set { download = Download(0, 0, false, it.toString()) }; return@launch }
+            set { download = start }
+            try {
+                var shown = -1L
+                ModelStore.downloader().download(ModelStore.manifest(ctx), ModelStore.downloadDir(ctx),
+                    progress = { done, total ->
+                        val mb = done / 1_000_000
+                        if (mb / 4 != shown / 4) { shown = mb
+                            viewModelScope.launch(Dispatchers.Main) { download = download?.copy(doneMb = mb, totalMb = total / 1_000_000) } }
+                    },
+                    cancelled = { downloadStop })
+                set { download = null; load = Load.Loading }
+                loadModel()
+            } catch (e: DownloadException) {
+                val msg = if (e.kind == DownloadException.Kind.CANCELLED) null else e.message
+                set { download = runCatching { downloadState(false, msg) }.getOrElse { Download(0, 0, false, msg) } }
+            } catch (e: Exception) {
+                set { download = runCatching { downloadState(false, e.toString()) }.getOrElse { Download(0, 0, false, e.toString()) } }
+            }
+        }
+    }
+
+    /** Stops the download; what came in so far is kept and the next start resumes from there. */
+    fun pauseDownload() { downloadStop = true }
+
     /** Progress text while model files are copied in from the phone's storage; null when idle. */
     var importing by mutableStateOf<String?>(null); private set
 
@@ -207,7 +254,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 set { load = Load.Loading }
             }
-            if (found == null) { set { load = Load.Missing(ModelStore.external(ctx).absolutePath) }; return@withContext }
+            if (found == null) {
+                val dl = runCatching { downloadState(false) }.getOrNull()
+                set { load = Load.Missing(ModelStore.external(ctx).absolutePath); if (download?.running != true) download = dl }
+                return@withContext
+            }
             val f: File = found
             val tok = BpeTokenizer(ctx.assets.open("tokenizer.json").bufferedReader().readText())
             val kb = Knowledge(ctx.assets.open("knowledge.json").bufferedReader().readText())

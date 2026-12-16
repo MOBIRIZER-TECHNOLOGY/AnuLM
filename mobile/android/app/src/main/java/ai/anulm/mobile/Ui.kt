@@ -250,10 +250,7 @@ fun AnuApp(vm: ChatViewModel) {
             when (val l = vm.load) {
                 is ChatViewModel.Load.Loading -> LoadingView(lang)
                 is ChatViewModel.Load.Unpacking -> LoadingView(lang, l)
-                is ChatViewModel.Load.Missing -> Problem(if (lang == "hi") "मॉडल फ़ाइल नहीं मिली" else "Model file not found",
-                    (if (lang == "hi") "फ़ोन में रखी anulm .pte फ़ाइल (और उसकी .json) चुनें। एक बार कॉपी होती है, फिर इंटरनेट की ज़रूरत नहीं।"
-                     else "Choose the AnuLM .pte file (and its .json) saved on this phone. It is copied once; no internet is needed.") +
-                    (if (BuildConfig.DEBUG) "\n\nDevelopers: adb push anulm_omni_mm.pte ${l.path}" else ""), vm, lang)
+                is ChatViewModel.Load.Missing -> OfflineMode(vm, lang, l.path)
                 is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
                     if (vm.messages.isEmpty()) Welcome(lang, onAsk = { vm.ask(it) }) else Chat(vm, lang)
@@ -388,11 +385,75 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
 private val ONBOARD = listOf(
     Icons.Rounded.Lightbulb to L("AnuLM answers questions on money safety, health, farming and government services, and does phone tasks: alarms, reminders, messages.",
         "AnuLM पैसे की सुरक्षा, सेहत, खेती और सरकारी सेवाओं के सवालों के जवाब देता है, और फ़ोन के काम करता है: अलार्म, याद दिलाना, मैसेज।"),
-    Icons.Rounded.Lock to L("Your data stays on this phone. The app has no internet permission at all.",
-        "आपका डेटा इसी फ़ोन पर रहता है। ऐप के पास इंटरनेट की अनुमति ही नहीं है।"),
+    Icons.Rounded.Lock to L("Your data stays on this phone. The internet is used only to download the model, once.",
+        "आपका डेटा इसी फ़ोन पर रहता है। इंटरनेट सिर्फ़ एक बार, मॉडल डाउनलोड के लिए लगता है।"),
     Icons.Rounded.Mic to L("Tap the microphone and speak in Hindi or English. It asks for the microphone only when you first tap it.",
         "माइक दबाकर हिंदी या English में बोलें। माइक की अनुमति सिर्फ़ पहली बार दबाने पर माँगी जाएगी।"),
 )
+
+/** No model yet: Offline mode downloads it once (resumable, checked), or the person picks a model file. */
+@Composable
+private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
+    val hi = lang == "hi"
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.importModel(it) }
+    val d = vm.download
+    val total = d?.totalMb ?: 0
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp), verticalArrangement = Arrangement.Center) {
+        Icon(Icons.Rounded.CloudDownload, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(if (hi) "ऑफ़लाइन मोड" else "Offline mode", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        Text(if (hi) "AnuLM इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। मॉडल एक बार डाउनलोड करें ($total MB); उसके बाद यह ऑफ़लाइन चलता है। आपके सवाल, आवाज़ और फ़ोटो कहीं नहीं भेजे जाते।"
+             else "AnuLM answers on this phone, with no internet. Download the model once ($total MB); after that it works offline. Your questions, voice and photos are never sent anywhere.",
+             style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(16.dp))
+        when {
+            d == null -> {}
+            d.placeholder -> Text(if (hi) "डाउनलोड सर्वर अभी तय नहीं हुआ है। नीचे से मॉडल फ़ाइल चुनें।"
+                                  else "The download server is not set up yet. Choose a model file below instead.",
+                                  style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            d.running -> {
+                LinearProgressIndicator(progress = { if (d.totalMb > 0) d.doneMb.toFloat() / d.totalMb else 0f }, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                Text("${d.doneMb} / ${d.totalMb} MB", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { vm.pauseDownload() }) {
+                    Icon(Icons.Rounded.Pause, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                    Text(if (hi) "रोकें" else "Pause")
+                }
+            }
+            else -> {
+                if (d.metered) {
+                    Text(if (hi) "आप मोबाइल डेटा पर हैं। ${d.totalMb} MB के लिए वाई-फ़ाई बेहतर है।"
+                         else "You are on mobile data. Wi-Fi is better for ${d.totalMb} MB.", style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(8.dp))
+                }
+                d.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error); Spacer(Modifier.height(8.dp)) }
+                Button(onClick = { vm.startDownload() }) {
+                    Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                    Text(when {
+                        d.doneMb > 0 -> if (hi) "जारी रखें (${d.doneMb} / ${d.totalMb} MB)" else "Resume (${d.doneMb} / ${d.totalMb} MB)"
+                        else -> if (hi) "मॉडल डाउनलोड करें (${d.totalMb} MB)" else "Download the model (${d.totalMb} MB)"
+                    })
+                }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        val busy = vm.importing
+        if (busy != null) {
+            LinearProgressIndicator(Modifier.fillMaxWidth()); Spacer(Modifier.height(8.dp))
+            Text(busy, style = MaterialTheme.typography.bodySmall)
+        } else if (d?.running != true) OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }) {
+            Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+            Text(S.chooseModel.of(lang))
+        }
+        if (BuildConfig.DEBUG) {
+            Spacer(Modifier.height(12.dp))
+            Text("Developers: adb push anulm.pte $devPath", style = MaterialTheme.typography.bodySmall,
+                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 
 @Composable
 private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String) {
@@ -1148,9 +1209,9 @@ private fun About(vm: ChatViewModel, onDismiss: () -> Unit) {
                     if (hi) "मॉडल ${it.mb} MB लेता है (स्टोर से इंस्टॉल पर पैक और खुली कॉपी मिलाकर करीब दोगुना)"
                     else "The model takes ${it.mb} MB (about twice that after a store install: the pack and the unpacked copy)")
             }
-            Fact(Icons.Rounded.WifiOff, if (hi) "इंटरनेट कभी नहीं" else "No internet, ever",
-                if (hi) "ऐप के पास इंटरनेट की अनुमति ही नहीं है। आपकी लिखी कोई बात फ़ोन से बाहर नहीं जाती, और पुरानी चैट सिर्फ़ इसी फ़ोन पर रहती हैं।"
-                else "The app has no internet permission. Nothing you type leaves the phone, and past chats stay only on this phone.")
+            Fact(Icons.Rounded.WifiOff, if (hi) "आपकी बातें फ़ोन पर ही" else "Your words stay on the phone",
+                if (hi) "इंटरनेट सिर्फ़ एक बार मॉडल डाउनलोड के लिए लगता है। आपकी लिखी कोई बात फ़ोन से बाहर नहीं जाती, और पुरानी चैट सिर्फ़ इसी फ़ोन पर रहती हैं।"
+                else "The internet is used only for the one-time model download. Nothing you type leaves the phone, and past chats stay only on this phone.")
             Fact(Icons.Rounded.VerifiedUser, if (hi) "जाँचा हुआ ज्ञान पैक" else "Checked knowledge pack",
                 if (hi) "अंग्रेज़ी और हिंदी में हाथ से लिखे ${ready?.passages ?: 0} पैराग्राफ़। सुरक्षा के विषय (PIN/OTP, आपातकाल, प्राथमिक उपचार) जाँचा हुआ पाठ दिखाते हैं; बाकी उत्तर अपना स्रोत दिखाते हैं।"
                 else "${ready?.passages ?: 0} hand-written passages in English and Hindi. Safety topics (PIN/OTP, emergencies, first aid) show checked text; other answers show their source.")
