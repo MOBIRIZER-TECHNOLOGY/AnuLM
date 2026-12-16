@@ -143,7 +143,10 @@ By subject: maths 192, science 96, English 32. All rows are in chapter 0, and ev
 
 - Seven short questions were near duplicates, either of each other or of integer and decimal rows in
   `maths.jsonl`. Examples are the bare "रिक्त स्थान भरिए: 9 × (−6) = ____" fills and "What is (−6) × 5?" against
-  "What is (−6) + (+4)?" in `maths.jsonl`. Each was reworded to say what it is testing.
+  "What is (−6) + (+4)?". Each was reworded to say what it is testing.
+- MCQ keys were biased: 26 of the 40 keys sat in the second place. `assemble.py` now moves the key so the
+  places are spread evenly (3 options: 12, 11 and 11 keys in places 1, 2 and 3; 4 options: 1, 1, 2, 2).
+  No answer refers to an option by its place.
 - n6 hots (English): the answer said brackets "around the multiplication alone, or around the whole thing"
   change nothing. That was true but incomplete. It now says every other place for the brackets still gives 19.
 - n10 misconception (Hindi): the steps divided by 5 without saying why. The answer now shows the 5 parts first

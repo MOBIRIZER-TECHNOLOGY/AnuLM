@@ -11,6 +11,10 @@ Topic names come from the syllabus file; every sentence is our own writing.
 check_qa.py --full only counts CBSE topics, so this script checks the coverage of the Cambridge topics itself:
 8+ rows per topic and language, a real_life and a misconception row (maths also worked and numeric), and
 difficulties 1, 2 and 3.
+
+MCQ options are written with the right one wherever it fell; here the right option is moved so that the key
+positions are spread evenly (the n-th MCQ row puts its key at position n mod number-of-options), because a key
+that mostly sits in one place teaches the model a position bias. The answer names the option, not its place.
 """
 import collections
 import json
@@ -24,7 +28,7 @@ EXTRA = {t["id"]: s["subject"] for s in cam["subjects"] for t in s["topics"] if 
 CODES = {"maths": "mat", "science": "sci", "english": "eng"}
 
 ROWS = []
-STATE = {"tid": None}
+STATE = {"tid": None, "mcq": 0}
 COUNT = {}
 
 
@@ -42,6 +46,12 @@ def _add(lang, kind, d, q, a, opts=None, steps=None):
          "chapter_no": 0, "topic_id": tid, "lang": lang, "kind": kind, "difficulty": d,
          "board": "cambridge", "question": q, "answer": a}
     if opts is not None:
+        key = [o for o in opts if a.startswith(o)]
+        if len(key) == 1:
+            rest = [o for o in opts if o != key[0]]
+            pos = STATE["mcq"] % len(opts)
+            opts = rest[:pos] + key + rest[pos:]
+        STATE["mcq"] += 1
         r["options"] = opts
     if steps is not None:
         r["steps"] = steps
