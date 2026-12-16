@@ -29,3 +29,13 @@ Local only; open-sourcing waits for his yes.
   77% CC BY-SA). Raw text, not Q&A: turn it into reading-comprehension / grounded-answer rows (questions written by us or
   by a local model with an allowed licence, answer grounded in the chunk, attribution kept), review, overlap-check, then mix.
   DIKSHA licences are the uploader's word: drop by doc_id on any take-down. See edtech/data/REVIEW_open_sources.md.
+
+## Model answer issues (2026-12-16 night)
+- App side fixed first (commit b8138b9): answer bank in the Class 6 packs (4,416 own Q&A rows; the commit message
+  says 4,688, wrong), best book sentences when the reader's span fails, page-scan sentences as the answer,
+  LiveGuard for today's news / scores / weather / prices, date and time from the clock.
+- For the model: `experiments/tutor/build_live_refusals.py` -> `data/edtech/live_v1` (52 rows, en+hi, "I can't know
+  today's news offline"). Small on purpose; mix at a low weight with the Class 6 Q&A (which has the look-alike
+  answerable questions, e.g. "मौसम क्या होता है?") so the model does not learn to refuse every "आज".
+- Still open on the model side: the extractive reader runs with the adapter off (base model), so retraining the
+  adapter does not change it; "explain"/"example" answers now come from the bank and the book, not the model.
