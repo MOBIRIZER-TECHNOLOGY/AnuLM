@@ -39,3 +39,21 @@ Local only; open-sourcing waits for his yes.
   answerable questions, e.g. "मौसम क्या होता है?") so the model does not learn to refuse every "आज".
 - Still open on the model side: the extractive reader runs with the adapter off (base model), so retraining the
   adapter does not change it; "explain"/"example" answers now come from the bank and the book, not the model.
+
+## v14 scores (17 Dec 2026, scored 23:43–01:09)
+
+| Score | v11 | v12 | v13 | v14 |
+|---|---|---|---|---|
+| Multistep test | 93.2 | 91.8 | 92.8 | 93.5 |
+| fresh_s41 | 95.0 | 93.9 | 93.9 | 95.3 |
+| Multiquery main (model cols) | 98/98/97/94 | 98/98/97/94 | 98/98/97/94 | 98/98/97/93 |
+| Multiquery fresh1215 | 96/96/94/28 | 94/94/92/26 | 96/96/93/26 | 96/96/93/26 |
+| Reasoning (calc) | 66.0 | 77.1 | 77.1 | 77.1 |
+
+v12 re-scored in the train venv (v12_venv): same as before (91.8 / 93.9 / 77.1).
+
+Private tutor eval (130 Q, must-match): v11 5.4%, v13 4.6%, v14 7.7%. Read the hits: most are
+echoes (the answer word is in the question: 5 of 7, 5 of 6, 8 of 10). Real hits: 2 / 1 / 2.
+Looping answers ("एक थर्मामीटर पर एक थर्मामीटर पर …"): 25 / 23 / 58 of 130, so v14 loops
+more. No model can tutor free-form; the app's answer bank and book-sentence answers carry it.
+Phone model: keep v11 (v14's planner gain is +0.3, within noise, and it loops more).
