@@ -18,6 +18,15 @@ class CalcStepsTest {
         assertEquals("Shanivar", CalcSteps.evaluate("Mangalvar+4"))
         assertEquals("no", CalcSteps.evaluate("454 > 902"))
         assertEquals("12", CalcSteps.evaluate("96/8"))
+        assertEquals("Rahul", CalcSteps.evaluate("last(Ravi > Sita > Rahul)"))
+        assertEquals("रवि", CalcSteps.evaluate("first(रवि > मीना > अमित)"))
+    }
+
+    @Test fun anOrderNeedsDistinctNames() {
+        for (bad in listOf("first(Ravi > Ravi)", "last(Ravi)", "first(Ravi > )"))
+            assertTrue(bad, runCatching { CalcSteps.evaluate(bad) }.isFailure)
+        assertEquals("Ravi > Sita > Rahul. Rahul is the youngest.",
+            CalcSteps.show("<<last(Ravi > Sita > Rahul)=Rahul>> Rahul is the youngest."))
     }
 
     @Test fun theModelsOwnResultIsReplaced() {

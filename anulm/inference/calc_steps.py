@@ -11,6 +11,8 @@ What a step may hold:
   clock(h)                                 the hour on a 12-hour clock: clock(10 + 2) = 12, clock(5 - 7) = 10
   <day> + n, <day> - n                     Friday + 2 = Sunday, शुक्रवार + 2 = रविवार, Somvar + 4 = Shukravar
   a > b, a < b, a >= b, a <= b              454 > 902 = no   (no "=" comparison: "=" ends the step)
+  first(A > B > C), last(A > B > C)        an order the model put together from the facts; the calculator
+                                           picks its top or bottom: last(Ravi > Sita > Rahul) = Rahul
 
 Mirrored in the app's CalcSteps.kt.
 """
@@ -39,6 +41,12 @@ def _arith(e: str) -> float:
 def evaluate(expr: str) -> str:
     """The result text for one step, or raises ValueError when the step is not one the calculator reads."""
     e = expr.strip()
+    m = re.fullmatch(r"(first|last)\((.+)\)", e)
+    if m:
+        names = [n.strip() for n in m.group(2).split(">")]
+        if len(names) < 2 or not all(names) or len(set(names)) != len(names):
+            raise ValueError(f"not an order: {e!r}")
+        return names[0] if m.group(1) == "first" else names[-1]
     m = re.fullmatch(r"clock\((.+)\)", e)
     if m:
         return _num((int(round(_arith(m.group(1)))) - 1) % 12 + 1)

@@ -20,3 +20,17 @@ def test_the_models_own_result_is_replaced():
 
 def test_training_answers_are_checked():
     assert C.check_steps("<<8 * 11=88>> 88") and not C.check_steps("<<8 * 11=122>> 122")
+
+
+def test_order_steps_pick_the_end():
+    from anulm.inference.calc_steps import evaluate, check_steps
+    assert evaluate("last(Ravi > Sita > Rahul)") == "Rahul"
+    assert evaluate("first(रवि > मीना > अमित)") == "रवि"
+    assert check_steps("<<first(Kavya > Rohan > Imran)=Kavya>> Kavya is the oldest.")
+    assert not check_steps("<<first(Kavya > Rohan)=Rohan>> Rohan.")
+    for bad in ("first(Ravi > Ravi)", "last(Ravi)", "first(Ravi > )"):
+        try:
+            evaluate(bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)

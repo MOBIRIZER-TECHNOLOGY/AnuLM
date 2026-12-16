@@ -54,7 +54,9 @@ def grade(row: dict, reply: str) -> bool:
     if "options" not in row:
         nums = re.findall(r"-?\d+", text.replace(",", ""))
         return bool(nums) and nums[-1] == row["answer"]
-    low = text.lower()
+    # Calculator steps are working, not the answer: an order step lists every name
+    # (<<last(Ravi > Sita > Rahul)=Rahul>>), so options are looked for outside them.
+    low = re.sub(r"<<.*?>>", " ", text).lower()
     hits = []
     for o in row["options"]:
         for w in next((g for g in ALIASES if o in g), [o]):

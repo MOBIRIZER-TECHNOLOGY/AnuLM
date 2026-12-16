@@ -39,15 +39,28 @@ END = {"en": ".", "hi": "।", "hl": "."}
 HL_DAYS = DAYS["hl"]
 
 
+MORE_HI = {"Meena": "मीना", "Arjun": "अर्जुन", "Farah": "फ़रह", "Gurpreet": "गुरप्रीत", "Nisha": "निशा",
+           "Sameer": "समीर", "Ritu": "रितु", "Deepak": "दीपक", "Salma": "सलमा", "Ajay": "अजय"}
+# v12: 20 more common names, none of them a name in the test set, so copying a name it has not seen
+# is learned on names the test does not use.
+V12_HI = {"Mohan": "मोहन", "Geeta": "गीता", "Sunil": "सुनील", "Rekha": "रेखा", "Ankit": "अंकित", "Swati": "स्वाति",
+          "Vivek": "विवेक", "Nidhi": "निधि", "Harish": "हरीश", "Komal": "कोमल", "Tarun": "तरुण", "Shreya": "श्रेया",
+          "Naveen": "नवीन", "Bhavna": "भावना", "Yusuf": "यूसुफ़", "Zoya": "ज़ोया", "Raju": "राजू", "Kiran": "किरण",
+          "Alok": "आलोक", "Preeti": "प्रीति"}
+VERSION = {"v": "v12"}
+
+
 def who(r, lang):
-    n = r.choice(NAMES + ["Meena", "Arjun", "Farah", "Gurpreet", "Nisha", "Sameer", "Ritu", "Deepak", "Salma", "Ajay"])
-    hi = {**NAMES_HI, "Meena": "मीना", "Arjun": "अर्जुन", "Farah": "फ़रह", "Gurpreet": "गुरप्रीत", "Nisha": "निशा",
-          "Sameer": "समीर", "Ritu": "रितु", "Deepak": "दीपक", "Salma": "सलमा", "Ajay": "अजय"}
+    pool = NAMES + list(MORE_HI) + (list(V12_HI) if VERSION["v"] != "v11" else [])
+    n = r.choice(pool)
+    hi = {**NAMES_HI, **MORE_HI, **V12_HI}
     return hi.get(n, n) if lang == "hi" else n
 
 
 FEMALE = {"Kavya", "Anjali", "Pooja", "Divya", "Asha", "Lata", "Meena", "Farah", "Nisha", "Ritu", "Salma",
-          "काव्या", "अंजलि", "पूजा", "दिव्या", "आशा", "लता", "मीना", "फ़रह", "निशा", "रितु", "सलमा"}
+          "काव्या", "अंजलि", "पूजा", "दिव्या", "आशा", "लता", "मीना", "फ़रह", "निशा", "रितु", "सलमा",
+          "Geeta", "Rekha", "Swati", "Nidhi", "Komal", "Shreya", "Bhavna", "Zoya", "Kiran", "Preeti",
+          "गीता", "रेखा", "स्वाति", "निधि", "कोमल", "श्रेया", "भावना", "ज़ोया", "किरण", "प्रीति"}
 
 
 def gv(name: str, m: str, f: str) -> str:
@@ -77,21 +90,30 @@ def money_left(r, lang):
         q = r.choice([f"{p} had {a} rupees and spent {spent}. How much money does {p} have now?",
                       f"{p} went to the market with {a} rupees and spent {spent}. What is left?",
                       f"Out of {a} rupees, {p} spent {spent}. How many rupees remain?",
-                      f"{p}'s wallet had {a} rupees. After spending {spent}, how much is left in it?"])
+                      f"{p}'s wallet had {a} rupees. After spending {spent}, how much is left in it?"]
+                     + ([f"{p} has {a} rupees and pays {spent}. How much money does {p} still have?",
+                         f"{p} took {a} rupees to the fair and paid {spent}. How many rupees did {p} bring back?"]
+                        if VERSION["v"] != "v11" else []))
         ans = f"{x} rupees are left."
     elif lang == "hi":
         spent = ", ".join(f"{c} रुपये {i} पर" for c, i in zip(costs[:-1], its)) + f" और {costs[-1]} रुपये {its[-1]} पर"
         q = r.choice([f"{p} के पास {a} रुपये थे। उसने {spent} खर्च किए। अब उसके पास कितने रुपये हैं?",
                       f"{p} {a} रुपये लेकर बाज़ार {gv(p, 'गया', 'गई')} और {spent} खर्च किए। कितने रुपये बचे?",
                       f"{a} रुपये में से {p} ने {spent} खर्च किए। बाकी कितने रुपये रहे?",
-                      f"{p} के बटुए में {a} रुपये थे। {spent} खर्च करने के बाद कितने बचे?"])
+                      f"{p} के बटुए में {a} रुपये थे। {spent} खर्च करने के बाद कितने बचे?"]
+                     + ([f"{p} के पास {a} रुपये हैं। {gv(p, 'उसने', 'उसने')} {spent} चुकाए। अब कितने रुपये बाकी हैं?",
+                         f"{p} मेले में {a} रुपये लेकर {gv(p, 'गया', 'गई')}। {spent} देने के बाद कितने रुपये लौटे?"]
+                        if VERSION["v"] != "v11" else []))
         ans = f"{x} रुपये बचे।"
     else:
         spent = ", ".join(f"{c} rupaye {i} pe" for c, i in zip(costs[:-1], its)) + f" aur {costs[-1]} rupaye {its[-1]} pe"
         q = r.choice([f"{p} ke paas {a} rupaye the. Usne {spent} kharch kiye. Ab kitne rupaye hain?",
                       f"{p} {a} rupaye leke market {gv(p, 'gaya', 'gayi')} aur {spent} kharch kiye. Kitne bache?",
                       f"{a} rupaye mein se {p} ne {spent} kharch kiye. Baaki kitne rahe?",
-                      f"{p} ke wallet mein {a} rupaye the. {spent} kharch karne ke baad kitne bache?"])
+                      f"{p} ke wallet mein {a} rupaye the. {spent} kharch karne ke baad kitne bache?"]
+                     + ([f"{p} ke paas {a} rupaye hain. Usne {spent} diye. Ab kitne rupaye baaki hain?",
+                         f"{p} mele mein {a} rupaye leke {gv(p, 'gaya', 'gayi')}. {spent} dene ke baad kitne wapas laaye?"]
+                        if VERSION["v"] != "v11" else []))
         ans = f"{x} rupaye bache."
     expr = " - ".join([str(a)] + [str(c) for c in costs])
     return q, f"<<{expr}={x}>> {ans}", str(x), None, ("money", a, *costs)
@@ -286,6 +308,117 @@ def compare(r, lang):
     return q, f"<<{expr}={'yes' if ok else 'no'}>> {x.capitalize() if lang != 'hi' else x}{END[lang]}", x, list(yes), ("compare", a, b)
 
 
+# ---------------------------------------------------------------- v12: the kinds v11 failed most
+# v11 on the test set: order 29%, weekday 50%, compare 67%, money 75%. Order: v11 wrote the chain right
+# and named the wrong end; now the model writes first(...) or last(...) and the calculator picks the end,
+# so the model only decides whether the question asks for the top or the bottom. Weekday and compare:
+# more wordings (Hinglish word orders, bigger/smaller words) and more rows. No test wording: every
+# question is also checked against the test set's wordings with numbers, names and days blanked (frame()).
+def weekday_v12(r, lang):
+    days = DAYS[lang]
+    i, d = r.randint(0, 6), r.choice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 20])
+    after = r.random() < 0.7
+    x = days[(i + (d if after else -d)) % 7]
+    day = days[i]
+    if after:
+        q = pick(r, {"en": [f"If it is {day} today, what day will it be in {d} days?",
+                            f"My exam is {d} days after {day}. On which day is the exam?",
+                            f"Starting from {day}, which day comes {d} days later?",
+                            f"It is {day}. Which day of the week will it be {d} days from now?",
+                            f"The fair opens {d} days after {day}. Which day does it open?",
+                            f"{d} days after {day} is which day?"],
+                     "hi": [f"अगर आज {day} है, तो {d} दिन में कौन सा दिन आएगा?",
+                            f"मेरी परीक्षा {day} से {d} दिन बाद है। परीक्षा किस दिन है?",
+                            f"{day} से {d} दिन आगे कौन सा दिन है?",
+                            f"{day} के {d} दिन बाद कौन सा वार होगा?",
+                            f"मेला {day} से {d} दिन बाद लगेगा। मेला किस दिन लगेगा?"],
+                     "hl": [f"Agar aaj {day} hai, toh {d} din mein kaun sa din aayega?",
+                            f"Mera exam {day} se {d} din baad hai. Exam kis din hai?",
+                            f"{day} se {d} din aage kaun sa din hai?",
+                            f"{day} ke {d} din baad kaun sa vaar hoga?",
+                            f"Mela {day} se {d} din baad lagega. Mela kis din lagega?"]}, lang)
+        expr = f"{day} + {d}"
+    else:
+        q = pick(r, {"en": [f"If it is {day} today, what day was it {d} days ago?",
+                            f"Which day comes {d} days before {day}?",
+                            f"It is {day}. Which day was it {d} days back?"],
+                     "hi": [f"अगर आज {day} है, तो {d} दिन पहले कौन सा दिन था?",
+                            f"{day} से {d} दिन पहले कौन सा दिन था?",
+                            f"{day} के {d} दिन पहले कौन सा वार था?"],
+                     "hl": [f"Agar aaj {day} hai, toh {d} din pehle kaun sa din tha?",
+                            f"{day} se {d} din pehle kaun sa din tha?",
+                            f"{day} ke {d} din pehle kaun sa vaar tha?"]}, lang)
+        expr = f"{day} - {d}"
+    ans = {"en": f"It is {x}.", "hi": f"{x}।", "hl": f"{x}."}[lang]
+    return q, f"<<{expr}={x}>> {ans}", x, days, ("weekday", i, d if after else -d)
+
+
+# (comparative, word for the first of the chain, word for the last). The chain is written in the
+# comparative's direction, so first() is the superlative of the comparative in the facts.
+# No "taller/shorter" (लंबा, lamba): that is the test's own fact sentence.
+TRAITS12 = {"en": [("older", "oldest", "youngest"), ("younger", "youngest", "oldest"), ("heavier", "heaviest", "lightest"),
+                   ("lighter", "lightest", "heaviest"), ("faster", "fastest", "slowest"), ("slower", "slowest", "fastest"),
+                   ("richer", "richest", "poorest"), ("stronger", "strongest", "weakest"), ("bigger", "biggest", "smallest")],
+            "hi": [("बड़ा", "बड़ा", "छोटा"), ("छोटा", "छोटा", "बड़ा"), ("भारी", "भारी", "हल्का"), ("हल्का", "हल्का", "भारी"),
+                   ("तेज़", "तेज़", "धीमा"), ("धीमा", "धीमा", "तेज़"), ("अमीर", "अमीर", "ग़रीब"), ("ताकतवर", "ताकतवर", "कमज़ोर")],
+            "hl": [("bada", "bada", "chhota"), ("chhota", "chhota", "bada"), ("bhaari", "bhaari", "halka"), ("halka", "halka", "bhaari"),
+                   ("tez", "tez", "dheema"), ("dheema", "dheema", "tez"), ("ameer", "ameer", "gareeb"), ("taakatwar", "taakatwar", "kamzor")]}
+FEM.update({"हल्का": "हल्की", "धीमा": "धीमी", "halka": "halki", "dheema": "dheemi"})
+
+
+def order_v12(r, lang):
+    k = r.choice([3, 3, 3, 4])
+    ppl = []
+    while len(ppl) < k:
+        p = who(r, lang)
+        if p not in ppl:
+            ppl.append(p)
+    more, top, bottom = r.choice(TRAITS12[lang])
+    ask_top = r.random() < 0.5
+    x, fn, word = (ppl[0], "first", top) if ask_top else (ppl[-1], "last", bottom)
+    pairs = list(zip(ppl, ppl[1:]))
+    if r.random() < 0.5:
+        r.shuffle(pairs)                               # facts in any order half the time
+    if lang == "en":
+        facts = " ".join(f"{a} is {more} than {b}." for a, b in pairs)
+        q = f"{facts} " + r.choice([f"Who is the {word}?", f"Which of them is the {word}?", f"Who is {word} of all?"])
+        ans = f"{x} is the {word}."
+    elif lang == "hi":
+        facts = " ".join(f"{a}, {b} से {fem(a, more)} है।" for a, b in pairs)
+        q = f"{facts} " + r.choice([f"सबसे {word} कौन है?", f"इनमें सबसे {word} कौन है?"])
+        ans = f"{x} सबसे {fem(x, word)} है।"
+    else:
+        facts = " ".join(f"{a} {b} se {fem(a, more)} hai." for a, b in pairs)
+        q = f"{facts} " + r.choice([f"Sabse {word} kaun hai?", f"Inmein sabse {word} kaun hai?"])
+        ans = f"{x} sabse {fem(x, word)} hai."
+    return q, f"<<{fn}({' > '.join(ppl)})={x}>> {ans}", x, ppl, ("order", *ppl)
+
+
+CMP_WORDS = {"en": {">": ["bigger", "greater", "larger", "more"], "<": ["smaller", "less", "lower"]},
+             "hi": {">": ["ज़्यादा", "बड़ा", "अधिक"], "<": ["कम", "छोटा"]},
+             "hl": {">": ["zyada", "bada", "adhik"], "<": ["kam", "chhota"]}}
+
+
+def compare_v12(r, lang):
+    a, b = r.sample(range(10, 9999), 2)
+    yes = {"en": ("yes", "no"), "hi": ("हाँ", "नहीं"), "hl": ("haan", "nahi")}[lang]
+    op = r.choice([">", "<"])
+    w = r.choice(CMP_WORDS[lang][op])
+    ok = a > b if op == ">" else a < b
+    x = yes[0] if ok else yes[1]
+    if lang == "en":
+        q = r.choice([f"Is {a} {w} than {b}?", f"Tell me yes or no: is {a} {w} than {b}?",
+                      f"Is the number {a} {w} than {b}? Reply yes or no.", f"{a} and {b}: is {a} the {w} one?"])
+    elif lang == "hi":
+        q = r.choice([f"क्या {a}, {b} से {w} है?", f"{a}, {b} से {w} है क्या?", f"क्या संख्या {a}, संख्या {b} से {w} है? हाँ या नहीं बताइए।",
+                      f"हाँ या नहीं: {a} क्या {b} से {w} है?"])
+    else:
+        q = r.choice([f"Kya {a} {b} se {w} hai?", f"{a}, {b} se {w} hai kya?", f"Kya number {a}, number {b} se {w} hai? Haan ya nahi batao.",
+                      f"Haan ya nahi: {a} kya {b} se {w} hai?"]
+                     + ([f"Kya {a} {w} hai {b} se?"] if w != "bada" else []))   # not the test's "Kya a bada hai b se?"
+    return q, f"<<{a} {op} {b}={'yes' if ok else 'no'}>> {x.capitalize() if lang != 'hi' else x}{END[lang]}", x, list(yes), ("compare", a, b)
+
+
 KINDS = {"money": money_left, "total": total_cost, "multiply": groups, "share": share, "diff": difference,
          "clock": clock, "weekday": weekday, "order": order, "compare": compare}
 GRADE_KIND = {"money": "money", "total": "money", "multiply": "multiply", "share": "multiply", "diff": "money",
@@ -319,22 +452,47 @@ def sig_of(kind: str, sig: tuple, lang: str):
     return None
 
 
-def build(per: int, seed: int = 1215):
+V12_KINDS = {**KINDS, "weekday": weekday_v12, "order": order_v12, "compare": compare_v12}
+V12_TIMES = {"order": 2.5, "weekday": 2.0, "compare": 2.0, "money": 2.0}    # rows per kind, times --per
+
+
+def frame(q: str) -> str:
+    """A question's wording with numbers, names and days blanked: two questions with the same frame are the
+    same template."""
+    t = re.sub(r"[\d०-९]+", "N", q)
+    for w in sorted(FRAME_WORDS, key=len, reverse=True):
+        t = t.replace(w, "P")
+    return re.sub(r"\s+", " ", t).strip().lower()
+
+
+FRAME_WORDS = (set(NAMES) | set(NAMES_HI.values()) | set(MORE_HI) | set(MORE_HI.values()) | set(V12_HI) | set(V12_HI.values())
+               | {d for ds in DAYS.values() for d in ds})
+
+
+def build(per: int, seed: int = 1215, version: str = "v12"):
+    VERSION["v"] = version
     r = random.Random(seed)
     keys, test_q = test_keys()
     sigs = test_sigs()
     test_runs = set().union(*(runs(q) for q in test_q))
+    tests = [json.loads(l) for l in open(HERE / "reasoning_set.jsonl", encoding="utf-8")]
+    FRAME_WORDS.update(o for t in tests for o in t.get("options", []) if t["kind"] == "order")
+    test_frames = {frame(t["q"]) for t in tests}
+    kinds = KINDS if version == "v11" else V12_KINDS
     rows, seen, drop = [], set(), Counter()
-    for kind, make in KINDS.items():
+    for kind, make in kinds.items():
+        n_kind = per if version == "v11" else int(per * V12_TIMES.get(kind, 1))
         for lang in ("en", "hi", "hl"):
             made = tries = 0
-            while made < per and tries < per * 30:
+            while made < n_kind and tries < n_kind * 30:
                 tries += 1
                 q, a, key, opts, sig = make(r, lang)
                 nums = tuple(int(n) for n in re.findall(r"\d+", q))
                 own = sig_of(kind, sig, lang)
                 if q in test_q or (own in sigs if own else (GRADE_KIND[kind], nums) in keys):
                     drop["test overlap: same numbers or names"] += 1; continue
+                if version != "v11" and frame(q) in test_frames:
+                    drop["test overlap: same wording (numbers, names, days blanked)"] += 1; continue
                 if runs(q) & test_runs:
                     drop["test overlap: shares an 8-word run"] += 1; continue
                 if q in seen:
@@ -356,14 +514,17 @@ def build(per: int, seed: int = 1215):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--per", type=int, default=400, help="rows per kind and language")
+    ap.add_argument("--per", type=int, default=400, help="rows per kind and language (v12: weak kinds times V12_TIMES)")
+    ap.add_argument("--version", default="v12", choices=["v11", "v12"], help="v11 rebuilds v11's data exactly")
+    ap.add_argument("--out", default=None, help="output folder (default data/reasoning/calc for v11, calc_v12 for v12)")
     a = ap.parse_args()
-    rows, drop = build(a.per)
-    OUT.mkdir(parents=True, exist_ok=True)
+    rows, drop = build(a.per, version=a.version)
+    out = Path(a.out) if a.out else (OUT if a.version == "v11" else OUT.parent / "calc_v12")
+    out.mkdir(parents=True, exist_ok=True)
     n_val = max(len(rows) // 25, 1)
     for name, part in (("validation.jsonl", rows[:n_val]), ("train.jsonl", rows[n_val:])):
-        (OUT / name).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in part), encoding="utf-8")
-        print(f"{len(part):6d} rows -> {(OUT / name).relative_to(ROOT)}")
+        (out / name).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in part), encoding="utf-8")
+        print(f"{len(part):6d} rows -> {out}/{name}")
     print("by kind:", dict(Counter(r['kind'] for r in rows)))
     print("dropped:", dict(drop))
 

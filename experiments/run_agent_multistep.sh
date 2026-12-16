@@ -100,6 +100,13 @@ elif [ "$MODE" = v11 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.47; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc/train.jsonl:0.12:8 --held reasoning=data/reasoning/calc/validation.jsonl"
   OUT=ckpt_agent_multistep_v11.pt; STEPS=2000; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v12 ]; then
+  # v11 + v12 reasoning data (experiments/reasoning/build_calc_train.py --version v12, REVIEW_calc_v12.md):
+  # order now as first()/last() steps the calculator ends, more weekday/compare/money rows and wordings.
+  # Reasoning weight 0.12 -> 0.18 and 20% more steps, so the agent tasks keep at least v11's batches.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.47; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl"
+  OUT=ckpt_agent_multistep_v12.pt; STEPS=2400; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
