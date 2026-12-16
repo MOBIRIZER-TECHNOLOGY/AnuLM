@@ -67,3 +67,36 @@ other book or website text was looked at or copied; only chapter names and gener
 - Area steps carry no unit word (square metres would be two words); the unit is in `answer_text`.
 - Units in Hindi working lines are written `m`/`cm` (Latin), as many Hindi-medium copies do, so a line
   evaluator only has to strip one trailing word.
+
+## Learn steps
+
+- `learn.jsonl`: 70 steps, 35 `hi` and 35 `en`, covering all 8 chapters that have chunks (1, 2, 4, 5, 6, 7, 9, 10).
+  4 steps per chapter, 5 for chapters 5, 6 and 7 (the ones with two or three chunks). Per language: 16 `mcq`,
+  9 `blank`, 10 `short`. The Hindi and English steps teach the same thing with the same numbers.
+- Each chapter goes from easy to harder and builds up, e.g. Prime Time: factor -> prime -> multiples -> HCF of
+  8 and 12 -> LCM of 3 and 5 (bells); Fractions: what 3/8 means -> 2/3 = 4/6 -> compare 3/4 and 5/8 ->
+  2/9 + 5/9 -> 1/3 + 1/6 = 1/2. Numbers are small; the step numbers differ from the sample questions.
+- Bits are 1-3 sentences, at most 150 characters, our own words based on the chapter's chunks.
+
+How I checked:
+
+1. The generator script asserts every answer before writing (Python `fractions` / `math.gcd` / `math.lcm`): e.g.
+   1+3+5+7+9+11 = 36, 180-120 = 60, 90-25 = 65, 5+5+5+2 = 17, 6×5 = 30, HCF(8,12) = 4, LCM(3,5) = 15,
+   2×(7+3) = 20, 8×5 = 40, 2/3 = 4/6, 3/4 = 6/8 > 5/8, 1/3 + 1/6 = 1/2, -4+6 = 2, 1-4 = -3; 11 is prime,
+   15, 21 are not, 5 is the only listed factor of 15.
+2. `class6_check.py maths`: 0 problems (ids, chunk links, bit lengths, Devanagari share, mcq answer in options,
+   no wrong option passes `accept`, blank has one `____` and does not contain its answer, answer passes `accept`).
+3. Read every row as a teacher: one right option per mcq, wrong options are real slips (1 as a prime, 4/6/10 as
+   factors of 15, 5/8 vs 3/4, -7 vs -3); scanned every hint for the answer (none states it; the fraction
+   comparison hint was made neutral: "make both bottoms 8"); Hindi rows rewritten where they read like a
+   translation (word order in the 3/4 explain, the H question).
+
+Doubtful / for the app owner:
+
+- The answer matcher (same rule as `PointCheck.kt`) drops the minus sign, so for `10_3` (answer 2) and `10_4`
+  (answer -3 °C) a child who types "-2" or "3" would be marked right; it also ignores order, so "8/3" passes
+  for 3/8. The mcq steps are safe (checked), but typed integer and fraction answers need a numeric compare in
+  the Learn screen.
+- Symmetry steps use the letters F, J (no line) and H (2 lines); true in plain capitals, but a fancy font
+  could differ. The H, triangle-perimeter and garden steps go a little beyond the chunk's own examples, using
+  only the chunk's idea.
