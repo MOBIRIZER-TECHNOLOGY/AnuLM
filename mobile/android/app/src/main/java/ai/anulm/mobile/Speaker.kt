@@ -31,7 +31,13 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     }.also { t ->
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String) {}
-            override fun onDone(id: String) { main.post { if (speaking?.toString() == id) speaking = null } }
+            // Utterance ids: "<message id>" and, for parts queued later, "<message id>.<n>". The message is
+            // being spoken until the last of its parts is done.
+            override fun onDone(id: String) {
+                outstanding.remove(id)
+                val base = id.substringBefore('.')
+                main.post { if (speaking?.toString() == base && outstanding.none { it.substringBefore('.') == base }) speaking = null }
+            }
             // A voice listed as on the phone whose data was never downloaded fails here (Google's
             // Hindi voices do): the person is told how to add it, nothing goes to the network.
             @Suppress("OVERRIDE_DEPRECATION") override fun onError(id: String) { onError(id, TextToSpeech.ERROR) }
@@ -85,6 +91,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         if (say.isEmpty()) return false
         speaking = id
         speakingLang = lang
+        outstanding.clear(); outstanding.add(id.toString())
         @Suppress("DEPRECATION")   // older engines read these; newer ones go by the voice chosen above
         val params = android.os.Bundle().apply {    // never the network voice, even as a fallback
             putString(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS, "false")
@@ -94,7 +101,26 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         return true
     }
 
-    fun stop() { tts.stop(); speaking = null }
+    /** Queues [text] after what message [id] is saying now (the rest of an answer whose first sentence
+     *  was read while the model was still writing); starts it fresh when nothing of [id] is playing. */
+    fun speakMore(id: Long, text: String, lang: String): Boolean {
+        if (speaking != id) return speak(id, text, lang)
+        val say = clean(text).take(TextToSpeech.getMaxSpeechInputLength() - 1)
+        if (say.isEmpty()) return false
+        val uid = "$id.${++part}"
+        outstanding.add(uid)
+        @Suppress("DEPRECATION")
+        val params = android.os.Bundle().apply {
+            putString(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS, "false")
+            putString(TextToSpeech.Engine.KEY_FEATURE_EMBEDDED_SYNTHESIS, "true")
+        }
+        tts.speak(say, TextToSpeech.QUEUE_ADD, params, uid)
+        return true
+    }
+    private val outstanding = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private var part = 0
+
+    fun stop() { outstanding.clear(); tts.stop(); speaking = null }
 
     fun shutdown() { tts.stop(); tts.shutdown() }
 }

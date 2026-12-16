@@ -98,12 +98,24 @@ private object S {
     val hint = L("Ask, or \"alarm at 6\"…", "पूछें, या \"6 baje alarm\"…")
     val verified = L("Checked answer", "जाँचा हुआ उत्तर")
     val fromPack = L("From the knowledge pack", "ज्ञान पैक से")
-    val modelGuess = L("Model's guess", "मॉडल का अनुमान")
+    val fullAssistant = L("Full assistant (phone actions)", "पूरा सहायक (फ़ोन के काम)")
+    val studyOnly = L("Study mode", "पढ़ाई मोड")
+    val studyHint = L("Ask a study question…", "पढ़ाई का कोई सवाल पूछो…")
+    val studyHello = L("Let's study", "चलो पढ़ाई करें")
+    val studyIntro = L("Ask by voice, in Hindi or English. Answers come from the book pack on this phone; when it is not sure, it says so.",
+        "हिंदी या English में बोलकर पूछो। जवाब इसी फ़ोन पर रखी किताब (पैक) से आते हैं; पक्का न हो तो यह साफ़ बता देता है।")
+    val talkTutor = L("Talk to your tutor", "ट्यूटर से बात करो")
+    val talkTutorSub = L("Hands-free: ask, listen, interrupt any time", "बिना बटन: पूछो, सुनो, बीच में भी टोक सकते हो")
+    val chapters = L("Chapters", "अध्याय")
+    val explain = L("explain simply", "आसान भाषा में समझाइए")
+    val noPack = L("No book pack yet: questions are answered by the model alone, and marked as not sure.",
+        "अभी कोई किताब पैक नहीं है: जवाब सिर्फ़ मॉडल देगा, और उन पर \"पक्का नहीं\" लिखा होगा।")
+    val modelGuess = L("Not sure · model's guess", "पक्का नहीं · मॉडल का अनुमान")
     val photoGuess = L("Photo · experimental", "फ़ोटो · प्रयोग")
     val answer = L("Answer", "उत्तर")
     val source = L("Source", "स्रोत")
-    val unchecked = L("The model's own answer. It is not from the knowledge pack and may be wrong: please check it.",
-        "यह मॉडल का अपना उत्तर है, ज्ञान पैक से नहीं। यह गलत हो सकता है: कृपया जाँच लें।")
+    val unchecked = L("Not found in the book pack: this is the model's own guess and may be wrong. Check it in your book.",
+        "किताब (पैक) में पक्का नहीं मिला: यह मॉडल का अपना अनुमान है, गलत हो सकता है। अपनी किताब से जाँच लें।")
     val thinking = L("Thinking on this phone…", "इसी फ़ोन पर सोच रहा है…")
     val call = L("Call", "कॉल")
     val stopped = L("Stopped", "रोका गया")
@@ -239,7 +251,7 @@ fun AnuApp(vm: ChatViewModel) {
         topBar = { TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it }, onInfo = { showAbout = true },
             onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy,
             onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy, onSettings = { showSettings = true },
-            onTutorial = { vm.openTutorial() }) },
+            onTutorial = { vm.openTutorial() }, study = vm.studyMode, onStudy = { vm.setStudy(!vm.studyMode) }) },
         bottomBar = {
             if (vm.load is ChatViewModel.Load.Ready)
                 InputBar(lang, vm, onSend = { vm.ask(it) }, onStop = { vm.stop() })
@@ -253,7 +265,8 @@ fun AnuApp(vm: ChatViewModel) {
                 is ChatViewModel.Load.Missing -> OfflineMode(vm, lang, l.path)
                 is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
-                    if (vm.messages.isEmpty()) Welcome(lang, onAsk = { vm.ask(it) }) else Chat(vm, lang)
+                    if (vm.messages.isEmpty()) { if (vm.studyMode) StudyHome(vm, lang) else Welcome(lang, onAsk = { vm.ask(it) }) }
+                    else Chat(vm, lang)
             }
         }
     }
@@ -281,7 +294,7 @@ private fun Logo(size: Int = 38) {
 @Composable
 private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInfo: () -> Unit,
                    onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean, onSettings: () -> Unit,
-                   onTutorial: () -> Unit) {
+                   onTutorial: () -> Unit, study: Boolean = true, onStudy: () -> Unit = {}) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -306,7 +319,10 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (hasHistory) DropdownMenuItem(text = { Text(S.history.of(lang)) }, onClick = { menu = false; onHistory() },
                         leadingIcon = { Icon(Icons.Rounded.History, null) })
-                    DropdownMenuItem(text = { Text(S.agentSettings.of(lang)) }, onClick = { menu = false; onSettings() },
+                    // Study mode hides the phone assistant's settings; the switch brings the full assistant back.
+                    DropdownMenuItem(text = { Text((if (study) S.fullAssistant else S.studyOnly).of(lang)) }, onClick = { menu = false; onStudy() },
+                        leadingIcon = { Icon(if (study) Icons.Rounded.Apps else Icons.Rounded.School, null) })
+                    if (!study) DropdownMenuItem(text = { Text(S.agentSettings.of(lang)) }, onClick = { menu = false; onSettings() },
                         leadingIcon = { Icon(Icons.Rounded.Tune, null) })
                     DropdownMenuItem(text = { Text(S.tutorial.of(lang)) }, onClick = { menu = false; onTutorial() },
                         leadingIcon = { Icon(Icons.Rounded.School, null) })
@@ -474,6 +490,73 @@ private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String
             Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(S.chooseModel.of(lang))
+        }
+    }
+}
+
+// ------------------------------------------------------------------ study home
+/** The learning-first home: the voice tutor first, then the four study tools, then the pack's chapters. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StudyHome(vm: ChatViewModel, lang: String) {
+    val c = MaterialTheme.colorScheme
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp)) {
+        item {
+            Text("${S.studyHello.of(lang)} 📚", style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(6.dp))
+            Text(S.studyIntro.of(lang), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+            Spacer(Modifier.height(16.dp))
+            // The voice tutor: the main way in.
+            Surface(shape = RoundedCornerShape(24.dp), color = c.primary, modifier = Modifier.fillMaxWidth()
+                .clickable { vm.studyRequest = "live" }) {
+                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(c.onPrimary.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.RecordVoiceOver, null, Modifier.size(28.dp), tint = c.onPrimary)
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(S.talkTutor.of(lang), style = MaterialTheme.typography.titleLarge, color = c.onPrimary)
+                        Text(S.talkTutorSub.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onPrimary.copy(alpha = 0.85f))
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            val tools = listOf(
+                Triple(Icons.Rounded.DocumentScanner, S.scanPage, "scan"), Triple(Icons.Rounded.FactCheck, S.checkCopy, "copy"),
+                Triple(Icons.Rounded.School, S.practiceQ, "practice"), Triple(Icons.Rounded.RecordVoiceOver, S.readAloud, "read"))
+            for (row in tools.chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for ((icon, label, req) in row) Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest,
+                        modifier = Modifier.weight(1f).heightIn(min = 96.dp).border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))
+                            .clickable { when (req) { "practice" -> vm.practiceQuestion(); "read" -> vm.readPractice(); else -> vm.studyRequest = req } }) {
+                        Column(Modifier.padding(16.dp)) {
+                            Icon(icon, null, Modifier.size(26.dp), tint = c.primary)
+                            Spacer(Modifier.height(10.dp))
+                            Text(label.of(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        if (vm.packInfo.isEmpty()) item { Text(S.noPack.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
+        for ((title, chapters) in vm.packInfo) {
+            item {
+                Text(labelCase("${S.chapters.of(lang)} · $title"), style = MaterialTheme.typography.labelMedium,
+                    color = c.onSurfaceVariant, letterSpacing = labelSpacing)
+                Spacer(Modifier.height(8.dp))
+            }
+            items(chapters) { ch ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+                    .clickable { vm.ask("$ch: ${S.explain.of(if (Regex("[\\u0900-\\u097F]").containsMatchIn(ch)) "hi" else lang)}") }
+                    .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(18.dp), tint = c.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Text(ch, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = c.primary)
+                }
+            }
         }
     }
 }
@@ -1065,6 +1148,15 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         try { camera.launch(target) } catch (_: ActivityNotFoundException) { vm.voiceNote = S.noCamera.of(lang) }
     }
     var photoMenu by remember { mutableStateOf(false) }
+    // The study home's buttons: the camera and the microphone are started here, where their launchers live.
+    LaunchedEffect(vm.studyRequest) {
+        when (vm.studyRequest) {
+            "scan" -> { scanNext = true; takePhoto() }
+            "copy" -> { copyNext = true; takePhoto() }
+            "live" -> goLive()
+        }
+        vm.studyRequest = null
+    }
     // Opened from the Quick Settings tile or the launcher shortcut: start listening at once.
     LaunchedEffect(vm.autoListen) { if (vm.autoListen) { vm.autoListen = false; mic() } }
     Surface(color = c.background) {
@@ -1085,7 +1177,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
             else if (vm.listening) VoiceWave(vm.level, S.listening.of(lang), Modifier.weight(1f).heightIn(min = 52.dp))
             else TextField(
                 value = text, onValueChange = { text = it; vm.voiceNote = null },
-                placeholder = { Text(when { vm.listening -> S.listening.of(lang); vm.hearing -> S.hearing.of(lang); else -> S.hint.of(lang) }) },
+                placeholder = { Text(when { vm.listening -> S.listening.of(lang); vm.hearing -> S.hearing.of(lang); vm.studyMode -> S.studyHint.of(lang); else -> S.hint.of(lang) }) },
                 leadingIcon = if (media) ({
                     Box {
                         IconButton(onClick = { photoMenu = true }, enabled = !busy && !vm.listening) {

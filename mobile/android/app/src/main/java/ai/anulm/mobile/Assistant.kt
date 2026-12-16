@@ -155,6 +155,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         fromPage(q)?.let { return it }
         // A trig ratio, a current from V and R, a quadratic's zeroes: worked out in code (Anim.solved).
         runCatching { Anim.solved(q, lang) }.getOrNull()?.let { return Answer(Kind.CALC, lang, it) }
+        // Our own course material on the phone (study packs): the book's lines before the model's guess.
+        fromPack(q)?.let { return it }
         if (toolCalls && CalcSteps.isWordProblem(q)) reason(q, lang)?.let { return it }
         val plan = kb.plan(q)
         return when (plan.mode) {
@@ -178,6 +180,30 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             engine.tok.bytesToText(engine.tok.bytes(gen)).contains("\n")
         }
         return engine.tok.bytesToText(engine.tok.bytes(out)).substringBefore("\n").trim() to st
+    }
+
+    /** Study packs on the phone (StudyPack.loadAll), searched for every question. */
+    @Volatile var packs: List<StudyPack> = emptyList()
+
+    /** A question the study packs answer: the reader's checked answer from the best chunks, else those chunks
+     *  shown as the source (the book's own words, no model text). Null when no chunk shares enough of the
+     *  question's words (at least two, and at least half of them). */
+    fun fromPack(raw: String): Answer? {
+        if (packs.isEmpty()) return null
+        val q = sentenceCase(raw.trim())
+        val qn = StudyPack.tokens(q).toSet().size
+        val hits = packs.flatMap { p -> p.search(q, k = 3).map { p to it } }
+            .filter { (_, h) -> h.shared >= 2 && h.shared * 2 >= qn }.sortedByDescending { it.second.score }.take(2)
+        if (hits.isEmpty()) return null
+        val lang = kb.langOf(q)
+        val (pack, best) = hits[0]
+        val title = "${pack.title} · ${best.chunk.chapter}"
+        val ps = hits.mapIndexed { i, (_, h) -> Knowledge.Passage("pack$i", h.chunk.lang, false, "", h.chunk.text, emptySet(), emptySet(), emptySet()) }
+        val whole = Knowledge.Passage(best.chunk.id, lang, false, title, hits.joinToString(" ") { it.second.chunk.text }, emptySet(), emptySet(), emptySet())
+        val (a, st) = readOnce(q, ps)
+        return if (a.isNotBlank() && kb.grounded(a, whole)) Answer(Kind.READ, lang, a, source = whole, grounded = true, modelText = a, stats = st)
+            else Answer(Kind.READ, lang, "", source = Knowledge.Passage(best.chunk.id, lang, false, title, best.chunk.text,
+                emptySet(), emptySet(), emptySet()), modelText = a, stats = st)
     }
 
     /** A question while a page is set: the reader's checked answer, else the page's own sentences that fit

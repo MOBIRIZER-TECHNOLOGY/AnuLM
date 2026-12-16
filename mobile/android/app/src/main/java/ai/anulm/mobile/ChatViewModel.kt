@@ -72,14 +72,40 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /** After a question asked by voice, the answer is read out too. */
     private fun speakIfVoice(id: Long, spoken: Boolean) {
+        val early = earlySaid.remove(id)
         if (!spoken) return
         // Short sentences when listening: a free, read or photo answer is cut to its first two
         // sentences; a checked safety card and phone actions are read whole.
         messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let {
             val say = if (it.kind == Assistant.Kind.CARD || it.kind == Assistant.Kind.ACT) it.text else Speaker.brief(it.text)
-            speaker.speak(id, say, it.lang)
+            // The first sentence was read while the model was still writing: only the rest is queued.
+            if (early != null && say.startsWith(early)) say.removePrefix(early).trim().takeIf { r -> r.isNotEmpty() }?.let { r -> speaker.speakMore(id, r, it.lang) }
+            else speaker.speak(id, (if (it.kind == Assistant.Kind.FREE) unsure(it.lang) else "") + say, it.lang)
         } }
     }
+
+    /** Said before the model's own (unchecked) answer, so a child hears that it is a guess. */
+    private fun unsure(lang: String) = if (lang == "hi") "पक्का नहीं पता, पर मेरा अंदाज़ा है: " else "I'm not sure, but my guess is: "
+
+    /** By voice: the first sentence of an answer still being written, already being read aloud. */
+    private val earlySaid = java.util.concurrent.ConcurrentHashMap<Long, String>()
+
+    /** By voice, a streamed answer's first full sentence is read at once (time to first sound), not after
+     *  the whole answer. Called on the main thread with the text so far. */
+    private fun speakEarly(id: Long, partial: String, lang: String) {
+        if (earlySaid.containsKey(id)) return
+        val m = Regex("""^(.{8,220}?[।.!?])(\s|$)""", RegexOption.DOT_MATCHES_ALL).find(partial.trim()) ?: return
+        // The partial must already run past this sentence (the model is writing the next one), so the
+        // sentence is final; a bare "3." or "Dr." is not a sentence.
+        if (m.groupValues[2].isEmpty()) return
+        val first = m.groupValues[1]
+        if (!first.contains(Regex("""\p{L}{2}"""))) return
+        earlySaid[id] = first
+        firstSoundAt = System.currentTimeMillis()
+        speaker.speak(id, unsure(lang) + first, lang)
+    }
+    /** When the last voice answer started to sound (for the timing log of the hands-free loop). */
+    @Volatile var firstSoundAt = 0L
     private val stopFlag = AtomicBoolean(false)
     private var nextId = 0L
 
@@ -101,6 +127,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun closeTutorial() { showTutorial = false; prefs.edit().putBoolean(Tutorial.PREF_SEEN, true).apply() }
     /** The person's rules for the agent (agent settings). */
     val agentPrefs = AgentPrefs(app)
+    /** Study mode (the default): a learning app first. The home screen is the study home, and messages are
+     *  questions to the tutor, never phone actions (alarms, calls, messages); the full assistant is one
+     *  switch away in the menu. */
+    var studyMode by mutableStateOf(prefs.getBoolean("study_mode", true)); private set
+    fun setStudy(on: Boolean) { studyMode = on; prefs.edit().putBoolean("study_mode", on).apply() }
+    /** The study packs' titles and chapters, for the study home (set when the model has loaded). */
+    var packInfo by mutableStateOf<List<Pair<String, List<String>>>>(emptyList()); private set
+    /** A study action the home screen asked for ("scan", "copy", "live"), done by the input bar, which owns
+     *  the camera and microphone launchers. */
+    var studyRequest by mutableStateOf<String?>(null)
     /** Set when the app is opened to listen (the Quick Settings tile, the launcher shortcut). */
     var autoListen by mutableStateOf(false)
     val messages = mutableStateListOf<Msg>()
@@ -276,6 +312,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             val t0 = System.currentTimeMillis()
             val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
+            a.packs = runCatching { StudyPack.loadAll(getApplication()) }.getOrDefault(emptyList())
+            val info = a.packs.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
+            set { packInfo = info }
+            android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
             val ms = System.currentTimeMillis() - t0
             assistant = a
             set {
@@ -319,7 +359,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             // A sum worked out in code (a trig ratio, a current, a quadratic's zeroes) is an answer, not actions.
             val worked = runCatching { Anim.solved(q, a.langOf(q)) }.getOrNull() != null
-            val steps = if (worked) null else withContext(worker) { a.actionPlan(q) }
+            // In study mode nothing is a phone action: every message is a question for the tutor.
+            val steps = if (worked || studyMode) null else withContext(worker) { a.actionPlan(q) }
             if (steps != null) {
                 // "kal 6 baje alarm laga do": the Hindi texts, shown in Roman letters (and read in Hindi).
                 val roman = Roman.isHinglish(q)
@@ -346,6 +387,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     a.answer(q, onPartial = { partial ->
                         viewModelScope.launch(Dispatchers.Main) {
                             update(id) { if (it.answer == null) it.copy(text = partial, pending = false, streaming = true) else it }
+                            if (byVoice) speakEarly(id, partial, a.langOf(q))
                         }
                     }, stop = { stopFlag.get() })
                 }
@@ -484,6 +526,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** The hands-free voice loop: the microphone stays open like a call; each pause sends what was said,
      *  the answer is read aloud, and speaking over it stops the voice (barge-in). */
     var live by mutableStateOf(false); private set
+    /** The last hands-free turn's timings (audio length, speech recognition, answer, first sound). */
+    var lastLiveTiming = ""; private set
     /** What the loop is doing, for the screen: listening, hearing (speech to text), thinking, speaking. */
     var liveState by mutableStateOf("listening"); private set
     private var liveVoice: LiveVoice? = null
@@ -517,15 +561,23 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         liveVoice?.paused = true
         busy = true; liveState = "hearing"
         viewModelScope.launch {
+            val t0 = System.currentTimeMillis()
             val h = try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
+            val heardMs = System.currentTimeMillis() - t0
             busy = false
             val text = h?.text?.trim().orEmpty()
             if (text.isEmpty() || !live) { liveVoice?.paused = false; liveState = "listening"; return@launch }
+            firstSoundAt = 0L
             // Hands-free: no check in the input box; the question goes straight in, the answer is read aloud.
             voiceTurn = true; liveState = "thinking"
             ask(text)
             // ask() runs on; listen again once the answer is ready (it is being read aloud by then).
             while (busy) kotlinx.coroutines.delay(50)
+            val doneMs = System.currentTimeMillis() - t0
+            if (firstSoundAt == 0L && speaker.speaking != null) firstSoundAt = System.currentTimeMillis()
+            lastLiveTiming = "audio=${audio.size * 1000L / Mel.RATE}ms hear=${heardMs}ms answer_done=${doneMs}ms " +
+                "first_sound=${if (firstSoundAt > 0) (firstSoundAt - t0).toString() + "ms" else "none"}"
+            android.util.Log.i("AnuLM", "LIVE timing $lastLiveTiming")
             liveVoice?.paused = false
             liveState = if (speaker.speaking != null) "speaking" else "listening"
         }
@@ -824,7 +876,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val f = File(dir, n).takeIf { it.exists() } ?: continue
             liveHeard(Mel.readWav(f)); idle()
             kotlinx.coroutines.delay(300)
-            log("LIVE $n state=$liveState speaking=${speaker.speaking != null} tts=${speaker.available} ${last()}")
+            log("LIVE $n $lastLiveTiming state=$liveState speaking=${speaker.speaking != null} tts=${speaker.available} ${last()}")
             speaker.stop()
         }
         stopLive()
