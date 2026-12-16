@@ -5,3 +5,4 @@ function Say($file, $text, $rate) { $s = New-Object System.Speech.Synthesis.Spee
 Say "study_read.wav" "A triangle has three sides and three angles. The three angles of any triangle always add up to one hundred and eighty degrees." -1
 Say "study_live.wav" "What is the capital of India?" -1
 Say "study_live2.wav" "What does Ohm's law say?" -1
+Say "study_live3.wav" "What is the formula for the nth term of an arithmetic progression?" -1

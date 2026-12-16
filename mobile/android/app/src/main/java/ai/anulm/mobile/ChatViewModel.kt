@@ -67,7 +67,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun speak(m: Msg) {
         val a = m.answer ?: return
         if (speaker.speaking == m.id) speaker.stop()
-        else if (!speaker.speak(m.id, a.text, a.lang)) voiceNote = noVoice(a.lang)
+        else if (!speaker.speak(m.id, a.text.ifBlank { if (a.kind == Assistant.Kind.READ) a.source?.text.orEmpty() else "" }, a.lang))
+            voiceNote = noVoice(a.lang)
     }
 
     /** After a question asked by voice, the answer is read out too. */
@@ -77,7 +78,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         // Short sentences when listening: a free, read or photo answer is cut to its first two
         // sentences; a checked safety card and phone actions are read whole.
         messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let {
-            val say = if (it.kind == Assistant.Kind.CARD || it.kind == Assistant.Kind.ACT) it.text else Speaker.brief(it.text)
+            // A read answer with no short answer (the book's lines shown as the source): its first sentences are read.
+            val text = if (it.kind == Assistant.Kind.READ && it.text.isBlank()) it.source?.text.orEmpty() else it.text
+            val say = if (it.kind == Assistant.Kind.CARD || it.kind == Assistant.Kind.ACT) text else Speaker.brief(text)
             // The first sentence was read while the model was still writing: only the rest is queued.
             if (early != null && say.startsWith(early)) say.removePrefix(early).trim().takeIf { r -> r.isNotEmpty() }?.let { r -> speaker.speakMore(id, r, it.lang) }
             else speaker.speak(id, (if (it.kind == Assistant.Kind.FREE) unsure(it.lang) else "") + say, it.lang)
@@ -878,7 +881,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         } ?: log("READ skipped: no study_read.wav")
         // 4. hands-free: each clip as one utterance from the voice loop (heard, asked, read aloud)
         live = true; liveState = "listening"
-        for (n in listOf("study_live.wav", "study_live2.wav")) {
+        for (n in listOf("study_live.wav", "study_live2.wav", "study_live3.wav")) {
             val f = File(dir, n).takeIf { it.exists() } ?: continue
             liveHeard(Mel.readWav(f)); idle()
             kotlinx.coroutines.delay(300)
