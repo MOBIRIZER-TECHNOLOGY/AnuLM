@@ -137,6 +137,60 @@ object ToolCall {
         }
     }
 
+    // ---------------------------------------------------------------- token-level grammar (SDK)
+
+    /** Decode with the SDK's token grammar ([decode]); false: the byte check over the top 256 tokens only. */
+    @Volatile var tokenGrammar = true
+
+    /**
+     * The model's tools as an SDK [ai.anulm.sdk.ToolRegistry], for [ai.anulm.sdk.decode.ToolCallGrammar]: the same
+     * names and keys as [KEYS], values copied from the message (a "text" value also from a result), the
+     * flashlight / volume slots free. [off]: tools the person turned off (AgentPrefs OFF) are NEVER, so the model
+     * cannot name them. The handlers are never called (Tools.kt runs the steps).
+     */
+    fun registry(off: Set<String> = emptySet()): ai.anulm.sdk.ToolRegistry {
+        val r = ai.anulm.sdk.ToolRegistry()
+        for ((name, keys) in KEYS) {
+            if (name == "answer" || name == "unsupported") continue
+            val params = keys.map { k ->
+                ai.anulm.sdk.Param(k, type = if ("$name/$k" in FREE) ai.anulm.sdk.ArgType.Text
+                                             else ai.anulm.sdk.ArgType.Copied(fromResults = k == RESULT_SLOT)) }
+            r.register(ai.anulm.sdk.Tool(name, name, params, ai.anulm.sdk.Policy.ALLOW)) { ai.anulm.sdk.ToolResult.error("decode only") }
+            if (name in off) r.setPolicy(name, ai.anulm.sdk.Policy.NEVER)
+        }
+        return r
+    }
+
+    /** The grammar [state] describes, at token level; [multiStep]: `done` may end a trace (there are results). */
+    fun grammar(multiStep: Boolean = false, off: Set<String> = emptySet()): ai.anulm.sdk.decode.ToolCallGrammar =
+        ai.anulm.sdk.decode.ToolCallGrammar.from(registry(off),
+            bare = listOf("answer", "unsupported") + (if (multiStep) listOf(DONE) else emptyList()),
+            argsNeeded = KEYS.filter { (n, k) -> k.isNotEmpty() && n !in BARE_OK }.keys)
+
+    /** How a call was decoded: [via] "token_grammar" or "byte_grammar" (the fallback, or [tokenGrammar] off). */
+    data class Decoded(val text: String, val via: String, val ms: Double, val token: ai.anulm.sdk.decode.ConstrainedDecoding.Result? = null)
+
+    /**
+     * One tool call (or one multi-step answer) for [prompt] (already wrapped: [prompt] or the multi-step trace),
+     * values copied from [msg] / [results]. With [tokenGrammar] the SDK's token grammar masks the whole
+     * vocabulary; when that does not give a complete call (max tokens reached) the byte grammar over the top 256
+     * tokens runs, as before. Run it with the adapter on (engine.withAdapter(true) { ... }), as Assistant does.
+     */
+    fun decode(engine: ai.anulm.sdk.AnuLMEngine, prompt: String, msg: String, results: List<String> = emptyList(),
+               off: Set<String> = emptySet(), maxNew: Int = 48): Decoded {
+        val t0 = System.nanoTime()
+        val ids = engine.tok.encode(prompt)
+        if (tokenGrammar) {
+            val ctx = ai.anulm.sdk.decode.ToolCallGrammar.Context(msg.trim(), results)
+            val r = engine.generateConstrained(ids, maxNew, grammar(results.isNotEmpty(), off).constraint(engine.vocab, ctx))
+            if (r.complete) return Decoded(r.text.trim(), "token_grammar", (System.nanoTime() - t0) / 1e6, r)
+        }
+        val m = msg.trim().toByteArray()
+        val rs = results.map { it.toByteArray() }
+        val text = engine.constrainedGreedy(ids, maxNew) { state(it, m, rs) }
+        return Decoded(text, "byte_grammar", (System.nanoTime() - t0) / 1e6)
+    }
+
     /** The model's text -> (tool, spans), or null when it is not a call. */
     fun parse(text: String): Pair<String, Map<String, String>>? {
         val t = text.trim()

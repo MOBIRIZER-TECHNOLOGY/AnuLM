@@ -46,7 +46,7 @@ object TextNorm {
         "tell", "please", "about", "find", "kya", "hai", "kaise", "batao", "samjhao").flatMap { words(it) }.toSet()
 
     /** A question's search words (the [words] that are not asking words). */
-    fun queryWords(q: String): List<String> = words(q).filter { it !in ASK }
+    fun queryWords(q: String, clean: Boolean = true): List<String> = words(q, clean).filter { it !in ASK }
 
     /** An FTS5 MATCH expression: any of the words, each quoted; null when there are none. */
     fun ftsQuery(words: List<String>): String? =
