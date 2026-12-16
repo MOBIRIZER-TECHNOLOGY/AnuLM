@@ -21,3 +21,11 @@ Local only; open-sourcing waits for his yes.
 - Language-subject rows (hindi 109) keep `\n` inside answers for letter layout; decide single-line vs kept.
 - Second reader: a teacher or the data-reviewer agent reads a sample of every subject before training.
 - Keep the eval-overlap check (`check_qa.py --full`) and `python -m anulm.data.licences check` on the final mix.
+
+## Status 2026-12-16 evening
+- v14 (training now): v13 + `data/edtech/tutor_v14` (5,616 Class 6 Q&A rows; builder experiments/tutor/build_tutor_v14.py,
+  which shuffles MCQ options). Scored by logs/agent_multistep/runcopy/v14/score_v14.sh, incl. a new private Class 6 eval.
+- Open material ready for a later round: `data/edtech/open/chunks.jsonl`, 22,349 chunks / 6.64 M words (en 15.9k, hi 6.1k;
+  77% CC BY-SA). Raw text, not Q&A: turn it into reading-comprehension / grounded-answer rows (questions written by us or
+  by a local model with an allowed licence, answer grounded in the chunk, attribution kept), review, overlap-check, then mix.
+  DIKSHA licences are the uploader's word: drop by doc_id on any take-down. See edtech/data/REVIEW_open_sources.md.
