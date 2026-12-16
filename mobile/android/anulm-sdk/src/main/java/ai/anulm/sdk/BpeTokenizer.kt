@@ -34,6 +34,8 @@ class BpeTokenizer(json: String) {
     /** True when the tokenizer.json isolates digits (one token per digit). */
     val digits: Boolean
     val eosId: Int
+    /** Ids of the added (special) tokens, EOS among them: never part of plain text. */
+    val specialIds: Set<Int>
 
     init {
         val root = JSONObject(json)
@@ -45,9 +47,10 @@ class BpeTokenizer(json: String) {
         var maxId = 0
         for (k in v.keys()) { val id = v.getInt(k); vocab[k] = id; if (id > maxId) maxId = id }
         val added = root.optJSONArray("added_tokens") ?: JSONArray()
+        val special = HashSet<Int>()
         for (i in 0 until added.length()) {
             val t = added.getJSONObject(i); vocab[t.getString("content")] = t.getInt("id")
-            maxId = maxOf(maxId, t.getInt("id"))
+            maxId = maxOf(maxId, t.getInt("id")); special += t.getInt("id")
         }
         idToToken = Array(maxId + 1) { "" }
         for ((k, id) in vocab) idToToken[id] = k
@@ -65,6 +68,7 @@ class BpeTokenizer(json: String) {
         for (b in 0 until 256) if (b !in printable) { printable.add(b); chars.add(256 + n); n++ }
         for (i in printable.indices) { byteToChar[printable[i]] = chars[i].toChar(); charToByte[chars[i].toChar()] = printable[i] }
         eosId = vocab["<|endoftext|>"] ?: error("tokenizer has no <|endoftext|>")
+        specialIds = special + eosId
     }
 
     /** The Regex patterns of the json's Split pre-tokenizers, one or a Sequence of them. */
@@ -105,6 +109,13 @@ class BpeTokenizer(json: String) {
         }
         IntArray(syms.size) { vocab[syms[it]] ?: error("no id for symbol ${syms[it]}") }
     }
+
+    /** Number of token ids (the model's vocabulary). */
+    val size: Int get() = idToToken.size
+
+
+    /** The bytes one token stands for (empty for EOS or an id out of range). */
+    fun tokenBytes(id: Int): ByteArray = bytes(listOf(id))
 
     /** Raw bytes of a token sequence (EOS dropped). Decode with [bytesToText]. */
     fun bytes(ids: List<Int>): ByteArray {

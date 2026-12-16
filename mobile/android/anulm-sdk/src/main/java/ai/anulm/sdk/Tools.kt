@@ -19,7 +19,26 @@ package ai.anulm.sdk
  */
 enum class Policy { ALLOW, ASK, NEVER }
 
-data class Param(val name: String, val description: String = "", val required: Boolean = false)
+/**
+ * What an argument's value may be. The registry checks names only ([ToolRegistry.check]); the types are for the
+ * model's side: [ai.anulm.sdk.decode.ToolCallGrammar] lets the model write only values of the declared type.
+ */
+sealed class ArgType {
+    /** Any text without a double quote (not blank). */
+    object Text : ArgType()
+    /** A number: -?digits(.digits)? */
+    object Number : ArgType()
+    /** One of [values], exactly. */
+    data class OneOf(val values: List<String>) : ArgType()
+    /**
+     * Whole words copied from the person's message (or, with [fromResults], from an earlier tool's result):
+     * the model can choose the wrong span but cannot invent one. The app's tool calls use this (ToolCall.kt).
+     */
+    data class Copied(val fromResults: Boolean = false) : ArgType()
+}
+
+data class Param(val name: String, val description: String = "", val required: Boolean = false,
+                 val type: ArgType = ArgType.Text)
 
 data class Tool(val name: String, val description: String, val params: List<Param> = emptyList(),
                 val defaultPolicy: Policy = Policy.ASK) {

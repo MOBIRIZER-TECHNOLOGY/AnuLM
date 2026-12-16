@@ -8,6 +8,12 @@ model's own `sentence_embedding` output (mean pool + dense + L2 norm), then Matr
 
     from embed import Embedder; e = Embedder(); v = e.query("गोले का आयतन", dims=256)
     python -X utf8 embed.py vectors <chunks.jsonl> <dims> <out.f16>   (used by build_pack.py --vectors)
+
+Chunk vectors are made here, on the PC, once per pack; the phone never embeds a chunk (only the student's
+question, at search time). The JSON printed with the vectors is the manifest's "embedding" block: it pins the
+model (repo, revision, sha256 of every file), the prompts and their version, dims and count; the SDK uses the
+vectors only with that model (ai.anulm.sdk.rag.Pack, PackStore) and EmbedDrift.check compares a few chunks
+embedded on the phone with these vectors at start-up.
 """
 from __future__ import annotations
 
@@ -26,6 +32,9 @@ MODEL_REPO = "onnx-community/embeddinggemma-300m-ONNX"
 MODEL_REVISION = "5090578d9565bb06545b4552f76e6bc2c93e4a66"
 PROMPT_QUERY = "task: search result | query: "
 PROMPT_DOC = "title: {title} | text: "
+# Names the two prompts above (the model card's retrieval prompts). Change it whenever a prompt changes: the
+# manifest carries it, the phone's store keeps it (meta prompt_version), and old vectors are then known to differ.
+PROMPT_VERSION = "embeddinggemma-retrieval-v1"
 MAX_TOKENS = 512          # chunks are 250-600 characters (< 300 tokens); the phone uses the same cap
 
 
@@ -81,7 +90,7 @@ def _vectors_cli(chunks_file: str, dims: int, out: str) -> None:
                          MODEL_FILE + "_data": sha256_file(MODEL_DIR / (MODEL_FILE + "_data")),
                          "tokenizer.model": sha256_file(MODEL_DIR / "tokenizer.model")},
         "prompt_doc": PROMPT_DOC.format(title="{chapter}: {topic}") + "{text}", "prompt_query": PROMPT_QUERY + "{query}",
-        "count": len(chunks), "dims": dims}, ensure_ascii=False))
+        "prompt_version": PROMPT_VERSION, "count": len(chunks), "dims": dims}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

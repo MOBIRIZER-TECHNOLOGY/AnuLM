@@ -3,6 +3,9 @@ package ai.anulm.sdk
 import org.pytorch.executorch.EValue
 import org.pytorch.executorch.Module
 import org.pytorch.executorch.Tensor
+import ai.anulm.sdk.decode.ConstrainedDecoding
+import ai.anulm.sdk.decode.TokenConstraint
+import ai.anulm.sdk.decode.TokenVocab
 import kotlin.math.exp
 import kotlin.random.Random
 
@@ -238,6 +241,33 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
             pos++
         }
         return String(g, Charsets.UTF_8).trim()
+    }
+
+    /** The tokenizer's tokens as bytes, sorted for [generateConstrained] (built on first use, ~0.1-0.3 s). */
+    val vocab: TokenVocab by lazy { TokenVocab.of(tok) }
+
+    /**
+     * Greedy decoding where every token must be one [constraint] allows (logit masking over the whole vocabulary:
+     * the best-scoring allowed token is taken). A token that is the only choice is not scored: it is fed to the
+     * model with the next one, and when only the end is allowed decoding stops without another step. Use
+     * [ToolCallGrammar][ai.anulm.sdk.decode.ToolCallGrammar] for tool calls. The result says whether the output
+     * is complete (else fall back, e.g. to parse and repair).
+     */
+    fun generateConstrained(promptIds: IntArray, maxNew: Int, constraint: TokenConstraint): ConstrainedDecoding.Result {
+        val budget = maxLen - maxNew
+        val prompt = if (promptIds.size > budget) promptIds.copyOfRange(promptIds.size - budget, promptIds.size) else promptIds
+        val model = object : ConstrainedDecoding.Model {
+            var pos = 0
+            override fun prefill(ids: IntArray): FloatArray {
+                var logits = FloatArray(0)
+                var p = 0
+                while (p < ids.size) { val e = minOf(p + maxChunk, ids.size); logits = step(ids, p, e, p); p = e }
+                pos = ids.size
+                return logits
+            }
+            override fun feed(ids: IntArray): FloatArray = step(ids, 0, ids.size, pos).also { pos += ids.size }
+        }
+        return ConstrainedDecoding.greedy(model, vocab, constraint, prompt, maxNew)
     }
 
     fun chooseSequence(prompt: IntArray, seqs: List<IntArray>): Int {
