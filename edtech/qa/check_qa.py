@@ -60,10 +60,21 @@ STEP = re.compile(r"<<((?:(?!<<|>>)[^=])+?)=([^<>=]*)>>")     # also <<a > b=yes
 
 
 # ------------------------------------------------------------------ text helpers
+class _Fold(dict):
+    """str.translate table built on demand: punctuation and symbols (and danda) -> space, the rest kept."""
+    def __missing__(self, code: int) -> str:
+        c = chr(code)
+        v = " " if unicodedata.category(c)[0] in "PS" or c in "।॥" else c
+        self[code] = v
+        return v
+
+
+_FOLD = _Fold()
+
+
 def norm(s: str) -> str:
     """Lower case, punctuation and symbols -> space (Devanagari vowel signs kept), spaces folded."""
-    s = unicodedata.normalize("NFC", s).lower()
-    s = "".join(" " if unicodedata.category(c)[0] in "PS" or c in "।॥" else c for c in s)
+    s = unicodedata.normalize("NFC", s).lower().translate(_FOLD)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -74,12 +85,20 @@ def words(s: str) -> list[str]:
 def runs(ws: list[str], n: int) -> set[tuple]:
     """Word runs of length n that have at least 3 words with letters (a run of numbers like 1 2 3 4 ... is no
     sign of copying)."""
-    out = set()
+    lettered = [0]
+    for w in ws:
+        lettered.append(lettered[-1] + (1 if any(c.isalpha() for c in w) else 0))
+    return {tuple(ws[i:i + n]) for i in range(len(ws) - n + 1) if lettered[i + n] - lettered[i] >= 3}
+
+
+def found_runs(ws: list[str], n: int, idx: dict, firsts: set):
+    """The runs of idx (built by row_runs) that occur in ws; only windows starting with a known first word
+    are looked at, so big texts stream through quickly."""
     for i in range(len(ws) - n + 1):
-        g = tuple(ws[i:i + n])
-        if sum(1 for w in g if any(c.isalpha() for c in w)) >= 3:
-            out.add(g)
-    return out
+        if ws[i] in firsts:
+            g = tuple(ws[i:i + n])
+            if g in idx:
+                yield g
 
 
 def letters(s: str) -> list[str]:
@@ -230,24 +249,29 @@ def is_cc(licence: str) -> bool:
     return u.startswith("CC") or " CC" in u or "/CC" in u
 
 
-def copy_texts() -> tuple[dict, dict]:
-    """Text under data/edtech/open/<folder>/, split into non-CC (or unknown licence) and CC sources:
-    {folder: [texts]} each."""
-    non_cc, cc = collections.defaultdict(list), collections.defaultdict(list)
+def open_files():
+    """Files under data/edtech/open/<folder>/ as (folder, is_cc, path), read one at a time by the caller
+    (the folder holds hundreds of MB, so it is never loaded whole)."""
     if not OPEN_DIR.exists():
-        return non_cc, cc
+        return
     lic = {}
     for f in sorted(OPEN_DIR.rglob("*")):
         if not f.is_file() or f.suffix.lower() not in {".txt", ".jsonl", ".json", ".md", ".csv", ".tsv", ".html"}:
             continue
         top = f.relative_to(OPEN_DIR).parts[0] if len(f.relative_to(OPEN_DIR).parts) > 1 else "(top)"
         if top not in lic:
-            lic[top] = folder_licence(top)
-        try:
-            (cc if is_cc(lic[top]) else non_cc)[top].append(f.read_text(encoding="utf-8", errors="ignore"))
-        except OSError:
-            pass
-    return non_cc, cc
+            lic[top] = is_cc(folder_licence(top))
+        yield top, lic[top], f
+
+
+def row_runs(rows: list[dict], n: int) -> dict:
+    """{n-word run: {(row id, field)}} for the question and answer of every row (the small side)."""
+    idx = collections.defaultdict(set)
+    for r in rows:
+        for fld in ("question", "answer"):
+            for g in runs(words(r.get(fld, "")), n):
+                idx[g].add((r.get("id"), fld))
+    return idx
 
 
 # ------------------------------------------------------------------ the check
@@ -338,7 +362,7 @@ def check(rows: list[tuple[str, int, dict]], full: bool, with_eval: bool, quiet:
         if kind == "mcq":
             if not (isinstance(opts, list) and 3 <= len(opts) <= 4 and all(isinstance(o, str) and o.strip() for o in opts)):
                 E(w, "mcq needs 3-4 options")
-            elif len({norm(o) for o in opts}) != len(opts):
+            elif len({" ".join(o.casefold().split()) for o in opts}) != len(opts):   # keep signs: 2 and −2 differ
                 E(w, "mcq options are not distinct")
             else:
                 hit = [o for o in opts if a.startswith(o) and (len(a) == len(o) or not a[len(o)].isalnum())]
@@ -418,41 +442,46 @@ def check(rows: list[tuple[str, int, dict]], full: bool, with_eval: bool, quiet:
         i = int(b.split(":")[0].split()[1])
         E(rows[i][2].get("id"), b)
 
-    # eval overlap and the copy guard
+    # eval overlap and the copy guard: index the rows' runs, then stream the big side through it
     if with_eval:
         ev, files = eval_strings()
         evn = {norm(e) for e in ev}
-        grams = set()
-        for e in evn:
-            grams |= runs(e.split(), EVAL_RUN)
         for r in good:
             if norm(r["question"]) in evn:
                 E(r.get("id"), "question is in an eval/test set")
-            for fld in ("question", "answer"):
-                shared = runs(words(r.get(fld, "")), EVAL_RUN) & grams
-                if shared:
-                    E(r.get("id"), f"{fld} shares an {EVAL_RUN}-word run with an eval/test set: "
-                                   f"'{' '.join(next(iter(shared)))}'")
+        idx = row_runs(good, EVAL_RUN)
+        firsts = {g[0] for g in idx}
+        hit = {}
+        for e in evn:
+            for g in found_runs(e.split(), EVAL_RUN, idx, firsts):
+                for key in idx.get(g, ()):
+                    hit.setdefault(key, g)
+        for (rid, fld), g in sorted(hit.items()):
+            E(rid, f"{fld} shares an {EVAL_RUN}-word run with an eval/test set: '{' '.join(g)}'")
         if not quiet:
             print(f"eval overlap: {len(good)} rows against {len(ev)} strings from {len(files)} files")
-        non_cc, cc = copy_texts()
-        for group, fatal in ((non_cc, True), (cc, False)):
-            if not group:
+        idx = row_runs(good, COPY_RUN)
+        firsts = {g[0] for g in idx}
+        hit = {}
+        seen = {True: collections.Counter(), False: collections.Counter()}
+        for top, cc_ok, f in open_files():
+            seen[cc_ok][top] += 1
+            try:
+                t = f.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
                 continue
-            cg = set()
-            for texts in group.values():
-                for t in texts:
-                    cg |= runs(words(t), COPY_RUN)
-            for r in good:
-                for fld in ("question", "answer"):
-                    if runs(words(r.get(fld, "")), COPY_RUN) & cg:
-                        msg = (f"{fld} shares a {COPY_RUN}-word run with "
-                               f"{'non-CC' if fatal else 'CC (needs credit, not our own words)'} text in data/edtech/open")
-                        (E(r.get("id"), msg) if fatal else warn.append(f"{r.get('id')}: {msg}"))
+            for g in found_runs(words(t), COPY_RUN, idx, firsts):
+                for key in idx.get(g, ()):
+                    if hit.get(key) is not False:            # a non-CC hit outranks a CC one
+                        hit[key] = cc_ok
+        for (rid, fld), cc_ok in sorted(hit.items()):
+            msg = (f"{fld} shares a {COPY_RUN}-word run with "
+                   f"{'CC (needs credit, not our own words)' if cc_ok else 'non-CC'} text in data/edtech/open")
+            (warn.append(f"{rid}: {msg}") if cc_ok else E(rid, msg))
         if not quiet:
-            if non_cc or cc:
-                print(f"copy guard: data/edtech/open non-CC {sorted(non_cc)} ({sum(map(len, non_cc.values()))} files), "
-                      f"CC {sorted(cc)} ({sum(map(len, cc.values()))} files)")
+            if seen[True] or seen[False]:
+                print(f"copy guard: data/edtech/open non-CC {sorted(seen[False])} ({sum(seen[False].values())} files), "
+                      f"CC {sorted(seen[True])} ({sum(seen[True].values())} files)")
             else:
                 print("copy guard: data/edtech/open/ has no files (skipped)")
 

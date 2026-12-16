@@ -83,6 +83,8 @@ also at least one `worked` and one `numeric`; at least one row of each difficult
   numerator and denominator arithmetic in steps (`3/4 = <<3 × 2=6>>/<<4 × 2=8>>`), since the calculator
   prints decimals.
 - Plain `a op b = c` written in the text or `steps` is also recomputed by the checker, so it must be right.
+  Mixed numbers written `2 3/4` are read as 2 + 3/4 there; negatives may be written `−5` (the checker reads
+  `−` as minus); inside `<<>>` write `-5` or `(-5)`, e.g. `<<4 - (-6)=10>>`.
   Write unit facts in words ("1 m is 100 cm"), not as `1 = 100`. When a question or a `misconception`
   answer shows a child's wrong working, write it without `=` ("she wrote 2 × 3, that is 6, for 2 cubed").
 - Hindi rows: natural Hindi in Devanagari, the words a Hindi-medium school uses (परिमाप, क्षेत्रफल, भिन्न,
