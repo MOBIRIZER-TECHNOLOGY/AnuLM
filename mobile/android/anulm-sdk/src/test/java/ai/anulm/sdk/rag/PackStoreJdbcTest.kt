@@ -58,6 +58,8 @@ class PackStoreJdbcTest {
         // the stored vector is the pack's (float16 -> float32)
         val first = store.db.query("SELECT embedding FROM chunks_vec WHERE id = ?", listOf(pack.chunks[0].id)) { Rules.fromF32Blob(it.blob(0)!!) }.single()
         assertTrue(first.contentEquals(vecOf(0)))
+        // ANULM_STORE_OUT=<file>: keep this store, to compare with the PC builder (pack_store.py compare).
+        System.getenv("ANULM_STORE_OUT")?.let { tmp.copyTo(File(it), overwrite = true) }
     }
 
     @Test fun keywordSearchFindsTheChapter() {
