@@ -51,3 +51,29 @@ class CopyCheckSolveTest {
         assertEquals(emptyList<Double>(), CopyCheck.solve("Find the distance between (1, 2) and (7, 10)."))
     }
 }
+
+class CopyCheckReadTest {
+    @Test fun theCopiedQuestionIsNotJudged() {
+        // OCR read "19" as "11" in the copied question: not the student's mistake.
+        val r = CopyCheck.check(listOf("5x + 4 = 2x + 11", "5x - 2x = 19 - 4", "3x = 15", "x = 5"), listOf(5.0), 2,
+            question = "Solve: 5x + 4 = 2x + 19")
+        assertEquals(Mark.GIVEN, r.lines[0].mark)
+        assertEquals(null, r.firstWrong); assertEquals(2, r.score)
+    }
+
+    @Test fun aLowConfidenceFalseLineBeforeRightOnesIsAMisread() {
+        val text = listOf("5x + 4 = 2x + 19", "5x - 2x = 14 - 4", "3x = 15", "x = 5")
+        val r = CopyCheck.check(text, listOf(5.0), 2, "Solve: 5x + 4 = 2x + 19", listOf(0.9f, 0.6f, 0.9f, 0.9f))
+        assertEquals(Mark.UNCLEAR, r.lines[1].mark); assertEquals(2, r.score)
+        // Read with confidence, the same line is a slip and costs a mark.
+        val sure = CopyCheck.check(text, listOf(5.0), 2, "Solve: 5x + 4 = 2x + 19", listOf(0.9f, 0.95f, 0.9f, 0.9f))
+        assertEquals(1, sure.firstWrong); assertEquals(1, sure.score)
+    }
+
+    @Test fun aRealMistakeIsStillFoundAfterTheQuestion() {
+        val r = CopyCheck.check(listOf("5x + 4 = 2x + 11", "5x - 2x = 19 + 4", "3x = 23", "x = 23/3"), listOf(5.0), 2,
+            "Solve: 5x + 4 = 2x + 19", listOf(0.7f, 0.7f, 0.7f, 0.7f))
+        assertEquals(Mark.GIVEN, r.lines[0].mark)
+        assertEquals(1, r.firstWrong); assertEquals(false, r.finalOk); assertEquals(0, r.score)
+    }
+}

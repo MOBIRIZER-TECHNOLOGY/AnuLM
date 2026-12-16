@@ -152,7 +152,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
         // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
         // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11).
-        page?.let { p -> readPage(q, p)?.let { return it } }
+        fromPage(q)?.let { return it }
+        // A trig ratio, a current from V and R, a quadratic's zeroes: worked out in code (Anim.solved).
+        runCatching { Anim.solved(q, lang) }.getOrNull()?.let { return Answer(Kind.CALC, lang, it) }
         if (toolCalls && CalcSteps.isWordProblem(q)) reason(q, lang)?.let { return it }
         val plan = kb.plan(q)
         return when (plan.mode) {
@@ -176,6 +178,23 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             engine.tok.bytesToText(engine.tok.bytes(gen)).contains("\n")
         }
         return engine.tok.bytesToText(engine.tok.bytes(out)).substringBefore("\n").trim() to st
+    }
+
+    /** A question while a page is set: the reader's checked answer, else the page's own sentences that fit
+     *  the question best, shown as the source (no model text). Null when no sentence on the page shares at
+     *  least two words with the question, so the normal answer (and the action planner) runs. */
+    fun fromPage(raw: String): Answer? {
+        val p = page ?: return null
+        val q = sentenceCase(raw.trim())
+        val sentences = p.flatMap { Regex("""(?<=[।.!?])\s+""").split(it) }.filter { it.isNotBlank() }
+        val qw = PageText.words(q)
+        val fit = sentences.mapIndexed { i, t -> Triple(i, t, PageText.words(t).count { it in qw }) }.filter { it.third >= 2 }
+        if (fit.isEmpty()) return null
+        readPage(q, p)?.let { return it }
+        val lang = kb.langOf(q)
+        val top = fit.sortedByDescending { it.third }.take(2).sortedBy { it.first }.map { it.second }
+        return Answer(Kind.READ, lang, "", source = Knowledge.Passage("page", lang, false,
+            if (lang == "hi") "आपका पेज" else "Your page", top.joinToString(" "), emptySet(), emptySet(), emptySet()))
     }
 
     /** A question about the scanned page: the reader takes its answer from the pieces that fit the question

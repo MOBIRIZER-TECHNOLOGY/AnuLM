@@ -32,3 +32,24 @@ class AnimTest {
         assertFalse(Anim.valid("""{"t":"ohm","p":{"V":"<script>"}}"""))
     }
 }
+
+class AnimSolvedTest {
+    @Test fun trigOfOneAngle() {
+        assertEquals("sin 30° = 1/2 ≈ 0.5", Anim.solved("sin 30 का मान क्या है?", "hi"))
+        assertEquals("tan 45° = 1", Anim.solved("What is tan 45°?", "en"))
+        assertNull(Anim.solved("2 sin 30 cos 60 का मान", "hi"))           // more than one: left to the normal answer
+    }
+
+    @Test fun currentFromVoltAndOhm() {
+        assertEquals("Current I = V ÷ R = 12 ÷ 4 = 3 A (ampere)", Anim.solved("A 12 V battery is connected to a 4 Ω resistor. Find the current.", "en"))
+        assertEquals("धारा I = V ÷ R = 6 ÷ 4 = 1.5 ऐम्पियर (A)", Anim.solved("6 वोल्ट और 4 ओम हो तो धारा कितनी होगी?", "hi"))
+        assertNull(Anim.solved("What is Ohm's law?", "en"))
+    }
+
+    @Test fun zeroesOfAQuadratic() {
+        assertEquals("Zeroes: x = 2 and 3", Anim.solved("Find the zeroes of x² − 5x + 6 and draw its graph", "en"))
+        assertEquals("शून्यक: x = -5 और 3", Anim.solved("x² + 2x − 15 के शून्यक ज्ञात कीजिए", "hi"))
+        assertEquals("It has no real zeroes (b² − 4ac = -4 < 0).", Anim.solved("Find the zeroes of x² + 1", "en"))
+        assertNull(Anim.solved("Draw the graph of y = 2x + 1", "en"))
+    }
+}

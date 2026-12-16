@@ -217,7 +217,9 @@ function build(spec) {
   return built;
 }
 function frame(now) {
-  const el = now - t0, cur = Math.min(steps.length - 1, Math.floor(el / STEP_MS));
+  // requestAnimationFrame's time is the frame's start, which can be a little before t0 (performance.now()
+  // at play): never a negative time, or the step index is -1 and nothing draws.
+  const el = Math.max(0, now - t0), cur = Math.max(0, Math.min(steps.length - 1, Math.floor(el / STEP_MS)));
   g.clearRect(0, 0, W, H);
   for (let i = 0; i <= cur; i++) {
     const k = i < cur ? 1 : ease((el - i * STEP_MS) / (STEP_MS * 0.75));

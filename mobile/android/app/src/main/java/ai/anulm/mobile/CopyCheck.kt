@@ -11,7 +11,10 @@ package ai.anulm.mobile
  * here, not by the model.
  */
 object CopyCheck {
-    enum class Mark { RIGHT, WRONG, UNCHECKED }
+    /** GIVEN: the question's own equation, copied at the top (not judged; a misread of it costs nothing).
+     *  UNCLEAR: false as read, but the photo read it with low confidence and a later line is right again,
+     *  so it is most likely a misread, not a slip: shown, never marked down. */
+    enum class Mark { RIGHT, WRONG, UNCHECKED, GIVEN, UNCLEAR }
     class Line(val text: String, val mark: Mark, val note: String = "")
     class Result(val lines: List<Line>, val final: Double?, val finalOk: Boolean?, val score: Int, val marks: Int,
                  val firstWrong: Int?)
@@ -81,17 +84,30 @@ object CopyCheck {
      * after a wrong step; a wrong answer earns step marks for the correct lines before the first wrong one,
      * at most marks − 1. Unchecked lines neither add nor cost.
      */
-    fun check(text: List<String>, answers: List<Double>, marks: Int): Result {
-        val lines = text.map { it.trim() }.filter { it.isNotEmpty() }
+    fun check(text: List<String>, answers: List<Double>, marks: Int, question: String? = null,
+              confidence: List<Float>? = null): Result {
+        val kept = text.indices.filter { text[it].isNotBlank() }
+        val lines = kept.map { text[it].trim() }
+        val conf = confidence?.let { c -> kept.map { c.getOrElse(it) { 1f } } }
+        val given = question?.let { questionEquation(it) }
         // "= 515" under a line carries that line on: it is checked against the line's last side.
-        val marked = lines.mapIndexed { i, l ->
+        var marked = lines.mapIndexed { i, l ->
             val full = if (l.startsWith("=") && i > 0) lines[i - 1].substringAfterLast('=') + " " + l else l
             Line(l, checkLine(full, answers))
+        }
+        // The question copied at the top: not judged (it was given, and a misread of it is not the student's).
+        if (given != null) {
+            val top = marked.indexOfFirst { it.mark != Mark.UNCHECKED }
+            if (top >= 0 && top <= 1 && near(normal(marked[top].text).lowercase(), given)) marked = marked.mapIndexed { i, l -> if (i == top) Line(l.text, Mark.GIVEN) else l }
+        }
+        // A false line read with low confidence, with a right line after it: most likely a misread.
+        if (conf != null) marked = marked.mapIndexed { i, l ->
+            if (l.mark == Mark.WRONG && conf[i] < UNSURE && marked.drop(i + 1).any { it.mark == Mark.RIGHT }) Line(l.text, Mark.UNCLEAR) else l
         }
         val firstWrong = marked.indexOfFirst { it.mark == Mark.WRONG }.takeIf { it >= 0 }
         val fin = finalAnswer(lines)
         val finalOk = if (answers.isEmpty() || fin == null) null else answers.any { same(fin, it) }
-        val checked = marked.count { it.mark != Mark.UNCHECKED }
+        val checked = marked.count { it.mark == Mark.RIGHT || it.mark == Mark.WRONG }
         val rightBefore = marked.take(firstWrong ?: marked.size).count { it.mark == Mark.RIGHT }
         val score = when {
             finalOk == true && firstWrong == null -> marks
@@ -100,6 +116,27 @@ object CopyCheck {
             else -> minOf(marks - 1, (marks * rightBefore + checked / 2) / (checked + 1))
         }
         return Result(marked, fin, finalOk, score, marks, firstWrong)
+    }
+
+    /** OCR confidence under which a false line followed by right ones counts as a misread. */
+    const val UNSURE = 0.8f
+
+    private val EQ = Regex("""[0-9a-zA-Z²³().+\-−×÷*/^\s]+=[0-9a-zA-Z²³().+\-−×÷*/^\s]+""")
+
+    /** The question's equation in [normal] form, lower case, or null. */
+    fun questionEquation(q: String): String? = EQ.findAll(q).map { it.value.replace(Regex("""\b[a-zA-Z]{2,}\b"""), " ").trim() }
+        .firstOrNull { it.contains(VAR) }?.let { normal(it).lowercase() }
+
+    /** Same up to two characters changed, added or left out (a misread or a copied-out question). */
+    private fun near(a: String, b: String): Boolean {
+        if (kotlin.math.abs(a.length - b.length) > 2) return false
+        var prev = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val cur = IntArray(b.length + 1); cur[0] = i
+            for (j in 1..b.length) cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            prev = cur
+        }
+        return prev[b.length] <= 2
     }
 
     /** The answers of a question with one equation in one unknown ("हल कीजिए: 3x − 5 = 16", "x² − 9x + 20 = 0"):
@@ -131,8 +168,10 @@ object CopyCheck {
     /** A short report for the chat, in the question's language. */
     fun report(r: Result, hi: Boolean): String = buildString {
         for ((i, l) in r.lines.withIndex()) {
-            val sign = when (l.mark) { Mark.RIGHT -> "✓"; Mark.WRONG -> "✗"; Mark.UNCHECKED -> "·" }
+            val sign = when (l.mark) { Mark.RIGHT -> "✓"; Mark.WRONG -> "✗"; Mark.UNCHECKED, Mark.GIVEN -> "·"; Mark.UNCLEAR -> "?" }
             append("$sign ${l.text}")
+            if (l.mark == Mark.GIVEN) append(if (hi) "   (प्रश्न)" else "   (the question)")
+            if (l.mark == Mark.UNCLEAR) append(if (hi) "   (साफ़ नहीं पढ़ा गया: अंक नहीं कटे)" else "   (not read clearly: no marks lost)")
             if (i == r.firstWrong) append(if (hi) "   ← यहाँ गलती" else "   ← mistake here")
             append('\n')
         }

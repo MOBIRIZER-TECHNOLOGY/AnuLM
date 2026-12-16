@@ -75,6 +75,54 @@ object Anim {
         return null
     }
 
+    private val CURRENT = rx("""\bcurrent\b|धारा|\bampere|ऐम्पियर|एम्पियर""")
+    private val ZEROES = rx("""zeroe?s|roots|solve|शून्यक|मूल|हल""")
+    private val EXACT = mapOf(
+        "sin" to mapOf(0 to "0", 30 to "1/2", 45 to "1/√2", 60 to "√3/2", 90 to "1"),
+        "cos" to mapOf(0 to "1", 30 to "√3/2", 45 to "1/√2", 60 to "1/2", 90 to "0"),
+        "tan" to mapOf(0 to "0", 30 to "1/√3", 45 to "1", 60 to "√3"))
+
+    private fun num(v: Double): String = if (kotlin.math.abs(v - kotlin.math.round(v)) < 1e-9) kotlin.math.round(v).toLong().toString()
+        else "%.2f".format(v).trimEnd('0').trimEnd('.')
+
+    /**
+     * The answer worked out in code for the three kinds whose numbers the scene already holds: a trig ratio of
+     * one angle ("sin 30 का मान"), the current from V and R, the zeroes of a quadratic. Null for anything else
+     * (the normal answer runs). The model said "30" for sin 30 and "4 Ω" for a current: these are sums, not
+     * questions for a language model.
+     */
+    fun solved(q: String, lang: String): String? {
+        val hi = lang == "hi"
+        val trig = TRIG.findAll(q).toList()
+        if (trig.size == 1 && nums(q).size == 1) {
+            val f = trig[0].groupValues[1].lowercase(); val d = trig[0].groupValues[2].toInt()
+            if (d in 0..90 && !(f == "tan" && d == 90)) {
+                val r = Math.toRadians(d.toDouble())
+                val v = when (f) { "sin" -> Math.sin(r); "cos" -> Math.cos(r); else -> Math.tan(r) }
+                val exact = EXACT[f]?.get(d)
+                return "$f $d° = " + (if (exact != null && exact != num(v)) "$exact ≈ ${num(v)}" else num(v))
+            }
+        }
+        if (OHM.containsMatchIn(q) && CURRENT.containsMatchIn(q)) {
+            val v = VOLT.find(q)?.groupValues?.get(1)?.toDouble(); val r = RES.find(q)?.groupValues?.get(1)?.toDouble()
+            if (v != null && r != null && r > 0)
+                return (if (hi) "धारा I = V ÷ R = ${num(v)} ÷ ${num(r)} = ${num(v / r)} ऐम्पियर (A)"
+                        else "Current I = V ÷ R = ${num(v)} ÷ ${num(r)} = ${num(v / r)} A (ampere)")
+        }
+        if (ZEROES.containsMatchIn(q)) {
+            val o = forQuestion(q, lang)?.let { JSONObject(it) } ?: return null
+            if (o.getString("t") != "quadratic_graph") return null
+            val p = o.getJSONObject("p"); val a = p.getDouble("a"); val b = p.getDouble("b"); val c = p.getDouble("c")
+            val disc = b * b - 4 * a * c
+            if (disc < -1e-9) return if (hi) "इसके कोई वास्तविक शून्यक नहीं हैं (b² − 4ac = ${num(disc)} < 0)।"
+                else "It has no real zeroes (b² − 4ac = ${num(disc)} < 0)."
+            val s = Math.sqrt(maxOf(0.0, disc))
+            val roots = listOf((-b - s) / (2 * a), (-b + s) / (2 * a)).sorted().map { num(it) }.distinct()
+            return if (hi) "शून्यक: x = ${roots.joinToString(" और ")}" else "Zeroes: x = ${roots.joinToString(" and ")}"
+        }
+        return null
+    }
+
     /** A scene the model wrote is played only when it names a known template with numeric params. */
     fun valid(json: String): Boolean = try {
         val o = JSONObject(json)

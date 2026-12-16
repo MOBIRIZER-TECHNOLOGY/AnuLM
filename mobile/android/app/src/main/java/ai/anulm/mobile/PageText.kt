@@ -9,7 +9,7 @@ package ai.anulm.mobile
 object PageText {
     /** OCR lines -> paragraphs -> pieces of about [size] characters, cut at a sentence end (। . ? !). */
     fun pieces(lines: List<String>, size: Int = 420): List<String> {
-        val text = lines.map { it.trim() }.filter { it.isNotEmpty() }
+        val text = lines.map { fixDanda(it.trim()) }.filter { it.isNotEmpty() }
             .joinToString(" ") { it.removeSuffix("-") }
             .replace(Regex("\\s+"), " ").trim()
         if (text.isEmpty()) return emptyList()
@@ -29,8 +29,17 @@ object PageText {
         "does", "do", "on", "for", "it", "this", "that", "by", "with", "be", "was", "were",
         "का", "की", "के", "है", "हैं", "में", "से", "को", "और", "क्या", "कौन", "कैसे", "क्यों", "यह", "वह", "पर", "एक", "होता", "होती", "होते")
 
+    /** Hindi vowel signs and the virama. OCR of a printed page often puts ि after the wrong letter
+     *  ("नयिम" for नियम, "वदियुत" for विद्युत), so words are matched on their letters without these. */
+    private val SIGNS = Regex("""[\u093A-\u094F\u0955-\u0957\u0900-\u0903]""")
+
     fun words(t: String): Set<String> = Regex("""[\p{L}\p{M}\p{N}]+""").findAll(t.lowercase())
-        .map { it.value }.filter { it.length > 1 && it !in STOP }.toSet()
+        .map { it.value }.filter { it.length > 1 && it !in STOP }.map { it.replace(SIGNS, "") }.filter { it.isNotEmpty() }.toSet()
+
+    /** "V =। x R": a capital I read as the danda "।" next to "=" or a times sign. */
+    fun fixDanda(line: String): String = line
+        .replace(Regex("""(?<==)\s*।"""), " I")
+        .replace(Regex("""।(?=\s*[x×*=])"""), "I")
 
     /** The [k] pieces sharing most words with the question (ties: page order); empty when none shares any. */
     fun best(question: String, pieces: List<String>, k: Int = 2): List<String> {

@@ -26,3 +26,17 @@ class PageTextTest {
         assertEquals(emptyList<String>(), PageText.best("Who won the cricket match?", p))
     }
 }
+
+class PageTextOcrTest {
+    @Test fun wordsMatchDespiteAMisplacedVowelSign() {
+        // OCR of a printed page: "नयिम" for नियम, "वदियुत" for विद्युत.
+        assertEquals(PageText.words("ओम का नियम"), PageText.words("ओम का नयिम"))
+        assertEquals(PageText.words("विद्युत धारा"), PageText.words("वदियुत धारा"))
+    }
+
+    @Test fun aDandaNextToEqualsIsTheLetterI() {
+        assertEquals("V = I x R", PageText.fixDanda("V =। x R"))
+        assertEquals(listOf("Ohm's law says V = I x R, where R is the resistance."),
+            PageText.pieces(listOf("Ohm's law says V =। x R, where R is the resistance.")))
+    }
+}

@@ -1,10 +1,10 @@
 {
   "version": "v11",
-  "note": "The model AnuLM downloads for Offline mode. The url is a placeholder until a server is chosen; the app refuses to download from it. sha256 and size are the exported files' (mobile/out/anulm_omni_onefile_v11.*).",
+  "note": "The model AnuLM downloads for Offline mode: the v11 phone export in the public repo toonist/AnuLM-Omni-400M (phone/), pinned to commit 740024a so the files cannot change under these checksums.",
   "files": [
-    {"name": "anulm.json", "url": "https://huggingface.co/REPLACE_ME/anulm/resolve/main/anulm_omni_onefile_v11.json",
+    {"name": "anulm.json", "url": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/740024a045cdd02c11a5db8141d630983e8211cb/phone/anulm_omni_onefile_v11.json",
      "sha256": "f584809cec3229fedd621d3e2ddc208d7d247e585f35577e6b377c21d117a5fe", "size": 1040},
-    {"name": "anulm.pte", "url": "https://huggingface.co/REPLACE_ME/anulm/resolve/main/anulm_omni_onefile_v11.pte",
+    {"name": "anulm.pte", "url": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/740024a045cdd02c11a5db8141d630983e8211cb/phone/anulm_omni_onefile_v11.pte",
      "sha256": "3270ab04a59a02166537007bb2f5cb5b85901a16ed56df8d17c26024d7a3ded2", "size": 508447872}
   ]
 }

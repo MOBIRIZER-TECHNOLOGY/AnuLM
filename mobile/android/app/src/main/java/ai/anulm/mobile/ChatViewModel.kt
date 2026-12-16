@@ -309,7 +309,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
             // A command becomes actions; a question (or a plan that is one answer) goes to answer().
-            val steps = withContext(worker) { a.actionPlan(q) }
+            // With a page set, a question about it is answered from the page first (not planned as actions).
+            val fromPage = if (a.page != null) withContext(worker) { runCatching { a.fromPage(q) }.getOrNull() } else null
+            if (fromPage != null) {
+                update(id) { it.copy(text = fromPage.text, answer = fromPage, pending = false, ms = System.currentTimeMillis() - t0,
+                    anim = runCatching { Anim.forQuestion(q, fromPage.lang) }.getOrNull()) }
+                busy = false; persist(); speakIfVoice(id, byVoice)
+                return@launch
+            }
+            // A sum worked out in code (a trig ratio, a current, a quadratic's zeroes) is an answer, not actions.
+            val worked = runCatching { Anim.solved(q, a.langOf(q)) }.getOrNull() != null
+            val steps = if (worked) null else withContext(worker) { a.actionPlan(q) }
             if (steps != null) {
                 // "kal 6 baje alarm laga do": the Hindi texts, shown in Roman letters (and read in Hindi).
                 val roman = Roman.isHinglish(q)
@@ -682,7 +692,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 voiceNote = if (hi) "कॉपी पर लिखा हुआ पढ़ा नहीं जा सका: सीधी, पास से और रोशनी में फ़ोटो लें" else "Could not read the writing: take the photo straight, close and in good light"
                 return@launch
             }
-            val r = CopyCheck.check(lines.map { it.text }, q.answers, q.marks)
+            val r = CopyCheck.check(lines.map { it.text }, q.answers, q.marks, q.question, lines.map { it.confidence })
+            android.util.Log.i("AnuLM", "COPY confidence " + lines.joinToString { "%.2f".format(it.confidence) })
             val head = if (hi) "कॉपी जाँच — ${q.question}\n(फ़ोटो से पढ़ी पंक्तियाँ; कोई शब्द गलत पढ़ा गया हो तो उस पर अंक नहीं कटे)\n\n"
                 else "Copy check — ${q.question}\n(lines read from the photo; a misread word costs no marks)\n\n"
             val t = head + CopyCheck.report(r, hi)
@@ -762,6 +773,69 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         busy = true
         withContext(worker) { DevTools.runLook(getApplication(), a, name) }
         busy = false
+    }
+
+    /** Debug builds only (adb `--es study <files>`): every study feature through the same functions the
+     *  buttons call, with test files from the external files folder in place of the camera and the mic:
+     *  study_page.jpg (page scan, then a question on it), study_copy_ok.jpg / study_copy_bad.jpg (copy
+     *  check of practice question p02), study_read.wav (read-aloud check of passage r05), study_live*.wav
+     *  (hands-free turns: heard, answered, read aloud) and an animation question. One "STUDY" log line
+     *  per step; files/study.out.txt gets the same lines. Only the microphone and camera are left out. */
+    fun runStudy() = viewModelScope.launch {
+        while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
+        val a = assistant ?: return@launch
+        val app = getApplication<Application>()
+        val dir = app.getExternalFilesDir(null)!!
+        val out = File(dir, "study.out.txt").apply { writeText("") }
+        fun log(s: String) { android.util.Log.i("AnuLM", "STUDY $s"); out.appendText(s + "\n") }
+        suspend fun idle() { kotlinx.coroutines.delay(100); while (busy) kotlinx.coroutines.delay(100) }
+        fun last() = messages.lastOrNull()?.let { (if (it.user) "U: " else "A: ") + it.text.replace("\n", " | ").take(600) }
+        fun uri(n: String) = File(dir, n).takeIf { it.exists() }?.let { android.net.Uri.fromFile(it) }
+        log("START model=${load}")
+        // 1. page scan, then a question answered from the page
+        uri("study_page.jpg")?.let { u ->
+            voiceNote = null; scanPage(u); idle()
+            log("PAGE lines=$pageLines note=$voiceNote ${last()} | ${a.page?.joinToString(" / ")}")
+            ask("ओम का नियम क्या है?"); idle(); log("PAGE_Q ${last()} src=${messages.last().answer?.source?.text}")
+            ask("If V = 12 volt and R = 4 ohm, what is the current?"); idle(); log("PAGE_Q2 ${last()} src=${messages.last().answer?.source?.text}")
+            ask("विद्युत धारा को किसमें मापा जाता है?"); idle(); log("PAGE_Q3 ${last()} src=${messages.last().answer?.source?.text}")
+            clearPage()
+        } ?: log("PAGE skipped: no study_page.jpg")
+        // 2. copy check against practice question p02 (typed, as a student would)
+        val p02 = practice.firstOrNull { it.id == "p02" }
+        for (n in listOf("study_copy_ok.jpg", "study_copy_bad.jpg")) {
+            val u = uri(n) ?: run { log("COPY skipped: no $n"); null } ?: continue
+            voiceNote = null; checkCopy(u, p02?.question ?: "Solve: 5x + 4 = 2x + 19"); idle()
+            log("COPY $n note=$voiceNote ${last()}")
+        }
+        practiceQuestion(); log("PRACTICE ${last()}")
+        // 3. read aloud: the passage is shown, the recording checked against it
+        File(dir, "study_read.wav").takeIf { it.exists() }?.let { f ->
+            val target = passages.firstOrNull { it.second.startsWith("A triangle") }?.second ?: passages.first().second
+            readTarget = target
+            val audio = Mel.readWav(f)
+            val h = withContext(worker) { a.hear(audio) }
+            log("READ heard=${h.text}")
+            readResult(target, h.text, audio); log("READ ${last()}")
+        } ?: log("READ skipped: no study_read.wav")
+        // 4. hands-free: each clip as one utterance from the voice loop (heard, asked, read aloud)
+        live = true; liveState = "listening"
+        for (n in listOf("study_live.wav", "study_live2.wav")) {
+            val f = File(dir, n).takeIf { it.exists() } ?: continue
+            liveHeard(Mel.readWav(f)); idle()
+            kotlinx.coroutines.delay(300)
+            log("LIVE $n state=$liveState speaking=${speaker.speaking != null} tts=${speaker.available} ${last()}")
+            speaker.stop()
+        }
+        stopLive()
+        // 5. live animation for maths and science questions
+        for (q in listOf("Find the zeroes of x² − 5x + 6 and draw its graph", "sin 30 का मान क्या है?",
+                         "A 12 V battery is connected to a 4 Ω resistor. Find the current.", "Show 3/4 as a fraction")) {
+            ask(q); idle()
+            val m = messages.lastOrNull()
+            log("ANIM q=$q anim=${m?.anim} kind=${m?.answer?.kind} text=${m?.text?.replace("\n", " | ")?.take(200)}")
+        }
+        log("DONE")
     }
 
     override fun onCleared() {
