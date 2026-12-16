@@ -9,7 +9,9 @@ import ai.anulm.sdk.AdapterGate
  * One question -> one answer, the way the app answers it. The UI and the on-device test runner
  * (DevTools.runScript) both call this, so what is tested is exactly what is shown.
  *
- * Order: no words at all -> a note; arithmetic -> computed exactly; then the knowledge pack's
+ * Order: no words at all -> a note; the date or time -> the clock; today's news, scores, weather -> "I can't know
+ * that offline" (LiveGuard); arithmetic -> computed exactly; a scanned page; the study packs (a demo's own
+ * question, our answer bank, then the reader or the best sentences: AnswerBank); then the knowledge pack's
  * plan: card (checked text), read (the model reads the passages; its short answer is kept only
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
@@ -147,6 +149,10 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             return Answer(Kind.NOTE, lang, if (lang == "hi") "कृपया हिंदी या English में सवाल लिखें।"
                 else "Please type a question in English or Hindi.")
         // "250 plus 175", "पांच जमा दो": words become operators first (the model said 270).
+        // Today's news, a match result, the weather: not knowable offline, so say so (the model made answers up).
+        // The date and time come from the phone's clock.
+        if (LiveGuard.isClock(q)) return Answer(Kind.NOTE, lang, LiveGuard.clockReply(lang == "hi"))
+        if (LiveGuard.isLive(q)) return Answer(Kind.NOTE, lang, LiveGuard.liveReply(lang == "hi"))
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
         // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
         // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11).
@@ -209,6 +215,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             return Answer(Kind.READ, l, body, source = Knowledge.Passage(pq.id, l, false, title, body, emptySet(), emptySet(), emptySet()),
                 grounded = true, modelText = body)
         }
+        // A question our own answer bank (qa.jsonl) answers closely, or "an example from <chapter>": that answer.
+        fromBank(q, packs)?.let { return it }
         // A question that names a chapter: that chapter's chunks, best first (one hit already counts).
         val byChapter = packs.firstNotNullOfOrNull { p -> p.chapter(q).takeIf { it.isNotEmpty() }?.let { p to it } }
         val qn = StudyPack.query(q).size
@@ -225,10 +233,34 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val title = "${pack.titleIn(lang)} · ${best.chunk.chapter}"
         val ps = hits.mapIndexed { i, (_, h) -> Knowledge.Passage("pack$i", h.chunk.lang, false, "", h.chunk.text, emptySet(), emptySet(), emptySet()) }
         val whole = Knowledge.Passage(best.chunk.id, lang, false, title, hits.joinToString(" ") { it.second.chunk.text }, emptySet(), emptySet(), emptySet())
+        val bookOnly = Knowledge.Passage(best.chunk.id, lang, false, title, best.chunk.text, emptySet(), emptySet(), emptySet())
+        // "Explain …", "give an example …": the reader copies a short span, which cannot be either; the book's
+        // own sentences that fit the question are the written answer.
+        if (AnswerBank.ask(q) != AnswerBank.Ask.FACT)
+            return Answer(Kind.READ, lang, AnswerBank.sentences(q, best.chunk.text), source = bookOnly, grounded = true)
         val (a, st) = readOnce(q, ps)
-        return if (a.isNotBlank() && kb.grounded(a, whole)) Answer(Kind.READ, lang, a, source = whole, grounded = true, modelText = a, stats = st)
-            else Answer(Kind.READ, lang, "", source = Knowledge.Passage(best.chunk.id, lang, false, title, best.chunk.text,
-                emptySet(), emptySet(), emptySet()), modelText = a, stats = st)
+        if (a.isNotBlank() && kb.grounded(a, whole)) return Answer(Kind.READ, lang, a, source = whole, grounded = true, modelText = a, stats = st)
+        // The reader's span failed its check: the sentences that fit the question best, so the child still gets
+        // a written answer (the book's words), with the passage below.
+        return Answer(Kind.READ, lang, AnswerBank.sentences(q, best.chunk.text), source = bookOnly, grounded = true, modelText = a, stats = st)
+    }
+
+    /** Our own Q&A in the packs (StudyPack.bank, AnswerBank): the chapter-level row for "an example from
+     *  <chapter>", else the closest bank question's answer; null when none is close. The source card names the
+     *  question it answers. */
+    private fun fromBank(q: String, packs: List<StudyPack>): Answer? {
+        val lang = kb.langOf(q).let { if (it == "hi") "hi" else "en" }
+        val named = packs.firstNotNullOfOrNull { p -> p.chapter(q).firstOrNull()?.let { p to it } }
+        val hit = named?.let { (p, c) -> AnswerBank.forChapter(q, lang, p.bank, c.chapterNo, c.chapter)?.let { p to it } }
+            ?: packs.mapNotNull { p -> AnswerBank.best(q, lang, p.bank)?.let { p to it } }.maxByOrNull { it.second.score }
+            ?: return null
+        val (p, m) = hit
+        val chapter = p.chunks.firstOrNull { it.chapterNo == m.qa.chapterNo && it.lang == lang }?.chapter
+        val title = p.titleIn(lang) + (chapter?.takeIf { m.qa.chapterNo > 0 }?.let { " · $it" } ?: "")
+        val asked = (if (lang == "hi") "इस सवाल का जवाब: " else "Answer to: ") + m.qa.question
+        val text = if (m.chapterLevel) "${m.qa.question}\n${m.qa.answer}" else m.qa.answer
+        return Answer(Kind.READ, lang, text, source = Knowledge.Passage(m.qa.id, lang, false, title, asked,
+            emptySet(), emptySet(), emptySet()), grounded = true, modelText = m.qa.answer)
     }
 
     /** A question while a page is set: the reader's checked answer, else the page's own sentences that fit
@@ -244,8 +276,10 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         readPage(q, p)?.let { return it }
         val lang = kb.langOf(q)
         val top = fit.sortedByDescending { it.third }.take(2).sortedBy { it.first }.map { it.second }
-        return Answer(Kind.READ, lang, "", source = Knowledge.Passage("page", lang, false,
-            if (lang == "hi") "आपका पेज" else "Your page", top.joinToString(" "), emptySet(), emptySet(), emptySet()))
+        // The page's own sentences that fit the question are the written answer; the page's best pieces below.
+        val around = PageText.best(q, p, k = 3).joinToString(" ").ifBlank { top.joinToString(" ") }
+        return Answer(Kind.READ, lang, top.joinToString(" "), source = Knowledge.Passage("page", lang, false,
+            if (lang == "hi") "आपका पेज" else "Your page", around, emptySet(), emptySet(), emptySet()), grounded = true)
     }
 
     /** A question about the scanned page: the reader takes its answer from the pieces that fit the question

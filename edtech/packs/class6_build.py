@@ -6,7 +6,11 @@ For each subject: class6_check.py must pass; the demo's page-scan, copy-check an
 are drawn as photos (page_<lang>.jpg, copy_<lang>.jpg, sheet_<lang>.jpg) by headless Chrome, which lays out Hindi correctly (PIL
 here cannot), then tilted and softened a little like a phone photo; the chunks get EmbeddingGemma vectors
 (edtech/packs/vectors/embed.py, as class10_maths_hi --vectors); the pack zip has manifest.json, chunks.jsonl,
-questions.jsonl, learn.jsonl, demo.json, the photos and vectors.f16, every file with its sha256 in the manifest.
+questions.jsonl, learn.jsonl, qa.jsonl, demo.json, the photos and vectors.f16, every file with its sha256 in the manifest.
+qa.jsonl is the answer bank: our own Class 6 Q&A for the subject (edtech/qa/class6/, QA_SPEC.md), which the app
+answers from when a question matches one closely (Assistant.fromBank). Calculator steps "<<a=b>>" are written out
+as "a = b". English and Hindi rows get chapter_no 0 (any chapter): their packs teach grammar chapters, not the
+book's, so the Q&A's book chapter numbers do not fit; Cambridge extra rows too. MCQ and fill-in rows are left out.
 All text is our own (edtech/licences.json source anulm_written).
 """
 from __future__ import annotations
@@ -135,6 +139,32 @@ def vectors(subject: str, chunks_file: Path, n: int) -> tuple[bytes, dict]:
     }
 
 
+QA = ROOT / "edtech" / "qa" / "class6"
+CALC = __import__("re").compile(r"<<(.*?)=([^=<>]*?)>>")
+
+
+def qa_bank(subject: str) -> bytes:
+    """The subject's answer bank (qa.jsonl) from edtech/qa/class6/<subject>.jsonl and cambridge_extra.jsonl."""
+    rows = [json.loads(l) for l in (QA / f"{subject}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    extra = QA / "cambridge_extra.jsonl"
+    if extra.exists():
+        rows += [r for r in (json.loads(l) for l in extra.read_text(encoding="utf-8").splitlines() if l.strip()) if r["subject"] == subject]
+    by_chapter = subject in ("maths", "science", "social")
+    out, seen = [], set()
+    for r in rows:
+        if r["kind"] in ("mcq", "fill"):        # options and blanks are no answer to a child's own question
+            continue
+        assert r["src"] == "anulm_written" and r["id"] not in seen, r["id"]
+        seen.add(r["id"])
+        # "<<7 × 7=49>>" -> "7 × 7 = 49"; a comparison step "<<64 > 49=yes>>" -> "64 > 49"
+        ans = CALC.sub(lambda m: m.group(1).strip() if m.group(2).strip() == "yes"
+                       else f"{m.group(1).strip()} = {m.group(2).strip()}", r["answer"]).strip()
+        assert "<<" not in ans and ">>" not in ans and ans and r["question"].strip(), r["id"]
+        out.append({"id": r["id"], "chapter_no": int(r.get("chapter_no") or 0) if by_chapter and r["board"] != "cambridge" else 0,
+                    "lang": r["lang"], "kind": r["kind"], "question": r["question"].strip(), "answer": ans, "src": r["src"]})
+    return "".join(json.dumps(o, ensure_ascii=False) + "\n" for o in out).encode("utf-8")
+
+
 def build(subject: str, with_vectors: bool) -> Path:
     d = HERE / f"class6_{subject}"
     r = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "class6_check.py"), subject], capture_output=True, text=True, encoding="utf-8")
@@ -142,6 +172,7 @@ def build(subject: str, with_vectors: bool) -> Path:
         raise SystemExit(f"class6_check.py {subject} failed:\n{r.stdout}")
     data = {f: (d / f).read_bytes() for f in ("chunks.jsonl", "questions.jsonl", "demo.json")}
     if (d / "learn.jsonl").exists(): data["learn.jsonl"] = (d / "learn.jsonl").read_bytes()
+    data["qa.jsonl"] = qa_bank(subject)
     demo = json.loads(data["demo.json"])
     chunks = [json.loads(l) for l in data["chunks.jsonl"].decode("utf-8").splitlines() if l.strip()]
     qs = [json.loads(l) for l in data["questions.jsonl"].decode("utf-8").splitlines() if l.strip()]
@@ -158,8 +189,9 @@ def build(subject: str, with_vectors: bool) -> Path:
         "title": f"Class 6 {TITLES[subject]}", "version": VERSION, "created": CREATED, "demo": True,
         "licence": {"src": sorted({x["src"] for x in chunks + qs}),
                     "summary": "Own work of the AnuLM team (edtech/licences.json source 'anulm_written'): explanations, questions, "
-                               "the example page and the example copy written for this demo; no NCERT, Bihar Board or UP Board text."},
-        "counts": {"chunks": len(chunks), "questions": len(qs), "learn_steps": data.get("learn.jsonl", b"").count(b"\n"), "chapters": len({x["chapter_no"] for x in chunks})},
+                               "the example page and the example copy written for this demo, and the Q&A answer bank; no NCERT, Bihar Board or UP Board text."},
+        "counts": {"chunks": len(chunks), "questions": len(qs), "learn_steps": data.get("learn.jsonl", b"").count(b"\n"),
+                   "qa": data["qa.jsonl"].count(b"\n"), "chapters": len({x["chapter_no"] for x in chunks})},
         "files": {f: {"sha256": sha(b), "size": len(b)} for f, b in data.items()},
         "min_app_version": "0.3.0",
         "retrieval": "bm25-v1+vec-rrf-v1" if embedding else "bm25-v1",

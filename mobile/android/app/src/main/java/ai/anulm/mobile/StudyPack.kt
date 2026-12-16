@@ -15,6 +15,8 @@ import kotlin.math.ln
  *   questions.jsonl {"id","chapter_no","lang","marks","question","steps","answers","answer_text","src"}
  *   learn.jsonl    (optional) Learn-mode steps: {"id","chapter_no","chapter","lang","step","chunk","bit","type","q",
  *                  "options","answer","accept","hint","explain"} (edtech/packs/CLASS6_DEMO_SPEC.md; Learn.kt)
+ *   qa.jsonl       (optional) answer bank: our own Q&A {"id","chapter_no","lang","kind","question","answer","src"};
+ *                  chapter_no 0 = any chapter of the subject (AnswerBank.kt; edtech/packs/class6_build.py)
  *   vectors.f16    (optional, v2) one EmbeddingGemma vector per chunk, chunks.jsonl order, float16 little-endian,
  *                  manifest "embedding" {dims, count, model_sha256, prompt_query, min_cosine, fusion}
  * Every file is checked against the manifest's sha256 before the pack is used.
@@ -38,7 +40,11 @@ class StudyPack private constructor(
     private val extras: Map<String, ByteArray> = emptyMap(),
     /** Learn-mode steps (learn.jsonl), empty when the pack has none (Learn then makes steps from the chunks). */
     val learn: List<Learn.Step> = emptyList(),
+    /** The answer bank (qa.jsonl), empty when the pack has none. */
+    val bank: List<Qa> = emptyList(),
 ) {
+    /** One answer-bank row: a question we wrote and its answer, for chapter [chapterNo] (0: any chapter). */
+    class Qa(val id: String, val chapterNo: Int, val lang: String, val kind: String, val question: String, val answer: String)
     fun extra(name: String): ByteArray? = extras[name]
     /** The demo's title in [lang] ("Class 6 Science" / "कक्षा 6 विज्ञान"); the pack title otherwise. */
     fun titleIn(lang: String): String = demo?.optJSONObject("title")?.optString(lang)?.takeIf { it.isNotBlank() } ?: title
@@ -135,7 +141,8 @@ class StudyPack private constructor(
         val v = vectors?.let { m -> val d = embedding!!.dims
             FloatArray(keep.size * d).also { out -> keep.forEachIndexed { r, i -> System.arraycopy(m, i * d, out, r * d, d) } } }
         return StudyPack(id, title, version, keep.map { chunks[it] }, questions.filter { it.chapter.toIntOrNull() == no },
-            v, embedding.takeIf { v != null }, classNo, subject, demo, extras, learn.filter { it.chapterNo == no })
+            v, embedding.takeIf { v != null }, classNo, subject, demo, extras, learn.filter { it.chapterNo == no },
+            bank.filter { it.chapterNo == no || it.chapterNo == 0 })
     }
 
     /** The chunks of the chapter whose name the question contains ("त्रिभुज: आसान भाषा में समझाइए", a tap
@@ -188,6 +195,10 @@ class StudyPack private constructor(
                     o.optInt("chapter_no", 0).takeIf { it > 0 } ?: (names.indexOf(o.optString("chapter")) + 1))
             }
             val learn = lines("learn.jsonl").takeIf { listed.has("learn.jsonl") }.orEmpty().mapNotNull { runCatching { Learn.parse(it) }.getOrNull() }
+            val bank = lines("qa.jsonl").takeIf { listed.has("qa.jsonl") }.orEmpty().map { o ->
+                Qa(o.getString("id"), o.optInt("chapter_no", 0), o.optString("lang", "hi"), o.optString("kind"),
+                    o.getString("question"), o.getString("answer"))
+            }
             val questions = lines("questions.jsonl").map { o ->
                 Question(o.getString("id"), o.optString("chapter_no"), o.optString("lang", "hi"), o.optInt("marks", 1), o.getString("question"),
                     o.optJSONArray("steps")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
@@ -200,7 +211,7 @@ class StudyPack private constructor(
             val demo = files["demo.json"]?.takeIf { listed.has("demo.json") }?.let { JSONObject(String(it, Charsets.UTF_8)) }
             val extras = if (demo == null) emptyMap() else files.filterKeys { listed.has(it) && it.endsWith(".jpg") }
             return StudyPack(man.getString("pack_id"), title, man.optString("version"), chunks, questions, vectors, embedding,
-                man.optInt("class"), man.optString("subject"), demo, extras, learn)
+                man.optInt("class"), man.optString("subject"), demo, extras, learn, bank)
         }
 
         /** The pack's vectors and their manifest entry; (null, null) when it has none or they do not fit the chunks

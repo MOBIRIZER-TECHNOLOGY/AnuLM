@@ -943,7 +943,9 @@ private fun ReadCard(a: Assistant.Answer, lang: String) {
     var open by remember { mutableStateOf(!a.grounded) }
     AnswerShell(Trust.PACK, lang) {
         if (a.grounded) {
-            Text(a.text.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleLarge)
+            // A short span stays large; a written answer of a few sentences (answer bank, book sentences) reads as text.
+            Text(a.text.replaceFirstChar { it.uppercase() },
+                style = if (a.text.length <= 90) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(12.dp))
         }
         Surface(shape = RoundedCornerShape(14.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()

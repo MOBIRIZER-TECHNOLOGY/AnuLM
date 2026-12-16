@@ -1413,10 +1413,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         // 0c. Class 6 demos: each subject in English and Hindi: sample questions, page scan, copy check, voice
         if ("demo" in flags) {
             val before = lang
-            fun lastAns() = messages.lastOrNull()?.let { m -> "kind=${m.answer?.kind} grounded=${m.answer?.grounded} title=${m.answer?.source?.title} text=${m.text.replace("\n", " | ").take(220)} src=${m.answer?.source?.text?.take(140)}" }
+            fun lastAns() = messages.lastOrNull()?.let { m -> "kind=${m.answer?.kind} grounded=${m.answer?.grounded} title=${m.answer?.source?.title} text=${m.text.replace("\n", " | ").take(220)} model=${m.answer?.modelText?.replace("\n", " | ")?.take(120)} src=${m.answer?.source?.text?.take(140)}" }
             for (p in demos) for (l in listOf("en", "hi")) {
                 lang = l; openDemo(p.id)
                 for (q in demoQuestions().take(3)) { ask(q); idle(); log("DEMO ${p.id} $l Q q=$q ${lastAns()}") }
+                // the kid chat's own suggestions for a chapter, and questions the phone cannot know (AnswerBank, LiveGuard)
+                val ch = p.chunks.firstOrNull { it.lang == l }?.chapter.orEmpty()
+                val extra = if (l == "hi") listOf("$ch का एक उदाहरण दो", "$ch आसान शब्दों में समझाओ", "आज क्रिकेट मैच कौन जीता?")
+                    else listOf("Give me an example from $ch", "Explain $ch in simple words", "Who won the cricket match today?")
+                for (q in extra) { ask(q); idle(); log("DEMO ${p.id} $l X q=$q ${lastAns()}") }
                 demoPage()?.join(); idle()
                 val pa = messages.lastOrNull { it.answer?.kind == Assistant.Kind.READ || it.answer?.kind == Assistant.Kind.FREE }
                 log("DEMO ${p.id} $l PAGE lines=$pageLines note=$voiceNote kind=${pa?.answer?.kind} title=${pa?.answer?.source?.title} text=${pa?.text?.replace("\n", " | ")?.take(160)} src=${pa?.answer?.source?.text?.replace("\n", " | ")?.take(200)}")
