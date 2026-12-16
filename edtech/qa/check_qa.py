@@ -102,6 +102,7 @@ def _value(e: str):
     e = e.strip()
     if not re.fullmatch(r"[\d\s.+\-*/()]+", e) or not re.search(r"\d", e):
         return None
+    e = re.sub(r"\b(\d+) +(\d+/\d+)\b", r"(\1 + \2)", e)    # mixed number "2 3/4" is 2 + 3/4
     try:
         return float(eval(e, {"__builtins__": {}}, {}))     # only digits, spaces and + - * / ( ) . reach here
     except Exception:
