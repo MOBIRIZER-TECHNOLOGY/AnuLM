@@ -7,8 +7,7 @@ the answer, the URL and the date go to data/edtech/open/wikipedia/licence_check.
 Only the articles named in topics.py are fetched (no dumps), through the MediaWiki API:
   1. titles -> canonical page, redirects, disambiguation flag, Hindi language link (50 titles a request)
   2. article text with its revision id for attribution: the latest wikitext, 20 articles a request,
-     turned into plain text by wikitext.py (a first run used one plain-text extract per article; those
-     cached extracts are still used where present)
+     turned into plain text by wikitext.py
 Etiquette: User-Agent "AnuLM-edu-research/0.1" (no personal details), one request every GAP seconds
 (Wikimedia rate-limits anonymous clients), Retry-After obeyed, maxlag=5, and a disk cache so a rebuild
 does not refetch.
@@ -126,17 +125,11 @@ def _all(wiki, params):
 
 
 def fetch_texts(wiki: str, titles: list[str]) -> dict:
-    """title -> {title, pageid, revid, text} for many titles: cached single extracts first (older runs),
-    the rest as the latest wikitext, BATCH titles a request (with API continuation)."""
-    out, need = {}, []
-    for t in titles:
-        key = OUT / "cache" / wiki / "text" / (safe_name(t) + ".json")
-        if key.exists():
-            x = extract(wiki, t)
-            if x:
-                out[t] = x
-            continue
-        need.append(t)
+    """title -> {title, pageid, revid, text}: the latest wikitext, BATCH titles a request (with API
+    continuation)."""
+    # (single plain-text extracts from the first run sit in cache/<wiki>/text/; they are not used because
+    # the extract flattens formulas badly: "x=−b±b2−4ac2a")
+    out, need = {}, list(titles)
     for i in range(0, len(need), BATCH):
         batch = need[i:i + BATCH]
         key = OUT / "cache" / wiki / "wikitext" / (safe_name("|".join(batch), 40) + ".json")

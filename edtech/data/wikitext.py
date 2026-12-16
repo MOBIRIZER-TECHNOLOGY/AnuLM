@@ -159,6 +159,7 @@ def to_text(wt: str) -> str:
     s = _templates(s)
     s = re.sub(r"\{\{|\}\}", "", s)
     s = _links(s)
+    s = re.sub(r"\[\[|\]\]", "", s)   # brackets left by broken links in the source
     s = re.sub(r"<sup>(.*?)</sup>", r"^\1", s, flags=re.S | re.I)
     s = re.sub(r"<sub>(.*?)</sub>", r"_\1", s, flags=re.S | re.I)
     s = re.sub(r"</?[a-zA-Z][^>]*>", "", s)

@@ -291,7 +291,7 @@ def main():
     if args.pdf:
         MIMES.update(PDF)
     quota = {f"Class {k}": int(v) for k, v in (x.split(":") for x in args.per_class.split(","))}
-    reasons, checks, docs = Counter(), [], []
+    reasons, checks, docs, done = Counter(), [], [], set()   # done: ids already kept (items span grades)
     for grade, want in quota.items():
         # gather candidates, then take a balanced set: by (subject, medium, type) round robin
         cands, off, total = [], 0, None
@@ -322,6 +322,8 @@ def main():
             if taken >= want:
                 break
             cid = it["identifier"]
+            if cid in done:
+                continue
             # licence re-check on the item's own read page, just before the download
             rd = json.loads(cached(OUT / "cache" / "read" / f"{cid}.json",
                                    lambda: http(READ + cid, gap=0.7).decode()))
@@ -386,6 +388,7 @@ def main():
                                                 if g.split()[-1].isdigit()}, key=int)) or grade.split()[-1], "diksha_type": kind, "diksha_category": it.get("primaryCategory"),
                 "board": it.get("board"), "checked": TODAY, "text": text})
             taken += 1
+            done.add(cid)
             if taken % 50 == 0:
                 print(f"  {grade}: {taken} items", flush=True)
         print(f"{grade}: {len(cands)} candidates, {taken} kept", flush=True)
