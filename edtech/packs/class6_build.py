@@ -52,10 +52,10 @@ h1{{font-size:50px;margin:0 0 34px;font-weight:700}} p{{font-size:38px;line-heig
 
 
 def copy_html(lines: list[str], lang: str) -> tuple[str, int]:
-    # Segoe Print: handwriting with clear digits (the phone's reader took Ink Free's 9 for a Bengali digit);
-    # Devanagari in an English copy falls back to Nirmala UI.
-    font = "'Nirmala UI', sans-serif" if lang == "hi" else "'Segoe Print', 'Nirmala UI', cursive"
-    size = 46 if lang == "hi" else 44
+    # Comic Sans: a hand-lettered look with plain digits (the phone's reader took the 9 of Ink Free and of Segoe
+    # Print for the Bengali digit seven); Devanagari in an English copy falls back to Nirmala UI.
+    font = "'Nirmala UI', sans-serif" if lang == "hi" else "'Comic Sans MS', 'Nirmala UI', cursive"
+    size = 46 if lang == "hi" else 46
     body = "".join(f'<p style="margin-left:{(i * 7) % 18}px">{html.escape(l)}</p>' for i, l in enumerate(lines))
     h = 200 + 96 * len(lines)
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
