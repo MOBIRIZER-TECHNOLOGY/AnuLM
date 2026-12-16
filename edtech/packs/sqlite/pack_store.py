@@ -3,6 +3,7 @@
     python -X utf8 edtech/packs/sqlite/pack_store.py build <pack.zip or .pack> <out.sqlite>
     python -X utf8 edtech/packs/sqlite/pack_store.py search <store.sqlite> "<question>" [--mode keyword|vector|hybrid]
     python -X utf8 edtech/packs/sqlite/pack_store.py compare <a.sqlite> <b.sqlite>     (e.g. a phone-built store)
+    python -X utf8 edtech/packs/sqlite/pack_store.py embed-store <in.pack> <out.pack>   (ship the PC-built store in the pack)
 
 Needs sqlite3 with FTS5 (python.org builds have it) and sqlite-vec==0.1.9 (`pip install sqlite-vec`), the version
 compiled into the SDK's libanulm_sqlite.so (mobile/android/anulm-sdk/src/main/cpp/VENDORED.txt).
@@ -19,13 +20,18 @@ import math
 import sqlite3
 import struct
 import sys
+import unicodedata
 import zipfile
 from pathlib import Path
 
 import regex
 
-SCHEMA_VERSION = 1
-TEXT_NORM = "pagetext-v1"
+SCHEMA_VERSION = 2          # 2: Hindi-safe words (NFC, no ZWJ/ZWNJ), remove_diacritics 2, more meta keys
+TEXT_NORM = "pagetext-v2"
+# Marks (Mn, Mc) stay inside a word, so a vowel sign or a virama never splits a Hindi word (the default unicode61
+# treats them as separators); remove_diacritics 2 folds Latin accents and leaves Devanagari alone.
+TOKENIZE = "unicode61 remove_diacritics 2 categories 'L* N* Co M*'"
+STORE_FILE = "store.sqlite"
 
 # ---- TextNorm.kt (= the app's PageText.words / StudyPack.query) ----
 STOP = {"the", "a", "an", "is", "are", "of", "in", "to", "and", "what", "which", "how", "why",
@@ -33,11 +39,17 @@ STOP = {"the", "a", "an", "is", "are", "of", "in", "to", "and", "what", "which",
         "का", "की", "के", "है", "हैं", "में", "से", "को", "और", "क्या", "कौन", "कैसे", "क्यों", "यह", "वह", "पर", "एक", "होता", "होती", "होते"}
 SIGNS = regex.compile(r"[ऺ-ॏॕ-ॗऀ-ः]")
 WORD = regex.compile(r"[\p{L}\p{M}\p{N}]+")
+ZW = regex.compile("[\u200c\u200d]")
+
+
+def clean(t: str) -> str:
+    """TextNorm.clean: ZWJ / ZWNJ removed, then Unicode NFC (index and query alike)."""
+    return unicodedata.normalize("NFC", ZW.sub("", t))
 
 
 def words(t: str) -> list[str]:
     out: list[str] = []
-    for w in WORD.findall(t.lower()):
+    for w in WORD.findall(clean(t).lower()):
         if len(w) > 1 and w not in STOP:
             s = SIGNS.sub("", w)
             if s and s not in out:
@@ -66,7 +78,7 @@ def ddl(dims: int) -> list[str]:
         "chapter TEXT NOT NULL, page TEXT, language TEXT NOT NULL, source TEXT NOT NULL, chapter_no INTEGER, "
         "topic TEXT NOT NULL, keys TEXT NOT NULL)",
         "CREATE VIRTUAL TABLE chunks_fts USING fts5(id UNINDEXED, words, keys, "
-        "tokenize = \"unicode61 remove_diacritics 0 categories 'L* N* Co M*'\")",
+        f"tokenize = \"{TOKENIZE}\")",
     ]
     if dims > 0:
         out.append(f"CREATE VIRTUAL TABLE chunks_vec USING vec0(id TEXT PRIMARY KEY, embedding float[{dims}] distance_metric=cosine, "
@@ -91,11 +103,13 @@ def read_pack(data: bytes) -> dict:
             if not n.endswith("/"):
                 files[n.rsplit("/", 1)[-1]] = z.read(n)
     man = json.loads(files["manifest.json"].decode("utf-8"))
+    shas = {}
     for name, f in man["files"].items():
         if name not in files:
             raise ValueError(f"pack is missing {name}")
         if hashlib.sha256(files[name]).hexdigest() != f["sha256"].lower():
             raise ValueError(f"pack file {name} does not match its checksum")
+        shas[name] = f["sha256"].lower()
     lang = man.get("lang") or None
     chunks = []
     for line in files["chunks.jsonl"].decode("utf-8").splitlines():
@@ -109,23 +123,58 @@ def read_pack(data: bytes) -> dict:
                        "language": o.get("lang", lang or ""), "source": o.get("src", ""), "keys": o.get("keys", "")})
     if len({c["id"] for c in chunks}) != len(chunks):
         raise ValueError("pack has duplicate chunk ids")
-    vectors, emb = None, None
-    e = man.get("embedding")
-    if e:
-        name = e.get("file", "vectors.f16")
-        b = files.get(name) if name in man["files"] else None
-        dims, count = int(e.get("dims", 0)), int(e.get("count", len(chunks)))
-        if b is not None and dims > 0 and count == len(chunks) and e.get("dtype", "float16") == "float16" and len(b) == len(chunks) * dims * 2:
-            import numpy as np
-            vectors = np.frombuffer(b, dtype="<f2").astype(np.float32).reshape(len(chunks), dims)
-            fusion = e.get("fusion") or {}
-            emb = {"dims": dims, "model_sha256": (e.get("model_sha256") or {}).get("onnx/model_q4.onnx", ""),
-                   "prompt_query": e.get("prompt_query", "{query}"), "min_cosine": float(e.get("min_cosine", 0.40)),
-                   "rrf_k": int(fusion.get("k", 60)), "depth": int(fusion.get("depth", 20))}
+    vectors, emb, note, vfile = _vectors(man, files, len(chunks))
+    sources = "chunks.jsonl:" + shas.get("chunks.jsonl", hashlib.sha256(files["chunks.jsonl"]).hexdigest()) + \
+        (f" {vfile}:{shas[vfile]}" if vfile else "")
     cls = man.get("class")
-    return {"sha256": hashlib.sha256(data).hexdigest(), "id": man["pack_id"], "version": str(man.get("version", "")),
+    ver = man.get("version", "")
+    return {"sha256": hashlib.sha256(data).hexdigest(), "id": man["pack_id"], "version": "" if ver is None else str(ver),
             "class": int(cls) if cls is not None and str(cls).isdigit() else None, "subject": man.get("subject") or None,
-            "language": lang, "chunks": chunks, "vectors": vectors, "embedding": emb}
+            "language": lang, "chunks": chunks, "vectors": vectors, "embedding": emb, "vector_note": note, "sources": sources}
+
+
+def _vectors(man: dict, files: dict[str, bytes], n: int):
+    """Pack.vectorsOf: (vectors, embedding, note, file). Used only when the manifest pins the model and every vector
+    is finite with length 1 (float16 rounding allowed); otherwise (None, None, why, None)."""
+    import numpy as np
+    e = man.get("embedding")
+    if not e:
+        return None, None, None, None
+    name = e.get("file", "vectors.f16")
+
+    def none(why):
+        return None, None, f"vectors not used: {why}", None
+    if name not in man["files"]:
+        return none(f"{name} is not listed in the manifest")
+    b = files.get(name)
+    if b is None:
+        return none(f"{name} is missing")
+    dims, count = int(e.get("dims", 0) or 0), int(e.get("count", n))
+    if dims <= 0:
+        return none("no dims")
+    if count != n:
+        return none(f"{count} vectors for {n} chunks")
+    if e.get("dtype", "float16") != "float16":
+        return none(f"dtype {e.get('dtype')} (want float16)")
+    if len(b) != n * dims * 2:
+        return none(f"{name} has {len(b)} bytes, want {n * dims * 2}")
+    sha = ((e.get("model_sha256") or {}).get("onnx/model_q4.onnx") or "").lower()
+    if not regex.fullmatch(r"[0-9a-f]{64}", sha):
+        return none("the embedding model is not pinned (model_sha256)")
+    v = np.frombuffer(b, dtype="<f2").astype(np.float32).reshape(n, dims)
+    for i in range(n):
+        if not np.all(np.isfinite(v[i])):
+            return none(f"vector {i + 1} is not finite")
+        norm = float(np.sqrt(np.sum(v[i].astype(np.float64) ** 2)))
+        if abs(norm - 1.0) > 0.01:
+            return none(f"vector {i + 1} has length {norm:.3f}, not 1")
+    fusion = e.get("fusion") or {}
+    model = " @ ".join(x for x in (e.get("model") or "", e.get("revision") or "") if x)
+    emb = {"dims": dims, "model_sha256": sha,
+           "prompt_query": e.get("prompt_query", "{query}"), "min_cosine": float(e.get("min_cosine", 0.40)),
+           "rrf_k": int(fusion.get("k", 60)), "depth": int(fusion.get("depth", 20)),
+           "prompt_doc": e.get("prompt_doc") or "", "model": model, "prompt_version": e.get("prompt_version") or ""}
+    return v, emb, None, name
 
 
 def kotlin_double(x: float) -> str:
@@ -154,12 +203,20 @@ def build(c: sqlite3.Connection, pack: dict, built_by: str = "pc") -> None:
             c.executemany("INSERT INTO chunks_vec(id, embedding, class, subject, language, chapter) VALUES (?,?,?,?,?,?)",
                           [(ch["id"], v[i].astype("<f4").tobytes(), cls, subj, ch["language"], ch["chapter"])
                            for i, ch in enumerate(pack["chunks"])])
-        meta = {"schema": str(SCHEMA_VERSION), "pack_id": pack["id"], "pack_version": pack["version"], "pack_sha256": pack["sha256"],
-                "chunks": str(len(pack["chunks"])), "class": "" if pack["class"] is None else str(pack["class"]), "subject": subj,
-                "language": pack["language"] or "", "dims": str(dims), "model_sha256": e["model_sha256"] if e else "",
-                "prompt_query": e["prompt_query"] if e else "", "min_cosine": kotlin_double(e["min_cosine"] if e else 0.40),
-                "rrf_k": str(e["rrf_k"] if e else 60), "depth": str(e["depth"] if e else 20), "text_norm": TEXT_NORM, "built_by": built_by}
-        c.executemany("INSERT INTO meta(key, value) VALUES (?,?)", list(meta.items()))
+        c.executemany("INSERT INTO meta(key, value) VALUES (?,?)", list(meta_rows(pack, built_by).items()))
+
+
+def meta_rows(pack: dict, built_by: str) -> dict:
+    """PackStore.meta: the store's meta rows for this pack."""
+    e = pack["embedding"] if pack["vectors"] is not None else None
+    return {"schema": str(SCHEMA_VERSION), "pack_id": pack["id"], "pack_version": pack["version"], "pack_sha256": pack["sha256"],
+            "chunks": str(len(pack["chunks"])), "class": "" if pack["class"] is None else str(pack["class"]),
+            "subject": pack["subject"] or "", "language": pack["language"] or "", "dims": str(e["dims"] if e else 0),
+            "model_sha256": e["model_sha256"] if e else "", "prompt_query": e["prompt_query"] if e else "",
+            "min_cosine": kotlin_double(e["min_cosine"] if e else 0.40), "rrf_k": str(e["rrf_k"] if e else 60),
+            "depth": str(e["depth"] if e else 20), "text_norm": TEXT_NORM, "built_by": built_by,
+            "prompt_doc": e["prompt_doc"] if e else "", "embed_model": e["model"] if e else "",
+            "prompt_version": e["prompt_version"] if e else "", "sources": pack["sources"], "tokenize": TOKENIZE}
 
 
 def build_file(pack_path: str | Path, out: str | Path, built_by: str = "pc") -> Path:
@@ -172,6 +229,35 @@ def build_file(pack_path: str | Path, out: str | Path, built_by: str = "pc") -> 
     finally:
         c.close()
     return out
+
+
+def embed_store(pack_path: str | Path, out_pack: str | Path) -> dict:
+    """Writes <out_pack>: the pack with the PC-built store added as store.sqlite (manifest files + "store"), so the
+    phone copies it instead of building (PackStores.open, Source.PREBUILT). The store's meta pack_sha256 is the
+    input pack's; the phone sets it to the new pack's after checking every other meta row."""
+    import tempfile
+    data = Path(pack_path).read_bytes()
+    with tempfile.TemporaryDirectory() as td:
+        db = build_file(pack_path, Path(td) / STORE_FILE, "pc")
+        sb = db.read_bytes()
+    zin = zipfile.ZipFile(io.BytesIO(data))
+    man = json.loads(zin.read("manifest.json").decode("utf-8"))
+    man["files"] = {k: v for k, v in man["files"].items() if k != STORE_FILE}
+    man["files"][STORE_FILE] = {"sha256": hashlib.sha256(sb).hexdigest(), "size": len(sb)}
+    man["store"] = {"file": STORE_FILE, "schema": SCHEMA_VERSION, "text_norm": TEXT_NORM, "tokenize": TOKENIZE,
+                    "sqlite_vec": "v0.1.9", "built_by": "edtech/packs/sqlite/pack_store.py"}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info_ in zin.infolist():
+            name = info_.filename.rsplit("/", 1)[-1]
+            if name in ("manifest.json", STORE_FILE):
+                continue
+            zout.writestr(info_, zin.read(info_.filename))
+        zout.writestr("manifest.json", json.dumps(man, ensure_ascii=False, indent=1))
+        zout.writestr(STORE_FILE, sb)
+    Path(out_pack).write_bytes(buf.getvalue())
+    return {"store_bytes": len(sb), "pack_bytes_in": len(data), "pack_bytes_out": len(buf.getvalue()),
+            "sha256": hashlib.sha256(buf.getvalue()).hexdigest()}
 
 
 # ---- PackStore.search (the same SQL) ----
@@ -292,6 +378,7 @@ def main() -> int:
     s = sub.add_parser("search"); s.add_argument("store"); s.add_argument("q"); s.add_argument("--mode", default="keyword")
     s.add_argument("--k", type=int, default=3)
     cp = sub.add_parser("compare"); cp.add_argument("a"); cp.add_argument("b")
+    es = sub.add_parser("embed-store"); es.add_argument("pack"); es.add_argument("out")
     a = ap.parse_args()
     if a.cmd == "build":
         out = build_file(a.pack, a.out)
@@ -307,6 +394,8 @@ def main() -> int:
             from embed import Embedder, PROMPT_QUERY  # noqa: E402
             qv = Embedder().embed(PROMPT_QUERY + a.q)
         print(json.dumps(search(c, a.q, a.mode, qvec=qv, k=a.k), ensure_ascii=False, indent=1))
+    elif a.cmd == "embed-store":
+        print(json.dumps(embed_store(a.pack, a.out), indent=1))
     else:
         diff = compare(a.a, a.b)
         print("identical (schema, meta without built_by, chunks, fts rows, vectors)" if not diff else f"differ in: {diff}")

@@ -44,7 +44,7 @@ class PackStoreJdbcTest {
 
     @Test fun buildsAllThreeTablesJoinedById() {
         val i = store.info
-        assertEquals(1, i.schema); assertEquals("class10_maths_hi", i.packId); assertEquals(102, i.chunks)
+        assertEquals(2, i.schema); assertEquals("class10_maths_hi", i.packId); assertEquals(102, i.chunks)
         assertEquals(10, i.classNo); assertEquals("maths", i.subject); assertEquals(256, i.dims)
         assertEquals(0.4, i.minCosine, 0.0); assertEquals(60, i.rrfK); assertEquals(20, i.depth)
         assertEquals("task: search result | query: {query}", i.promptQuery)

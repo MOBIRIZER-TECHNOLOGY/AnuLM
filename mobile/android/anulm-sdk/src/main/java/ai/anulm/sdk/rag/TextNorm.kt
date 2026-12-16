@@ -6,9 +6,19 @@ package ai.anulm.sdk.rag
  * two or more characters that are not stop words; Hindi vowel signs and the virama removed, so "नयिम" (OCR, a
  * typo) still finds नियम. The FTS5 table holds these words (tokenizer keeps marks inside a word), so FTS5 and
  * the app's keyword search agree on what a word is. Version: [VERSION] (kept in the store's meta table).
+ *
+ * pagetext-v2 (store schema 2) adds one step before the rule, at indexing and at query time alike ([clean]):
+ * the zero-width joiner and non-joiner (U+200D, U+200C; keyboards put them after a virama to force a half
+ * form, "क्‍ष") are removed, so they no longer cut a word in two; then the text is put in Unicode NFC, so a
+ * nukta letter typed as one code point (ज़ U+095B) and as two (ज + ़) give the same word.
  */
 object TextNorm {
-    const val VERSION = "pagetext-v1"
+    const val VERSION = "pagetext-v2"
+
+    private val ZW = Regex("[\\u200C\\u200D]")
+
+    /** ZWJ / ZWNJ removed, then Unicode NFC: the first step of [words] (index and query alike). */
+    fun clean(t: String): String = java.text.Normalizer.normalize(t.replace(ZW, ""), java.text.Normalizer.Form.NFC)
 
     private val STOP = setOf("the", "a", "an", "is", "are", "of", "in", "to", "and", "what", "which", "how", "why",
         "does", "do", "on", "for", "it", "this", "that", "by", "with", "be", "was", "were",
@@ -17,10 +27,10 @@ object TextNorm {
     private val SIGNS = Regex("""[ऺ-ॏॕ-ॗऀ-ः]""")
     private val WORD = Regex("""[\p{L}\p{M}\p{N}]+""")
 
-    /** Distinct search words of [t], in order of first appearance. */
-    fun words(t: String): List<String> {
+    /** Distinct search words of [t], in order of first appearance. [clean] false is pagetext-v1 (benchmarks only). */
+    fun words(t: String, clean: Boolean = true): List<String> {
         val out = LinkedHashSet<String>()
-        for (m in WORD.findAll(t.lowercase())) {
+        for (m in WORD.findAll((if (clean) TextNorm.clean(t) else t).lowercase())) {
             val w = m.value
             if (w.length > 1 && w !in STOP) {
                 val s = w.replace(SIGNS, "")

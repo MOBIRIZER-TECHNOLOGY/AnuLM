@@ -13,7 +13,11 @@ class PackStore(val db: SqlDb) : AutoCloseable {
     class Info(val schema: Int, val packId: String, val packVersion: String, val packSha256: String, val chunks: Int,
                val classNo: Int?, val subject: String?, val language: String?,
                val dims: Int, val modelSha256: String, val promptQuery: String, val minCosine: Double,
-               val rrfK: Int, val depth: Int, val textNorm: String, val builtBy: String) {
+               val rrfK: Int, val depth: Int, val textNorm: String, val builtBy: String,
+               /** The chunks' document prompt, the model's name, the prompt version (schema 2; "" when unknown). */
+               val promptDoc: String = "", val embedModel: String = "", val promptVersion: String = "",
+               /** The files the rows were made from: "chunks.jsonl:<sha256>[ vectors.f16:<sha256>]". */
+               val sources: String = "") {
         val hasVectors: Boolean get() = dims > 0
     }
 
@@ -124,7 +128,15 @@ class PackStore(val db: SqlDb) : AutoCloseable {
             .firstOrNull() ?: Double.NaN
 
     companion object {
-        const val SCHEMA_VERSION = 1
+        /** 2: Hindi-safe words (TextNorm pagetext-v2: NFC, no ZWJ/ZWNJ), remove_diacritics 2, more meta keys. */
+        const val SCHEMA_VERSION = 2
+
+        /**
+         * The FTS5 tokenizer: unicode61 with the mark categories (Mn, Mc) kept inside a word, so a vowel sign or
+         * a virama never splits a Hindi word (the default unicode61 would treat them as separators);
+         * remove_diacritics 2 folds Latin accents ("café" = "cafe") and leaves Devanagari alone.
+         */
+        const val TOKENIZE = "unicode61 remove_diacritics 2 categories 'L* N* Co M*'"
 
         /** The store's tables. [dims] 0: no vector table (a keyword-only pack). Same text as pack_store.py. */
         fun ddl(dims: Int): List<String> = listOfNotNull(
@@ -133,7 +145,7 @@ class PackStore(val db: SqlDb) : AutoCloseable {
                 "chapter TEXT NOT NULL, page TEXT, language TEXT NOT NULL, source TEXT NOT NULL, chapter_no INTEGER, " +
                 "topic TEXT NOT NULL, keys TEXT NOT NULL)",
             "CREATE VIRTUAL TABLE chunks_fts USING fts5(id UNINDEXED, words, keys, " +
-                "tokenize = \"unicode61 remove_diacritics 0 categories 'L* N* Co M*'\")",
+                "tokenize = \"$TOKENIZE\")",
             if (dims > 0) "CREATE VIRTUAL TABLE chunks_vec USING vec0(id TEXT PRIMARY KEY, embedding float[$dims] distance_metric=cosine, " +
                 "class INTEGER, subject TEXT, language TEXT, chapter TEXT)" else null,
         )
@@ -166,25 +178,39 @@ class PackStore(val db: SqlDb) : AutoCloseable {
                             listOf(c.id, Rules.f32Blob(v.copyOfRange(i * dims, (i + 1) * dims)), cls, subj, c.language, c.chapter)
                         })
                 }
-                val meta = linkedMapOf(
-                    "schema" to SCHEMA_VERSION.toString(), "pack_id" to pack.id, "pack_version" to pack.version,
-                    "pack_sha256" to pack.sha256, "chunks" to pack.chunks.size.toString(),
-                    "class" to (pack.classNo?.toString() ?: ""), "subject" to subj, "language" to pack.language.orEmpty(),
-                    "dims" to dims.toString(), "model_sha256" to (e?.modelSha256 ?: ""),
-                    "prompt_query" to (e?.promptQuery ?: ""), "min_cosine" to (e?.minCosine ?: 0.40).toString(),
-                    "rrf_k" to (e?.rrfK ?: 60).toString(), "depth" to (e?.depth ?: 20).toString(),
-                    "text_norm" to TextNorm.VERSION, "built_by" to builtBy)
+                val meta = meta(pack, builtBy)
                 db.executeMany("INSERT INTO meta(key, value) VALUES (?,?)", meta.entries.asSequence().map { listOf(it.key, it.value) })
             }
         }
 
+        /**
+         * The meta rows a store of [pack] has (pack_store.py writes the same). A store built elsewhere (the PC's,
+         * shipped in the pack) is used only when its rows equal these, apart from pack_sha256 and built_by.
+         */
+        fun meta(pack: Pack, builtBy: String): LinkedHashMap<String, String> {
+            val e = pack.embedding?.takeIf { pack.vectors != null }
+            return linkedMapOf(
+                "schema" to SCHEMA_VERSION.toString(), "pack_id" to pack.id, "pack_version" to pack.version,
+                "pack_sha256" to pack.sha256, "chunks" to pack.chunks.size.toString(),
+                "class" to (pack.classNo?.toString() ?: ""), "subject" to pack.subject.orEmpty(), "language" to pack.language.orEmpty(),
+                "dims" to (e?.dims ?: 0).toString(), "model_sha256" to (e?.modelSha256 ?: ""),
+                "prompt_query" to (e?.promptQuery ?: ""), "min_cosine" to (e?.minCosine ?: 0.40).toString(),
+                "rrf_k" to (e?.rrfK ?: 60).toString(), "depth" to (e?.depth ?: 20).toString(),
+                "text_norm" to TextNorm.VERSION, "built_by" to builtBy,
+                "prompt_doc" to (e?.promptDoc ?: ""), "embed_model" to (e?.model ?: ""), "prompt_version" to (e?.promptVersion ?: ""),
+                "sources" to pack.sources, "tokenize" to TOKENIZE)
+        }
+
+        fun readMeta(db: SqlDb): Map<String, String> = db.query("SELECT key, value FROM meta") { r -> r.string(0)!! to r.string(1)!! }.toMap()
+
         fun readInfo(db: SqlDb): Info {
-            val m = db.query("SELECT key, value FROM meta") { r -> r.string(0)!! to r.string(1)!! }.toMap()
+            val m = readMeta(db)
             fun s(k: String) = m[k] ?: error("store meta has no $k")
             return Info(s("schema").toInt(), s("pack_id"), s("pack_version"), s("pack_sha256"), s("chunks").toInt(),
                 s("class").toIntOrNull(), s("subject").ifEmpty { null }, s("language").ifEmpty { null },
                 s("dims").toInt(), s("model_sha256"), s("prompt_query"), s("min_cosine").toDouble(),
-                s("rrf_k").toInt(), s("depth").toInt(), s("text_norm"), s("built_by"))
+                s("rrf_k").toInt(), s("depth").toInt(), s("text_norm"), s("built_by"),
+                m["prompt_doc"].orEmpty(), m["embed_model"].orEmpty(), m["prompt_version"].orEmpty(), m["sources"].orEmpty())
         }
 
         private fun shared(qs: Set<String>, words: String?, keys: String?): Int {

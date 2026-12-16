@@ -72,6 +72,20 @@ class RulesTest {
         assertEquals(listOf("sum", "terms"), TextNorm.words("The sum of the terms, the SUM"))
     }
 
+    @Test fun textNormV2JoinersAndNfc() {
+        // ZWJ / ZWNJ after a virama (keyboards' explicit half forms) no longer split a word
+        assertEquals(TextNorm.words("क्षेत्रफल"), TextNorm.words("क्\u200Dषेत्रफल"))
+        assertEquals(TextNorm.words("क्षेत्रफल"), TextNorm.words("क्\u200Cषेत्रफल"))
+        assertEquals(listOf("कषतरफल"), TextNorm.words("क्\u200Dषेत्रफल"))
+        assertEquals(listOf("क", "षतरफल"), TextNorm.words("क्\u200Dषेत्रफल", clean = false))   // pagetext-v1 split it
+        // a nukta letter as one code point (U+095B) or two (ज + U+093C) is one word
+        assertEquals(TextNorm.words("ज\u093Cमीन"), TextNorm.words("\u095Bमीन"))
+        assertEquals(TextNorm.queryWords("\u095Bमीन का क्षेत्रफल"), TextNorm.queryWords("ज़मीन का क्षेत्रफल"))
+        assertEquals("pagetext-v2", TextNorm.VERSION)
+        assertEquals("unicode61 remove_diacritics 2 categories 'L* N* Co M*'", PackStore.TOKENIZE)
+        assertTrue(PackStore.ddl(0).any { it.contains("tokenize = \"${PackStore.TOKENIZE}\"") })
+    }
+
     @Test fun queryWordsDropAskingWordsAndFtsQueryQuotes() {
         assertEquals(listOf("तरभज"), TextNorm.queryWords("त्रिभुज आसान भाषा में समझाइए"))
         assertEquals(listOf("ap", "ka", "10th", "term", "nikale"), TextNorm.queryWords("AP ka 10th term kaise nikale"))
