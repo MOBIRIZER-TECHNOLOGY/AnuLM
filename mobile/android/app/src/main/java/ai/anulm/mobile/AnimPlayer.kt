@@ -84,7 +84,7 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
                 Spacer(Modifier.height(12.dp))
                 BigButton("💬", tr(lang, "Ask about this chapter", "इस अध्याय पर पूछो"), {
                     vm.speaker.stop(); kid.go(Route.Chat)
-                    if (vm.pack(packId) != null) vm.openChapterChat(packId, no)
+                    if (vm.pack(packId) != null) vm.openChapterChat(packId, no, intro = false)
                 }, bg = soft(st.color), fg = onSoft(st.color))
                 Spacer(Modifier.height(16.dp))
                 Spacer(Modifier.navigationBarsPadding())

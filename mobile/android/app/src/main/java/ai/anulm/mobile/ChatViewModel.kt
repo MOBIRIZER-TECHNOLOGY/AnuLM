@@ -114,6 +114,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private var nextId = 0L
 
     var assistant: Assistant? = null; private set
+    /** The pack (or one chapter of it) the open demo, subject or chapter chat is answered from. Kept here too: a
+     *  chat opened while the model is still loading (the packs are listed before the assistant is ready) gets it
+     *  when the assistant arrives, instead of answering from every pack. */
+    @Volatile private var onlyWanted: StudyPack? = null
+    private fun setOnly(p: StudyPack?) { onlyWanted = p; assistant?.only = p }
+    @Volatile private var allowWanted: Set<String>? = null
+    /** The kid app: free questions search the child's class packs ([ids]; every pack when the class has none). */
+    fun setClassPacks(ids: Set<String>?) { allowWanted = ids; assistant?.allow = ids }
     var load by mutableStateOf<Load>(Load.Loading); private set
     var busy by mutableStateOf(false); private set
     private val prefs = app.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE)
@@ -150,7 +158,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------------------------------------------------------- past chats (ChatStore)
     private val store = ChatStore(app)
     private var chatId = System.currentTimeMillis()
-    var chats by mutableStateOf(store.list()); private set
+    /** Past chats: read off the main thread at start (dozens of files slow the first frame). */
+    var chats by mutableStateOf<List<ChatStore.Summary>>(emptyList()); private set
+    init { viewModelScope.launch(Dispatchers.IO) { val l = runCatching { store.list() }.getOrDefault(emptyList()); withContext(Dispatchers.Main) { if (chats.isEmpty()) chats = l } } }
 
     /** Saves the open chat; called when an answer is complete. */
     private fun persist() {
@@ -330,6 +340,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
             val ms = System.currentTimeMillis() - t0
             assistant = a
+            a.only = onlyWanted
+            a.allow = allowWanted
             set {
                 load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size)
                 waitingPhoto?.let { (u, q, d) -> waitingPhoto = null; lookUri(u, q, d) }
@@ -938,7 +950,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (busy) return
         if (live) stopLive()
         clear(); clearPage(); setStudy(true)
-        demo = p; assistant?.only = p; scope = null
+        demo = p; setOnly(p); scopePack = null; scopeChapter = null
         val hi = lang == "hi"
         val intro = p.demo?.optJSONObject("intro")?.optString(lang).orEmpty()
         val t = "${p.titleIn(lang)} · ${if (hi) "डेमो" else "demo"}\n\n$intro\n\n" +
@@ -947,7 +959,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
     }
 
-    fun closeDemo() { demo = null; assistant?.only = null; clearPage() }
+    fun closeDemo() { demo = null; setOnly(null); clearPage() }
 
     /** The open demo's sample questions in the app's language. */
     fun demoQuestions(): List<String> {
@@ -1067,32 +1079,38 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     val progress = Progress(Progress.prefs(app))
 
     /** The open subject or chapter chat (not a demo): its title, for the screen. */
-    var scope by mutableStateOf<String?>(null); private set
+    val scope: String? get() = scopePack?.let { id -> pack(id)?.let { p ->
+        scopeChapter?.let { n -> chapters(id).firstOrNull { it.no == n }?.let { "${p.titleIn(lang)} · ${it.title(lang)}" } } ?: p.titleIn(lang) } }
+    /** The pack and chapter of the open subject or chapter chat (the title follows the screen's language; the kid
+     *  app's suggested questions come from them). */
+    var scopePack by mutableStateOf<String?>(null); private set
+    var scopeChapter by mutableStateOf<Int?>(null); private set
 
-    /** A chat answered only from one subject's pack (like a demo, without the demo examples). */
-    fun openSubjectChat(packId: String) {
+    /** A chat answered only from one subject's pack (like a demo, without the demo examples). [intro] adds a
+     *  first line saying so (the kid app shows its own empty screen instead). */
+    fun openSubjectChat(packId: String, intro: Boolean = true) {
         val p = pack(packId) ?: return
         if (busy) return
         if (live) stopLive()
         clear(); clearPage(); setStudy(true); closeDemo()
-        assistant?.only = p
-        scope = p.titleIn(lang)
-        note((if (lang == "hi") "${p.titleIn(lang)}: इस विषय के बारे में कुछ भी पूछो।" else "${p.titleIn(lang)}: ask anything about this subject."))
+        setOnly(p)
+        scopePack = p.id; scopeChapter = null
+        if (intro) note((if (lang == "hi") "${p.titleIn(lang)}: इस विषय के बारे में कुछ भी पूछो।" else "${p.titleIn(lang)}: ask anything about this subject."))
     }
 
     /** A chat answered only from one chapter of a pack. */
-    fun openChapterChat(packId: String, chapterNo: Int) {
+    fun openChapterChat(packId: String, chapterNo: Int, intro: Boolean = true) {
         val p = pack(packId) ?: return
         if (busy) return
         if (live) stopLive()
         clear(); clearPage(); setStudy(true); closeDemo()
         val ch = chapters(packId).firstOrNull { it.no == chapterNo } ?: return
-        assistant?.only = p.onlyChapter(chapterNo)
-        scope = "${p.titleIn(lang)} · ${ch.title(lang)}"
-        note(if (lang == "hi") "${ch.title(lang)}: इस अध्याय के बारे में पूछो।" else "${ch.title(lang)}: ask about this chapter.")
+        setOnly(p.onlyChapter(chapterNo))
+        scopePack = p.id; scopeChapter = chapterNo
+        if (intro) note(if (lang == "hi") "${ch.title(lang)}: इस अध्याय के बारे में पूछो।" else "${ch.title(lang)}: ask about this chapter.")
     }
 
-    fun closeScope() { scope = null; if (demo == null) assistant?.only = null }
+    fun closeScope() { scopePack = null; scopeChapter = null; if (demo == null) setOnly(null) }
 
     // ---------------------------------------------------------------- Learn mode
     /** The Learn session on screen; null when none. */

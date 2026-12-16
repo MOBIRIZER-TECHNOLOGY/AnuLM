@@ -53,6 +53,11 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     LaunchedEffect(progressVersion) { if (progressVersion > 0) kid.studied() }
 
     BackHandler(enabled = nav.canBack) { kid.back() }
+    // Free questions are answered from the child's class books (all books when the class has none yet), not from
+    // another class's book that happens to share a word.
+    LaunchedEffect(kid.profile.classNo, kid.subjects, kid.loaded) {
+        if (kid.loaded && !kid.devChat) vm.setClassPacks(kid.classSubjects.map { it.packId }.toSet().ifEmpty { kid.subjects.map { it.packId }.toSet() }.ifEmpty { null })
+    }
 
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }
     // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
@@ -98,12 +103,12 @@ class KidActions(private val vm: ChatViewModel, private val kid: KidViewModel, p
     }
     fun subjectChat(packId: String) {
         kid.go(Route.Chat)
-        later { if (vm.pack(packId) != null) { vm.openSubjectChat(packId); true } else false }
+        later { if (vm.pack(packId) != null) { vm.openSubjectChat(packId, intro = false); true } else false }
     }
     fun chapterChat(packId: String, no: Int) {
         kid.studied(packId, no, "chat")
         kid.go(Route.Chat)
-        later { if (vm.pack(packId) != null) { vm.openChapterChat(packId, no); true } else false }
+        later { if (vm.pack(packId) != null) { vm.openChapterChat(packId, no, intro = false); true } else false }
     }
     fun learn(packId: String, no: Int) { kid.studied(packId, no, "learn"); kid.go(Route.Learn(packId, no)) }
     fun practice(packId: String, no: Int?) { kid.studied(packId, no ?: 0, "practice"); kid.go(Route.Practice(packId, no)) }
@@ -112,15 +117,38 @@ class KidActions(private val vm: ChatViewModel, private val kid: KidViewModel, p
     fun chapter(packId: String, no: Int) { kid.markOpened(packId, no); kid.go(Route.Chapter(packId, no)) }
 }
 
-/** The chat (Ui.kt) with a kid top bar over it: back goes to the kid screens; the chat keeps its state. */
+/** The chat (Ui.kt) under the kid top bar: back goes to the kid screens; the chat keeps its state. Its new-chat and
+ *  menu buttons sit in the same bar; an empty chat suggests questions on the open chapter or subject. */
 @Composable
 private fun ChatPlace(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
-    Column(Modifier.fillMaxSize()) {
-        if (kid.nav.canBack) KidTopBar(vm.scope ?: vm.demo?.titleIn(lang) ?: tr(lang, "Ask anything", "कुछ भी पूछो"), lang,
-            onBack = { vm.speaker.stop(); kid.back() }, emoji = "💬")
-        // The bar above already took the status bar's room, so the chat's own top bar does not add it again.
-        Box(Modifier.weight(1f).then(if (kid.nav.canBack) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) { AnuApp(vm) }
+    if (!kid.nav.canBack) { AnuApp(vm); return }
+    val suggest = remember(lang, vm.scopePack, vm.scopeChapter, vm.allPacks, kid.subjects, kid.profile.classNo) { KidSuggest.questions(vm, kid, lang) }
+    AnuApp(vm, kidBar = { actions ->
+        KidTopBar(vm.scope ?: vm.demo?.titleIn(lang) ?: tr(lang, "Ask anything", "कुछ भी पूछो"), lang,
+            onBack = { vm.speaker.stop(); kid.back() }, emoji = "💬", actions = actions)
+    }, suggest = suggest)
+}
+
+/** Questions a child can tap in an empty chat: on the open chapter's topics, the open subject's chapters, or one
+ *  topic from each subject of the class. Short, in the screen's language, and askable of the book packs. */
+object KidSuggest {
+    fun questions(vm: ChatViewModel, kid: KidViewModel, lang: String): List<String> {
+        val pack = vm.scopePack
+        val no = vm.scopeChapter
+        fun about(t: String) = tr(lang, "Tell me about $t", "$t के बारे में बताओ")
+        fun explain(t: String) = tr(lang, "Explain $t in simple words", "$t आसान शब्दों में समझाओ")
+        if (pack != null) {
+            val chs = vm.chapters(pack)
+            if (no != null) {
+                val ch = chs.firstOrNull { it.no == no } ?: return emptyList()
+                val topics = (if (lang == "hi") ch.topicsHi else ch.topics).ifEmpty { ch.topics }.filter { it.isNotBlank() }.distinct()
+                return (topics.take(2).map { about(it) } + explain(ch.title(lang)) +
+                    tr(lang, "Give me an example from ${ch.title(lang)}", "${ch.title(lang)} का एक उदाहरण दो")).distinct().take(4)
+            }
+            return chs.take(4).map { explain(it.title(lang)) }
+        }
+        return kid.classSubjects.mapNotNull { s -> s.chapters.firstOrNull()?.let { ch -> ch.topics(lang).firstOrNull()?.let { about(it) } ?: explain(ch.title(lang)) } }.take(4)
     }
 }
 

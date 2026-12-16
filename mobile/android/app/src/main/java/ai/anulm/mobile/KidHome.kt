@@ -98,8 +98,12 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp))
                     subjects.isEmpty() -> ComingSoon(p.classNo, lang) { act.askAnything() }
                     else -> Grid(subjects) { s, m ->
-                        val sp = remember(ver) { vm.progress.subject(s.packId) }
-                        SubjectCard(s, lang, sp.stepsDone, sp.stepsTotal, sp.stars, m.enter(4 + subjects.indexOf(s))) { kid.go(Route.Subject(s.packId)) }
+                        // The bar is the whole subject (every chapter, as on the progress screen), not only the chapters begun:
+                        // one finished chapter of eight is an eighth, not a full bar.
+                        val sp = remember(ver, s) { vm.progress.let { pr ->
+                            KidProgressMath.subject(s.chapters.map { ch -> pr.chapter(s.packId, ch.no).let { KidProgressMath.chapter(it.stepsDone, it.stepsTotal, it.bestPracticePct) } }) to
+                                pr.subject(s.packId).stars } }
+                        SubjectCard(s, lang, sp.first, sp.second, m.enter(4 + subjects.indexOf(s))) { kid.go(Route.Subject(s.packId)) }
                     }
                 }
             }
@@ -138,7 +142,7 @@ private fun ToolTile(t: Tool, modifier: Modifier) {
 
 /** A subject: its colour, a big emoji, its name, how many chapters and a little progress bar. */
 @Composable
-fun SubjectCard(s: KidSubject, lang: String, done: Int, total: Int, stars: Int, modifier: Modifier, onClick: () -> Unit) {
+fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifier: Modifier, onClick: () -> Unit) {
     val st = s.style
     TapCard(onClick, modifier.heightIn(min = 150.dp), brush = subjectBrush(st), shape = RoundedCornerShape(26.dp), label = s.title(lang)) {
         Box(Modifier.fillMaxWidth()) {
@@ -154,7 +158,7 @@ fun SubjectCard(s: KidSubject, lang: String, done: Int, total: Int, stars: Int, 
                 val n = tr(lang, "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
                 Text(n, style = MaterialTheme.typography.bodySmall.fit(n), color = Color.White.copy(alpha = 0.92f))
                 Spacer(Modifier.height(8.dp))
-                FillBar(if (total > 0) done.toFloat() / total else 0f, Color.White, track = Color.White.copy(alpha = 0.3f), height = 6.dp)
+                FillBar(fraction, Color.White, track = Color.White.copy(alpha = 0.3f), height = 6.dp)
             }
         }
     }

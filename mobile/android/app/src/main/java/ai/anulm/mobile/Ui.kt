@@ -23,6 +23,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.core.content.ContextCompat
@@ -251,9 +252,14 @@ private fun helplines(text: String): List<String> =
     HELPLINES.filter { Regex("(?<![\\d-])" + Regex.escape(it) + "(?![\\d-])").containsMatchIn(text) }.take(3)
 
 // ------------------------------------------------------------------ screen
+/**
+ * The chat screen. Inside the kid app [kidBar] draws the kid top bar (title, back) and gets this screen's actions
+ * (new chat, the menu) for its right side, so there is one bar, not two; an empty chat then shows [KidChatEmpty]
+ * with [suggest] (questions on the open chapter or subject) instead of the study home.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AnuApp(vm: ChatViewModel) {
+fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> Unit) -> Unit)? = null, suggest: List<String> = emptyList()) {
     var showAbout by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
@@ -263,11 +269,17 @@ fun AnuApp(vm: ChatViewModel) {
     val lang = vm.lang
     Box {
     Scaffold(
-        topBar = { TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it }, onInfo = { showAbout = true },
-            onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy,
-            onHistory = { showHistory = true }, hasHistory = vm.chats.isNotEmpty() && !vm.busy, onSettings = { showSettings = true },
-            onTutorial = { vm.openTutorial() }, study = vm.studyMode, onStudy = { vm.setStudy(!vm.studyMode) },
-            onDemos = if (vm.demos.isNotEmpty() && !vm.busy) ({ showDemos = true }) else null) },
+        topBar = {
+            val menu: @Composable () -> Unit = { ChatMenu(lang, onInfo = { showAbout = true }, onHistory = { showHistory = true },
+                hasHistory = vm.chats.isNotEmpty() && !vm.busy, onSettings = { showSettings = true }, onTutorial = { vm.openTutorial() },
+                study = vm.studyMode, onStudy = { vm.setStudy(!vm.studyMode) },
+                onDemos = if (vm.demos.isNotEmpty() && !vm.busy) ({ showDemos = true }) else null) }
+            if (kidBar != null) kidBar {
+                if (vm.messages.isNotEmpty() && !vm.busy) IconButton(onClick = { vm.clear() }) { Icon(Icons.Rounded.AddComment, S.newChat.of(lang)) }
+                menu()
+            } else TopBar(lang, vm.load is ChatViewModel.Load.Ready, onLang = { vm.lang = it },
+                onClear = { vm.clear() }, canClear = vm.messages.isNotEmpty() && !vm.busy, menu = menu)
+        },
         bottomBar = {
             if (vm.load is ChatViewModel.Load.Ready) Column {
                 DemoBar(vm, lang, onLearn = { picker = false to listOf(it) }, onPractice = { picker = true to listOf(it) })
@@ -283,7 +295,11 @@ fun AnuApp(vm: ChatViewModel) {
                 is ChatViewModel.Load.Missing -> OfflineMode(vm, lang, l.path)
                 is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
-                    if (vm.messages.isEmpty()) { if (vm.studyMode) StudyHome(vm, lang, onPicker = { picker = it to null }) else Welcome(lang, onAsk = { vm.ask(it) }) }
+                    if (vm.messages.isEmpty()) { when {
+                        kidBar != null -> KidChatEmpty(vm, lang, suggest)
+                        vm.studyMode -> StudyHome(vm, lang, onPicker = { picker = it to null })
+                        else -> Welcome(lang, onAsk = { vm.ask(it) })
+                    } }
                     else Chat(vm, lang)
             }
         }
@@ -317,15 +333,13 @@ fun AnuApp(vm: ChatViewModel) {
 private fun Logo(size: Int = 38) {
     Box(
         Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.32).dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF26337A), Color(0xFFD9730D)))),
+            .background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))),
         contentAlignment = Alignment.Center,
     ) { Text("अ", color = Color.White, fontSize = (size * 0.5).sp, fontWeight = FontWeight.Bold) }
 }
 
 @Composable
-private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInfo: () -> Unit,
-                   onClear: () -> Unit, canClear: Boolean, onHistory: () -> Unit, hasHistory: Boolean, onSettings: () -> Unit,
-                   onTutorial: () -> Unit, study: Boolean = true, onStudy: () -> Unit = {}, onDemos: (() -> Unit)? = null) {
+private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onClear: () -> Unit, canClear: Boolean, menu: @Composable () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -343,26 +357,33 @@ private fun TopBar(lang: String, ready: Boolean, onLang: (String) -> Unit, onInf
             }
             LangToggle(lang, onLang)
             if (canClear) IconButton(onClick = onClear) { Icon(Icons.Rounded.AddComment, S.newChat.of(lang)) }
-            // Past chats and About share one menu, so the title keeps its room on a narrow phone.
-            var menu by remember { mutableStateOf(false) }
-            Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, S.more.of(lang)) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    if (hasHistory) DropdownMenuItem(text = { Text(S.history.of(lang)) }, onClick = { menu = false; onHistory() },
-                        leadingIcon = { Icon(Icons.Rounded.History, null) })
-                    // Study mode hides the phone assistant's settings; the switch brings the full assistant back.
-                    DropdownMenuItem(text = { Text((if (study) S.fullAssistant else S.studyOnly).of(lang)) }, onClick = { menu = false; onStudy() },
-                        leadingIcon = { Icon(if (study) Icons.Rounded.Apps else Icons.Rounded.School, null) })
-                    if (onDemos != null) DropdownMenuItem(text = { Text(S.demos.of(lang)) }, onClick = { menu = false; onDemos() },
-                        leadingIcon = { Icon(Icons.Rounded.Science, null) })
-                    if (!study) DropdownMenuItem(text = { Text(S.agentSettings.of(lang)) }, onClick = { menu = false; onSettings() },
-                        leadingIcon = { Icon(Icons.Rounded.Tune, null) })
-                    DropdownMenuItem(text = { Text(S.tutorial.of(lang)) }, onClick = { menu = false; onTutorial() },
-                        leadingIcon = { Icon(Icons.Rounded.School, null) })
-                    DropdownMenuItem(text = { Text(S.about.of(lang)) }, onClick = { menu = false; onInfo() },
-                        leadingIcon = { Icon(Icons.Rounded.Info, null) })
-                }
-            }
+            menu()
+        }
+    }
+}
+
+/** Past chats, study / full assistant, demos, settings, tutorial and About share one menu, so the title keeps its
+ *  room on a narrow phone. */
+@Composable
+private fun ChatMenu(lang: String, onInfo: () -> Unit, onHistory: () -> Unit, hasHistory: Boolean, onSettings: () -> Unit,
+                     onTutorial: () -> Unit, study: Boolean = true, onStudy: () -> Unit = {}, onDemos: (() -> Unit)? = null) {
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, S.more.of(lang)) }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            if (hasHistory) DropdownMenuItem(text = { Text(S.history.of(lang)) }, onClick = { menu = false; onHistory() },
+                leadingIcon = { Icon(Icons.Rounded.History, null) })
+            // Study mode hides the phone assistant's settings; the switch brings the full assistant back.
+            DropdownMenuItem(text = { Text((if (study) S.fullAssistant else S.studyOnly).of(lang)) }, onClick = { menu = false; onStudy() },
+                leadingIcon = { Icon(if (study) Icons.Rounded.Apps else Icons.Rounded.School, null) })
+            if (onDemos != null) DropdownMenuItem(text = { Text(S.demos.of(lang)) }, onClick = { menu = false; onDemos() },
+                leadingIcon = { Icon(Icons.Rounded.Science, null) })
+            if (!study) DropdownMenuItem(text = { Text(S.agentSettings.of(lang)) }, onClick = { menu = false; onSettings() },
+                leadingIcon = { Icon(Icons.Rounded.Tune, null) })
+            DropdownMenuItem(text = { Text(S.tutorial.of(lang)) }, onClick = { menu = false; onTutorial() },
+                leadingIcon = { Icon(Icons.Rounded.School, null) })
+            DropdownMenuItem(text = { Text(S.about.of(lang)) }, onClick = { menu = false; onInfo() },
+                leadingIcon = { Icon(Icons.Rounded.Info, null) })
         }
     }
 }
@@ -523,6 +544,65 @@ private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String
             Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(S.chooseModel.of(lang))
+        }
+    }
+}
+
+// ------------------------------------------------------------------ kid chat, empty
+/** An empty chat inside the kid app: a friendly hello for the open chapter or subject, questions to tap (asked at
+ *  once), and the photo and voice ways in. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>) {
+    val c = MaterialTheme.colorScheme
+    val hi = lang == "hi"
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.ic_anu_mark), contentDescription = null, modifier = Modifier.size(56.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    val t = if (hi) "पूछो, मैं समझाऊँगा! 🙌" else "Ask me, I'll explain! 🙌"
+                    Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold)
+                    val sub = when {
+                        vm.scope != null -> if (hi) "${vm.scope} से कोई भी सवाल" else "Any question on ${vm.scope}"
+                        else -> if (hi) "अपनी किताब से कुछ भी, लिखकर या बोलकर" else "Anything from your books, typed or spoken"
+                    }
+                    Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = c.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            if (suggest.isNotEmpty()) {
+                val t = if (hi) "ये पूछकर देखो" else "Try asking"
+                Text(t, style = MaterialTheme.typography.titleSmall.fit(t), fontWeight = FontWeight.Bold, color = c.onSurfaceVariant)
+                Spacer(Modifier.height(10.dp))
+            }
+        }
+        items(suggest) { q ->
+            Surface(shape = RoundedCornerShape(18.dp), color = c.primaryContainer.copy(alpha = 0.55f),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.ask(q) }) {
+                Row(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("💡", fontSize = 20.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Text(q, style = MaterialTheme.typography.bodyLarge.fit(q), modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp), tint = c.primary)
+                }
+            }
+        }
+        item {
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for ((emoji, label, req) in listOf(Triple("📷", if (hi) "पेज स्कैन करो" else "Scan a page", "scan"),
+                    Triple("✅", if (hi) "कॉपी जाँचो" else "Check my copy", "copy"), Triple("🎙️", if (hi) "बोलकर पूछो" else "Talk to me", "live")))
+                    Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow,
+                        modifier = Modifier.weight(1f).heightIn(min = 84.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.studyRequest = req }) {
+                        Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Text(emoji, fontSize = 24.sp)
+                            Spacer(Modifier.height(4.dp))
+                            Text(label, style = MaterialTheme.typography.labelLarge.fit(label), textAlign = TextAlign.Center, maxLines = 2)
+                        }
+                    }
+            }
         }
     }
 }
@@ -769,6 +849,8 @@ private fun Thinking(lang: String) {
     val t = rememberInfiniteTransition(label = "dots")
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            AnuBadge(small = true)
+            Spacer(Modifier.width(10.dp))
             for (i in 0 until 3) {
                 val alpha by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(500, delayMillis = i * 160), RepeatMode.Reverse), label = "d$i")
                 Box(Modifier.padding(end = 5.dp).size(8.dp).alpha(alpha).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
@@ -816,14 +898,20 @@ private fun TrustBadge(t: Trust, lang: String) {
     }
 }
 
-/** One shell for every answer: the same card, with the trust badge on top. */
+/** One shell for every answer: the same card, with the AnuLM mark (who is answering) and the trust badge on top.
+ *  The child's own messages and the agent's action cards carry no mark. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AnswerShell(t: Trust, lang: String, content: @Composable ColumnScope.() -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
         .border(1.dp, if (t == Trust.CHECKED) c.tertiary.copy(alpha = 0.6f) else c.outlineVariant, RoundedCornerShape(20.dp))) {
         Column(Modifier.padding(16.dp)) {
-            TrustBadge(t, lang)
+            // A long Hindi trust label wraps under the mark instead of squeezing it.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                AnuBadge(Modifier.align(Alignment.CenterVertically))
+                TrustBadge(t, lang)
+            }
             Spacer(Modifier.height(10.dp))
             content()
         }

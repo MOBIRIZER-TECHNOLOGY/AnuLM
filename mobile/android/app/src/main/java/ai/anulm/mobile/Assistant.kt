@@ -184,7 +184,10 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     @Volatile var packs: List<StudyPack> = emptyList()
     /** The open demo's pack: while set, only it is searched. Demo packs are never searched otherwise. */
     @Volatile var only: StudyPack? = null
-    private val searched get() = only?.let { listOf(it) } ?: packs.filter { it.demo == null }
+    /** The kid app's class: free questions are searched in these packs (the child's class books, demo pages and
+     *  all); null: every pack without a demo, as before the kid app. */
+    @Volatile var allow: Set<String>? = null
+    private val searched get() = only?.let { listOf(it) } ?: allow?.let { a -> packs.filter { it.id in a } } ?: packs.filter { it.demo == null }
 
     /** A question the study packs answer: the reader's checked answer from the best chunks, else those chunks
      *  shown as the source (the book's own words, no model text). Null when no chunk shares enough of the

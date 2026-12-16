@@ -230,7 +230,7 @@ private fun Illustration(key: String) {
         when (key) {
             "welcome" -> {
                 Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF26337A), Color(0xFFD9730D)))), contentAlignment = Alignment.Center) {
+                    .background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))), contentAlignment = Alignment.Center) {
                     Text("अ", color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold)
                 }
                 Badge(Icons.Rounded.WifiOff, c.tertiaryContainer, c.onTertiaryContainer, Modifier.align(Alignment.BottomEnd).padding(18.dp))

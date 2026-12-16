@@ -108,9 +108,13 @@ class KidViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Called once by the activity: the first screen. */
+    /** Started for an adb test run (the chat alone, as before the kid app): the kid app's class scoping stays off. */
+    var devChat = false; private set
+
     fun start(devChat: Boolean, forceOnboarding: Boolean, voice: Boolean = false) {
         if (started) return
         started = true
+        this.devChat = devChat
         nav = NavState.start(profile.onboarded && !forceOnboarding, devChat, voice)
     }
 

@@ -148,9 +148,14 @@ object Learn {
 
     fun parse(o: JSONObject): Step = Step(o.getString("id"), o.optInt("chapter_no"), o.optString("chapter"), o.optString("lang", "hi"),
         o.optInt("step", 1), o.optString("chunk"), o.getString("bit"), o.optString("type", "short"), o.getString("q"),
-        o.optJSONArray("options")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(), o.optString("answer"),
+        mixed(o.getString("id"), o.optJSONArray("options")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()), o.optString("answer"),
         o.optJSONArray("accept")?.let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { x -> (0 until x.length()).map { x.getString(it) } } } }.orEmpty(),
         o.optString("hint"), o.optString("explain"))
+
+    /** The pack's options in a fixed mixed order per step (the same on every open and after turning the phone): the
+     *  learn.jsonl files list the right answer first, and a child should not learn that "A" is always right. */
+    fun mixed(id: String, options: List<String>): List<String> =
+        if (options.size < 2) options else options.shuffled(java.util.Random(id.hashCode().toLong() * 31 + 17))
 
     /** Small words left out when matching an answer to an option ("A butterfly" = "butterfly"). */
     private val FILLER = setOf("a", "an", "the", "of", "to", "is", "it", "its", "my", "answer", "ans", "option",

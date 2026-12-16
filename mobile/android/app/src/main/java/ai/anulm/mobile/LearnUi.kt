@@ -134,14 +134,31 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
                 color = Good, trackColor = c.surfaceVariant)
             when {
-                l == null -> Box(Modifier.fillMaxSize().padding(24.dp)) {
-                    Text(vm.voiceNote ?: LS.loading.of(lang), style = MaterialTheme.typography.bodyLarge) }
+                l == null -> WaitOrNote(vm.voiceNote, lang)
                 l.done -> LearnSummary(vm, l, lang, leave, onPractice)
                 else -> LearnStep(vm, l, lang)
             }
         }
         CelebrationHost(party)
     }
+    }
+}
+
+/** While a lesson or a practice set is being made: a spinner and "getting it ready"; if it could not be made, the
+ *  reason, kindly, with no spinner. */
+@Composable
+private fun WaitOrNote(note: String?, lang: String) {
+    Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(48.dp))
+        Text(if (note == null) "📚" else "🙈", fontSize = 56.sp)
+        Spacer(Modifier.height(16.dp))
+        val t = note ?: LS.loading.of(lang)
+        Text(t, style = MaterialTheme.typography.titleMedium.fit(t), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Spacer(Modifier.height(20.dp))
+        if (note == null) CircularProgressIndicator()
+        else Text(if (lang == "hi") "पीछे जाकर कोई और अध्याय चुनो, या मुझसे कुछ भी पूछो।" else "Go back and pick another chapter, or ask me anything.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -173,8 +190,13 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String) {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.learnListen()
         else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
+    // A new step starts at its top; a hint or praise below the options scrolls into view (on a small screen it
+    // would sit under the answer bar, unseen).
+    val scroll = rememberScrollState()
+    LaunchedEffect(l.i) { scroll.scrollTo(0) }
+    LaunchedEffect(f?.kind, f?.given) { if (f != null) repeat(2) { kotlinx.coroutines.delay(150L + it * 250L); scroll.animateScrollTo(scroll.maxValue) } }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp).animateContentSize()) {
+        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 12.dp).animateContentSize()) {
             Text(fmtL(LS.step, lang, l.i + 1, l.steps.size), style = MaterialTheme.typography.labelLarge, color = c.primary)
             Spacer(Modifier.height(8.dp))
             // the bit
@@ -322,7 +344,7 @@ private fun PracticeShell(vm: ChatViewModel, lang: String, onClose: () -> Unit) 
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Header(s?.title ?: LS.practice.of(lang), lang, onClose = { if (s?.sheetMode == true) vm.closeSheet() else onClose() })
             when {
-                s == null -> Box(Modifier.fillMaxSize().padding(24.dp)) { Text(vm.voiceNote ?: LS.loading.of(lang), style = MaterialTheme.typography.bodyLarge) }
+                s == null -> WaitOrNote(vm.voiceNote, lang)
                 s.sheetMode -> SheetCheckBody(vm, s, lang)
                 else -> PracticeBody(vm, s, lang)
             }
@@ -343,8 +365,11 @@ fun SheetCheckScreen(vm: ChatViewModel, packId: String, lang: String, onClose: (
 private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang: String) {
     val c = MaterialTheme.colorScheme
     val marked = s.marked
+    // Once marked, the score card (first in the list) comes into view: the child may have scrolled to the end.
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(marked != null) { if (marked != null) list.animateScrollToItem(0) }
     Column(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (marked != null) item { TotalCard(marked, lang) }
             items(s.qs, key = { it.no }) { q ->
                 val m = marked?.getOrNull(q.no - 1)
@@ -411,6 +436,8 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                     .background(when { right -> Good.copy(alpha = 0.12f); sel -> c.secondaryContainer; else -> Color.Transparent })
                     .clickable(enabled = enabled) { onAnswer(o) }.padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = sel, onClick = if (enabled) ({ onAnswer(o) }) else null)
+                    // a marked set's radio has no touch room around it: keep the text off it
+                    if (!enabled) Spacer(Modifier.width(10.dp))
                     Text(o, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     if (right) Icon(Icons.Rounded.CheckCircle, null, tint = Good)
                 }
