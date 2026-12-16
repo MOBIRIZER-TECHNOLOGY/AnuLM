@@ -264,7 +264,7 @@
 "safety": true,
 "title": "Never share your UPI PIN or OTP",
 "keys": "upi pin otp share caller phone call scam fraud receive money collect request cvv password bank asking batana batao share karna mang raha maang otp pin safe",
-"text": "Never share your UPI PIN, OTP, card CVV or passwords with anyone, even if they say they are from your bank. Banks never ask for them. You never need to enter your PIN to receive money: entering a PIN always sends money out of your account. If someone on a call asks for your PIN or sends an unexpected collect request, it is a scam. Hang up, decline the request, and report it on 1930."
+"text": "Never share your UPI PIN, OTP, card CVV or passwords with anyone, even if they say they are from your bank. Banks never ask for them. You never need to enter your PIN to receive money: entering a PIN always sends money out of your account. If someone on a call asks for your PIN, or a person (not a shop) sends you a request to pay, it is a scam: since October 2025 UPI does not allow one person to send another a collect request. Hang up, decline the request, and report it on 1930."
 },
 {
 "id": "cyber_report",
@@ -300,7 +300,7 @@
 "safety": false,
 "title": "Fixed deposit (FD)",
 "keys": "fixed deposit fd interest bank term save lump sum",
-"text": "A fixed deposit (FD) is money you keep with a bank or post office for a fixed period, such as one or five years, at an interest rate fixed when you open it. It is safer than shares because the return is known in advance. Taking the money out before the end of the term usually means a lower interest rate or a small penalty. Bank deposits are insured by DICGC up to 5 lakh rupees per depositor per bank."
+"text": "A fixed deposit (FD) is money you keep with a bank or post office for a fixed period, such as one or five years, at an interest rate fixed when you open it. It is safer than shares because the return is known in advance. Taking the money out before the end of the term usually means a lower interest rate or a small penalty. Bank deposits are insured by DICGC, at present up to 5 lakh rupees per depositor per bank (check dicgc.org.in for any change)."
 },
 {
 "id": "rd",
@@ -363,7 +363,7 @@
 "safety": false,
 "title": "Voter ID",
 "keys": "voter id card epic vote election register 18 form 6",
-"text": "Any Indian citizen aged 18 or above can register as a voter. The voter ID card (EPIC) is issued by the Election Commission of India. You can apply with Form 6 on the Voter Helpline app or the voters' service portal of the Election Commission."
+"text": "Any Indian citizen aged 18 or above can register as a voter. The voter ID card (EPIC) is issued by the Election Commission of India. You can apply with Form 6 on the Election Commission's ECINET app (earlier the Voter Helpline app) or at voters.eci.gov.in."
 },
 {
 "id": "emergency",
@@ -381,7 +381,7 @@
 "safety": false,
 "title": "Ayushman Bharat PM-JAY",
 "keys": "ayushman bharat pmjay health insurance card hospital treatment free 5 lakh",
-"text": "Ayushman Bharat PM-JAY gives eligible families health cover of up to 5 lakh rupees per family per year for hospital treatment at empanelled public and private hospitals. Treatment is cashless for listed procedures. The helpline is 14555."
+"text": "Ayushman Bharat PM-JAY gives eligible families health cover of up to 5 lakh rupees per family per year for hospital treatment at empanelled public and private hospitals. Treatment is cashless for listed procedures. Since 2024 every person aged 70 or above, whatever their income, can also get cover of up to 5 lakh rupees a year with the Ayushman Vay Vandana card. The helpline is 14555."
 },
 {
 "id": "pm_kisan",
@@ -390,7 +390,7 @@
 "safety": false,
 "title": "PM-KISAN",
 "keys": "pm kisan farmer 6000 instalment income support samman nidhi kisan paise milte",
-"text": "Under PM-KISAN, eligible farmer families receive 6,000 rupees a year from the central government, paid in three instalments of 2,000 rupees directly into their bank accounts."
+"text": "Under PM-KISAN, eligible farmer families receive 6,000 rupees a year from the central government, paid in three instalments of 2,000 rupees directly into their bank accounts. Check your status and the current amount at pmkisan.gov.in."
 },
 {
 "id": "kcc",
@@ -507,7 +507,7 @@
 "safety": true,
 "title": "Snake bite first aid",
 "keys": "snake bite first aid venom anti venom saanp sanp kaat kata",
-"text": "After a snake bite keep the person calm and still, keep the bitten limb still and below heart level, remove rings and tight clothing, and take them to a hospital at once for anti-venom (call 108). Do not cut the wound, suck it, tie a tight band or apply ice."
+"text": "After a snake bite keep the person calm and lying still; most snake bites are not poisonous. Keep the bitten limb still with a splint, as for a broken bone, remove rings, watches and tight clothing, give nothing to eat or drink, and take them to a hospital at once for anti-venom (call 108 or 112). Do not let them walk. Do not cut, suck, rub or wash the wound, tie a tight band (tourniquet), apply ice or use herbal remedies."
 },
 {
 "id": "burns",
@@ -669,7 +669,7 @@
 "safety": true,
 "title": "यूपीआई पिन या ओटीपी कभी न बताएँ",
 "keys": "यूपीआई पिन pin ओटीपी otp साझा शेयर बताना कॉल फ़ोन धोखा धोखाधड़ी ठगी फ्रॉड सुरक्षित बैंक",
-"text": "अपना यूपीआई पिन, ओटीपी, कार्ड का CVV या पासवर्ड किसी को भी न बताएँ, चाहे वह खुद को बैंक का कर्मचारी बताए। बैंक कभी ये चीज़ें नहीं माँगता। पैसे पाने के लिए पिन डालने की ज़रूरत नहीं होती; पिन डालने से हमेशा आपके खाते से पैसे जाते हैं। अगर कोई कॉल पर पिन माँगे या अनजान कलेक्ट रिक्वेस्ट भेजे, तो यह धोखाधड़ी है। फ़ोन काट दें, रिक्वेस्ट मना करें और 1930 पर शिकायत करें।"
+"text": "अपना यूपीआई पिन, ओटीपी, कार्ड का CVV या पासवर्ड किसी को भी न बताएँ, चाहे वह खुद को बैंक का कर्मचारी बताए। बैंक कभी ये चीज़ें नहीं माँगता। पैसे पाने के लिए पिन डालने की ज़रूरत नहीं होती; पिन डालने से हमेशा आपके खाते से पैसे जाते हैं। अगर कोई कॉल पर पिन माँगे, या कोई व्यक्ति (दुकान नहीं) आपको पैसे देने की रिक्वेस्ट भेजे, तो यह धोखाधड़ी है: अक्टूबर 2025 से यूपीआई पर एक व्यक्ति दूसरे को कलेक्ट रिक्वेस्ट नहीं भेज सकता। फ़ोन काट दें, रिक्वेस्ट मना करें और 1930 पर शिकायत करें।"
 },
 {
 "id": "cyber_report",
@@ -705,7 +705,7 @@
 "safety": false,
 "title": "फ़िक्स्ड डिपॉज़िट (FD)",
 "keys": "फ़िक्स्ड डिपॉज़िट एफडी fd सावधि जमा ब्याज बैंक",
-"text": "फ़िक्स्ड डिपॉज़िट (FD) में आप पैसे बैंक या डाकघर में तय समय के लिए, जैसे एक या पाँच साल, तय ब्याज दर पर रखते हैं। यह शेयरों से ज़्यादा सुरक्षित है क्योंकि मिलने वाला ब्याज पहले से पता होता है। समय से पहले पैसे निकालने पर आमतौर पर कम ब्याज या थोड़ा जुर्माना लगता है। बैंक जमा पर DICGC हर जमाकर्ता को हर बैंक में 5 लाख रुपये तक का बीमा देता है।"
+"text": "फ़िक्स्ड डिपॉज़िट (FD) में आप पैसे बैंक या डाकघर में तय समय के लिए, जैसे एक या पाँच साल, तय ब्याज दर पर रखते हैं। यह शेयरों से ज़्यादा सुरक्षित है क्योंकि मिलने वाला ब्याज पहले से पता होता है। समय से पहले पैसे निकालने पर आमतौर पर कम ब्याज या थोड़ा जुर्माना लगता है। बैंक जमा पर DICGC हर जमाकर्ता को हर बैंक में अभी 5 लाख रुपये तक का बीमा देता है (बदलाव के लिए dicgc.org.in देखें)।"
 },
 {
 "id": "saving",
@@ -759,7 +759,7 @@
 "safety": false,
 "title": "वोटर आईडी",
 "keys": "वोटर आईडी मतदाता पहचान पत्र वोट चुनाव 18 साल फ़ॉर्म 6",
-"text": "18 साल या उससे ज़्यादा उम्र का कोई भी भारतीय नागरिक मतदाता बन सकता है। वोटर आईडी (EPIC) भारत निर्वाचन आयोग देता है। आप वोटर हेल्पलाइन ऐप या निर्वाचन आयोग के मतदाता सेवा पोर्टल पर फ़ॉर्म 6 से आवेदन कर सकते हैं।"
+"text": "18 साल या उससे ज़्यादा उम्र का कोई भी भारतीय नागरिक मतदाता बन सकता है। वोटर आईडी (EPIC) भारत निर्वाचन आयोग देता है। आप निर्वाचन आयोग के ECINET ऐप (पहले वोटर हेल्पलाइन ऐप) या voters.eci.gov.in पर फ़ॉर्म 6 से आवेदन कर सकते हैं।"
 },
 {
 "id": "emergency",
@@ -777,7 +777,7 @@
 "safety": false,
 "title": "आयुष्मान भारत पीएम-जय",
 "keys": "आयुष्मान भारत कार्ड स्वास्थ्य बीमा अस्पताल इलाज मुफ़्त 5 लाख",
-"text": "आयुष्मान भारत पीएम-जय में पात्र परिवारों को सूचीबद्ध सरकारी और निजी अस्पतालों में इलाज के लिए हर साल प्रति परिवार 5 लाख रुपये तक का स्वास्थ्य कवर मिलता है। सूचीबद्ध इलाज कैशलेस होता है। हेल्पलाइन 14555 है।"
+"text": "आयुष्मान भारत पीएम-जय में पात्र परिवारों को सूचीबद्ध सरकारी और निजी अस्पतालों में इलाज के लिए हर साल प्रति परिवार 5 लाख रुपये तक का स्वास्थ्य कवर मिलता है। सूचीबद्ध इलाज कैशलेस होता है। 2024 से 70 साल या उससे ज़्यादा उम्र के हर व्यक्ति को, आमदनी चाहे जो हो, आयुष्मान वय वंदना कार्ड से हर साल 5 लाख रुपये तक का कवर भी मिल सकता है। हेल्पलाइन 14555 है।"
 },
 {
 "id": "pm_kisan",
@@ -786,7 +786,7 @@
 "safety": false,
 "title": "पीएम-किसान",
 "keys": "पीएम किसान सम्मान निधि 6000 किस्त किसान",
-"text": "पीएम-किसान योजना में पात्र किसान परिवारों को केंद्र सरकार से हर साल 6,000 रुपये मिलते हैं, जो 2,000 रुपये की तीन किस्तों में सीधे बैंक खाते में आते हैं।"
+"text": "पीएम-किसान योजना में पात्र किसान परिवारों को केंद्र सरकार से हर साल 6,000 रुपये मिलते हैं, जो 2,000 रुपये की तीन किस्तों में सीधे बैंक खाते में आते हैं। अपनी स्थिति और मौजूदा राशि pmkisan.gov.in पर देखें।"
 },
 {
 "id": "kcc",
@@ -885,7 +885,7 @@
 "safety": true,
 "title": "साँप काटने पर प्राथमिक उपचार",
 "keys": "साँप सांप काटना काटने ज़हर प्राथमिक उपचार",
-"text": "साँप काटने पर व्यक्ति को शांत और स्थिर रखें, काटे हुए हाथ या पैर को न हिलाएँ और दिल से नीचे रखें, अंगूठी और तंग कपड़े हटा दें, और तुरंत एंटी-वेनम के लिए अस्पताल ले जाएँ (108 पर कॉल करें)। घाव को न काटें, न चूसें, कसकर न बाँधें और बर्फ़ न लगाएँ।"
+"text": "साँप काटने पर व्यक्ति को शांत रखें और लिटाकर स्थिर रखें; ज़्यादातर साँप ज़हरीले नहीं होते। काटे हुए हाथ या पैर को टूटी हड्डी की तरह खपच्ची (स्प्लिंट) से स्थिर करें, अंगूठी, घड़ी और तंग कपड़े हटा दें, कुछ खाने-पीने को न दें, और तुरंत एंटी-वेनम के लिए अस्पताल ले जाएँ (108 या 112 पर कॉल करें)। उसे पैदल न चलने दें। घाव को न काटें, न चूसें, न रगड़ें, न धोएँ, कसकर न बाँधें, बर्फ़ न लगाएँ और जड़ी-बूटी न लगाएँ।"
 },
 {
 "id": "burns",
