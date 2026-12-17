@@ -60,9 +60,10 @@ sealed class Outcome {
     data class Ran(val result: ToolResult) : Outcome()
     /** The person said no to an Ask tool (or did not answer). */
     data class Declined(val call: Call) : Outcome()
-    /** Never run: the tool is NEVER, unknown, or the arguments are wrong. */
+    /** Never run: the tool is NEVER, unknown, the arguments are wrong, or (in an agent graph) the call is not one the
+     *  tool grammar lets the model write (NOT_IN_GRAMMAR: e.g. a copied value that is not in the message). */
     data class Refused(val call: Call, val reason: Reason, val detail: String = "") : Outcome()
-    enum class Reason { POLICY_NEVER, UNKNOWN_TOOL, BAD_ARGUMENTS, HANDLER_FAILED }
+    enum class Reason { POLICY_NEVER, UNKNOWN_TOOL, BAD_ARGUMENTS, HANDLER_FAILED, NOT_IN_GRAMMAR }
 }
 
 /** Where the person's choices live. The app keeps them (e.g. SharedPreferences); the default is memory. */

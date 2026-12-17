@@ -88,6 +88,16 @@ class MultiStepTest {
         assertTrue(out.why.startsWith("step 1"))
     }
 
+    @Test fun aStepOutsideTheGrammarIsNotACall() {       // as test_multistep_loop.py (logs/toolcall_format)
+        for (bad in listOf("send_sms {\"contact\": \"माँ\", \"text\": \"27000\"}", "send_sms {\"contact\": \"27000\"}",
+                           "send_sms {\"contact\": \"पत्नी\", \"text\": \"270")) {
+            val out = MultiStep.runLoop(sum, Scripted(listOf("calculator", bad, "done"))::decode)
+            assertFalse(bad, out.ok)
+            assertTrue(out.why, out.why.contains("not a tool call"))
+            assertEquals(listOf("calculator"), out.steps.map { it.tool })
+        }
+    }
+
     @Test fun answerNonsenseOrDoneFirstIsNotAPlan() {
         for (first in listOf("answer", "unsupported", "not a call", "done"))
             assertFalse(first, MultiStep.runLoop(two, Scripted(listOf(first))::decode).ok)

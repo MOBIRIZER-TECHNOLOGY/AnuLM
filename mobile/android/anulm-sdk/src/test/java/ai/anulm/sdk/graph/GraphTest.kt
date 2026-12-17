@@ -184,6 +184,49 @@ class GraphTest {
         assertEquals(0, c.ran)
     }
 
+    private fun copiedTools(calls: Calls): ToolRegistry = ToolRegistry().apply {
+        register(Tool("send_sms", "Draft an SMS", listOf(Param("contact", required = true, type = ai.anulm.sdk.ArgType.Copied()),
+            Param("text", type = ai.anulm.sdk.ArgType.Copied(fromResults = true))), Policy.ALLOW)) { args ->
+            calls.ran++; ToolResult.ok("sms to ${args["contact"]}")
+        }
+        register(Tool("calculator", "Sum", listOf(Param("expr", required = true, type = ai.anulm.sdk.ArgType.Copied())), Policy.ALLOW)) {
+            calls.ran++; ToolResult.ok("27000")
+        }
+    }
+
+    @Test fun aCallTheToolGrammarRefusesNeverRuns() = runBlocking {
+        // A planner decoded without the grammar (or a buggy one) invents a contact: refused before any gate.
+        val c = Calls()
+        val r = agent(copiedTools(c), Call("send_sms", mapOf("contact" to "boss"))).run(AgentState("text mummy I am late"))
+        assertEquals("not allowed: NOT_IN_GRAMMAR", r.state.answer)
+        assertEquals(0, c.ran)
+        val ok = agent(copiedTools(c), Call("send_sms", mapOf("contact" to "mummy", "text" to "I am late"))).run(AgentState("text mummy I am late"))
+        assertEquals("done: sms to mummy", ok.state.answer)
+        assertEquals(1, c.ran)
+        // NEVER keeps its own reason: the grammar checks the form, the gate the policy
+        val reg = copiedTools(c).apply { setPolicy("send_sms", Policy.NEVER) }
+        assertEquals("not allowed: POLICY_NEVER",
+            agent(reg, Call("send_sms", mapOf("contact" to "mummy"))).run(AgentState("text mummy")).state.answer)
+    }
+
+    @Test fun aValueMayComeFromAnEarlierToolsResult() = runBlocking {
+        val c = Calls()
+        val msg = "18 x 1500 and send the answer to mummy"
+        val plan = listOf(Call("calculator", mapOf("expr" to "18 x 1500")), Call("send_sms", mapOf("contact" to "mummy", "text" to "27000")))
+        val g = AgentGraph.build(planner = { s -> if (s.done.size < plan.size) PlanStep.Use(plan[s.done.size]) else PlanStep.Answer("ok") },
+            tools = copiedTools(c))
+        val r = g.run(AgentState(msg))
+        assertEquals(listOf(true, true), r.state.done.map { it.second is Outcome.Ran })
+        // the same number before the sum ran is invented
+        val early = AgentGraph.build(planner = { s -> if (s.done.isEmpty()) PlanStep.Use(plan[1]) else PlanStep.Answer("x") },
+            tools = copiedTools(c)).run(AgentState(msg))
+        assertEquals(Outcome.Reason.NOT_IN_GRAMMAR, (early.state.done.single().second as Outcome.Refused).reason)
+        // checkGrammar = false: the registry's own checks only
+        val off = AgentGraph.build(planner = { s -> if (s.done.isEmpty()) PlanStep.Use(plan[1]) else PlanStep.Answer("x") },
+            tools = copiedTools(c), checkGrammar = false).run(AgentState(msg))
+        assertTrue(off.state.done.single().second is Outcome.Ran)
+    }
+
     @Test fun plannerThatNeverAnswersHitsStepLimit() = runBlocking {
         val c = Calls()
         val g = AgentGraph.build(planner = { PlanStep.Use(Call("set_alarm", mapOf("time" to "6:00"))) },

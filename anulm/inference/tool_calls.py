@@ -243,13 +243,27 @@ def from_spans(tool: str, s: dict, message: str) -> dict:
     return {}
 
 
+# Hinglish was trained with the Hindi template; the same words as ToolCall.kt's HINGLISH.
+HINGLISH = re.compile(r"\b(kal|baje|karo|kar do|lagao|bhejo|mujhe|ka|ki|ke)\b")
+
+
+def prompt_lang(message: str) -> str:
+    """The prompt template for a tool call, as the app picks it (ToolCall.prompt): Hindi for Devanagari
+    or Hinglish, else English."""
+    return "hi" if is_hindi(message) or HINGLISH.search(message.lower()) else "en"
+
+
 def model_plan(message: str, offered: list[str], generate) -> dict:
-    """Ask the model, `generate(prompt_text) -> str`; the same shapes as plan()."""
+    """Ask the model, `generate(prompt_text) -> str`; the same shapes as plan().
+
+    Only a whole call the tool grammar accepts is used (toolcall_decode.complete: a known tool, its own
+    slots, values copied from the message), whatever `generate` is; anything else goes to the chat model
+    as a question. With toolcall_decode.constrained_call as `generate` (api.py) nothing is ever refused."""
     from anulm.data.make_qa import PROMPT, PROMPTS
-    lang = "hi" if is_hindi(message) or not re.search(r"[a-z]", message.lower()) else "en"
-    if lang == "en" and re.search(r"\b(kal|baje|karo|kar do|lagao|bhejo|mujhe)\b", message.lower()):
-        lang = "hi"                                      # Hinglish was trained with the Hindi template
-    out = generate(PROMPTS.get(lang, PROMPT).format(q=TOOL_PROMPT + message.strip()))
+    from anulm.inference.toolcall_decode import complete
+    out = generate(PROMPTS.get(prompt_lang(message), PROMPT).format(q=TOOL_PROMPT + message.strip()))
+    if not complete(out, message):
+        return {"answer": True, "model": out}
     got = parse_model_call(out)
     if got is None or got[0] == "answer":
         return {"answer": True, "model": out}

@@ -179,6 +179,63 @@ def test_constrained_call_uses_the_results():
     assert "27000" not in out                    # without results the number cannot be written
 
 
+# ---- complete by construction (logs/toolcall_format, 2026-12-17)
+
+def test_a_value_holds_no_control_character_or_backslash():
+    # JSON reads both differently: a newline breaks the string, "\t" becomes a tab. The same in
+    # ToolCall.kt (ToolCallTest) and the SDK grammar (ToolCallGrammarTest's shared cases).
+    assert st(' flashlight {"state": "on\n', "torch on".encode()) == "bad"
+    assert st(' flashlight {"state": "on\\', "torch on".encode()) == "bad"
+    m = "note C:\\temp\\list please".encode()
+    assert st(' add_note {"text": "C:\\temp', m) == "bad"
+    assert st(' add_note {"text": "please"}', m) == "done"
+    m = "note this\nand that".encode()
+    assert st(' add_note {"text": "this\nand"}', m) == "bad"
+
+
+def test_complete_is_the_grammar_on_a_whole_text():
+    m = "aadhe ghante ka timer laga do"
+    assert D.complete('set_timer {"duration": "aadhe ghante"}', m)
+    assert D.complete(' set_timer {"duration": "aadhe ghante"}  ', m)
+    assert not D.complete('set_timer {"duration": "aadhe', m)            # cut off
+    assert not D.complete('set_timer', m)                                # needs its duration
+    assert not D.complete('set_timer {"duration":"aadhe ghante"}', m)     # not the trained spelling
+    assert not D.complete('set_timer {"duration": "one hour"}', m)       # invented
+    assert D.complete("answer", m) and not D.complete("done", m)
+    assert D.complete("done", m, ["27000"])
+
+
+def test_a_call_cut_off_by_max_new_is_the_fallback():
+    tok = _Tok()
+    out = D.constrained_call(_Scripted(1), tok, [0], MSG.decode(), 300, device="cpu", max_new=5)
+    assert out == D.FALLBACK                     # ' send_sms {"contact": "पत्नी' is not a call
+    out = D.constrained_call(_Scripted(1), tok, [0], MSG.decode(), 300, device="cpu", results=["27000"])
+    assert D.complete(out, MSG.decode(), ["27000"])
+
+
+def test_a_valid_token_below_the_top_candidates_is_still_found():
+    # The model ranks every valid piece below TOP filler ids: the whole vocabulary is searched (as the
+    # app's token grammar does) instead of stopping with a cut-off call.
+    class Low(torch.nn.Module):
+        cfg = _Cfg()
+
+        def forward(self, ids):
+            k = ids.shape[1] - 1
+            logits = torch.full((1, ids.shape[1], 300), 5.0)
+            logits[0, -1, :len(_Tok.PIECES)] = -5.0
+            if k < len(_Tok.PIECES):
+                logits[0, -1, k] = -1.0                  # the next piece: valid, but ranked last but nine
+            logits[0, -1, 299] = -10.0 if k < len(_Tok.PIECES) else 6.0
+            return logits, None
+    old = D.TOP
+    D.TOP = 8
+    try:
+        out = D.constrained_call(Low(), _Tok(), [0], MSG.decode(), 300, device="cpu", results=["27000"])
+    finally:
+        D.TOP = old
+    assert out == SMS.decode().strip()
+
+
 def main():
     """No pytest needed (as tests/test_model.py): python -X utf8 -m tests.test_toolcall_decode"""
     import sys

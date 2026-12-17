@@ -17,6 +17,11 @@ package ai.anulm.mobile
  * words from the message or from a result, which the phone's own tools produced, never the model.
  * With results, `done` ends the task; without them it is refused. Tested in ToolCallTest, with the
  * same cases as tests/test_toolcall_decode.py.
+ *
+ * Complete by construction (logs/toolcall_format, 2026-12-17): [decode] returns only a call the grammar
+ * accepts whole, else [FALLBACK] ("answer": not a call), never a cut-off one; [call] reads a model's text as
+ * a call only when [complete] holds, whoever decoded it. A value holds no control character and no backslash
+ * (JSON would read either differently). As toolcall_decode.py.
  */
 object ToolCall {
     const val PROMPT_EN = "Question: फ़ोन टूल कॉल: {m}\nAnswer:"
@@ -32,6 +37,7 @@ object ToolCall {
     private val BARE_OK = setOf("add_note", "set_reminder", "show_notes")
     private val FREE = setOf("flashlight/state", "volume/direction")
     const val DONE = "done"                       // ends a multi-step trace; only once there are results
+    const val FALLBACK = "answer"                 // what [decode] gives when no complete call came out
     private const val RESULT_SLOT = "text"        // the only slot a tool result may be copied into
     // A result line as compose_traces.py writes it (RESULT), at a line start only.
     private val RESULT_LINE = Regex("""^नतीजा \d+: \S+ = (.*)$""", RegexOption.MULTILINE)
@@ -124,6 +130,7 @@ object ToolCall {
             j = indexOf(g, byteArrayOf(quote), i)
             val v = if (j < 0) g.copyOfRange(i, g.size) else g.copyOfRange(i, j)
             val closed = j >= 0
+            if (!plain(v)) return "bad"
             // A tool result may be copied into a text slot only (a sum's answer sent or noted);
             // "alarm" copied from "alarm 20:00" as a contact was a probe-2 failure.
             val fromResult = key == RESULT_SLOT && results.any { copied(it, v, closed) }
@@ -136,6 +143,17 @@ object ToolCall {
             i = lit(g, i, ", ".toByteArray()); if (i < 0) return "bad"
         }
     }
+
+    /** A value JSON reads as written: no control character, no backslash (toolcall_decode._plain). */
+    private fun plain(v: ByteArray): Boolean = v.none { (it.toInt() and 0xFF) < 0x20 || it == '\\'.code.toByte() }
+
+    /** [text] (a model's call, with or without its leading space) is a whole call the grammar accepts. */
+    fun complete(text: String, msg: String, results: List<String> = emptyList()): Boolean =
+        state((" " + text.trim()).toByteArray(), msg.trim().toByteArray(), results.map { it.toByteArray() }) == "done"
+
+    /** [parse], for a text the grammar accepts whole ([complete]); null otherwise. */
+    fun call(text: String, msg: String, results: List<String> = emptyList()): Pair<String, Map<String, String>>? =
+        if (complete(text, msg, results)) parse(text) else null
 
     // ---------------------------------------------------------------- token-level grammar (SDK)
 
@@ -174,7 +192,8 @@ object ToolCall {
      * One tool call (or one multi-step answer) for [prompt] (already wrapped: [prompt] or the multi-step trace),
      * values copied from [msg] / [results]. With [tokenGrammar] the SDK's token grammar masks the whole
      * vocabulary; when that does not give a complete call (max tokens reached) the byte grammar over the top 256
-     * tokens runs, as before. Run it with the adapter on (engine.withAdapter(true) { ... }), as Assistant does.
+     * tokens runs, as before. When that is not complete either, the text is [FALLBACK]: never a cut-off call.
+     * Run it with the adapter on (engine.withAdapter(true) { ... }), as Assistant does.
      */
     fun decode(engine: ai.anulm.sdk.AnuLMEngine, prompt: String, msg: String, results: List<String> = emptyList(),
                off: Set<String> = emptySet(), maxNew: Int = 48): Decoded {
@@ -188,8 +207,12 @@ object ToolCall {
         val m = msg.trim().toByteArray()
         val rs = results.map { it.toByteArray() }
         val text = engine.constrainedGreedy(ids, maxNew) { state(it, m, rs) }
-        return Decoded(text, "byte_grammar", (System.nanoTime() - t0) / 1e6)
+        return Decoded(orFallback(text, msg, results), "byte_grammar", (System.nanoTime() - t0) / 1e6)
     }
+
+    /** [text] when it is a complete call ([complete]), else [FALLBACK]: what [decode] returns. */
+    fun orFallback(text: String, msg: String, results: List<String> = emptyList()): String =
+        if (complete(text, msg, results)) text.trim() else FALLBACK
 
     /** The model's text -> (tool, spans), or null when it is not a call. */
     fun parse(text: String): Pair<String, Map<String, String>>? {

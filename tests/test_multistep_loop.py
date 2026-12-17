@@ -82,6 +82,17 @@ def test_answer_or_nonsense_is_not_a_plan():
         assert not M.run_loop(TWO, decode)["ok"]
 
 
+def test_a_step_outside_the_grammar_is_not_a_call():
+    # run_loop reads a step only when the tool grammar accepts it whole (toolcall_decode.complete):
+    # an invented value, a result copied into a non-text slot, a cut-off call (logs/toolcall_format).
+    for bad in ('send_sms {"contact": "माँ", "text": "27000"}', 'send_sms {"contact": "27000"}',
+                'send_sms {"contact": "पत्नी", "text": "270'):
+        decode, _ = scripted(["calculator", bad, "done"])
+        out = M.run_loop(SUM, decode)
+        assert not out["ok"] and "not a tool call" in out["why"], bad
+        assert [s["tool"] for s in out["steps"]] == ["calculator"]
+
+
 def test_done_first_is_not_a_plan():
     decode, _ = scripted(["done"])
     assert not M.run_loop(TWO, decode)["ok"]

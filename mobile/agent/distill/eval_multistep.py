@@ -49,7 +49,7 @@ import agent as P                                          # noqa: E402
 import multistep as MS                                     # noqa: E402
 from multistep import mixed_route                          # noqa: E402  (tests call E.mixed_route)
 from anulm.inference.tool_calls import contact_is_number  # noqa: E402
-from anulm.inference.toolcall_decode import result_values  # noqa: E402
+from anulm.inference.toolcall_decode import complete, result_values  # noqa: E402
 
 TOOL_Q = "फ़ोन टूल कॉल: {t}"          # mobile/agent/toolcall_data.py TOOL_Q: the training prompt
 TEST = ROOT / "data" / "omni" / "multistep_reworded_test.jsonl"
@@ -155,11 +155,13 @@ def rules_plan(msg: str) -> list[dict]:
 
 def phone_plan(msg: str, model) -> list[dict]:
     """agent.plan with the app's model fallback (Agent.kt planOne, toolCall set): where no rule or
-    sum reads a part, model(part) writes a single-step call. The split rules are agent.plan's own."""
+    sum reads a part, model(part) writes a single-step call. The split rules are agent.plan's own.
+    As Assistant.toolCall (ToolCall.call), only a whole call the tool grammar accepts is read."""
     def one(part: str) -> dict:
         s = P.plan_one(part, _stub_intent, None, P.calc)
         if s["kind"] == "answer" and s.get("why") == "model":
-            tool, spans = split_answer(model(part))
+            out = model(part)
+            tool, spans = split_answer(out) if complete(out, part) else (None, None)
             if tool in P.TOOLS and spans is not None:
                 args = {"expr": P.words_to_ops(P.spoken(part))} if tool == "calculator" else {}
                 # As Agent.kt planOne: a question, or a command missing its details, is answered.

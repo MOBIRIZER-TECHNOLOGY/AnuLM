@@ -348,13 +348,19 @@ class ConstrainedCallGuardTests(unittest.TestCase):
         return Scripted()
 
     def test_the_slot_is_cut_at_thirteen_zeros_and_runs_to_max_new_when_off(self):
-        from anulm.inference.toolcall_decode import constrained_call
-        head = 'flashlight {"state": "'
-        out = constrained_call(self.model(), self.tok(), [0], "torch on", 300, device="cpu")
-        self.assertEqual(out, head + "0" * 13)
-        out = constrained_call(self.model(), self.tok(), [0], "torch on", 300, device="cpu",
+        # Both stops leave a cut-off call (flashlight {"state": "0000...), which is not a call: since
+        # logs/toolcall_format (2026-12-17) constrained_call gives FALLBACK ("answer") instead of it.
+        from anulm.inference.toolcall_decode import FALLBACK, constrained_call
+        model, tok = self.model(), self.tok()
+        steps = []
+        fwd = model.forward
+        model.forward = lambda ids: (steps.append(1), fwd(ids))[1]
+        out = constrained_call(model, tok, [0], "torch on", 300, device="cpu")
+        self.assertEqual((out, len(steps)), (FALLBACK, 4 + 13))          # the guard cut it at 13 zeros
+        steps.clear()
+        out = constrained_call(model, tok, [0], "torch on", 300, device="cpu",
                                max_same_run=None, max_repeat_ngram=None)
-        self.assertEqual(out, head + "0" * (48 - 4))
+        self.assertEqual((out, len(steps)), (FALLBACK, 48))              # off: it ran to max_new
 
 
 class OmniGreedyGuardTests(unittest.TestCase):

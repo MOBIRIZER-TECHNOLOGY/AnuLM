@@ -86,6 +86,25 @@ def test_model_garbage_or_answer_goes_to_chat():
     assert T.model_plan("x", T.NAMES, fixed("delete_all_files {}"))["answer"]
 
 
+def test_model_call_outside_the_grammar_goes_to_chat():
+    # model_plan reads a call only when the tool grammar accepts it whole, whatever decoded it
+    # (logs/toolcall_format): an invented value, an unknown slot, a cut-off call, other spacing.
+    for out in ('set_timer {"duration": "one hour"}', 'set_timer {"seconds": "dhai ghante"}',
+                'set_timer {"duration": "dhai', 'set_timer {"duration":"dhai ghante"}', "set_timer"):
+        r = T.model_plan("dhai ghante ka timer", T.NAMES, fixed(out))
+        assert r["answer"] and "tool_calls" not in r, out
+
+
+def test_model_prompt_language_is_the_apps():
+    # ToolCall.prompt: the Hindi template for Devanagari or Hinglish words, else English
+    assert T.prompt_lang("टॉर्च जला दो") == "hi" and T.prompt_lang("torch on karo") == "hi"
+    assert T.prompt_lang("mummy ka number milao") == "hi" and T.prompt_lang("call mummy") == "en"
+    assert T.prompt_lang("12345") == "en"
+    seen = []
+    T.model_plan("torch on karo", T.NAMES, lambda p: seen.append(p) or "answer")
+    assert seen[0].startswith("प्रश्न: फ़ोन टूल कॉल: torch on karo")
+
+
 def test_model_unsupported_says_so():
     assert "internet" in T.model_plan("play a song", T.NAMES, fixed("unsupported"))["content"]
 

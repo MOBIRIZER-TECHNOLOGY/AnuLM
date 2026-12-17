@@ -35,6 +35,12 @@ class ToolCallGrammarTest {
         Triple("who is the prime minister", " answer", emptyList()),
         Triple("book a cab to the airport", " unsupported", emptyList()),
         Triple("book a cab to the airport", " set_timer {\"duration\": \"cab\"}", emptyList()),
+        // no control character or backslash in a value, copied or free (logs/toolcall_format, 2026-12-17)
+        Triple("note C:\\temp\\list please", " add_note {\"text\": \"C:\\temp\"}", emptyList()),
+        Triple("note C:\\temp\\list please", " add_note {\"text\": \"please\"}", emptyList()),
+        Triple("note this\nand that", " add_note {\"text\": \"this\nand\"}", emptyList()),
+        Triple("torch on karo", " flashlight {\"state\": \"on\\n\"}", emptyList()),
+        Triple("torch on karo", " flashlight {\"state\": \"on\nkaro\"}", emptyList()),
     )
 
     @Test fun sdkGrammarAgreesWithTheAppsOnEveryPrefix() {

@@ -18,8 +18,13 @@ route choose still takes the loop's plan when it has exactly the phone plan's to
 from __future__ import annotations
 
 import json
+import sys
+from pathlib import Path
 
 import agent as A
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from anulm.inference.toolcall_decode import complete  # noqa: E402  the tool grammar (no torch needed)
 
 TOOL_Q = "फ़ोन टूल कॉल: {t}"              # toolcall_data.TOOL_Q: the training prompt
 RESULT = "नतीजा {i}: {tool} = {value}"    # compose_traces.RESULT
@@ -95,7 +100,9 @@ def parse(answer: str):
 def run_loop(msg: str, decode, max_steps: int = MAX_STEPS) -> dict:
     """decode(question, msg, results) -> the model's answer for the next step.
     Returns {"ok", "steps": [{"tool", "spans", "result", "uses"?}], "why"}: ok only when the model
-    wrote at least one call, every call could run, and it ended with `done` within max_steps."""
+    wrote at least one call, every call could run, and it ended with `done` within max_steps.
+    A step is a call only when the tool grammar accepts it whole (toolcall_decode.complete: known
+    tool and slots, values from the message or the results so far), whatever `decode` is."""
     lines, results, steps = [TOOL_Q.format(t=msg)], [], []
     for k in range(max_steps + 1):
         ans = decode("\n".join(lines), msg, list(results)).strip()
@@ -104,7 +111,7 @@ def run_loop(msg: str, decode, max_steps: int = MAX_STEPS) -> dict:
             return {"ok": ok, "steps": steps, "why": "" if ok else "done before any step"}
         if k == max_steps:
             break
-        p = parse(ans)
+        p = parse(ans) if complete(ans, msg, results) else None
         if p is None or p[0] not in A.TOOLS:
             return {"ok": False, "steps": steps, "why": f"step {k + 1} is not a tool call: {ans[:40]}"}
         tool, spans = p

@@ -72,7 +72,8 @@ object MultiStep {
     }
 
     /** decode(question, msg, results) -> the model's answer for the next step. ok only when the model
-     *  wrote at least one call, every call could run, and it ended with `done` within [maxSteps]. */
+     *  wrote at least one call, every call could run, and it ended with `done` within [maxSteps]. A step is a
+     *  call only when the tool grammar accepts it whole (ToolCall.call), as multistep.run_loop. */
     fun runLoop(msg: String, decode: (String, String, List<String>) -> String, maxSteps: Int = MAX_STEPS): Loop {
         val lines = mutableListOf(TOOL_Q + msg)
         val results = mutableListOf<String>()
@@ -81,7 +82,7 @@ object MultiStep {
             val ans = decode(lines.joinToString("\n"), msg, results.toList()).trim()
             if (ans == DONE) return Loop(steps.isNotEmpty(), steps, if (steps.isEmpty()) "done before any step" else "")
             if (k == maxSteps) break
-            val p = ToolCall.parse(ans)
+            val p = ToolCall.call(ans, msg, results)     // a whole call the grammar accepts, whoever decoded it
             if (p == null || p.first !in Agent.TOOLS)
                 return Loop(false, steps, "step ${k + 1} is not a tool call: ${ans.take(40)}")
             val (tool, spans) = p

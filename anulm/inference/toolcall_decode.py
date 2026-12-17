@@ -17,14 +17,21 @@ own tools produced, never the model. With results, `done` (the task is finished)
 output; without them it is not, so a single-step call cannot end a task it never started.
 
 Greedy: at each step the highest-scoring token that keeps the output valid is taken (from the
-top TOP candidates). The grammar is checked on bytes, so a token may end mid-character or cross
-from a value into `", "`. Works with the project's byte-level BPE (`tok.vocab`: id -> bytes).
+top TOP candidates, and when none of them does, from the whole vocabulary in score order, as the
+app's token grammar does). The grammar is checked on bytes, so a token may end mid-character or
+cross from a value into `", "`. Works with the project's byte-level BPE (`tok.vocab`: id -> bytes).
+
+Complete by construction: constrained_call returns only a call the grammar accepts ("done"). When
+decoding stops early (max_new reached, a repeat loop cut), it returns FALLBACK ("answer": not a tool
+call, the chat model answers), never a cut-off call. `complete` is the same check for any text, so a
+caller holding a model output from elsewhere (tool_calls.model_plan, multistep.run_loop) refuses what
+the grammar refuses. A value holds no control character and no backslash: JSON would read either
+differently (a newline breaks the string, "\t" becomes a tab). Same in ToolCall.kt and the SDK's
+ToolCallGrammar.kt (tests/test_toolcall_decode.py, ToolCallTest, ToolCallGrammarTest).
 """
 from __future__ import annotations
 
 import re
-
-import torch
 
 from anulm.inference.repeat_guard import MAX_REPEAT_NGRAM, MAX_SAME_RUN, RepeatGuard
 
@@ -44,6 +51,7 @@ RESULT_SLOT = "text"                            # the only slot a tool result ma
 # A result line, as mobile/agent/distill/compose_traces.py writes it (RESULT): at a line start only,
 # so the same words inside the person's message are not taken for a result.
 RESULT_LINE = re.compile(r"^नतीजा \d+: \S+ = (.*)$", re.M)
+FALLBACK = "answer"                             # what constrained_call gives when no complete call came out
 
 
 def result_values(prompt: str) -> list[str]:
@@ -69,6 +77,18 @@ def _copied(msg: bytes, val: bytes, closed: bool) -> bool:
                 return True
         i = msg.find(val, i + 1)
     return False
+
+
+def _plain(val: bytes) -> bool:
+    """A value JSON reads as written: no control character, no backslash."""
+    return not any(b < 0x20 or b == 0x5C for b in val)
+
+
+def complete(text: str, message: str, results: list[str] | tuple = ()) -> bool:
+    """text (a model's call, with or without its leading space) is a whole call the grammar accepts."""
+    t = text.strip()
+    return state((" " + t).encode("utf-8"), message.strip().encode("utf-8"),
+                 [r.encode("utf-8") for r in results]) == "done"
 
 
 class _Partial(Exception):
@@ -137,6 +157,8 @@ def _state(g: bytes, msg: bytes, results=()) -> str:
         val = g[i:] if j < 0 else g[i:j]
         free = (name, key) in FREE
         closed = j >= 0
+        if not _plain(val):
+            return "bad"
         # From the message, whole words; or, for a text slot only, from a tool result (a sum's answer
         # sent or noted). Other slots copying a result ("alarm" as a contact) was a probe-2 failure.
         from_result = key == RESULT_SLOT and any(_copied(r, val, closed) for r in results)
@@ -156,7 +178,6 @@ def _state(g: bytes, msg: bytes, results=()) -> str:
             return "bad"
 
 
-@torch.no_grad()
 def constrained_call(model, tok, prompt_ids: list[int], message: str, text_vocab: int,
                      device: str = "cuda", max_new: int = 48, results: list[str] | tuple = (),
                      max_same_run=MAX_SAME_RUN, max_repeat_ngram=MAX_REPEAT_NGRAM) -> str:
@@ -164,31 +185,37 @@ def constrained_call(model, tok, prompt_ids: list[int], message: str, text_vocab
 
     results: the tool results so far in a multi-step trace (result_values(prompt)); empty for one step.
     max_same_run, max_repeat_ngram: serve.py's loop guard (repeat_guard.RepeatGuard), on by default,
-    for a free-text slot the model fills with one id over and over; 0 or None switches a rule off."""
-    msg = message.encode("utf-8")
+    for a free-text slot the model fills with one id over and over; 0 or None switches a rule off.
+
+    Returns a complete call (state "done"), or FALLBACK when none came out within max_new tokens."""
+    import torch
+    msg = message.strip().encode("utf-8")
     res = [r.encode("utf-8") for r in results]
     vocab = tok.vocab
     ids = torch.tensor([prompt_ids[-(model.cfg.block_size - max_new):]], device=device)
     guard = RepeatGuard(max_same_run, max_repeat_ngram)
     g = b""
-    for _ in range(max_new):
-        logits, _ = model(ids)
-        top = torch.topk(logits[0, -1, :text_vocab].float(), TOP).indices.tolist()
-        pick = None
-        for t in top:
-            if t == tok.eos_id:
-                if state(g, msg, res) == "done":
-                    pick = t
-                    break
-                continue
-            tb = vocab.get(t)
-            if tb and state(g + tb, msg, res) != "bad":
-                pick = t
+
+    def ok(t) -> bool:
+        if t == tok.eos_id:
+            return state(g, msg, res) == "done"
+        tb = vocab.get(t)
+        return bool(tb) and state(g + tb, msg, res) != "bad"
+
+    with torch.no_grad():
+        for _ in range(max_new):
+            logits, _ = model(ids)
+            scores = logits[0, -1, :text_vocab].float()
+            top = torch.topk(scores, min(TOP, scores.numel())).indices.tolist()
+            pick = next((t for t in top if ok(t)), None)
+            if pick is None:                        # none of the best TOP fits: the rest, best first
+                seen = set(top)
+                pick = next((t for t in torch.argsort(scores, descending=True).tolist()
+                             if t not in seen and ok(t)), None)
+            if pick is None or pick == tok.eos_id:
                 break
-        if pick is None or pick == tok.eos_id:
-            break
-        g += vocab[pick]
-        if guard.push(pick):                        # stuck on one id or one phrase: stop here, this id kept
-            break
-        ids = torch.cat([ids, torch.tensor([[pick]], device=device)], 1)
-    return g.decode("utf-8", "replace").strip()
+            g += vocab[pick]
+            if guard.push(pick):                    # stuck on one id or one phrase: stop here, this id kept
+                break
+            ids = torch.cat([ids, torch.tensor([[pick]], device=device)], 1)
+    return g.decode("utf-8").strip() if state(g, msg, res) == "done" else FALLBACK

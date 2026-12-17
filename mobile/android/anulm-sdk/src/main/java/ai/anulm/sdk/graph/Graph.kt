@@ -34,7 +34,8 @@ const val END = "__end__"
 class StateGraph<S> {
     internal sealed class Node<S> {
         class Plain<S>(val fn: suspend (S) -> S) : Node<S>()
-        class ToolStep<S>(val tools: ToolRegistry, val call: (S) -> Call?, val apply: (S, Outcome) -> S) : Node<S>()
+        class ToolStep<S>(val tools: ToolRegistry, val call: (S) -> Call?, val apply: (S, Outcome) -> S,
+                          val check: ((S, Call) -> Outcome.Refused?)? = null) : Node<S>()
     }
     internal sealed class Edge<S> {
         class To<S>(val to: String) : Edge<S>()
@@ -49,10 +50,12 @@ class StateGraph<S> {
     /**
      * A node that runs the tool call [call] picks from the state (null: nothing to run, the state passes on) behind
      * the tool's gate, and folds the [Outcome] into the state with [apply]. [apply] is called for every outcome:
-     * Ran, Declined, Refused.
+     * Ran, Declined, Refused. [check], after the registry's own check: a reason to refuse the call before any gate
+     * is asked (AgentGraph: the call must be one the tool grammar allows), or null to go on.
      */
-    fun addToolNode(name: String, tools: ToolRegistry, call: (S) -> Call?, apply: (S, Outcome) -> S): StateGraph<S> =
-        apply { put(name, Node.ToolStep(tools, call, apply)) }
+    fun addToolNode(name: String, tools: ToolRegistry, call: (S) -> Call?, apply: (S, Outcome) -> S,
+                    check: ((S, Call) -> Outcome.Refused?)? = null): StateGraph<S> =
+        apply { put(name, Node.ToolStep(tools, call, apply, check)) }
 
     fun addEdge(from: String, to: String): StateGraph<S> = apply { setEdge(from, Edge.To(to)) }
 
@@ -160,7 +163,7 @@ class Graph<S> internal constructor(
                     is StateGraph.Node.ToolStep -> {
                         val call = n.call(state)
                         if (call != null) {
-                            val bad = n.tools.check(call)
+                            val bad = n.tools.check(call) ?: n.check?.invoke(state, call)
                             outcome = when {
                                 bad != null -> bad
                                 n.tools.policy(call.tool) == Policy.ASK ->

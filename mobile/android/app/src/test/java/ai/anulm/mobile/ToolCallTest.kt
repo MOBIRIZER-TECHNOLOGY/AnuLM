@@ -1,7 +1,9 @@
 package ai.anulm.mobile
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -101,6 +103,38 @@ class ToolCallTest {
     @Test fun doneParses() {
         assertEquals("done" to emptyMap<String, String>(), ToolCall.parse("done"))
         assertNull(ToolCall.parse("delete_files"))
+    }
+
+    // ---- complete by construction (logs/toolcall_format, 2026-12-17), as tests/test_toolcall_decode.py
+
+    @Test fun aValueHoldsNoControlCharacterOrBackslash() {
+        assertEquals("bad", st(" flashlight {\"state\": \"on\n", "torch on".toByteArray()))
+        assertEquals("bad", st(" flashlight {\"state\": \"on\\", "torch on".toByteArray()))
+        val m = "note C:\\temp\\list please".toByteArray()
+        assertEquals("bad", st(" add_note {\"text\": \"C:\\temp", m))
+        assertEquals("done", st(" add_note {\"text\": \"please\"}", m))
+        assertEquals("bad", st(" add_note {\"text\": \"this\nand\"}", "note this\nand that".toByteArray()))
+    }
+
+    @Test fun completeIsTheGrammarOnAWholeText() {
+        val m = "aadhe ghante ka timer laga do"
+        assertTrue(ToolCall.complete("set_timer {\"duration\": \"aadhe ghante\"}", m))
+        assertTrue(ToolCall.complete(" set_timer {\"duration\": \"aadhe ghante\"}  ", m))
+        assertFalse(ToolCall.complete("set_timer {\"duration\": \"aadhe", m))            // cut off
+        assertFalse(ToolCall.complete("set_timer", m))                                    // needs its duration
+        assertFalse(ToolCall.complete("set_timer {\"duration\":\"aadhe ghante\"}", m))    // not the trained spelling
+        assertFalse(ToolCall.complete("set_timer {\"duration\": \"one hour\"}", m))       // invented
+        assertTrue(ToolCall.complete("answer", m)); assertFalse(ToolCall.complete("done", m))
+        assertTrue(ToolCall.complete("done", m, listOf("27000")))
+    }
+
+    @Test fun callReadsOnlyWholeGrammarCallsAndDecodeFallsBackToAnswer() {
+        val m = "aadhe ghante ka timer laga do"
+        assertEquals("set_timer" to mapOf("duration" to "aadhe ghante"), ToolCall.call("set_timer {\"duration\": \"aadhe ghante\"}", m))
+        assertNull(ToolCall.call("set_timer {\"duration\": \"one hour\"}", m))      // parse() alone would take it
+        assertNull(ToolCall.call("set_timer", m))
+        assertEquals(ToolCall.FALLBACK, ToolCall.orFallback("set_timer {\"duration\": \"aadhe", m))
+        assertEquals("set_timer {\"duration\": \"aadhe ghante\"}", ToolCall.orFallback(" set_timer {\"duration\": \"aadhe ghante\"}", m))
     }
 
     @Test(timeout = 2000) fun anEmptyValueEndsTheSearch() {   // hung the phone's agent suite on e07

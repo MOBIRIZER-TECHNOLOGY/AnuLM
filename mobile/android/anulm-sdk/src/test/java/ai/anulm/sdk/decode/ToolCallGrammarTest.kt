@@ -75,6 +75,33 @@ class ToolCallGrammarTest {
         assertTrue(r.modelSteps < r.ids.size)                    // forced tokens are fed with the next one
     }
 
+    @Test fun acceptsChecksACallFromAnyPlanner() {
+        val g = grammar(registry(sms = Policy.ALLOW))
+        assertEquals(" set_alarm {\"time\": \"6 baje\"}", g.render(Call("set_alarm", mapOf("time" to "6 baje"))))
+        assertTrue(g.accepts(Call("set_alarm", mapOf("time" to "6 baje", "date" to "kal")), ctx))
+        assertFalse(g.accepts(Call("set_alarm", mapOf("time" to "7 baje")), ctx))               // not in the message
+        assertFalse(g.accepts(Call("set_alarm", mapOf("hour" to "6")), ctx))                    // not its key
+        assertFalse(g.accepts(Call("set_alarm"), ctx))                                          // needs an argument
+        assertFalse(g.accepts(Call("flashlight", mapOf("state" to "chalu")), ctx))              // not one of on/off
+        assertFalse(g.accepts(Call("volume", mapOf("level" to "loud")), ctx))                   // not a number
+        assertTrue(g.accepts(Call("volume", mapOf("level" to "12")), ctx))
+        assertFalse(g.accepts(Call("call", mapOf("contact" to "say \"hi\"")), ctx))             // a quote: no text says it
+        assertNull(g.render(Call("call", mapOf("contact" to "say \"hi\""))))
+        assertFalse(g.accepts(Call("format_phone"), ctx))
+        assertTrue(g.accepts(Call("send_sms", mapOf("contact" to "mummy", "text" to "27000")), ToolCallGrammar.Context(msg, listOf("27000"))))
+        assertFalse(g.accepts(Call("send_sms", mapOf("contact" to "27000")), ToolCallGrammar.Context(msg, listOf("27000"))))
+    }
+
+    @Test fun noValueHoldsAControlCharacterOrABackslash() {
+        val g = grammar(registry(sms = Policy.ALLOW))
+        val c = ToolCallGrammar.Context("note C:\\temp please\nnow")
+        assertEquals("bad", g.state(" set_alarm {\"time\": \"C:\\".toByteArray(), c))           // copied
+        assertEquals("bad", g.state(" set_alarm {\"time\": \"please\n".toByteArray(), c))
+        assertEquals("open", g.state(" set_alarm {\"time\": \"please".toByteArray(), c))
+        assertEquals("bad", g.state(" call {\"contact\": \"a\\".toByteArray(), c))               // free text
+        assertEquals("bad", g.state(" call {\"contact\": \"a\n".toByteArray(), c))
+    }
+
     @Test fun neverToolsCannotBeWritten() {
         val g = grammar()
         assertEquals("bad", g.state(" send_sms".toByteArray(), ctx))

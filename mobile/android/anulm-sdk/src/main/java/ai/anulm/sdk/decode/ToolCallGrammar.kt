@@ -17,7 +17,8 @@ import ai.anulm.sdk.ToolRegistry
  * without a quote (not blank), a number, one of an enum's values, or whole words copied from the message
  * ([Context.message]) or from earlier tools' results ([Context.results], for [ArgType.Copied] with fromResults).
  * A prefix is refused as soon as no valid call can continue it (", " when no key is left), so the decoder never
- * gets stuck.
+ * gets stuck. No value holds a control character or a backslash (JSON would read either differently), so a
+ * complete call is always the JSON the decoder meant.
  *
  *     val grammar = ToolCallGrammar.from(registry, bare = listOf("answer", "unsupported"))
  *     val r = engine.generateConstrained(ids, 48, grammar.constraint(engine.vocab, ToolCallGrammar.Context(message)))
@@ -58,6 +59,25 @@ class ToolCallGrammar(val tools: List<Spec>, val bare: List<String> = emptyList(
         for (b in prefix) { s = s?.next(b.toInt() and 0xFF) ?: return "bad" }
         return if (s!!.done) "done" else "open"
     }
+
+    /**
+     * [call] as the model would write it (" name {\"key\": \"value\", ...}"), or null when no text of this
+     * grammar can say it (a value with a quote).
+     */
+    fun render(call: Call): String? {
+        if (call.args.values.any { '"' in it }) return null
+        return if (call.args.isEmpty()) " ${call.tool}"
+        else " ${call.tool} {" + call.args.entries.joinToString(", ") { (k, v) -> "\"$k\": \"$v\"" } + "}"
+    }
+
+    /**
+     * Whether [call] is one this grammar lets the model write in [ctx]: a callable tool (or bare word), its own
+     * keys once each, every required key, and each value of its [ArgType] (a copied value must be whole words of
+     * the message or, where allowed, of a result). The check a call from any planner gets before it runs
+     * ([ai.anulm.sdk.graph.AgentGraph]); a call decoded with [constraint] always passes.
+     */
+    fun accepts(call: Call, ctx: Context = Context()): Boolean =
+        render(call)?.let { state(it.toByteArray(Charsets.UTF_8), ctx) == "done" } == true
 
     /** A complete call's text -> the [Call]; a bare word -> Call(word); null when it is not a complete call. */
     fun parse(text: String, ctx: Context = Context()): Call? {
@@ -144,7 +164,7 @@ class ToolCallGrammar(val tools: List<Spec>, val bare: List<String> = emptyList(
         override val done get() = false
         override fun next(b: Int): GrammarState? = when {
             b == '"'.code -> if (nonBlank) After(env, tool, used) else null
-            b < 0x20 -> null
+            b < 0x20 || b == '\\'.code -> null
             else -> TextValue(env, tool, used, nonBlank || !(b == ' '.code))
         }
     }
@@ -186,6 +206,7 @@ class ToolCallGrammar(val tools: List<Spec>, val bare: List<String> = emptyList(
                 if (!nonBlank) return null
                 return if (ends.any { e -> boundaryAfter(env.source((e ushr 32).toInt()), (e and 0xFFFFFFFFL).toInt()) }) After(env, tool, used) else null
             }
+            if (b < 0x20 || b == '\\'.code) return null            // as TextValue: JSON would read it differently
             val keep = ArrayList<Long>()
             for (e in ends) {
                 val src = env.source((e ushr 32).toInt()); val p = (e and 0xFFFFFFFFL).toInt()
@@ -204,9 +225,11 @@ class ToolCallGrammar(val tools: List<Spec>, val bare: List<String> = emptyList(
          * cannot name them). [bare]: words that end a call alone (e.g. "answer", "unsupported", "done").
          * [argsNeeded]: tools that must have at least one argument although none is required (the app's set_alarm:
          * a time or a date). A tool may otherwise be written bare when it has no required argument.
+         * [callableOnly] false keeps NEVER tools too (to check a call's form while the gate refuses it by policy).
          */
-        fun from(registry: ToolRegistry, bare: List<String> = emptyList(), argsNeeded: Set<String> = emptySet()): ToolCallGrammar =
-            ToolCallGrammar(registry.tools().filter { registry.policy(it.name) != Policy.NEVER }.map { t ->
+        fun from(registry: ToolRegistry, bare: List<String> = emptyList(), argsNeeded: Set<String> = emptySet(),
+                 callableOnly: Boolean = true): ToolCallGrammar =
+            ToolCallGrammar(registry.tools().filter { !callableOnly || registry.policy(it.name) != Policy.NEVER }.map { t ->
                 Spec(t.name, t.params, t.params.isEmpty() || (t.params.none { it.required } && t.name !in argsNeeded))
             }, bare)
 
