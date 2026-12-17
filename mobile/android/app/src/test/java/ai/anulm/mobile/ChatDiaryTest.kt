@@ -58,9 +58,11 @@ class ChatDiaryTest {
         // "what did I study today?" lists study, not chats
         val d = m.reply("what did I study today?", hi = false)!!
         assertTrue(d, d.startsWith("Nothing studied today"))
-        // the memory screen shows the chat lines in the diary
+        // the memory screen shows the chat lines in their own section ("Questions you asked"), study lines apart
         val (_, diary) = m.entries(hi = false)
-        assertTrue(diary.any { it.text.startsWith("Asked: Why is the sky blue?") })
+        assertTrue(diary.any { it.chat && it.text == "Why is the sky blue?" })
+        m.learned("Science", "विज्ञान", 4, "Magnets", "चुंबक", 3, 5, 2)
+        assertEquals(1, m.entries(hi = false).second.count { !it.chat })
     }
 
     @Test fun askingAboutChatsIsNotListedAsAChat() {

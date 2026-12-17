@@ -157,13 +157,17 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
     }
 
     /** One line of the "What I remember" screen (MemoryScreen.kt). */
-    class Entry(val id: Long, val fact: Boolean, val text: String, val date: String)
+    class Entry(val id: Long, val fact: Boolean, val text: String, val date: String, val chat: Boolean = false)
 
     /** Everything saved, for the memory screen: the facts the child told, then the study diary; newest first. */
     fun entries(hi: Boolean): Pair<List<Entry>, List<Entry>> {
-        val fmt = SimpleDateFormat("d MMM", if (hi) Locale("hi", "IN") else Locale.ENGLISH)
+        // "17 दिसंबर", not the clipped "17 दिस॰"
+        val fmt = SimpleDateFormat(if (hi) "d MMMM" else "d MMM", if (hi) Locale("hi", "IN") else Locale.ENGLISH)
         val facts = store.all(MemoryStore.Kind.FACT).asReversed().map { Entry(it.id, true, it.text, fmt.format(java.util.Date(it.at))) }
-        val diary = store.all(MemoryStore.Kind.EPISODE).asReversed().map { Entry(it.id, false, line(it, hi, null), fmt.format(java.util.Date(it.at))) }
+        val diary = store.all(MemoryStore.Kind.EPISODE).asReversed().map {
+            val chat = it.tags["type"] == "chat"
+            Entry(it.id, false, if (chat) it.text else line(it, hi, null), fmt.format(java.util.Date(it.at)), chat)
+        }
         return facts to diary
     }
 

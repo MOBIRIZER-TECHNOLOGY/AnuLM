@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.QuestionAnswer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +56,10 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
     val hi = lang == "hi"
     val version = vm.memoryVersion
     val (facts, diary) = remember(version, lang) { runCatching { vm.memory.entries(hi) }.getOrDefault(emptyList<StudyMemory.Entry>() to emptyList()) }
+    // The study diary and past questions apart: 88 chat lines buried the study lines on the OPPO (17 Dec).
+    val study = diary.filter { !it.chat }
+    val asked = diary.filter { it.chat }
+    var allAsked by remember { mutableStateOf(false) }
     var askAll by remember { mutableStateOf(false) }
     // "undo" is for this visit only
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.dropUndo() } }
@@ -84,11 +89,22 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
                     "अभी कुछ नहीं। चैट में बोलो: “याद रखना कि मेरी परीक्षा 20 मार्च को है”।"))
             }
             items(facts, key = { "f${it.id}" }) { e -> MemoryRow(e, Icons.Rounded.Lightbulb, 0xFFFFA000, lang) { vm.forgetMemory(e.id) } }
-            item { SectionTitle(tr(lang, "Study diary", "पढ़ाई की डायरी") + if (diary.isNotEmpty()) " (${diary.size})" else "") }
-            if (diary.isEmpty()) item {
+            item { SectionTitle(tr(lang, "Study diary", "पढ़ाई की डायरी") + if (study.isNotEmpty()) " (${study.size})" else "") }
+            if (study.isEmpty()) item {
                 Hint(tr(lang, "Nothing yet. Each Learn or practice session adds a line here.", "अभी कुछ नहीं। हर पढ़ाई या अभ्यास की एक लाइन यहाँ आएगी।"))
             }
-            items(diary, key = { "d${it.id}" }) { e -> MemoryRow(e, Icons.Rounded.EventNote, 0xFF1E88E5, lang) { vm.forgetMemory(e.id) } }
+            items(study, key = { "d${it.id}" }) { e -> MemoryRow(e, Icons.Rounded.EventNote, 0xFF1E88E5, lang) { vm.forgetMemory(e.id) } }
+            if (asked.isNotEmpty()) {
+                item { SectionTitle(tr(lang, "Questions you asked", "तुम्हारे पूछे सवाल") + " (${asked.size})") }
+                items(if (allAsked) asked else asked.take(5), key = { "q${it.id}" }) { e ->
+                    MemoryRow(e, Icons.Rounded.QuestionAnswer, 0xFF8E24AA, lang) { vm.forgetMemory(e.id) } }
+                if (asked.size > 5) item {
+                    TextButton(onClick = { allAsked = !allAsked }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (allAsked) tr(lang, "Show fewer", "कम दिखाओ") else tr(lang, "Show all ${asked.size}", "सभी ${asked.size} दिखाओ"),
+                            fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
             item { Spacer(Modifier.height(16.dp)) }
         }
         if (facts.isNotEmpty() || diary.isNotEmpty()) Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp).navigationBarsPadding()) {

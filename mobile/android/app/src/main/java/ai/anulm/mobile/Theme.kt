@@ -39,7 +39,7 @@ private val Dark = darkColorScheme(
     primary = Color(0xFFBAC3FF), onPrimary = Color(0xFF0F1D63),
     primaryContainer = Color(0xFF2E3B82), onPrimaryContainer = Color(0xFFDFE3FF),
     secondary = Color(0xFFFFB877), onSecondary = Color(0xFF4A2500),
-    secondaryContainer = Color(0xFF6B3A00), onSecondaryContainer = Color(0xFFFFE8D1),
+    secondaryContainer = Color(0xFF8A4B00), onSecondaryContainer = Color(0xFFFFEBD6),   // saffron, not a muddy brown (about 6:1)
     tertiary = Color(0xFF7FD8AA), onTertiary = Color(0xFF003822),
     tertiaryContainer = Color(0xFF0B4A31), onTertiaryContainer = Color(0xFFD5F3E4),
     background = Brand.Night, onBackground = Color(0xFFE4E1E8),

@@ -109,7 +109,7 @@ private object S {
     val closeDemo = L("Close the demo", "डेमो बंद करें")
     val demoVoice = L("Voice tutor", "आवाज़ से पूछें")
     val close = L("Close", "बंद करें")
-    val studyHint = L("Ask a study question…", "पढ़ाई का कोई सवाल पूछो…")
+    val studyHint = L("Ask a question…", "सवाल पूछो…")
     val studyHello = L("Let's study", "चलो पढ़ाई करें")
     val studyIntro = L("Ask by voice, in Hindi or English. Answers come from the book pack on this phone; when it is not sure, it says so.",
         "हिंदी या English में बोलकर पूछो। जवाब इसी फ़ोन पर रखी किताब (पैक) से आते हैं; पक्का न हो तो यह साफ़ बता देता है।")
@@ -143,10 +143,10 @@ private object S {
     val pageSet = L("Questions use your page", "सवाल आपके पेज से")
     val clearPage = L("Stop using the page", "पेज हटाएँ")
     val endLive = L("End hands-free talk", "बात खत्म करें")
-    val liveListening = L("Listening — just speak", "सुन रहा है — बस बोलिए")
-    val liveHearing = L("Writing it down…", "लिख रहा है…")
-    val liveThinking = L("Thinking…", "सोच रहा है…")
-    val liveSpeaking = L("Speaking — talk to interrupt", "बोल रहा है — बीच में बोल सकते हैं")
+    val liveListening = L("I'm listening — go ahead", "मैं सुन रहा हूँ — बोलो")
+    val liveHearing = L("Got it, one moment…", "सुन लिया, एक पल…")
+    val liveThinking = L("Thinking…", "सोच रहा हूँ…")
+    val liveSpeaking = L("Answering — talk any time", "बता रहा हूँ — बीच में बोल सकते हो")
     val photoNote = L("Reading photos is experimental: the model often gets them wrong.",
         "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
     val photoQ = L("Describe this photo", "इस फ़ोटो के बारे में बताएँ")
@@ -299,7 +299,9 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
                 is ChatViewModel.Load.Missing -> OfflineMode(vm, lang, l.path)
                 is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
-                    if (vm.messages.isEmpty()) { when {
+                    // Hands-free voice: one big, calm screen (a thin bar at the bottom was easy to miss).
+                    if (vm.live) LivePanel(vm, lang)
+                    else if (vm.messages.isEmpty()) { when {
                         kidBar != null -> KidChatEmpty(vm, lang, suggest)
                         vm.studyMode -> StudyHome(vm, lang, onPicker = { picker = it to null })
                         else -> Welcome(lang, onAsk = { vm.ask(it) })
@@ -421,13 +423,14 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
         Logo(72)
         Spacer(Modifier.height(24.dp))
         val hi = lang == "hi"
-        Text(if (unpacking != null) (if (hi) "मॉडल तैयार हो रहा है" else "Setting up the model")
-             else (if (hi) "मॉडल लोड हो रहा है" else "Loading the model"), style = MaterialTheme.typography.titleLarge)
+        Text(if (unpacking != null) (if (hi) "पहली बार तैयारी हो रही है" else "Getting ready the first time")
+             else (if (hi) "तैयार हो रहा हूँ…" else "Getting ready…"), style = MaterialTheme.typography.titleLarge,
+             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(if (unpacking != null) (if (hi) "सिर्फ़ पहली बार · ${unpacking.doneMb}${if (unpacking.totalMb > 0) " / ${unpacking.totalMb}" else ""} MB"
                                      else "First launch only · ${unpacking.doneMb}${if (unpacking.totalMb > 0) " / ${unpacking.totalMb}" else ""} MB")
-             else if (hi) "400M पैरामीटर, इसी फ़ोन पर · इंटरनेट की ज़रूरत नहीं"
-             else "400M parameters, on this phone · no internet needed",
+             else if (hi) "सब कुछ इसी फ़ोन पर चलता है · इंटरनेट नहीं चाहिए"
+             else "Everything runs on this phone · no internet needed",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
@@ -457,12 +460,12 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
 }
 
 private val ONBOARD = listOf(
-    Icons.Rounded.Lightbulb to L("AnuLM answers questions on money safety, health, farming and government services, and does phone tasks: alarms, reminders, messages.",
-        "AnuLM पैसे की सुरक्षा, सेहत, खेती और सरकारी सेवाओं के सवालों के जवाब देता है, और फ़ोन के काम करता है: अलार्म, याद दिलाना, मैसेज।"),
-    Icons.Rounded.Lock to L("Your data stays on this phone. The internet is used only to download the model, once.",
-        "आपका डेटा इसी फ़ोन पर रहता है। इंटरनेट सिर्फ़ एक बार, मॉडल डाउनलोड के लिए लगता है।"),
-    Icons.Rounded.Mic to L("Tap the microphone and speak in Hindi or English. It asks for the microphone only when you first tap it.",
-        "माइक दबाकर हिंदी या English में बोलें। माइक की अनुमति सिर्फ़ पहली बार दबाने पर माँगी जाएगी।"),
+    Icons.Rounded.Lightbulb to L("Ask any question from your maths, science, English or Hindi lessons: I explain it step by step.",
+        "गणित, विज्ञान, English या हिंदी के पाठ का कोई भी सवाल पूछो: मैं कदम-दर-कदम समझाऊँगा।"),
+    Icons.Rounded.DocumentScanner to L("Take a photo of a book page or your copy: I read it and check your answers.",
+        "किताब के पेज या अपनी कॉपी की फ़ोटो लो: मैं पढ़कर तुम्हारे उत्तर जाँचूँगा।"),
+    Icons.Rounded.Mic to L("Tap \"Talk to me\" and just speak, in Hindi or English. Everything stays on this phone.",
+        "\"बोलकर पूछो\" दबाओ और बस बोलो, हिंदी या English में। सब कुछ इसी फ़ोन पर रहता है।"),
 )
 
 /** No model yet: Offline mode downloads it once (resumable, checked), or the person picks a model file. */
@@ -595,18 +598,18 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
         }
         item {
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                // the same icons and colours as the home screen's quick-help tiles (they were emoji here)
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // the same icons and colours as the home screen's quick-help tiles (they were emoji here); all one height
                 for ((tool, label, req) in listOf(Triple(Icons.Rounded.DocumentScanner to 0xFF00ACC1, if (hi) "पेज स्कैन करो" else "Scan a page", "scan"),
                     Triple(Icons.Rounded.FactCheck to 0xFF43A047, if (hi) "कॉपी जाँचो" else "Check my copy", "copy"),
                     Triple(Icons.Rounded.RecordVoiceOver to 0xFFFF7043, if (hi) "बोलकर पूछो" else "Talk to me", "live")))
                     Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow,
-                        modifier = Modifier.weight(1f).heightIn(min = 92.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.studyRequest = req }) {
-                        Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Color(tool.second)), contentAlignment = Alignment.Center) {
-                                Icon(tool.first, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 100.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.studyRequest = req }) {
+                        Column(Modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color(tool.second)), contentAlignment = Alignment.Center) {
+                                Icon(tool.first, null, tint = Color.White, modifier = Modifier.size(26.dp))
                             }
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(label, style = MaterialTheme.typography.labelLarge.fit(label), textAlign = TextAlign.Center, maxLines = 2)
                         }
                     }
@@ -1360,7 +1363,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         val last = vm.messages.lastOrNull()
         if (vm.busy && last?.pending != true && last?.streaming != true)
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).clip(RoundedCornerShape(50)))
-        vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }
+        if (!vm.live) vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }   // live: shown big in LivePanel
         if (vm.pageLines > 0) Row(Modifier.padding(start = 20.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.DocumentScanner, null, tint = c.primary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
@@ -1372,7 +1375,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
             if (vm.live) VoiceWave(vm.level, when (vm.liveState) {
                     "hearing" -> S.liveHearing; "thinking" -> S.liveThinking
                     "speaking" -> S.liveSpeaking; else -> S.liveListening }.of(lang),
-                Modifier.weight(1f).heightIn(min = 52.dp))
+                Modifier.weight(1f).heightIn(min = 52.dp), showLabel = false)   // the big LivePanel says it
             else if (vm.listening) VoiceWave(vm.level, S.listening.of(lang), Modifier.weight(1f).heightIn(min = 52.dp))
             else TextField(
                 value = text, onValueChange = { text = it; vm.voiceNote = null },
@@ -1458,8 +1461,72 @@ private fun AnimCard(scene: String) {
 }
 
 /** While listening: a pill with bars that follow the voice, in place of the text box. */
+/** Hands-free voice, full screen: a big circle that breathes with the child's voice, what the app is doing in
+ *  large words, what it heard and its answer. The red button below ends it. */
 @Composable
-private fun VoiceWave(level: Float, label: String, modifier: Modifier) {
+private fun LivePanel(vm: ChatViewModel, lang: String) {
+    val c = MaterialTheme.colorScheme
+    val hi = lang == "hi"
+    val state = vm.liveState
+    val (icon, tint, label) = when (state) {
+        "hearing" -> Triple(Icons.Rounded.Hearing, Color(0xFF00ACC1), S.liveHearing)
+        "thinking" -> Triple(Icons.Rounded.Lightbulb, Color(0xFFF9A825), S.liveThinking)
+        "speaking" -> Triple(Icons.AutoMirrored.Rounded.VolumeUp, Color(0xFF43A047), S.liveSpeaking)
+        else -> Triple(Icons.Rounded.Mic, c.primary, S.liveListening)
+    }
+    val pulse = rememberInfiniteTransition(label = "live")
+    val breathe by pulse.animateFloat(1f, 1.10f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "breathe")
+    val voice by androidx.compose.animation.core.animateFloatAsState(vm.level.coerceIn(0f, 1f), label = "voice")
+    val scale = if (state == "listening") maxOf(breathe, 1f + 0.35f * voice) else breathe
+    val asked = vm.messages.lastOrNull { it.user }?.text
+    val answer = vm.messages.lastOrNull()?.takeIf { !it.user }?.text?.takeIf { it.isNotBlank() }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(24.dp))
+        Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(190.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(tint.copy(alpha = 0.14f)))
+            Box(Modifier.size(140.dp).clip(CircleShape).background(tint.copy(alpha = 0.26f)))
+            Box(Modifier.size(100.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(50.dp))
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        val title = label.of(lang)
+        Text(title, style = MaterialTheme.typography.headlineSmall.fit(title), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { contentDescription = title })
+        if (state == "listening") {
+            Spacer(Modifier.height(6.dp))
+            Text(if (hi) "हिंदी या English में कुछ भी पूछो" else "Ask anything, in Hindi or English",
+                style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        vm.voiceNote?.let { note ->
+            Spacer(Modifier.height(16.dp))
+            Surface(shape = RoundedCornerShape(18.dp), color = c.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Text(note, style = MaterialTheme.typography.titleMedium, color = c.onTertiaryContainer, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(16.dp))
+            }
+        }
+        if (asked != null) {
+            Spacer(Modifier.height(20.dp))
+            Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(if (hi) "तुमने पूछा" else "You asked", style = Caption, color = c.onSurfaceVariant)
+                    Text(asked, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    if (answer != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(answer, style = MaterialTheme.typography.bodyLarge, maxLines = 10, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Text(if (hi) "बंद करने के लिए नीचे लाल बटन दबाओ" else "Tap the red button below to stop",
+            style = Caption, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun VoiceWave(level: Float, label: String, modifier: Modifier, showLabel: Boolean = true) {
     val c = MaterialTheme.colorScheme
     val hist = remember { mutableStateListOf<Float>() }
     LaunchedEffect(level) { hist.add(level); while (hist.size > 24) hist.removeAt(0) }
@@ -1469,8 +1536,10 @@ private fun VoiceWave(level: Float, label: String, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             for (v in hist) Box(Modifier.width(4.dp).fillMaxHeight(0.15f + 0.85f * v).clip(RoundedCornerShape(2.dp)).background(c.primary))
         }
-        Spacer(Modifier.width(10.dp))
-        Text(label, style = Caption, color = c.onSurfaceVariant, maxLines = 2, modifier = Modifier.widthIn(max = 150.dp))
+        if (showLabel) {
+            Spacer(Modifier.width(10.dp))
+            Text(label, style = Caption, color = c.onSurfaceVariant, maxLines = 2, modifier = Modifier.widthIn(max = 150.dp))
+        }
     }
 }
 

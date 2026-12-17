@@ -480,8 +480,22 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
     val sheet = s.sheet
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text(LS.paperHow.of(lang), style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(10.dp))
+            // Three short steps with pictures, not one long sentence (children read the steps, not a paragraph).
+            if (sheet == null) Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for ((k, step) in listOf(
+                        Icons.Rounded.Edit to (if (lang == "hi") "कागज़ पर उत्तर लिखो, हर उत्तर के आगे उसका नंबर (1. 2. 3. …)" else "Write your answers on paper, each with its number (1. 2. 3. …)"),
+                        Icons.Rounded.PhotoCamera to (if (lang == "hi") "पूरे पेज की साफ़ फ़ोटो लो" else "Take a clear photo of the whole page"),
+                        Icons.Rounded.FactCheck to (if (lang == "hi") "मैं हर उत्तर जाँचकर नंबर दूँगा" else "I check each answer and give marks"),
+                    ).withIndex()) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                            Icon(step.first, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp)) }
+                        Spacer(Modifier.width(12.dp))
+                        Text("${k + 1}. ${step.second}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    }
+                }
+            } else Text(LS.paperHow.of(lang), style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = takePhoto, enabled = !vm.busy, modifier = Modifier.weight(1f).height(52.dp)) {
                     Icon(Icons.Rounded.PhotoCamera, null); Spacer(Modifier.width(6.dp)); Text(LS.takePhoto.of(lang), maxLines = 1) }
@@ -490,12 +504,28 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
             }
             if (hasExample) FilledTonalButton(onClick = { vm.demoSheet(s.packId, s.lang) }, enabled = !vm.busy,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(50.dp)) { Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(6.dp)); Text(LS.example.of(lang)) }
-            vm.voiceNote?.let { Text(it, style = Caption, color = c.error, modifier = Modifier.padding(top = 6.dp)) }
-            if (vm.busy) Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp); Spacer(Modifier.width(10.dp)); Text(LS.reading.of(lang)) }
+            vm.voiceNote?.let { Surface(shape = RoundedCornerShape(14.dp), color = c.errorContainer, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = c.onErrorContainer, modifier = Modifier.padding(12.dp)) } }
+            if (vm.busy) Surface(shape = RoundedCornerShape(14.dp), color = c.secondaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp); Spacer(Modifier.width(12.dp))
+                    Text(LS.reading.of(lang), style = MaterialTheme.typography.bodyLarge, color = c.onSecondaryContainer) } }
+            if (sheet == null) Text((if (lang == "hi") "ये सवाल हल करो" else "Solve these") + " (${s.qs.size})",
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
         }
         if (sheet == null) items(s.qs, key = { it.no }) { q ->
-            Text("${q.no}. ${q.q}" + if (q.kind == "mcq") "  (" + q.options.joinToString(" / ") + ")" else "", style = MaterialTheme.typography.bodyLarge)
+            Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(14.dp)) {
+                    Box(Modifier.size(30.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+                        Text("${q.no}", color = c.onPrimary, fontWeight = FontWeight.Bold) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(q.q, style = MaterialTheme.typography.bodyLarge)
+                        if (q.kind == "mcq") Text(q.options.joinToString("   ·   "), style = MaterialTheme.typography.bodyMedium,
+                            color = c.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
         } else {
             item {
                 if (s.sheetExample) Text(LS.exampleNote.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)

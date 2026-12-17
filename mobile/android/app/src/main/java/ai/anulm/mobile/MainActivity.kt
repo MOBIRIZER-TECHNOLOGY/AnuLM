@@ -56,6 +56,8 @@ class MainActivity : ComponentActivity() {
             voice = intent.getBooleanExtra("voice", false))
         // Debug only: `--es kid subject:class6_maths` (home, subject:<pack>, chapter:<pack>:<no>, progress[:<pack>],
         // settings, scene:<pack>:<no>:<i>, chat) opens a kid screen at once, for screenshots.
+        // Debug only: `--es lang hi|en` sets the screen language first (screenshots of both).
+        if (dev && savedInstanceState == null) intent.getStringExtra("lang")?.takeIf { it == "hi" || it == "en" }?.let { vm.lang = it }
         if (dev && savedInstanceState == null) intent.getStringExtra("kid")?.let { kid.debugOpen(it) }
         when {
             bench != null -> Executors.newSingleThreadExecutor().execute {
