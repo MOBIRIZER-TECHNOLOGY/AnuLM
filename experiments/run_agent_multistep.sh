@@ -129,6 +129,14 @@ elif [ "$MODE" = v15 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task reasoning15=text:data/reasoning/calc_v15/train.jsonl:0.10:8 --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_v15.pt; STEPS=3000; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v16 ]; then
+  # v15 + tool-choice rows (experiments/toolkit/build_toolchoice_v16.py, REVIEW_toolchoice_v16.md): set_timer,
+  # datetime and answer, each with a contrast (calculator about minutes, weather / another city, apps that need
+  # the internet). v14 alone on its validation set: 58.7% (timer -> set_reminder, answer/datetime -> unsupported).
+  # Weight 0.04 (1,104 rows); 3000 steps like v15.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task reasoning15=text:data/reasoning/calc_v15/train.jsonl:0.10:8 --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v16_train.jsonl:0.04:8 --held toolchoice=data/omni/toolchoice_v16_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v16.pt; STEPS=3000; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
