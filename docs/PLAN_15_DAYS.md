@@ -122,3 +122,14 @@ Rules for the whole plan:
 - **18 Dec, validation (real, CPU) v14 with the order/weekday/clock checks: 98.1%** (633/645, 0 lost; clock 100,
   weekday 100, order 98, compare 93; en 100, hi 98, hl 97). snap_compare (yes/no compares follow the question's
   numbers and word) fixes 6 of the 12 left on the saved replies, 0 lost: about 99.1% (estimate).
+- **18 Dec, v14 vs v15 (validation only)**: reasoning val_all (645, every check, GPU): **v14 99.1%**, v15 97.7%
+  (v15 lower on order 96, money 96, weekday 97, clock 98). Tool choice (toolchoice_v16_validation, 346, model alone):
+  v15 61.0%, v14 58.7%. Picked **v14** (reasoning is the main target; already exported, parity 100%).
+  Test sets, reported after the pick: v14 reasoning test 97.2% (every check); v15 multi-step test 94.5, fresh 95.0.
+- **18 Dec, OPPO install**: v11 kept as `anulm.v11.pte/json`; v14 + the app with every calculator check installed.
+  check_all: plans 342/342, agent 342/342 (live path 336/342), answers 15/15, model_tools 63/65 (v11 build: 62/65),
+  speech WER en 12.9 / hi 43.1, photos 23/23; no crash. Study run (words, demo, chats): two word problems wrong
+  first ("6 * 6" for 6 rows of 8; "450 - 120" stopping before the 75); fixed in e1f7e05 (validation 99.1% before and
+  after, 0 lost); after the fix words 8/8, demo 35 items all answered, chats memory right.
+  Left open: with no book open, "What is a magnet?" goes to the model's free answer (made up); with the book open it
+  is answered from the book. Next: send study questions to book search when no book is open.
