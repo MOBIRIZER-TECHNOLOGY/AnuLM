@@ -70,4 +70,19 @@ Rules for the whole plan:
 
 ## Log
 
-- 17 Dec: DPO v1 trained (400 steps) and scoring started. See the results section below once it lands.
+- **17 Dec, DPO v1** (v11 + all 2,573 pairs, whole answers, 400 steps):
+  - Reasoning test fell 66.0 → **54.9%**. It lost the "=" in calculator steps (`<<6 * 4>> कुल 4`).
+  - The model alone picked the right tool more often: 53 → 55/65. The app planner went 64 → 63/65.
+  - Rejected. The rest of its scoring was stopped.
+- **17 Dec, DPO v2** (v14 + reasoning pairs only, scored from the first differing token, 4,000 calculator rows
+  replayed, nll 1.0, 300 steps):
+  - Validation 73.2%, the same as v14. No gain; not kept.
+- **17 Dec, copy rule** (`calc_steps.copy_final` / `CalcSteps.copyFinal`, commit c056ddb):
+  - The answer after the last step states the calculator's result. Chosen on the validation set,
+    `data/reasoning/calc_v12/val_eval.jsonl`: 557 questions converted from `validation.jsonl`, and the grader
+    accepts every reference answer.
+  - Validation: v11 74.3%, v14 73.2 → **79.9%**, DPO v2 73.2 → 79.9%. 0 right answers broken (one lucky v14
+    answer, right number from a wrong step, now reads the step's number).
+  - **Test, applied once** (144): v11 66.0 → **70.1%**, v14 77.1 → **79.9%** (115/144). 90% needs 130.
+  - Validation by kind (v14 + rule): **order 46%**, clock 76%, weekday 81%, total 86%, money 90%, diff 89%,
+    multiply 100%, share 100%. Next: the order kind.
