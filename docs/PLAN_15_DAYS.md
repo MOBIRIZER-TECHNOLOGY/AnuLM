@@ -86,3 +86,23 @@ Rules for the whole plan:
   - **Test, applied once** (144): v11 66.0 → **70.1%**, v14 77.1 → **79.9%** (115/144). 90% needs 130.
   - Validation by kind (v14 + rule): **order 46%**, clock 76%, weekday 81%, total 86%, money 90%, diff 89%,
     multiply 100%, share 100%. Next: the order kind.
+- **17 Dec evening, calculator checks** (commits 9744c3f, bfbc72e; `calc_steps.check_step` / `CalcSteps.checkStep`).
+  Before the calculator runs a step, it is checked against the question:
+  - order: misspelt names put back to the question's names; the end (first/last) set by the question's word
+    against the facts' one trait word;
+  - weekday: a start day the question never names, or a misspelt Hinglish day, put back to the day it names;
+  - clock and weekday: a made-up number put back to the one question number left unused;
+  - first step of a sum: a miscopied number (1123 for 1255) put back to the unused question number of the
+    same length it differs from least.
+  - Validation order (112), v14: 46% → **79.5%**. Validation (557) with the order and day checks: 79.9% → **87.1%**.
+  - **Test, once, with the order and day checks** (144), v14: 79.9% → **88.9%** (128/144). money 75, multiply 96,
+    clock 88, weekday 88, order 96, compare 92; Hinglish 81%.
+  - App: word problems now go to the calculator before page and pack passages (the phone sent "Mohan is taller
+    than Gita…" and Hindi money/multiply questions to unrelated passages). Forcing the answer to open with "<<"
+    was tried and reverted: it broke tokenisation (14 × 25 became 14 / 25).
+- **17 Dec, phone check** (OPPO, v11 on the phone, `--es study words,demo,chats`): no crash; chat, page scan, copy
+  check and voice ran for every subject in en and hi; memory and past chats work. Word problems 5/8: English money
+  stopped after one subtraction, both order questions had no step (v11; v14 always writes one).
+- **Night 17–18 Dec**: v15 = v14 + calc_v15 data (REVIEW_calc_v15.md), trained and scored by
+  `experiments/reasoning/run_v15_night.sh`. Tool-choice misses of v14 (model alone, 13 of 65) for Days 4–6:
+  set_timer taken as calculator (3) or reminder (2), datetime and answer taken as unsupported (2 each).
