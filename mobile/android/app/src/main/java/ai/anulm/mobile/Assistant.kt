@@ -139,15 +139,21 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         return if (plain) null else steps
     }
 
+    /** The app's screen language: a message with no words (a stray "*") is answered in it, not in
+     *  the language guessed from the symbols (always English). */
+    @Volatile var uiLang: String? = null
+
     /** A scanned book page (PageText pieces): while set, questions are first read against it. */
     @Volatile var page: List<String>? = null
 
     fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }): Answer {
         val q = sentenceCase(raw.trim())
         val lang = kb.langOf(q)
-        if (q.none { it.isLetterOrDigit() })
-            return Answer(Kind.NOTE, lang, if (lang == "hi") "कृपया हिंदी या English में सवाल लिखें।"
+        if (q.none { it.isLetterOrDigit() }) {
+            val say = uiLang ?: lang
+            return Answer(Kind.NOTE, say, if (say == "hi") "कृपया हिंदी या English में सवाल लिखें।"
                 else "Please type a question in English or Hindi.")
+        }
         // "250 plus 175", "पांच जमा दो": words become operators first (the model said 270).
         // Today's news, a match result, the weather: not knowable offline, so say so (the model made answers up).
         // The date and time come from the phone's clock.

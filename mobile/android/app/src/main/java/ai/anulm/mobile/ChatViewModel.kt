@@ -136,7 +136,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         ?: if (java.util.Locale.getDefault().language == "hi") "hi" else "en")
     var lang: String
         get() = langState.value
-        set(v) { langState.value = v; prefs.edit().putString("lang", v).apply() }
+        set(v) { langState.value = v; assistant?.uiLang = v; prefs.edit().putString("lang", v).apply() }
     var selfTest by mutableStateOf<String?>(null); private set
     /** The tutorial (Tutorial.kt) over the chat: once on the first launch, then from the menu or `--es open tutorial`. */
     var showTutorial by mutableStateOf(false); private set
@@ -381,6 +381,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
             val ms = System.currentTimeMillis() - t0
             assistant = a
+            a.uiLang = lang
             a.only = onlyWanted
             a.allow = allowWanted
             set {
@@ -684,6 +685,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val text = (hi ?: h?.text)?.trim().orEmpty()
             lastEar = if (hi != null) "indic-lekhan" else "model"
             if (text.isEmpty() || !live) { liveVoice?.paused = false; liveState = "listening"; return@launch }
+            // A lone "यह" or a stray "*" (room noise): ask again, in the app's language, instead of answering it.
+            if (HeardCheck.tooLittle(text)) {
+                android.util.Log.i("AnuLM", "LIVE heard too little: \"$text\" (asked again)")
+                val again = HeardCheck.sayAgain(lang == "hi")
+                voiceNote = again
+                speaker.speak(-1L, again, lang)
+                liveVoice?.paused = false
+                liveState = if (speaker.speaking != null) "speaking" else "listening"
+                return@launch
+            }
+            voiceNote = null
             firstSoundAt = 0L
             // Hands-free: no check in the input box; the question goes straight in, the answer is read aloud.
             voiceTurn = true; liveState = "thinking"
@@ -726,7 +738,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val h = if (hiText != null) Assistant.Heard(hiText, audio.size / 16000f, 0, 0, 0, 0) else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
             val target = readTarget
-            if (h == null || h.text.isBlank()) { learnVoice = false; voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again" }
+            if (h == null || HeardCheck.junk(h.text)) { learnVoice = false; voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again" }
             else if (forLearn) learnHeardText(h.text.trim())
             else if (target != null) readResult(target, h.text, audio)
             else { heard = (nextId++ to h.text); voiceTurn = true }
