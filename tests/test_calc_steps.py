@@ -128,3 +128,27 @@ def test_generate_snaps_only_the_first_step():
     pieces = iter(["<<6 * 120=", " <<840 + 210=", " 1050 pens."])
     out = C.generate(lambda t: next(pieces), "Q: " + q + "\nA:", question=q)
     assert out.startswith("<<6 * 140=840>> <<840 + 210=1050>>")
+
+
+def test_order_chain_from_the_facts():
+    q = "Raju is lighter than Suresh. Alok is lighter than Raju. Preeti is lighter than Alok. Who is the heaviest?"
+    assert C.order_chain(q) == ["Preeti", "Alok", "Raju", "Suresh"]
+    assert C.order_chain("किरण, सलमा से भारी है। निधि, किरण से भारी है। सबसे हल्का कौन है?") == ["निधि", "किरण", "सलमा"]
+    assert C.order_chain("Raju Vikram se halka hai. Vikram Nidhi se halka hai. Sabse bhaari kaun hai?") == ["Raju", "Vikram", "Nidhi"]
+    assert C.order_chain("A is taller than B. A is taller than C. Who is the tallest?") is None          # branches
+    assert C.order_chain("A is taller than B. C is shorter than B. Who is the tallest?") is None         # two words
+
+
+def test_snap_order_uses_the_solved_chain():
+    q = "Preeti is stronger than Nisha. Gurpreet is stronger than Divya. Nisha is stronger than Gurpreet. Who is the strongest?"
+    assert C.snap_order("first(Gurpreet > Nisha > Gurpreet > Divya)", q) == "first(Preeti > Nisha > Gurpreet > Divya)"
+    assert C.snap_order("last(समीर)", "हरीश, ज़ोया से हल्का है। समीर, हरीश से हल्का है। सबसे भारी कौन है?") == "last(समीर > हरीश > ज़ोया)"
+
+
+def test_rebuild_broken_weekday_and_clock_steps():
+    assert C.rebuild_broken("Rav@gmail(20 - 2)", "Ravivar ke 20 din baad kaun sa vaar hoga?") == "Ravivar + 20"
+    assert C.rebuild_broken("Shan invoice 14", "Shanivar ke 14 din pehle kaun sa vaar tha?") == "Shanivar - 14"
+    assert C.rebuild_broken("clock(12 - 10:)", "Film 10 ghante chalke 12 baje khatam hui. Kitne baje shuru hui thi?") == "clock(12 - 10)"
+    assert C.rebuild_broken("clock3: 9", "It is 3 o'clock now. What will the clock show 9 hours later?") == "clock(3 + 9)"
+    assert C.rebuild_broken("Friday + 3", "Today is Friday. What day is it after 3 days?") == "Friday + 3"      # readable: kept
+    assert C.rebuild_broken("Mon@ 3", "Today is Friday. What day is it after 3 days?") == "Mon@ 3"            # not like the day

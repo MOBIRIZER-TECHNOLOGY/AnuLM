@@ -110,12 +110,41 @@ object CalcSteps {
         return if (asked in facts) "first" else "last"
     }
 
-    /** An order step checked against its question (twin of calc_steps.snap_order): misspelt names put back to
-     *  the nearest name in the question, and the end set by orderEnd. Other steps come back unchanged. */
+    private val NOT_A_FACT = setOf("who", "kaun", "कौन", "सबसे", "sabse", "inmein", "इनमें")
+
+    /** The whole chain an order question's facts make (twin of calc_steps.order_chain): one trait word, every
+     *  person linked into one line, written as the facts read ("a is lighter than b" puts a first); null when
+     *  the facts branch, loop or mix words. */
+    fun orderChain(question: String): List<String>? {
+        val pairs = mutableListOf<Pair<String, String>>(); val traits = mutableSetOf<String>()
+        for (sent in question.split(Regex("[.।?!]"))) {
+            val words = WORD.findAll(sent).map { it.value }.toList()
+            val low = words.map { it.lowercase() }
+            if (words.size < 3 || low[0] in NOT_A_FACT) continue
+            for ((i, w) in low.withIndex()) when {
+                w == "than" && i > 0 && i < words.size - 1 -> { pairs += words[0] to words[i + 1]; traits += stem(low[i - 1]) }
+                (w == "से" || w == "se") && i > 0 && i + 1 < low.size -> { pairs += words[0] to words[i - 1]; traits += stem(low[i + 1]) }
+            }
+        }
+        if (pairs.isEmpty() || traits.size != 1) return null
+        val next = mutableMapOf<String, String>()
+        for ((a, b) in pairs) { if (a == b || a in next) return null; next[a] = b }
+        val heads = next.keys - next.values.toSet()
+        if (heads.size != 1) return null
+        val chain = mutableListOf(heads.first())
+        while (chain.last() in next && chain.size <= pairs.size) chain += next.getValue(chain.last())
+        return if (chain.size == pairs.size + 1 && chain.toSet().size == chain.size) chain else null
+    }
+
+    /** An order step checked against its question (twin of calc_steps.snap_order): when the facts make one line
+     *  (orderChain) the step's chain is that line; else misspelt names are put back to the nearest name in the
+     *  question. The end is set by orderEnd. Other steps come back unchanged. */
     fun snapOrder(expr: String, question: String): String {
         val m = ORDER.matchEntire(expr.trim()) ?: return expr
         val names = orderNames(question)
         if (names.isEmpty()) return expr
+        val chain = orderChain(question); val end = orderEnd(question)
+        if (chain != null && end != null) return "$end(${chain.joinToString(" > ")})"
         val fixed = m.groupValues[2].split('>').map { it.trim() }.map { n -> if (n in names) n else names.minBy { dist(n, it) } }
         return "${orderEnd(question) ?: m.groupValues[1]}(${fixed.joinToString(" > ")})"
     }
@@ -186,8 +215,41 @@ object CalcSteps {
 
     /** A step checked against its question before the calculator runs it: snapOrder, snapDay, snapNumbers, and
      *  for the answer's first step (later ones may use earlier results) snapSum. */
+    private val LATER = Regex("""\b(after|later|from now|baad|aage|mein|pahunch\w*)\b|बाद|आगे|में|पहुँच|पहुंच""", RegexOption.IGNORE_CASE)
+    private val EARLIER = Regex("""\b(before|ago|pehle|peeche|shuru)\b|पहले|पीछे|शुरू""", RegexOption.IGNORE_CASE)
+    private val HOUR = Regex("""([\d०-९]+)\s*(baje|बजे|o'?clock)""", RegexOption.IGNORE_CASE)
+
+    /** The direction of a rebuilt step: the question's words when they say one, else the step's one operator. */
+    private fun sign(expr: String, question: String): String? {
+        val later = LATER.containsMatchIn(question); val earlier = EARLIER.containsMatchIn(question)
+        if (later != earlier) return if (later) "+" else "-"
+        val plus = '+' in expr; val minus = '-' in expr
+        return if (plus && !minus) "+" else if (minus && !plus) "-" else null
+    }
+
+    /** A weekday or clock step the calculator cannot read ("Rav@gmail(20 - 2)", "clock(12 - 10:)", "clock3: 9")
+     *  rebuilt from the question's one named day or clock hour and its one other number (twin of
+     *  calc_steps.rebuild_broken). A readable step, or one the question cannot rebuild, comes back unchanged. */
+    fun rebuildBroken(expr: String, question: String): String {
+        try { evaluate(expr); return expr } catch (e: Exception) { }
+        val ns = nums(question)
+        val day = namedDay(question)
+        val head = expr.filter { it.isLetterOrDigit() || it == '_' || it in '\u0900'..'\u097F' }.take(3).lowercase()
+        if (day != null && ns.size == 1 && head.isNotEmpty() && head == day.take(3).lowercase()) {
+            val s = sign(expr.replace(Regex("[\\d०-९]"), ""), question) ?: return expr
+            return "$day $s ${ns[0]}"
+        }
+        if (expr.trim().lowercase().startsWith("clock") && ns.size == 2) {
+            val h = digits(HOUR.find(question)?.groupValues?.get(1) ?: return expr)
+            val rest = minus(ns, listOf(h))
+            val s = sign(expr.replace(Regex("[\\d०-९:]"), ""), question) ?: return expr
+            return if (rest.size == 1) "clock($h $s ${rest[0]})" else expr
+        }
+        return expr
+    }
+
     fun checkStep(expr: String, question: String, first: Boolean = false): String {
-        val e = snapNumbers(snapDay(snapOrder(expr, question), question), question)
+        val e = rebuildBroken(snapNumbers(snapDay(snapOrder(expr, question), question), question), question)
         return if (first) snapSum(e, question) else e
     }
 

@@ -129,4 +129,27 @@ class CalcStepsTest {
         val out = CalcSteps.generate("Q: $q\nA:", question = q) { pieces.removeFirst() }
         assertTrue(out, out.startsWith("<<6 * 140=840>> <<840 + 210=1050>>"))
     }
+
+    @Test fun orderChainFromTheFacts() {
+        assertEquals(listOf("Preeti", "Alok", "Raju", "Suresh"),
+            CalcSteps.orderChain("Raju is lighter than Suresh. Alok is lighter than Raju. Preeti is lighter than Alok. Who is the heaviest?"))
+        assertEquals(listOf("निधि", "किरण", "सलमा"), CalcSteps.orderChain("किरण, सलमा से भारी है। निधि, किरण से भारी है। सबसे हल्का कौन है?"))
+        assertEquals(null, CalcSteps.orderChain("A is taller than B. A is taller than C. Who is the tallest?"))
+        assertEquals(null, CalcSteps.orderChain("A is taller than B. C is shorter than B. Who is the tallest?"))
+    }
+
+    @Test fun snapOrderUsesTheSolvedChain() {
+        val q = "Preeti is stronger than Nisha. Gurpreet is stronger than Divya. Nisha is stronger than Gurpreet. Who is the strongest?"
+        assertEquals("first(Preeti > Nisha > Gurpreet > Divya)", CalcSteps.snapOrder("first(Gurpreet > Nisha > Gurpreet > Divya)", q))
+        assertEquals("last(समीर > हरीश > ज़ोया)", CalcSteps.snapOrder("last(समीर)", "हरीश, ज़ोया से हल्का है। समीर, हरीश से हल्का है। सबसे भारी कौन है?"))
+    }
+
+    @Test fun rebuildBrokenWeekdayAndClockSteps() {
+        assertEquals("Ravivar + 20", CalcSteps.rebuildBroken("Rav@gmail(20 - 2)", "Ravivar ke 20 din baad kaun sa vaar hoga?"))
+        assertEquals("Shanivar - 14", CalcSteps.rebuildBroken("Shan invoice 14", "Shanivar ke 14 din pehle kaun sa vaar tha?"))
+        assertEquals("clock(12 - 10)", CalcSteps.rebuildBroken("clock(12 - 10:)", "Film 10 ghante chalke 12 baje khatam hui. Kitne baje shuru hui thi?"))
+        assertEquals("clock(3 + 9)", CalcSteps.rebuildBroken("clock3: 9", "It is 3 o'clock now. What will the clock show 9 hours later?"))
+        assertEquals("Friday + 3", CalcSteps.rebuildBroken("Friday + 3", "Today is Friday. What day is it after 3 days?"))
+        assertEquals("Mon@ 3", CalcSteps.rebuildBroken("Mon@ 3", "Today is Friday. What day is it after 3 days?"))
+    }
 }

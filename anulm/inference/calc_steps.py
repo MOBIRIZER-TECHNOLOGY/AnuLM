@@ -144,6 +144,37 @@ def order_end(question: str) -> str | None:
     return "first" if asked in facts else "last"
 
 
+def order_chain(question: str) -> list[str] | None:
+    """The whole chain an order question's facts make, when they use one trait word and link every person into
+    one line: "Raju is lighter than Suresh. Alok is lighter than Raju." -> [Alok, Raju, Suresh] (a > b written
+    as the facts read: "a is lighter than b" puts a first). None when the facts branch, loop or mix words."""
+    pairs, traits = [], set()
+    for sent in re.split(r"[.।?!]", question):
+        words = re.findall(r"[\w\u0900-\u097F]+", sent)
+        low = [w.lower() for w in words]
+        if len(words) < 3 or low[0] in ("who", "kaun", "कौन", "सबसे", "sabse", "inmein", "इनमें"):
+            continue
+        for i, w in enumerate(low):
+            if w == "than" and 0 < i < len(words) - 1:
+                pairs.append((words[0], words[i + 1])); traits.add(_stem(low[i - 1]))
+            elif w in ("से", "se") and i > 0 and i + 1 < len(low):
+                pairs.append((words[0], words[i - 1])); traits.add(_stem(low[i + 1]))
+    if not pairs or len(traits) != 1:
+        return None
+    nxt = {}
+    for a, b in pairs:
+        if a == b or a in nxt:
+            return None
+        nxt[a] = b
+    heads = set(nxt) - set(nxt.values())
+    if len(heads) != 1:
+        return None
+    chain = [heads.pop()]
+    while chain[-1] in nxt and len(chain) <= len(pairs):
+        chain.append(nxt[chain[-1]])
+    return chain if len(chain) == len(pairs) + 1 and len(set(chain)) == len(chain) else None
+
+
 def snap_order(expr: str, question: str) -> str:
     """An order step checked against its question: each name it misspelt put back to the nearest name in the
     question ("last(भावना > सुरेश > दीपूर्वा)" -> "last(भावना > सुरेश > दीपक)"), and the end it picks set by the
@@ -152,6 +183,9 @@ def snap_order(expr: str, question: str) -> str:
     names = order_names(question) if m else []
     if not names:
         return expr
+    chain = order_chain(question)
+    if chain and order_end(question):           # the facts make one line: the calculator's chain is that line
+        return f"{order_end(question)}({' > '.join(chain)})"
     fixed = [n if n in names else min(names, key=lambda k: _dist(n, k)) for n in (x.strip() for x in m.group(2).split(">"))]
     return f"{order_end(question) or m.group(1)}({' > '.join(fixed)})"
 
@@ -175,6 +209,47 @@ def snap_day(expr: str, question: str) -> str:
     if head.lower() == day.lower() or (not is_day and head[:3].lower() != day[:3].lower()):
         return expr
     return f"{day} {m.group(2)}"
+
+
+LATER = re.compile(r"\b(after|later|from now|baad|aage|mein|pahunch\w*)\b|बाद|आगे|में|पहुँच|पहुंच", re.I)
+EARLIER = re.compile(r"\b(before|ago|pehle|peeche|shuru)\b|पहले|पीछे|शुरू", re.I)
+
+
+def _sign(expr: str, question: str) -> str | None:
+    """The direction of a rebuilt step: the question's words (baad / pehle, later / ago) when they say one,
+    else the one operator the broken step wrote."""
+    later, earlier = bool(LATER.search(question)), bool(EARLIER.search(question))
+    if later != earlier:
+        return "+" if later else "-"
+    plus, minus = "+" in expr, "-" in expr
+    return "+" if plus and not minus else "-" if minus and not plus else None
+
+
+def rebuild_broken(expr: str, question: str) -> str:
+    """A weekday or clock step the calculator cannot read ("Rav@gmail(20 - 2)" for "Ravivar ke 20 din baad",
+    "clock(12 - 10:)", "clock3: 9") rebuilt from the question: its one named day or clock hour, its one other
+    number, and the direction the question's words give (baad / pehle, later / ago; else the step's own). A step the
+    calculator reads is returned unchanged, and so is one the question cannot rebuild."""
+    try:
+        evaluate(expr)
+        return expr
+    except (ValueError, SyntaxError, ZeroDivisionError):
+        pass
+    nums = _nums(question)
+    day = _named_day(question)
+    head = re.sub(r"[^\w\u0900-\u097F]", "", expr)[:3].lower()
+    if day and len(nums) == 1 and head and head == day[:3].lower():
+        sign = _sign(re.sub(r"[\d०-९]", "", expr), question)
+        return f"{day} {sign} {nums[0]}" if sign else expr
+    if expr.strip().lower().startswith("clock") and len(nums) == 2:
+        hour = re.search(r"([\d०-९]+)\s*(baje|बजे|o'?clock)", question, re.I)
+        if not hour:
+            return expr
+        h = hour.group(1).translate(DEV)
+        rest = list((Counter(nums) - Counter([h])).elements())
+        sign = _sign(re.sub(r"[\d०-९:]", "", expr), question)
+        return f"clock({h} {sign} {rest[0]})" if sign and len(rest) == 1 else expr
+    return expr
 
 
 def _nums(t: str) -> list[str]:
@@ -230,8 +305,8 @@ def snap_sum(expr: str, question: str) -> str:
 
 def check_step(expr: str, question: str, first: bool = False) -> str:
     """A step checked against its question before the calculator runs it: snap_order, snap_day, snap_numbers,
-    and for the answer's first step (later steps may use earlier results) snap_sum."""
-    e = snap_numbers(snap_day(snap_order(expr, question), question), question)
+    rebuild_broken, and for the answer's first step (later steps may use earlier results) snap_sum."""
+    e = rebuild_broken(snap_numbers(snap_day(snap_order(expr, question), question), question), question)
     return snap_sum(e, question) if first else e
 
 
