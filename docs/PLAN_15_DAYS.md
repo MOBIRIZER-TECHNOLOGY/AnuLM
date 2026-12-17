@@ -103,6 +103,9 @@ Rules for the whole plan:
 - **17 Dec, phone check** (OPPO, v11 on the phone, `--es study words,demo,chats`): no crash; chat, page scan, copy
   check and voice ran for every subject in en and hi; memory and past chats work. Word problems 5/8: English money
   stopped after one subtraction, both order questions had no step (v11; v14 always writes one).
+- **Validation (557 + 88 compare) with every check, v14**: **93.0%** (600/645; 518/557 without compare). clock 92, compare 93,
+  diff 98, money 98, multiply 100, order 79, share 100, total 98, weekday 91; en 97, hi 89, hl 92.
+- **17 Dec, UI** (a8c6769): the four tools on the first home screen; a repeated question shown once on the memory screen.
 - **Night 17–18 Dec**: v15 = v14 + calc_v15 data (REVIEW_calc_v15.md), trained and scored by
   `experiments/reasoning/run_v15_night.sh`. Tool-choice misses of v14 (model alone, 13 of 65) for Days 4–6:
   set_timer taken as calculator (3) or reminder (2), datetime and answer taken as unsupported (2 each).
