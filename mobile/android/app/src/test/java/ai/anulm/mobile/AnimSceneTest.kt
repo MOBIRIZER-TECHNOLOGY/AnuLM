@@ -30,6 +30,12 @@ class AnimSceneTest {
         assertEquals(listOf("pizza", "equiv", "add"), Anim.forChapter("class6_maths", 7).map { it.id })
         assertEquals("water_cycle", JSONObject(Anim.forChapter("class6_science", 8)[0].spec).getString("t"))
         assertTrue(Anim.forChapter("class6_english", 1).isEmpty())
+        // the scenes added for more chapters (dots, tally, factors, symmetry, thermometer, timeline)
+        for ((k, t) in listOf("class6_maths|1" to "dot_patterns", "class6_maths|4" to "tally_bars", "class6_maths|5" to "factor_rect",
+                "class6_maths|9" to "symmetry_fold", "class6_science|7" to "thermometer", "class6_social|4" to "timeline")) {
+            val (p, n) = k.split('|')
+            assertEquals(k, t, JSONObject(Anim.forChapter(p, n.toInt())[0].spec).getString("t"))
+        }
     }
 
     private fun t(q: String, lang: String = "en") = Anim.forQuestion(q, lang)?.let { JSONObject(it) }
@@ -49,6 +55,16 @@ class AnimSceneTest {
         assertEquals("fraction", t("Show the fraction 3/4")!!.getString("t"))                // the old one still
         assertNull(t("What is a magnet made of?"))                                          // no poles: no scene
         assertNull(t("What is photosynthesis?"))
+        // the newer Class 6 scenes
+        assertEquals("dot_patterns", t("What are triangular numbers?")!!.getString("t"))
+        assertEquals("dot_patterns", t("वर्ग संख्याएँ क्या होती हैं?", "hi")!!.getString("t"))
+        assertEquals("tally_bars", t("How do we use tally marks?")!!.getString("t"))
+        assertEquals("symmetry_fold", t("How many lines of symmetry does a square have?")!!.getString("t"))
+        assertEquals("thermometer", t("डॉक्टरी तापमापी से ताप कैसे पढ़ते हैं?", "hi")!!.getString("t"))
+        assertEquals("timeline", t("300 ई.पू. और 100 ई.पू. में कितने साल का अंतर है?", "hi")!!.getString("t"))
+        t("Find all the factors of 18")!!.let { assertEquals("factor_rect", it.getString("t")); assertEquals(18, it.getJSONObject("p").getInt("n")) }
+        t("20 के गुणनखंड लिखो", "hi")!!.let { assertEquals("factor_rect", it.getString("t")); assertEquals(20, it.getJSONObject("p").getInt("n")) }
+        for (q in listOf("What is photosynthesis?", "Who wrote the national anthem?", "What is the capital of Bihar?")) assertNull(q, t(q))
     }
 
     @Test fun freeScenesAreCheckedPieceByPiece() {

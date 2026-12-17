@@ -542,6 +542,154 @@ const T = {
                             "So India turns into the light (day) and then into the dark (night). It happens every day!")},
     ]};
   },
+  dot_patterns({k = 4}) {           // triangular and square numbers as dot pictures, then two triangles make a square
+    k = int(k, 3, 5, 4);
+    const xs = [0], v = view(-1.4, 12.2, -1.6, 4.6), dots = [], sq = [], nums = [], sqn = [];
+    for (let i = 1; i < k; i++) xs.push(xs[i - 1] + (i - 1) / 2 + 1.5 + i / 2);
+    const tri = n => n * (n + 1) / 2;
+    for (let n = 1; n <= k; n++) {
+      const cx = xs[n - 1], d0 = (n - 1) / k * 0.7;
+      for (let r = 1; r <= n; r++) for (let j = 0; j < r; j++)
+        dots.push({t: "circle", at: [cx + j - (r - 1) / 2, n - r], r: 0.3, c: "f", fill: 1, delay: d0 + 0.2 * r / n, only: true});
+      nums.push({t: "text", text: String(tri(n)), at: [cx, -1.0], c: "f", size: 22, bold: true, delay: d0 + 0.2, only: true});
+      for (let r = 0; r < n; r++) for (let j = 0; j < n; j++)
+        sq.push({t: "circle", at: [cx + j - (n - 1) / 2, n - 1 - r], r: 0.3, c: "e", fill: 1, delay: d0 + 0.2 * r / n, only: true});
+      sqn.push({t: "text", text: String(n * n), at: [cx, -1.0], c: "e", size: 22, bold: true, delay: d0 + 0.2, only: true});
+    }
+    const big = [], m = k, cx = 3.2;
+    for (let r = 0; r < m; r++) for (let j = 0; j < m; j++)
+      big.push({t: "circle", at: [cx + j - (m - 1) / 2, m - 1 - r], r: 0.32, c: j <= r ? "f" : "a", fill: 1, delay: 0.3 * (j <= r ? 0 : 1) + 0.03 * (r + j)});
+    const a = tri(m - 1), b = tri(m), seq = [...Array(k)].map((_, i) => tri(i + 1)).join(", ");
+    return {v, steps: [
+      {items: dots.concat(nums), say: both(`बिंदुओं के त्रिभुज: ${seq}। हर नई आकृति में एक पंक्ति और जुड़ती है। ये त्रिकोणीय संख्याएँ हैं।`,
+                                           `Dots in triangles: ${seq}. Each new one adds one more row. These are triangular numbers.`)},
+      {items: sq.concat(sqn), say: both(`बिंदुओं के वर्ग: ${[...Array(k)].map((_, i) => (i + 1) * (i + 1)).join(", ")}। ये वर्ग संख्याएँ हैं, जैसे ${k} × ${k} = ${k * k}।`,
+                                        `Dots in squares: ${[...Array(k)].map((_, i) => (i + 1) * (i + 1)).join(", ")}. These are square numbers, like ${k} × ${k} = ${k * k}.`)},
+      {items: big.concat([{t: "text", text: `${b} + ${a} = ${m * m}`, at: [8.6, 1.6], c: "c", size: 30, bold: true, delay: 0.6},
+                          {t: "text", text: both("दो पास-पास की त्रिकोणीय संख्याएँ", "two triangular numbers side by side"), at: [8.6, 0.4], c: "ink", size: 14, delay: 0.8}]),
+        say: both(`${b} नारंगी बिंदु और ${a} बैंगनी बिंदु मिलकर ${m} × ${m} का वर्ग बनाते हैं: ${b} + ${a} = ${m * m}।`,
+                  `${b} orange dots and ${a} purple dots fit together into a ${m} × ${m} square: ${b} + ${a} = ${m * m}.`)},
+    ]};
+  },
+  factor_rect({n = 12, p = 7}) {     // n counters in every rectangle they make: the factors; a prime makes only one row
+    n = int(n, 4, 24, 12); p = int(p, 3, 13, 7);
+    const v = view(-1, n, -2.2, 5.2), st = [], ds = [];
+    for (let d = 1; d * d <= n; d++) if (n % d === 0) ds.push(d);
+    const grid = (rows, cols, c, extra) => {
+      const it = [], x0 = (n - 1 - (cols - 1)) / 2, y0 = 2.6 + (rows - 1) / 2;
+      for (let r = 0; r < rows; r++) for (let j = 0; j < cols; j++)
+        it.push({t: "circle", at: [x0 + j, y0 - r], r: 0.36, c, fill: 1, delay: 0.5 * (r * cols + j) / (rows * cols), only: true});
+      if (extra) it.push({t: "circle", at: [x0 + cols, y0 - rows + 1], r: 0.36, c: "b", fill: 1, delay: 0.7, only: true});
+      return it;
+    };
+    for (const d of ds) st.push({items: grid(d, n / d, "a").concat([{t: "text", text: `${d} × ${n / d} = ${n}`, at: [(n - 1) / 2, -1.2], c: "a", size: 26, bold: true, delay: 0.5, only: true}]),
+      say: both(`${n} गोटियाँ: ${d} पंक्ति${d > 1 ? "याँ" : ""}, हर पंक्ति में ${n / d}। तो ${d} और ${n / d}, ${n} के गुणनखंड हैं।`,
+                `${n} counters: ${d} row${d > 1 ? "s" : ""} of ${n / d}. So ${d} and ${n / d} are factors of ${n}.`)});
+    const fs = []; for (let d = 1; d <= n; d++) if (n % d === 0) fs.push(d);
+    st.push({items: [{t: "text", text: both(`${n} के गुणनखंड:`, `Factors of ${n}:`), at: [(n - 1) / 2, 3.6], c: "ink", size: 20, only: true},
+                     {t: "text", text: fs.join(", "), at: [(n - 1) / 2, 2.0], c: "a", size: 32, bold: true, delay: 0.3, only: true}],
+      say: both(`${n} के गुणनखंड ${fs.join(", ")} हैं: ${fs.length} गुणनखंड।`, `The factors of ${n} are ${fs.join(", ")}: ${fs.length} factors.`)});
+    const half = Math.floor(p / 2);
+    st.push({items: grid(2, half, "e", p % 2 === 1).concat([{t: "text", text: both(`${p}: 2 पंक्तियाँ नहीं बनतीं`, `${p}: no 2 equal rows`), at: [(n - 1) / 2, -1.2], c: "b", size: 22, bold: true, delay: 0.5, only: true}]),
+      say: both(`अब ${p} गोटियाँ: 2 बराबर पंक्तियाँ बनाओ तो एक बच जाती है।`, `Now ${p} counters: try 2 equal rows and one is left over.`)});
+    st.push({items: grid(1, p, "c").concat([{t: "text", text: both(`${p} = 1 × ${p}: अभाज्य`, `${p} = 1 × ${p}: prime`), at: [(n - 1) / 2, -1.2], c: "c", size: 26, bold: true, delay: 0.5, only: true}]),
+      say: both(`${p} की बस एक ही पंक्ति बनती है: 1 × ${p}। इसके केवल दो गुणनखंड हैं, 1 और ${p}: यह अभाज्य संख्या है।`,
+                `${p} makes only one row: 1 × ${p}. It has just two factors, 1 and ${p}: it is a prime number.`)});
+    return {v, steps: st};
+  },
+  tally_bars() {                     // count with tally marks, then show the same counts as a bar graph
+    const v = view(-0.6, 10.6, -1.4, 8.6);
+    const rows = [["🥭", both("आम", "Mango"), 7, "f"], ["🍌", both("केला", "Banana"), 4, "d"], ["🍊", both("संतरा", "Orange"), 5, "e"], ["🍎", both("सेब", "Apple"), 3, "b"]];
+    const tally = [], bars = [];
+    rows.forEach(([em, name, n, c], i) => {
+      const y = 7 - i * 2.1, d0 = i * 0.18;
+      tally.push({t: "emoji", text: em, at: [0.2, y], size: 26, only: true, delay: d0});
+      tally.push({t: "text", text: name, at: [0.9, y - 0.25], align: "left", size: 17, only: true, delay: d0});
+      for (let m = 0; m < n; m++) {
+        const g = Math.floor(m / 5), q = m % 5, x = 4.2 + g * 2.6 + q * 0.42;
+        tally.push(q < 4 ? {t: "line", from: [x, y - 0.6], to: [x, y + 0.6], w: 3, c: "ink", only: true, delay: d0 + 0.05 * m}
+                         : {t: "line", from: [x - 1.85, y - 0.45], to: [x + 0.15, y + 0.45], w: 3, c: "b", only: true, delay: d0 + 0.05 * m});
+      }
+      tally.push({t: "text", text: String(n), at: [9.9, y - 0.25], size: 22, bold: true, c, only: true, delay: d0 + 0.4});
+      bars.push({t: "bar", x: 1.8 + i * 2.3, h: n, w: 1.3, c, label: n, delay: 0.15 * i});
+      bars.push({t: "emoji", text: em, at: [1.8 + i * 2.3, -0.8], size: 24, delay: 0.15 * i});
+    });
+    const axes = [{t: "line", from: [0.4, 0], to: [10.2, 0], w: 2}, {t: "line", from: [0.4, 0], to: [0.4, 8.2], w: 2}]
+      .concat([2, 4, 6, 8].map(y => ({t: "text", text: String(y), at: [0.0, y - 0.2], size: 13, align: "right"})))
+      .concat([2, 4, 6, 8].map(y => ({t: "line", from: [0.4, y], to: [10.2, y], w: 1, c: "grid"})));
+    return {v, steps: [
+      {items: tally, say: both("कक्षा के बच्चों से पूछा: तुम्हें कौन-सा फल पसंद है? हर जवाब के लिए एक रेखा; पाँचवीं रेखा चार को काटती है।",
+                               "We asked the class: which fruit do you like? One line for each answer; the fifth line crosses the four.")},
+      {items: [{t: "text", text: both("आम: 5 + 2 = 7", "Mango: 5 + 2 = 7"), at: [5, 8.3], c: "f", size: 20, bold: true, only: true}].concat(tally.map(t => Object.assign({}, t, {delay: 0}))),
+        say: both("पाँच-पाँच के गुच्छे गिनना आसान है: आम के लिए एक गुच्छा और 2 रेखाएँ, यानी 7।", "Bunches of five are quick to count: mango has one bunch and 2 lines, so 7.")},
+      {items: axes.concat(bars), say: both("वही गिनती दंड आलेख में: हर फल का एक दंड, जितनी गिनती उतना ऊँचा। आम सबसे ज़्यादा पसंद है!",
+                                          "The same counts as a bar graph: one bar for each fruit, as tall as its count. Mango is liked the most!")},
+    ]};
+  },
+  symmetry_fold() {                  // half a butterfly, the fold line, the mirror half; then a square's four lines
+    const v = view(-7.4, 7.4, -3.6, 3.6), c = -3.4;
+    const half = [[0, 2.1], [-1.1, 3.0], [-2.6, 2.7], [-3.0, 1.3], [-1.7, 0.3], [-2.6, -0.7], [-2.3, -2.2], [-1.0, -2.3], [0, -1.0]];
+    const L = half.map(([x, y]) => [c + x, y]), R = half.map(([x, y]) => [c - x, y]);
+    const spots = s => [{t: "circle", at: [c + s * 1.9, 1.7], r: 0.38, c: "e", fill: 1}, {t: "circle", at: [c + s * 1.6, -1.4], r: 0.28, c: "e", fill: 1}];
+    const sq = [[1.8, -2.2], [6.2, -2.2], [6.2, 2.2], [1.8, 2.2]];
+    return {v, steps: [
+      {items: [{t: "poly", pts: L, c: "g", fill: 0.75}].concat(spots(-1)), say: both("एक तितली का आधा हिस्सा।", "Half of a butterfly.")},
+      {items: [{t: "line", from: [c, 3.4], to: [c, -3.0], c: "a", w: 3, dash: true}, {t: "text", text: both("यहाँ मोड़ो", "fold here"), at: [c, -3.45], c: "a", size: 15, bold: true}],
+        say: both("बीच में एक रेखा: इस पर कागज़ मोड़ो।", "A line down the middle: fold the paper here.")},
+      {items: [{t: "poly", pts: R, c: "g", fill: 0.75}].concat(spots(1)).concat([{t: "line", from: [c, 2.3], to: [c, -2.0], c: "ink", w: 7}]),
+        say: both("दूसरा आधा ठीक वैसा ही है, दर्पण की तरह: दोनों आधे एक-दूसरे पर ठीक बैठते हैं। यह सममित रेखा है।",
+                  "The other half is just the same, like a mirror: the two halves fit exactly. This is a line of symmetry.")},
+      {items: [{t: "poly", pts: sq, c: "e", fill: true},
+               {t: "line", from: [4, 2.8], to: [4, -2.8], c: "a", w: 2, dash: true, delay: 0.1}, {t: "line", from: [1.2, 0], to: [6.8, 0], c: "a", w: 2, dash: true, delay: 0.3},
+               {t: "line", from: [1.5, -2.5], to: [6.5, 2.5], c: "b", w: 2, dash: true, delay: 0.5}, {t: "line", from: [1.5, 2.5], to: [6.5, -2.5], c: "b", w: 2, dash: true, delay: 0.7},
+               {t: "text", text: both("वर्ग: 4 सममित रेखाएँ", "Square: 4 lines"), at: [4, 2.95], c: "c", size: 18, bold: true, delay: 0.8}],
+        say: both("वर्ग को चार तरह से मोड़ सकते हैं: खड़ा, आड़ा और दोनों विकर्णों पर। उसकी 4 सममित रेखाएँ हैं।",
+                  "A square folds four ways: up and down, across, and along both diagonals. It has 4 lines of symmetry.")},
+    ]};
+  },
+  thermometer({t = 37, fever = 39}) {   // a clinical thermometer: the scale, normal body temperature, a fever
+    t = clamp(Number(t) || 37, 35, 42); fever = clamp(Number(fever) || 39, 35, 42);
+    const v = view(-5, 5, -1.4, 9.4), x = -1.2, y = T => (T - 34) * 1.05;
+    const scale = [];
+    for (let T = 35; T <= 42; T++) {
+      scale.push({t: "line", from: [x + 0.45, y(T)], to: [x + 1.05, y(T)], w: 2});
+      scale.push({t: "text", text: `${T}`, at: [x + 1.6, y(T) - 0.2], size: 15, align: "left", c: T === 37 ? "c" : "ink", bold: T === 37});
+    }
+    return {v, steps: [
+      {items: [{t: "rect", at: [x - 0.42, 0], w: 0.84, h: y(42) + 0.5, edge: "ink", lw: 2, grow: false, round: true}, {t: "circle", at: [x, 0], r: 0.75, c: "b", fill: 1},
+               {t: "text", text: "°C", at: [x + 1.6, y(42) + 0.6], size: 16, bold: true, align: "left"}].concat(scale),
+        say: both("डॉक्टरी तापमापी पर 35 °C से 42 °C तक के निशान होते हैं।", "A clinical thermometer is marked from 35 °C to 42 °C.")},
+      {items: [{t: "bar", x, h: y(t), w: 0.34, c: "b"}, {t: "arrow", from: [x + 4.6, y(t)], to: [x + 2.6, y(t)], c: "c", delay: 0.6},
+               {t: "text", text: both(`${t} °C: सामान्य`, `${t} °C: normal`), at: [x + 4.8, y(t) - 0.2], c: "c", size: 18, bold: true, align: "left", delay: 0.6}],
+        say: both(`पारा ऊपर चढ़कर ${t} पर रुका: स्वस्थ शरीर का सामान्य ताप लगभग 37 °C होता है।`, `The mercury rises and stops at ${t}: a healthy body is about 37 °C.`)},
+      {items: [{t: "bar", x, h: y(fever), w: 0.34, c: "b"}, {t: "arrow", from: [x + 4.6, y(fever)], to: [x + 2.6, y(fever)], c: "b", delay: 0.6},
+               {t: "text", text: both(`${fever} °C: बुखार`, `${fever} °C: fever`), at: [x + 4.8, y(fever) - 0.2], c: "b", size: 18, bold: true, align: "left", delay: 0.6}],
+        say: both(`${fever} °C यानी बुखार: ताप सामान्य से ${R(fever - t, 1)} डिग्री ज़्यादा है।`, `${fever} °C means a fever: ${R(fever - t, 1)} degrees above normal.`)},
+    ]};
+  },
+  timeline({a = 300, b = 100}) {      // BCE years count back, CE years count on; the gap between two BCE years
+    a = int(a, 100, 900, 300); b = int(b, 0, a - 100, 100); b = Math.round(b / 100) * 100 || 100; a = Math.max(a, b + 100);
+    const v = view(-5.6, 5.6, -2.6, 3.2), X = yr => yr / 100;   // 100 years a unit; BCE years are negative
+    const ticks = [-500, -400, -300, -200, -100, 100, 200, 300, 400, 500];
+    const lab = yr => yr < 0 ? both(`${-yr} ई.पू.`, `${-yr} BCE`) : both(`${yr} ई.`, `${yr} CE`);
+    return {v, steps: [
+      {items: [{t: "line", from: [-5.3, 0], to: [5.3, 0], w: 3}, {t: "line", from: [0, -0.35], to: [0, 0.35], w: 4, c: "a"},
+               {t: "text", text: both("सामान्य युग शुरू", "Common Era begins"), at: [0.15, 0.45], size: 15, c: "a", bold: true, align: "left"}]
+        .concat(ticks.map(yr => ({t: "line", from: [X(yr), -0.18], to: [X(yr), 0.18], w: 2})))
+        .concat(ticks.filter(yr => Math.abs(yr) % 200 === 100 || Math.abs(yr) === 500).map(yr => ({t: "text", text: lab(yr), at: [X(yr), -0.75], size: 15, bold: true, c: yr < 0 ? "b" : "e"}))),
+        say: both("एक समय-रेखा: बीच में सामान्य युग (ईसवी) की शुरुआत।", "A timeline: in the middle, the start of the Common Era.")},
+      {items: [{t: "arrow", from: [0.4, 1.4], to: [4.8, 1.4], c: "e", w: 4}, {t: "text", text: both("ईसवी (ई.): आगे गिनो →", "CE: count on →"), at: [2.6, 1.85], c: "e", size: 17, bold: true}],
+        say: both("दाईं ओर ईसवी (CE) वर्ष: 100 ई., 200 ई., ... आगे की ओर बढ़ते हैं, जैसे 2025 ई.।", "To the right, CE years: 100 CE, 200 CE, ... counting on, like 2025 CE.")},
+      {items: [{t: "arrow", from: [-0.4, 1.4], to: [-4.8, 1.4], c: "b", w: 4}, {t: "text", text: both("← ई.पू.: पीछे गिनो", "← BCE: count back"), at: [-2.6, 1.85], c: "b", size: 17, bold: true}],
+        say: both("बाईं ओर ईसा पूर्व (BCE) वर्ष पीछे की ओर गिने जाते हैं: 500 ई.पू. का समय 300 ई.पू. से पहले आता है।",
+                  "To the left, BCE years count back: 500 BCE comes before 300 BCE.")},
+      {items: [{t: "dot", at: [X(-a), 0], c: "f"}, {t: "dot", at: [X(-b), 0], c: "c", delay: 0.2},
+               {t: "arc", at: [(X(-a) + X(-b)) / 2, 0], r: (a - b) / 200, from: 0, to: 180, c: "c", w: 4, delay: 0.3},
+               {t: "text", text: both(`${a} − ${b} = ${a - b} वर्ष`, `${a} − ${b} = ${a - b} years`), at: [(X(-a) + X(-b)) / 2, -2.2], c: "c", size: 22, bold: true, delay: 0.5}],
+        say: both(`${a} ई.पू. से ${b} ई.पू. तक कितने वर्ष? दोनों ई.पू. हैं, तो घटाओ: ${a} − ${b} = ${a - b} वर्ष।`,
+                  `From ${a} BCE to ${b} BCE: both are BCE, so subtract: ${a} − ${b} = ${a - b} years.`)},
+    ]};
+  },
 };
 
 // ---------------------------------------------------------------- player

@@ -47,7 +47,11 @@ A **text** is a string or `{"hi": "...", "en": "..."}` (the engine falls back to
   `"delay": 0..0.9` = start drawing that far into the step (to stagger slices, cuts, labels).
 - Moving things (sea waves, vapour, rain, a spinning Earth, a drifting cloud) keep moving after their step,
   up to 45 s (battery), then stop; ⏸/▶ starts them again.
-- Controls under the canvas: ⏮ previous step, ⏸/▶ pause, ⏭ next step, step dots, ↻ play again.
+- The board is 480 x 300 px (it was 640 x 400: on a phone it is about 330 px wide, and 15 px labels came out at
+  8 px). The page fills its WebView: the board on top, the line under it (scrolls if long), then the step dots
+  and the buttons, which always stay in view. The WebView must be MATCH_PARENT in a fixed-height box.
+- Controls under the canvas (SVG icons, not emoji): ↻ play again, ⏮ previous step, a big ⏸/▶, ⏭ next step;
+  the step dots above them (done steps light, the current one long).
   The page also has `window.next()`, `prev()`, `toggle()`, `replay()`.
 - Bridge (when the page runs in the app's WebView): `AnuAnim.onStep(i, n, text)` on every step, `AnuAnim.onDone()`
   at the end (the player speaks the line if sound is on and gives a star on done).
@@ -107,14 +111,21 @@ Points are `[x, y]` in maths units. Common fields: `c` colour, `w` line width, `
 | `perimeter_walk` | `l=6, b=4` | an ant walks round a rectangle, the total grows |
 | `magnets` | - | unlike poles attract, like poles repel |
 | `day_night` | - | the Earth spins; the side facing the Sun has day |
+| `dot_patterns` | `k=4` | triangular numbers, square numbers as dots; two triangles make a square |
+| `factor_rect` | `n=12, p=7` | n counters in every rectangle (its factors); p makes only one row (prime) |
+| `tally_bars` | - | tally marks for fruit counts, then the same counts as a bar graph |
+| `symmetry_fold` | - | half a butterfly, the fold line, the mirror half; a square's 4 lines |
+| `thermometer` | `t=37, fever=39` | a clinical thermometer, normal body temperature, a fever |
+| `timeline` | `a=300, b=100` | BCE counts back, CE counts on; a BCE − b BCE years |
 
 All narration is in our own words, in Hindi and English.
 
 ## Which scene plays where
 
 - **Chapter screen** (`Anim.CHAPTER_SCENES`, `Anim.forChapter(packId, no)`):
-  `class6_maths` 2 angle types, 6 perimeter walk, 7 pizza + equivalent + adding fractions, 10 number line;
-  `class6_science` 4 magnets, 8 water cycle, 12 day and night.
+  `class6_maths` 1 dot patterns, 2 angle types, 4 tally to bar graph, 5 factors with counters, 6 perimeter
+  walk, 7 pizza + equivalent + adding fractions, 9 fold and match, 10 number line;
+  `class6_science` 4 magnets, 7 thermometer, 8 water cycle, 12 day and night; `class6_social` 4 timeline.
 - **Chat answers** (`Anim.forQuestion`): keyword rules (water cycle, magnets/poles, day and night, types of
   angles, perimeter, `a/d + b/d`, equivalent fractions, pizza/roti, then the older class 10 rules).
 - **Model-written scenes**: played only if `Anim.valid(json)` passes.
@@ -132,4 +143,5 @@ All narration is in our own words, in Hindi and English.
 
 - `app/src/test/.../AnimSceneTest.kt`: the Kotlin template and primitive lists match the engine, every chapter
   scene is valid, the question rules pick the right scene, bad free scenes are refused.
-- Engine smoke test (node, outside the repo): every template in both languages runs 60 s of frames without an error.
+- Engine smoke test (node, outside the repo): every template in both languages runs 60 s of frames without an error
+  and draws no text off the board.

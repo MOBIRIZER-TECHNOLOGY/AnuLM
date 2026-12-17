@@ -13,7 +13,8 @@ import org.json.JSONObject
 object Anim {
     val TEMPLATES = setOf("line_graph", "quadratic_graph", "right_triangle", "unit_circle", "ap_bars", "number_line", "ohm", "fraction",
         // Class 6 (see it move): docs/ANIM_SCENES.md
-        "fraction_pizza", "fraction_equiv", "fraction_add", "water_cycle", "angle_types", "perimeter_walk", "magnets", "day_night")
+        "fraction_pizza", "fraction_equiv", "fraction_add", "water_cycle", "angle_types", "perimeter_walk", "magnets", "day_night",
+        "dot_patterns", "factor_rect", "tally_bars", "symmetry_fold", "thermometer", "timeline")
 
     /** The drawing pieces a free scene ({"t": "items"}) may use: the engine's primitives (window.primitives). */
     val PRIMITIVES = setOf("axes", "plot", "line", "arrow", "poly", "rect", "circle", "sector", "dot", "arc", "text", "emoji", "bar",
@@ -42,6 +43,12 @@ object Anim {
     private val FRAC_ADD = Regex("""(\d{1,2})\s*/\s*(\d{1,2})\s*\+\s*(\d{1,2})\s*/\s*(\d{1,2})""")
     private val EQUIV = rx("""equivalent fraction|तुल्य भिन्न|समतुल्य भिन्न""")
     private val PIZZA = rx("""pizza|पिज़्ज़ा|पिज्जा|roti|रोटी""")
+    private val DOTS = rx("""triangular numbers?|त्रिकोणीय संख्या|square numbers?|वर्ग संख्या""")
+    private val TALLY = rx("""tally|मिलान चिह्न|टैली""")
+    private val SYMMETRY = rx("""symmetr|सममित|सममिति""")
+    private val THERMO = rx("""thermometer|तापमापी|body temperature|शरीर का (सामान्य )?ताप""")
+    private val BCE = rx("""\bBCE\b|ई\.\s?पू\.|ईसा पूर्व|timeline|समय-?रेखा""")
+    private val FACTORS = rx("""(?:factors of|factor of)\s*(\d{1,2})\b|(\d{1,2})\s*के\s*(?:सभी\s*)?गुणनखंड""")
 
     private fun nums(s: String) = Regex("""\d+(?:\.\d+)?""").findAll(s).map { it.value.toDouble() }.toList()
 
@@ -53,6 +60,15 @@ object Anim {
         if (MAGNET.containsMatchIn(q) && POLES.containsMatchIn(q)) return scene("magnets", JSONObject())
         if (DAY_NIGHT.containsMatchIn(q)) return scene("day_night", JSONObject())
         if (ANGLE_KINDS.containsMatchIn(q)) return scene("angle_types", JSONObject())
+        if (DOTS.containsMatchIn(q)) return scene("dot_patterns", JSONObject())
+        if (TALLY.containsMatchIn(q)) return scene("tally_bars", JSONObject())
+        if (SYMMETRY.containsMatchIn(q)) return scene("symmetry_fold", JSONObject())
+        if (THERMO.containsMatchIn(q)) return scene("thermometer", JSONObject())
+        if (BCE.containsMatchIn(q)) return scene("timeline", JSONObject())
+        FACTORS.find(q)?.let { m ->
+            val n = (m.groupValues[1].ifEmpty { m.groupValues[2] }).toInt()
+            if (n in 4..24) return scene("factor_rect", JSONObject().put("n", n).put("p", 7))
+        }
         if (PERIMETER.containsMatchIn(q)) {
             val n = nums(q).filter { it >= 1 && it <= 30 && it == Math.floor(it) }
             if (n.size >= 2 && !q.contains("square", true) && !q.contains("वर्ग")) return scene("perimeter_walk", JSONObject().put("l", n[0].toInt()).put("b", n[1].toInt()))
@@ -244,12 +260,18 @@ object Anim {
             sc("equiv", "Equivalent fractions", "तुल्य भिन्न", "🍫", "fraction_equiv", JSONObject().put("n", 1).put("d", 2).put("times", JSONArray().put(2).put(4))),
             sc("add", "Adding like fractions", "समान भिन्नों का जोड़", "🧮", "fraction_add", JSONObject().put("a", 1).put("b", 2).put("d", 5))),
         "class6_maths|2" to listOf(sc("angles", "Kinds of angles", "कोण के प्रकार", "📐", "angle_types")),
+        "class6_maths|1" to listOf(sc("dots", "Triangle and square numbers", "त्रिकोणीय और वर्ग संख्याएँ", "🔺", "dot_patterns")),
+        "class6_maths|4" to listOf(sc("tally", "Tally marks to a bar graph", "मिलान चिह्न से दंड आलेख", "📊", "tally_bars")),
+        "class6_maths|5" to listOf(sc("factors", "Factors with counters", "गोटियों से गुणनखंड", "🔵", "factor_rect", JSONObject().put("n", 12).put("p", 7))),
+        "class6_maths|9" to listOf(sc("fold", "Fold and match", "मोड़ो और मिलाओ", "🦋", "symmetry_fold")),
         "class6_maths|6" to listOf(sc("perimeter", "Walk round a rectangle", "आयत के चारों ओर", "🐜", "perimeter_walk", JSONObject().put("l", 6).put("b", 4))),
         "class6_maths|10" to listOf(sc("numline", "Jumps on the number line", "संख्या रेखा पर छलाँग", "🦘", "number_line",
             JSONObject().put("from", -6).put("to", 6).put("mark", JSONArray().put(2)).put("jump", -5))),
         "class6_science|8" to listOf(sc("water", "The water cycle", "जल चक्र", "💧", "water_cycle")),
         "class6_science|4" to listOf(sc("magnets", "Magnets attract and repel", "चुंबक: आकर्षण और प्रतिकर्षण", "🧲", "magnets")),
         "class6_science|12" to listOf(sc("daynight", "Day and night", "दिन और रात", "🌍", "day_night")),
+        "class6_science|7" to listOf(sc("thermo", "Reading a thermometer", "तापमापी पढ़ो", "🌡️", "thermometer", JSONObject().put("t", 37).put("fever", 39))),
+        "class6_social|4" to listOf(sc("timeline", "BCE and CE on a timeline", "समय-रेखा पर ई.पू. और ईसवी", "⏳", "timeline", JSONObject().put("a", 300).put("b", 100))),
     )
 
     fun forChapter(packId: String, chapterNo: Int): List<Scene> = CHAPTER_SCENES["$packId|$chapterNo"].orEmpty()
