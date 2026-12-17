@@ -1493,6 +1493,33 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             lang = before
             if (flags == setOf("demo")) { log("DONE"); return@launch }
         }
+        // 0e. Hands-free: too little speech is asked again (HeardCheck), in each language. Short clips are
+        //     spoken by the phone's own voice, plus silence and room noise if pushed; each goes through the
+        //     live ear exactly as a microphone utterance would.
+        if ("heard" in flags) {
+            val before = lang
+            for (l in listOf("hi", "en")) {
+                lang = l
+                if (l == "hi") { prepareHindiEar(); val t0 = System.currentTimeMillis()
+                    while (hindiEar == null && hindiEarLoading && System.currentTimeMillis() - t0 < 90_000) kotlinx.coroutines.delay(200) }
+                val said = if (l == "hi") listOf("यह", "हम्म", "चुंबक क्या होता है?") else listOf("um", "this", "What is a magnet?")
+                val clips = said.map { s -> s to File(app.cacheDir, "heard_${l}_${said.indexOf(s)}.wav").takeIf { speaker.synthesize(s, l, it) } } +
+                    listOf("silence-3s.wav", "noise-3s.wav").map { it to File(dir, it).takeIf { f -> f.exists() } }
+                live = true; liveState = "listening"
+                for ((name, f) in clips) {
+                    if (f == null) { log("HEARD $l \"$name\" skipped (no clip)"); continue }
+                    val n0 = messages.size; voiceNote = null
+                    liveHeard(withContext(Dispatchers.IO) { Mel.readWav(f) }); idle()
+                    kotlinx.coroutines.delay(300)
+                    log("HEARD $l said=\"$name\" note=${voiceNote} new_msgs=${messages.size - n0} state=$liveState " +
+                        "timing=$lastLiveTiming ${if (messages.size > n0) last() else ""}")
+                    while (speaker.speaking != null) kotlinx.coroutines.delay(200)
+                }
+                stopLive()
+            }
+            lang = before
+            if (flags == setOf("heard")) { log("DONE"); return@launch }
+        }
         // 0d. Learn, Practice and the answer sheet, per Class 6 pack and language; "show_*" leaves one screen open
         if ("learn" in flags || flags.any { it.startsWith("show_") }) {
             learnTest(flags) { log(it) }

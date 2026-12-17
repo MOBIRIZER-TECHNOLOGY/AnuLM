@@ -24,6 +24,16 @@ class HeardCheckTest {
             assertFalse("should go through: \"$t\"", HeardCheck.tooLittle(t))
     }
 
+    @Test fun phantomCaptionLinesAreAskedAgain() {
+        // What the OPPO's ear wrote for an English "this" on 17 Dec.
+        for (t in listOf("इस tutorial में हम सीखेंगे कि:", "Thanks for watching!", "Please subscribe to my channel",
+                "देखने के लिए धन्यवाद"))
+            assertTrue("should ask again: \"$t\"", HeardCheck.tooLittle(t))
+        // A real question that only mentions a tutorial goes through.
+        assertFalse(HeardCheck.tooLittle("What is a tutorial?"))
+        assertFalse(HeardCheck.tooLittle("इस tutorial में हम सीखेंगे कि पौधे भोजन कैसे बनाते हैं, यह प्रक्रिया क्या कहलाती है?"))
+    }
+
     @Test fun junkIsOnlyNoWordsAtAll() {
         assertTrue(HeardCheck.junk("*"))
         assertTrue(HeardCheck.junk(" . , "))

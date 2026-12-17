@@ -87,6 +87,14 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     }
 
     companion object {
+        private val LABELS = setOf("unsupported", "answer", "tool")
+        private val SNAKE = Regex("""[a-z]+(?:_[a-z]+)+""")
+
+        /** "unsupported", "cooking_recipe", "set_alarm": a label or a tool name, never a sentence. */
+        internal fun bareLabel(raw: String): Boolean {
+            val t = raw.trim().trimEnd('.').lowercase()
+            return t in LABELS || t in Agent.LABELS || t in Agent.TOOLS || SNAKE.matches(t)
+        }
         private val DANGLING = Regex("""(?i)[\s,;:]+(and|or|with|of|the|a|an|to|in|on|at|for|from|by|is|are|its|their|which|that|while)$""")
 
         /** A caption that ran out of tokens mid-sentence: cut back to its last full sentence, or,
@@ -354,8 +362,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             else looping(gen) || txt.endsWith("Question:") || txt.endsWith("प्रश्न:")
         }
         val raw = clean(engine.tok.bytesToText(engine.tok.bytes(out)))
-        // A bare command label ("unsupported", "answer") is no answer to a question: say so plainly instead.
-        val txt = if (raw.lowercase() in LABELS) (if (lang == "hi") "यह मुझे नहीं पता।" else "I don't know that one.") else raw
+        // A bare command label ("unsupported", "answer", or an intent such as "cooking_recipe", seen on the
+        // OPPO on 17 Dec) is no answer to a question: say so plainly instead.
+        val txt = if (bareLabel(raw)) (if (lang == "hi") "यह मुझे नहीं पता।" else "I don't know that one.") else raw
         return Answer(Kind.FREE, lang, txt, modelText = raw, stats = st, stopped = stopped)
     }
 
@@ -387,7 +396,6 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         return (1..4).any { p -> (p until n).all { tail[it] == tail[it - p] } }
     }
 
-    private val LABELS = setOf("unsupported", "answer", "tool")
 
     private fun clean(t: String) =
         t.substringBefore("\nQuestion:").substringBefore("\nप्रश्न:")

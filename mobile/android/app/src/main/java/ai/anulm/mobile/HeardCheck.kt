@@ -22,11 +22,25 @@ object HeardCheck {
     /** No letters or digits at all ("*", "...", ""). */
     fun junk(text: String): Boolean = words(text).isEmpty()
 
-    /** Junk, a lone filler word, or a lone word of one or two letters. A lone real word ("magnet",
-     *  "चुंबक", "photosynthesis") still goes through: the student may want it explained. */
+    /** Lines a speech model writes for a short burst of sound or silence (it learned them from video
+     *  captions). On the OPPO (17 Dec) an English "this" came back as "इस tutorial में हम सीखेंगे कि:". */
+    private val PHANTOMS = listOf(
+        "इस tutorial में", "इस ट्यूटोरियल में", "देखने के लिए धन्यवाद", "सब्सक्राइब", "चैनल को",
+        "thanks for watching", "thank you for watching", "subscribe", "subtitles by", "amara.org",
+    )
+
+    /** A short caption-style line with no question in it: a phantom, not the student. */
+    fun phantom(text: String): Boolean {
+        val t = text.lowercase()
+        return words(text).size <= 8 && PHANTOMS.any { it in t }
+    }
+
+    /** Junk, a phantom caption line, a lone filler word, or a lone word of one or two letters. A lone
+     *  real word ("magnet", "चुंबक", "photosynthesis") still goes through: the student may want it explained. */
     fun tooLittle(text: String): Boolean {
         val w = words(text)
         if (w.isEmpty()) return true
+        if (phantom(text)) return true
         if (w.size > 1) return false
         val only = w[0]
         return only in FILLERS || only.count { it.isLetter() } <= 2 && only.none { it.isDigit() }
