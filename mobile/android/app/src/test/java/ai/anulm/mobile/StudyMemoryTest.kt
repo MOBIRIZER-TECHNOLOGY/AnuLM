@@ -100,4 +100,16 @@ class StudyMemoryTest {
         assertEquals(0, m.store.all(MemoryStore.Kind.FACT).size)
         assertEquals(1, m.store.all(MemoryStore.Kind.EPISODE).size)   // the diary stays
     }
+
+    @Test fun aQuestionAskedAgainIsOneLineWithEveryCopy() {
+        val m = memory()
+        m.chatted(1, "What is a magnet?", at = 1_000L)
+        m.chatted(2, "what is a  magnet", at = 2_000L)
+        m.chatted(3, "Why do plants need sunlight?", at = 3_000L)
+        val asked = m.entries(hi = false).second.filter { it.chat }
+        assertEquals(listOf("Why do plants need sunlight?", "what is a magnet"), asked.map { it.text })
+        assertEquals(2, asked[1].times)
+        asked[1].ids.forEach { m.forget(it) }
+        assertEquals(listOf("Why do plants need sunlight?"), m.entries(hi = false).second.filter { it.chat }.map { it.text })
+    }
 }

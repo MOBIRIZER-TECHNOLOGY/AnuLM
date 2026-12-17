@@ -71,7 +71,7 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
                 Text(tr(lang, "Only on this phone. Nothing is sent anywhere.", "सिर्फ़ इसी फ़ोन में। कहीं नहीं भेजा जाता।"),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            vm.memoryUndo?.let { gone ->
+            vm.memoryUndo.firstOrNull()?.let { gone ->
                 item {
                     Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
                         Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -97,7 +97,7 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
             if (asked.isNotEmpty()) {
                 item { SectionTitle(tr(lang, "Questions you asked", "तुम्हारे पूछे सवाल") + " (${asked.size})") }
                 items(if (allAsked) asked else asked.take(5), key = { "q${it.id}" }) { e ->
-                    MemoryRow(e, Icons.Rounded.QuestionAnswer, 0xFF8E24AA, lang) { vm.forgetMemory(e.id) } }
+                    MemoryRow(e, Icons.Rounded.QuestionAnswer, 0xFF8E24AA, lang) { vm.forgetMemories(e.ids) } }
                 if (asked.size > 5) item {
                     TextButton(onClick = { allAsked = !allAsked }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (allAsked) tr(lang, "Show fewer", "कम दिखाओ") else tr(lang, "Show all ${asked.size}", "सभी ${asked.size} दिखाओ"),
@@ -131,7 +131,8 @@ private fun MemoryRow(e: StudyMemory.Entry, icon: ImageVector, tint: Long, lang:
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(e.text, style = MaterialTheme.typography.bodyLarge.fit(e.text), color = MaterialTheme.colorScheme.onSurface)
-                Text(e.date, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val asked = if (e.times > 1) " · " + tr(lang, "asked ${e.times} times", "${e.times} बार पूछा") else ""
+                Text(e.date + asked, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाओ: ") + e.text }) {
                 Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)

@@ -1159,8 +1159,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Bumped after the memory screen deletes or restores a line, so it reads the list again. */
     var memoryVersion by mutableStateOf(0)
         private set
-    /** The last line deleted on the memory screen, for "undo" (null after undo, or once deleting everything). */
-    var memoryUndo by mutableStateOf<ai.anulm.sdk.memory.MemoryStore.Item?>(null)
+    /** The lines last deleted on the memory screen (one question's copies together), for "undo" (empty after
+     *  undo, or once deleting everything). */
+    var memoryUndo by mutableStateOf<List<ai.anulm.sdk.memory.MemoryStore.Item>>(emptyList())
         private set
 
     /** Disk work off the main thread; then (on the main thread) [after] and a fresh list. */
@@ -1170,10 +1171,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.Main) { after(r); memoryVersion++ }
         }
     }
-    fun forgetMemory(id: Long) = memoryWork({ memory.forget(id) }) { it?.let { gone -> memoryUndo = gone } }
-    fun undoForget() { val it = memoryUndo ?: return; memoryUndo = null; memoryWork({ memory.restore(it) }) }
-    fun forgetAllMemory() { memoryUndo = null; memoryWork({ memory.forgetAll() }) }
-    fun dropUndo() { memoryUndo = null }
+    fun forgetMemory(id: Long) = forgetMemories(listOf(id))
+    fun forgetMemories(ids: List<Long>) = memoryWork({ ids.mapNotNull { memory.forget(it) } }) { gone -> if (!gone.isNullOrEmpty()) memoryUndo = gone }
+    fun undoForget() { val back = memoryUndo; if (back.isEmpty()) return; memoryUndo = emptyList(); memoryWork({ back.forEach { memory.restore(it) } }) }
+    fun forgetAllMemory() { memoryUndo = emptyList(); memoryWork({ memory.forgetAll() }) }
+    fun dropUndo() { memoryUndo = emptyList() }
 
     /** A Learn step or practice set into the diary; never fails the session. */
     private fun diary(packId: String, chapterNo: Int?, write: (String, String, Int, String, String) -> Unit) {

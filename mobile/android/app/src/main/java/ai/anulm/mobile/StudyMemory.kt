@@ -157,19 +157,31 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
     }
 
     /** One line of the "What I remember" screen (MemoryScreen.kt). */
-    class Entry(val id: Long, val fact: Boolean, val text: String, val date: String, val chat: Boolean = false)
+    class Entry(val id: Long, val fact: Boolean, val text: String, val date: String, val chat: Boolean = false,
+                val ids: List<Long> = listOf(id)) {
+        /** How many times this question was asked (its copies are shown once). */
+        val times get() = ids.size
+    }
 
     /** Everything saved, for the memory screen: the facts the child told, then the study diary; newest first. */
     fun entries(hi: Boolean): Pair<List<Entry>, List<Entry>> {
         // "17 दिसंबर", not the clipped "17 दिस॰"
         val fmt = SimpleDateFormat(if (hi) "d MMMM" else "d MMM", if (hi) Locale("hi", "IN") else Locale.ENGLISH)
         val facts = store.all(MemoryStore.Kind.FACT).asReversed().map { Entry(it.id, true, it.text, fmt.format(java.util.Date(it.at))) }
-        val diary = store.all(MemoryStore.Kind.EPISODE).asReversed().map {
+        val items = store.all(MemoryStore.Kind.EPISODE).asReversed()
+        // The same question asked again (a new chat each time) is one line, newest date, with every copy's id so a
+        // delete removes them all: the OPPO showed "What is a magnet?" twice.
+        val copies = items.filter { it.tags["type"] == "chat" }.groupBy { sameQuestion(it.text) }
+        val diary = items.mapNotNull {
             val chat = it.tags["type"] == "chat"
-            Entry(it.id, false, if (chat) it.text else line(it, hi, null), fmt.format(java.util.Date(it.at)), chat)
+            val ids = if (chat) copies[sameQuestion(it.text)]!!.map { c -> c.id } else listOf(it.id)
+            if (chat && ids.first() != it.id) null
+            else Entry(it.id, false, if (chat) it.text else line(it, hi, null), fmt.format(java.util.Date(it.at)), chat, ids)
         }
         return facts to diary
     }
+
+    private fun sameQuestion(t: String) = Agent.fold(t).filter { it.isLetterOrDigit() }
 
     /** Deletes one saved line; returns it, so the screen can put it back ("undo"). */
     fun forget(id: Long): MemoryStore.Item? = store.all().firstOrNull { it.id == id }?.also { store.forget(id) }
