@@ -172,3 +172,70 @@ if __name__ == "__main__":
         if name.startswith("test_") and callable(fn):
             fn()
             print("ok", name)
+
+
+def test_full_is_not_scored_without_argument_gold():
+    # the fresh set as written: tools only. An empty span is "no time" / "torch off", so a right plan failed on it.
+    rec = {"parts": 2, "gold": [{"kind": "tool", "tool": "flashlight", "args": {}},
+                                {"kind": "tool", "tool": "set_alarm", "args": {}}]}
+    plan = [{"kind": "tool", "tool": "flashlight", "typed": {"on": True}},
+            {"kind": "tool", "tool": "set_alarm", "typed": {"time": [21, 0, 0]}}]
+    assert Q.judge(plan, rec) == {"split": True, "parts": True, "tools": True, "full": None}
+    assert Q.judge(plan[:1], rec)["full"] is None
+    # with the arguments given, full is scored as usual
+    rec["gold"][0]["args"], rec["gold"][1]["args"] = {"state": "on"}, {"time": "9 pm"}
+    assert Q.judge(plan, rec)["full"] is True
+    plan[1]["typed"] = {"time": [9, 0, 0]}
+    assert Q.judge(plan, rec)["full"] is False
+    # tools without arguments need none
+    assert Q.args_known([{"kind": "tool", "tool": "calculator", "value": "4", "args": {}},
+                         {"kind": "tool", "tool": "datetime", "args": {}}, {"kind": "answer"}])
+
+
+def test_a_helpline_by_name_is_its_number():
+    rec = {"parts": 1, "gold": [{"kind": "tool", "tool": "call", "args": {"contact": "an ambulance"}}]}
+    assert Q.judge([{"kind": "tool", "tool": "call", "typed": {"number": "108", "contact": None}}], rec)["full"]
+    assert Q.judge([{"kind": "tool", "tool": "call", "typed": {"number": None, "contact": "the ambulance"}}], rec)["full"]
+    assert not Q.judge([{"kind": "tool", "tool": "call", "typed": {"number": "112", "contact": None}}], rec)["full"]
+    assert Q.canon({"number": None, "contact": "ravi"}) == {"number": None, "contact": "ravi"}
+
+
+def test_a_time_whose_date_says_another_part_of_the_day_has_two_readings():
+    g = {"kind": "tool", "tool": "set_reminder", "args": {"text": "किराया देने", "time": "शाम 3:45 बजे", "date": "आज रात"}}
+    rec = {"parts": 1, "gold": [g]}
+    step = lambda h: [{"kind": "tool", "tool": "set_reminder", "typed": {"text": "किराया देने", "when": [h, 45, 0]}}]  # noqa: E731
+    assert Q.judge(step(3), rec)["full"] and Q.judge(step(15), rec)["full"]      # रात (date) or शाम (time)
+    assert not Q.judge(step(4), rec)["full"]
+    one = {"kind": "tool", "tool": "set_alarm", "args": {"time": "7 बजे", "date": "कल"}}      # no part of the day: one reading
+    assert len(Q.gold_options(one)) == 1
+
+
+def test_fresh_argument_gold_is_spans_of_its_messages():
+    f = DATA / "multiquery_eval_fresh_1215.jsonl"
+    if not f.exists():
+        return
+    recs = [json.loads(line) for line in open(f, encoding="utf-8")]
+    ids = {r["id"] for r in recs}
+    assert set(Q.FRESH_ARGS) <= ids
+    for r in recs:
+        r2 = Q.fill_args(r)              # asserts every span is in the message
+        assert Q.args_known(r2["gold"]), r["id"]
+        assert r["gold"] == json.loads(open(f, encoding="utf-8").readlines()[recs.index(r)])["gold"]   # file untouched
+
+
+def test_reminder_note_and_contact_spans_2026_12_17():
+    import agent as A
+    args = lambda q: A.plan(q, intent=lambda m: "general_quirky", calc=A.calc)[-1]["args"]  # noqa: E731
+    assert args("Volume down a bit and set a reminder tonight to submit the form")["text"] == "submit the form"
+    assert args("could you set a reminder on Monday to pay the bill")["text"] == "pay the bill"
+    assert args("कृपया शुक्रवार को 4 बजे पौधों को पानी देने की याद दिलाना")["text"] == "पौधों को पानी देने"
+    assert args("आज रात दोपहर 4:45 बजे किराया देने की याद दिलाना")["text"] == "किराया देने"
+    assert args("कृपया मुझे रात 2 बजे दवा लेना याद दिला देना")["text"] == "दवा लेना"
+    assert args("मुझे याद दिलाना कि दवा लेनी है")["text"] == "दवा लेनी है"
+    assert args("याद दिला देना कि दूध लाना है")["text"] == "दूध लाना है"
+    assert args("can you turn the volume up, then save a note that I will come tomorrow")["text"] == "I will come tomorrow"
+    assert args("anulm aata likh lo")["text"] == "aata"
+    assert args("anulm mujhe recharge karne ka reminder do subah 4 baje")["text"] == "recharge karne"
+    assert args("send a message to Joseph saying the meeting is at 5")["contact"] == "Joseph"
+    assert args("send a message to the landlord saying I will be late")["contact"] == "the landlord"
+    assert args("डॉक्टर साहब को कॉल करो")["contact"] == "डॉक्टर साहब"

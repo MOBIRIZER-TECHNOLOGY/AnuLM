@@ -459,16 +459,21 @@ NUM_WORDS = r"one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fif
 
 
 def reminder_text(q: str) -> str:
-    t = after(q, r"\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b|^\s*reminder\s*:")
-    if not t:   # Hindi: "<what> की याद दिलाना" / "याद दिलाना कि <what>"
+    # "set a reminder tonight to X", "set a reminder on Monday to X": the day between "reminder" and "to"
+    t = after(q, r"\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder\s+(?:(?:tonight|tomorrow|today|"
+                 r"(?:on|this|next|coming)\s+[a-z]+)\s+)?(to|for)\b|^\s*reminder\s*:")
+    if not t:   # Hindi: "<what> की याद दिलाना" / "याद दिलाना कि <what>" / "<what> याद दिला देना"
         m = re.search(r"(.+?)\s*(?:की|का|के)\s*याद\s*दिला", q)
-        t = m.group(1) if m else after(q, r"याद\s*दिला\w*\s*(कि)?")
+        t = m.group(1) if m else after(q, r"याद\s*दिला[\w\u0900-\u097f]*(?:\s+(?:देना|दो|दीजिए))?\s*(कि)?")   # vowel signs too
+        if not m and re.fullmatch(r"(?:देना|दो|दीजिए|दीजियेगा)?", t):
+            m = re.search(r"(.+?)\s*याद\s*दिला", q)
+            t = m.group(1) if m else t
     if not t:   # Hinglish: "<what> yaad dilana", "<what> ka reminder do", "yaad dila dena ki <what>"
         t = after(q, r"\byaad\s*dila\w*(\s+dena)?\s+ki\b")
         if not t:
             m = re.search(r"(.+?)\s*(?:\b(?:ka|ki|ke)\s+)?(?:\breminder\b|\byaad\s*dila)", q, re.I)
             t = m.group(1) if m else ""
-        t = re.sub(r"\b(aaj|kal|parso|subah|dopahar|shaam|sham|raat|mujhe|please|zara|abhi)\b|\b\w+var\s+ko\b|\d{1,2}([:.]\d{2})?\s*baje\b", "", t, flags=re.I)
+        t = re.sub(r"\b(aaj|kal|parso|subah|dopahar|shaam|sham|raat|mujhe|please|zara|abhi|anulm)\b|\b\w+var\s+ko\b|\d{1,2}([:.]\d{2})?\s*baje\b", "", t, flags=re.I)
     t = re.sub(r"\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b", "", t, flags=re.I)
     t = re.sub(r"\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b", "", t, flags=re.I)
     # The time and the day said in words belong to "when", not to the text: "at three o'clock", "at five
@@ -477,14 +482,14 @@ def reminder_text(q: str) -> str:
     t = re.sub(r"\b(?:(?:this|next|on|coming)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", "", t, flags=re.I)
     t = re.sub(r"\bin the (?:morning|afternoon|evening|night)\b|\bat (?:night|noon|midnight)\b", "", t, flags=re.I)
     t = re.sub(r"\d+\s*(?:मिनट|घंटे)\s*(?:बाद|में)", "", t)
-    t = re.sub(r"(कल|आज|सुबह|शाम|रात|दोपहर|मुझे)\s*", "", t)
-    t = re.sub(r"\d{1,2}\s*बजे", "", norm_digits(t))
+    t = re.sub(r"(कल|आज|परसों|सुबह|शाम|रात|दोपहर|मुझे|कृपया|ज़रा|ज़रा|जरा|अनुलम)\s*|\S+वार\s+को\s*", "", t)
+    t = re.sub(r"\d{1,2}(?:[:.]\d{2})?\s*बजे", "", norm_digits(t))
     t = re.sub(r"\s+", " ", t).strip(" ,.")
     return re.sub(r"^(to|about|that)\s+", "", t, flags=re.I)
 
 
 def note_text(q: str) -> str:
-    t = after(q, r"\b(?:add|make|write|take)\s+(?:a\s+)?note\b\s*(?:that\b)?\s*:?|\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?")
+    t = after(q, r"\b(?:add|make|write|take|save)\s+(?:a\s+)?note\b\s*(?:that\b)?\s*:?|\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?")
     t = re.sub(r"\s*\b(to|in|on|as)\s+(my\s+|the\s+|a\s+)?(shopping\s+)?(list|notes?)\b.*$", "", t, flags=re.I)
     if re.search(r"(लिस्ट|सूची|नोट)\s*में", q):     # "मेरी लिस्ट में आटा और दाल जोड़ो"
         m = re.search(r"(?:लिस्ट|सूची|नोट)\s*में\s*(.+?)\s*(जोड़ो|डालो|लिखो|जोड़ दो)?$", q)
@@ -495,7 +500,7 @@ def note_text(q: str) -> str:
         t = m.group(1)
     m = re.search(r"^(.+?)\s+(?:note|likh)\s*(?:karo|kar lo|kar do|lo|do)?\s*$", q.strip(" ,."), re.I)
     if not t.strip(" ,.") and m:                 # Hinglish: "aata aur daal note karo"
-        t = m.group(1)
+        t = re.sub(r"^(?:(?:hey\s+)?anulm|please|zara)\s+", "", m.group(1), flags=re.I)
     return t.strip(" ,.")
 
 
@@ -581,9 +586,10 @@ def email_contact(q: str) -> str:
     return "" if not name or name.split()[-1].lower() in NOT_A_NAME else name
 
 
-CONTACT_HI = re.compile(r"(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+)\s+(?:ko|को)\s+"
+CONTACT_HI = re.compile(r"(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+(?:\s+(?:साहब|जी|sahab|saheb|ji))?)\s+(?:ko|को)\s+"
                         r"(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)", re.I)
-CONTACT_EN = re.compile(LEAD + r"(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)", re.I)
+CONTACT_EN = re.compile(LEAD + r"(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)"
+                        r"|\bsend\s+(?:an?\s+)?(?:message|text|sms|msg)\s+to\s+((?:my\s+|the\s+)?\S+)", re.I)
 NOT_A_NAME = {"me", "the", "a", "an", "to", "him", "her", "them", "back", "now", "it", "this", "that", "please",
               "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us", "contact", "संपर्क"}
 
@@ -594,7 +600,7 @@ def contact_of(q: str) -> str:
     name = ((m.group(1) or "") + m.group(2)) if m else ""
     if not name:
         m = CONTACT_EN.search(q)
-        name = m.group(1) if m else ""
+        name = (m.group(1) or m.group(2)) if m else ""
     name = name.strip(" ,.:;!?")
     last = name.split()[-1].lower() if name else ""
     return "" if not name or last in NOT_A_NAME or any(c.isdigit() for c in name) else name

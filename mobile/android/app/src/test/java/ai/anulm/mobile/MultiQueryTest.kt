@@ -122,4 +122,21 @@ class MultiQueryTest {
         assertTrue(Agent.conditional("when I get home, call mom") && Agent.conditional("ghar pahunchun to mummy ko call karna"))
         assertFalse(Agent.conditional("when is my alarm"))
     }
+
+    @Test fun reminderNoteAndContactSpans20261217() {   // agent.py: tests/test_multiquery.py test_reminder_note_and_contact_spans_2026_12_17
+        fun args(q: String) = a.phonePlan(q).last().args
+        assertEquals("submit the form", args("Volume down a bit and set a reminder tonight to submit the form")["text"])
+        assertEquals("pay the bill", args("could you set a reminder on Monday to pay the bill")["text"])
+        assertEquals("पौधों को पानी देने", args("कृपया शुक्रवार को 4 बजे पौधों को पानी देने की याद दिलाना")["text"])
+        assertEquals("किराया देने", args("आज रात दोपहर 4:45 बजे किराया देने की याद दिलाना")["text"])
+        assertEquals("दवा लेना", args("कृपया मुझे रात 2 बजे दवा लेना याद दिला देना")["text"])
+        assertEquals("दवा लेनी है", args("मुझे याद दिलाना कि दवा लेनी है")["text"])
+        assertEquals("दूध लाना है", args("याद दिला देना कि दूध लाना है")["text"])
+        assertEquals("I will come tomorrow", args("can you turn the volume up, then save a note that I will come tomorrow")["text"])
+        assertEquals("aata", args("anulm aata likh lo")["text"])
+        assertEquals("recharge karne", args("anulm mujhe recharge karne ka reminder do subah 4 baje")["text"])
+        assertEquals("Joseph", args("send a message to Joseph saying the meeting is at 5")["contact"])
+        assertEquals("the landlord", args("send a message to the landlord saying I will be late")["contact"])
+        assertEquals("डॉक्टर साहब", args("डॉक्टर साहब को कॉल करो")["contact"])
+    }
 }

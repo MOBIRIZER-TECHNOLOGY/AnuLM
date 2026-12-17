@@ -163,6 +163,38 @@ What this says:
 
 Full tables: `logs/agent_distill/multiquery_baseline.md` (logs/ is not committed).
 
+### How "full" is scored (2026-12-17)
+
+"full" = the right steps in order and every argument equal after the phone's parsers (time, seconds, number,
+contact, text casefolded without end punctuation; a calculator's value as a number; a copied result either
+linked by `uses` or equal). One normalisation for the gold and every planner:
+
+- **No argument gold, no full.** A tool step that takes arguments but has none in the gold makes "full"
+  unscorable for that message (`args_known`; reported as None and left out of the full %). The fresh set
+  (`multiquery_eval_fresh_1215.jsonl`) was written tools-only, so every system scored 0 % full on its argument
+  kinds (24-32 % overall) although the plans were right: an empty span reads as "no time", "torch off". Its
+  arguments are now in `eval_multiquery.FRESH_ARGS` (written from the messages alone, spans checked; the file
+  is unchanged), with `uses: 0` on its chains.
+- **A helpline by name is its number**: "call the ambulance" = 108 (`agent.HELPLINES`), as the app dials it.
+- **Two readings when date and time disagree on the part of the day** ("आज रात शाम 3:45 बजे", generator
+  wording): the parser on "time date" (3:45) and the time span alone (15:45) are both right.
+- `--rescore <run.json>` judges an earlier run's saved plans again with no planner and no GPU.
+
+After this and six rules-parser fixes in both ports (reminder text after "set a reminder tonight to", Hindi
+reminder text with dates / "कृपया" / "4:45 बजे" / "… याद दिला देना", "save a note that", "anulm" in Hinglish
+texts, "send a message to X saying", "डॉक्टर साहब"), full %, all messages:
+
+| set | phone | pc | model v11 | model v14 |
+|---|---|---|---|---|
+| fresh (72), before | 32 | 24 | 28 | 26 |
+| fresh, after | 89 | 72 | 93 | 89 |
+| main (591), before | 59 | 49 | 94 | 93 |
+| main, after | 66 | 57 | 96 | 95 |
+
+Phone and PC full now equal their tools score on both sets except the PC's chains (no `uses`, P9). The model's
+remaining argument errors (copying a calculator result into an unrelated later step, short Hindi / Hinglish
+spans, free text cut at "और") and the plan for them: `logs/agent_distill/multiquery_full_diagnosis.md`.
+
 ## 4. Code changes needed (proposals, not made)
 
 None of these are made in this change; each needs the Python reference and the Kotlin port changed

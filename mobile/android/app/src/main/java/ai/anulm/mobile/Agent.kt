@@ -266,15 +266,18 @@ class Agent(private val intent: (String) -> String,
         private const val NUM_WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|forty-five|fifty|half past \\w+|quarter (?:past|to) \\w+"
 
         fun reminderText(q: String): String {
-            var t = after(q, """\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder (to|for)\b|^\s*reminder\s*:""")
-            if (t.isEmpty()) {
+            // "set a reminder tonight to X", "set a reminder on Monday to X": the day between "reminder" and "to"
+            var t = after(q, """\bremind(?:ing)? me (to|about|that)\b|\bremind(?:ing)? me\b|reminder\s+(?:(?:tonight|tomorrow|today|(?:on|this|next|coming)\s+[a-z]+)\s+)?(to|for)\b|^\s*reminder\s*:""")
+            if (t.isEmpty()) {   // Hindi: "<what> की याद दिलाना" / "याद दिलाना कि <what>" / "<what> याद दिला देना"
                 val m = Regex("""(.+?)\s*(?:की|का|के)\s*याद\s*दिला""").find(q)
-                t = m?.groupValues?.get(1) ?: after(q, """याद\s*दिला[\p{L}\p{M}]*\s*(कि)?""")
+                t = m?.groupValues?.get(1) ?: after(q, """याद\s*दिला[\p{L}\p{M}]*(?:\s+(?:देना|दो|दीजिए))?\s*(कि)?""")
+                if (m == null && Regex("""(?:देना|दो|दीजिए|दीजियेगा)?""").matches(t))
+                    Regex("""(.+?)\s*याद\s*दिला""").find(q)?.let { t = it.groupValues[1] }
             }
             if (t.isEmpty()) {   // Hinglish: "<what> yaad dilana", "<what> ka reminder do", "yaad dila dena ki <what>"
                 t = after(q, """\byaad\s*dila\w*(\s+dena)?\s+ki\b""")
                 if (t.isEmpty()) t = rxi("""(.+?)\s*(?:\b(?:ka|ki|ke)\s+)?(?:\breminder\b|\byaad\s*dila)""").find(q)?.groupValues?.get(1) ?: ""
-                t = rxi("""\b(aaj|kal|parso|subah|dopahar|shaam|sham|raat|mujhe|please|zara|abhi)\b|\b\w+var\s+ko\b|\d{1,2}([:.]\d{2})?\s*baje\b""").replace(t, "")
+                t = rxi("""\b(aaj|kal|parso|subah|dopahar|shaam|sham|raat|mujhe|please|zara|abhi|anulm)\b|\b\w+var\s+ko\b|\d{1,2}([:.]\d{2})?\s*baje\b""").replace(t, "")
             }
             t = rxi("""\b(tomorrow|today|tonight|at\s+\d{1,2}([:.]\d{2})?\s*(am|pm)?|in the (morning|evening))\b""").replace(t, "")
             t = rxi("""\b(?:in|after)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|seconds?)(?:\s+from now)?\b""").replace(t, "")
@@ -283,14 +286,14 @@ class Agent(private val intent: (String) -> String,
             t = rxi("""\b(?:(?:this|next|on|coming)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b""").replace(t, "")
             t = rxi("""\bin the (?:morning|afternoon|evening|night)\b|\bat (?:night|noon|midnight)\b""").replace(t, "")
             t = Regex("""\d+\s*(?:मिनट|घंटे)\s*(?:बाद|में)""").replace(t, "")
-            t = Regex("""(कल|आज|सुबह|शाम|रात|दोपहर|मुझे)\s*""").replace(t, "")
-            t = Regex("""\d{1,2}\s*बजे""").replace(normDigits(t), "")
+            t = Regex("""(कल|आज|परसों|सुबह|शाम|रात|दोपहर|मुझे|कृपया|ज\u093cरा|\u095bरा|जरा|अनुलम)\s*|\S+वार\s+को\s*""").replace(t, "")
+            t = Regex("""\d{1,2}(?:[:.]\d{2})?\s*बजे""").replace(normDigits(t), "")
             t = Regex("""\s+""").replace(t, " ").trim(' ', ',', '.')
             return rxi("""^(to|about|that)\s+""").replace(t, "")
         }
 
         fun noteText(q: String): String {
-            var t = after(q, """\b(?:add|make|write|take)\s+(?:a\s+)?note\b\s*(?:that\b)?\s*:?|\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?""")
+            var t = after(q, """\b(?:add|make|write|take|save)\s+(?:a\s+)?note\b\s*(?:that\b)?\s*:?|\bnote\s+(?:karo|kar lo|kar do)\b\s*:?|\blikh\s+lo\b\s*:?|\bnote\b\s*(down)?\s*:?|\badd\b|\bput\b|\bsave\b|नोट\s*(करो|कर लो|बनाओ|लिखो)?\s*:?|लिख\s*लो\s*:?""")
             t = rxi("""\s*\b(to|in|on|as)\s+(my\s+|the\s+|a\s+)?(shopping\s+)?(list|notes?)\b.*$""").replace(t, "")
             if (Regex("""(लिस्ट|सूची|नोट)\s*में""").containsMatchIn(q)) {
                 Regex("""(?:लिस्ट|सूची|नोट)\s*में\s*(.+?)\s*(जोड़ो|डालो|लिखो|जोड़ दो)?$""").find(q)?.let { t = it.groupValues[1] }
@@ -299,7 +302,9 @@ class Agent(private val intent: (String) -> String,
             rxi("""\blist\s+(?:mein|me)\s+(.+?)\s+(?:add|daal|dal|likh)\w*(?:\s+(?:karo|kar do|do|lo|dena))?$""").find(q)?.let { t = it.groupValues[1] }
             // Hinglish: "aata aur daal note karo"
             if (t.trim(' ', ',', '.').isEmpty())
-                rxi("""^(.+?)\s+(?:note|likh)\s*(?:karo|kar lo|kar do|lo|do)?\s*$""").find(q.trim(' ', ',', '.'))?.let { t = it.groupValues[1] }
+                rxi("""^(.+?)\s+(?:note|likh)\s*(?:karo|kar lo|kar do|lo|do)?\s*$""").find(q.trim(' ', ',', '.'))?.let {
+                    t = rxi("""^(?:(?:hey\s+)?anulm|please|zara)\s+""").replace(it.groupValues[1], "")
+                }
             return t.trim(' ', ',', '.')
         }
 
@@ -359,15 +364,15 @@ class Agent(private val intent: (String) -> String,
             return if (name.isEmpty() || name.split(Regex("""\s+""")).last().lowercase() in NOT_A_NAME) "" else name
         }
 
-        private val CONTACT_HI = rxi("""(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+)\s+(?:ko|को)\s+(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)""")
-        private val CONTACT_EN = rxi("""$LEAD(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)""")
+        private val CONTACT_HI = rxi("""(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+(?:\s+(?:साहब|जी|sahab|saheb|ji))?)\s+(?:ko|को)\s+(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)""")
+        private val CONTACT_EN = rxi("""$LEAD(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)|\bsend\s+(?:an?\s+)?(?:message|text|sms|msg)\s+to\s+((?:my\s+|the\s+)?\S+)""")
         private val NOT_A_NAME = setOf("me", "the", "a", "an", "to", "him", "her", "them", "back", "now", "it", "this", "that", "please",
             "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us", "contact", "संपर्क")
 
         /** Who a call or message is for, when no number is given: "Rahul ko call karo", "phone my boss". */
         fun contactOf(q: String): String {
             var name = CONTACT_HI.find(q)?.let { it.groupValues[1] + it.groupValues[2] } ?: ""
-            if (name.isEmpty()) name = CONTACT_EN.find(q)?.groupValues?.get(1) ?: ""
+            if (name.isEmpty()) name = CONTACT_EN.find(q)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } } ?: ""
             name = name.trim(' ', ',', '.', ':', ';', '!', '?')
             val last = name.split(Regex("""\s+""")).last().lowercase()
             return if (name.isEmpty() || last in NOT_A_NAME || name.any { it.isDigit() }) "" else name

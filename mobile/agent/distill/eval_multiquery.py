@@ -22,6 +22,12 @@ Three scores a message, for each planner:
           (eval_multistep.norm_spans / norm_rule: alarm time, number, contact, text), a copied result either
           linked (uses) or equal; "answer" and "unsupported" both accept a step that answers (no model can
           tell them apart without the intent model); "no_action" is right only with no tool step at all.
+          The same normalisation for the gold and every planner (canon, gold_options): a helpline by name is its
+          number ("the ambulance" = 108, agent.HELPLINES); a time whose date names another part of the day
+          ("आज रात शाम 3:45 बजे") may be read either way. full is NOT scored (None, left out of the full %) where
+          the gold gives no arguments (args_known): the fresh set was written tools-only; its arguments are in
+          FRESH_ARGS (fill_args), written 2026-12-17 from the messages alone.
+  --rescore <json> judges the plans an earlier run saved again: a scorer change needs no planner and no GPU.
 
 Planners:
   phone   the app's path with no model: agent.plan (the rules, with the knowledge pack) through
@@ -406,8 +412,161 @@ def same_number(a, b) -> bool:
         return str(a) == str(b)
 
 
+NO_ARGS = {"calculator", "datetime"}       # tools whose gold has no argument spans (a calculator has its value)
+
+
+def args_known(gold: list[dict]) -> bool:
+    """Whether the gold gives every tool step's arguments. A tools-only gold (the fresh set as written: every
+    step "args": {}) cannot score "full": an empty span typed by the phone's parsers is "no time", "no contact",
+    "torch off", so every right plan would fail on it (2026-12-17, logs/agent_distill/multiquery_full_diagnosis.md)."""
+    return all(g["kind"] != "tool" or g["tool"] in NO_ARGS or g.get("args") for g in gold)
+
+
+def canon(d: dict) -> dict:
+    """One spelling for one action, the same for the gold and every planner: a call / SMS to a public helpline
+    by name ("the ambulance", "पुलिस") is a call to its number (agent.HELPLINES), as the app dials it."""
+    d = json.loads(json.dumps(d))       # json round trip: a time as a tuple (gold) and as a list (a plan) is one time
+    c = d.get("contact")
+    if c and not d.get("number"):
+        w = re.sub(r"^(the|an|a)\s+", "", str(c).strip().casefold())
+        if w in P.HELPLINES:
+            d["number"], d["contact"] = P.HELPLINES[w], None
+    return d
+
+
+# a part of the day said in the time span itself
+DAYPART = re.compile(r"\b(am|pm|a\.m\.|p\.m\.|morning|evening|night|afternoon|subah|shaam|sham|dopahar|raat)\b"
+                     r"|सुबह|शाम|दोपहर|रात", re.I)
+
+
+def gold_options(g: dict) -> list[dict]:
+    """The typed gold values a step may have. Normally one. A message whose date and time disagree on the part
+    of the day ("आज रात शाम 3:45 बजे", tonight in the evening at 3:45: generator wording) has two readings: the
+    phone's parser on "time date" lets the date's रात win (3:45), the time span alone says शाम (15:45). Both
+    are right; the day offset is the same in both."""
+    base = canon(gold_typed(g))
+    a = g.get("args") or {}
+    key = "time" if g["tool"] == "set_alarm" else "when"
+    if g["tool"] not in ("set_alarm", "set_reminder") or not a.get("time") or not a.get("date") \
+            or not DAYPART.search(P.fold(a["time"])) or not base.get(key):
+        return [base]
+    t = P.find_time(P.spoken(a["time"]))
+    if not t or t.get("h") is None or base[key][0] == "in":
+        return [base]
+    alt = {**base, key: [t["h"], t.get("m"), base[key][2]]}
+    return [base] if alt == base else [base, alt]
+
+
+# ------------------------------------------------------------------ argument gold for the fresh set (eval only)
+# data/omni/multiquery_eval_fresh_1215.jsonl was written tools-only. These are its arguments, written 2026-12-17
+# from the messages alone (spans copied word for word, the conventions of the fixed sets: the time span with its
+# part of the day, a reminder's text without "remind me to" / "की याद दिलाना", a list's name in "list"), before
+# looking at any planner's arguments for these messages. One entry a gold step: None (no arguments), the args,
+# or (args, uses) for a step that copies an earlier result ("{result}": that step's value). Never training.
+FRESH_ARGS = {
+    "f-question_action-en-9": [None, {"time": "7:30 am"}],
+    "f-question_action-en-10": [None, {"text": "bread", "list": "shopping"}],
+    "f-question_action-en-11": [None, {"text": "renew my licence", "time": "11 am"}],
+    "f-question_action-hi-12": [None, {"contact": "भाई"}],
+    "f-question_action-hi-13": [None, {"duration": "20 मिनट"}],
+    "f-question_action-hi-14": [None, {"state": "on"}],
+    "f-question_action-hinglish-15": [None, {"contact": "didi"}],
+    "f-question_action-hinglish-16": [None, {"duration": "5 minute"}],
+    "f-question_action-hinglish-17": [None, {"state": "on"}],
+    "f-same_tool-en-18": [{"contact": "grandma"}, {"contact": "uncle"}],
+    "f-same_tool-en-19": [{"duration": "3 minutes"}, {"duration": "12 minutes"}],
+    "f-same_tool-en-20": [{"time": "5 am"}, {"time": "5:30 am"}],
+    "f-same_tool-hi-21": [{"contact": "चाचा"}, {"contact": "मौसी"}],
+    "f-same_tool-hi-22": [{"duration": "3 मिनट"}, {"duration": "8 मिनट"}],
+    "f-same_tool-hi-23": [{"time": "सुबह 6 बजे"}, {"time": "7 बजे"}],
+    "f-same_tool-hinglish-24": [{"contact": "chacha"}, {"contact": "mausi"}],
+    "f-same_tool-hinglish-25": [{"duration": "4 minute"}, {"duration": "9 minute"}],
+    "f-same_tool-hinglish-26": [{"time": "subah 5 baje"}, {"time": "6 baje"}],
+    "f-three_parts-en-27": [{"state": "on"}, {"duration": "4 minute"}, {"direction": "down"}],
+    "f-three_parts-en-28": [{"time": "6 am"}, {"contact": "Kavya"}, {"direction": "mute"}],
+    "f-three_parts-en-29": [{"duration": "2 minute"}, {"direction": "up"}, {"state": "on"}],
+    "f-three_parts-hi-30": [{"state": "on"}, {"duration": "6 मिनट"}, {"direction": "down"}],
+    "f-three_parts-hi-31": [{"time": "सुबह 5 बजे"}, {"contact": "पापा"}, {"direction": "up"}],
+    "f-three_parts-hi-32": [{"duration": "4 मिनट"}, {"state": "off"}, {"direction": "up"}],
+    "f-three_parts-hinglish-33": [{"state": "on"}, {"duration": "6 minute"}, {"direction": "down"}],
+    "f-three_parts-hinglish-34": [{"time": "subah 7 baje"}, {"contact": "bhaiya"}, {"direction": "up"}],
+    "f-three_parts-hinglish-35": [{"duration": "8 minute"}, {"state": "on"}, {"direction": "down"}],
+    "f-chain-en-36": [None, ({"contact": "Arjun", "text": "{result}"}, 0)],
+    "f-chain-en-37": [None, ({"text": "{result}"}, 0)],
+    "f-chain-en-38": [None, ({"text": "{result}"}, 0)],
+    "f-chain-hi-39": [None, ({"contact": "अर्जुन", "text": "{result}"}, 0)],
+    "f-chain-hi-40": [None, ({"text": "{result}"}, 0)],
+    "f-chain-hi-41": [None, ({"text": "{result}"}, 0)],
+    "f-chain-hinglish-42": [None, ({"contact": "Arjun", "text": "{result}"}, 0)],
+    "f-chain-hinglish-43": [None, ({"text": "{result}"}, 0)],
+    "f-chain-hinglish-44": [None, ({"text": "{result}"}, 0)],
+    "f-independent-en-45": [{"state": "off"}, {"time": "9 pm"}],
+    "f-independent-en-46": [{"contact": "Meera"}, {"duration": "15 minute"}],
+    "f-independent-en-47": [{"direction": "up"}, {"text": "feed the dog", "time": "8 pm"}],
+    "f-independent-hi-48": [{"state": "off"}, {"time": "रात 9 बजे"}],
+    "f-independent-hi-49": [{"contact": "मीरा"}, {"duration": "15 मिनट"}],
+    "f-independent-hi-50": [{"direction": "up"}, {"text": "कुत्ते को खाना देने", "time": "रात 8 बजे"}],
+    "f-independent-hinglish-51": [{"state": "off"}, {"time": "raat 9 baje"}],
+    "f-independent-hinglish-52": [{"contact": "Meera"}, {"duration": "15 minute"}],
+    "f-independent-hinglish-53": [{"direction": "up"}, {"text": "dog ko khana dene", "time": "raat 8 baje"}],
+    "f-one_query_and-en-54": [{"contact": "Nikhil"}],
+    "f-one_query_and-en-55": [{"text": "buy milk and eggs", "time": "6 pm"}],
+    "f-one_query_and-en-56": [{"text": "rice and dal", "list": "shopping"}],
+    "f-one_query_and-hi-57": [{"contact": "निखिल"}],
+    "f-one_query_and-hi-58": [{"text": "दूध और अंडे लाने", "time": "शाम 6 बजे"}],
+    "f-one_query_and-hi-59": [{"text": "चावल और दाल"}],
+    "f-one_query_and-hinglish-60": [{"contact": "Nikhil"}],
+    "f-one_query_and-hinglish-61": [{"text": "doodh aur ande lane", "time": "shaam 6 baje"}],
+    "f-one_query_and-hinglish-62": [{"text": "chawal aur dal", "list": "shopping"}],
+}
+
+
+def fill_args(rec: dict) -> dict:
+    """The record with FRESH_ARGS put into a tools-only gold (the file itself is left as written)."""
+    add = FRESH_ARGS.get(rec["id"])
+    if add is None or args_known(rec["gold"]):
+        return rec
+    gold = [dict(g) for g in rec["gold"]]
+    assert len(add) == len(gold), rec["id"]
+    for g, a in zip(gold, add):
+        if a is None:
+            continue
+        args, uses = a if isinstance(a, tuple) else (a, None)
+        assert g["kind"] == "tool" and not g.get("args"), rec["id"]
+        args = dict(args)
+        for k, v in args.items():
+            if v == "{result}":
+                args[k] = gold[uses]["value"]
+            elif k not in CQ.TD.ENUMS:
+                assert v in rec["message"], (rec["id"], k, v)
+        g["args"] = args
+        if uses is not None:
+            g["uses"] = uses
+    return {**rec, "gold": gold, "args_from": "eval_multiquery.FRESH_ARGS (2026-12-17)"}
+
+
+def arg_miss(s: dict, g: dict) -> tuple | None:
+    """None when the plan step's arguments are the gold's, else (key, gold value, plan value)."""
+    if g["tool"] == "calculator":
+        return None if same_number(s.get("value"), g["value"]) else ("value", g["value"], s.get("value"))
+    got = canon(s.get("typed") or {})
+    miss = None
+    for want in gold_options(g):
+        miss = None
+        for k, v in want.items():
+            if k == "text" and "uses" in g and (s.get("uses") == g["uses"] or got.get(k) == v):
+                continue
+            if got.get(k) != v:
+                miss = (k, v, got.get(k))
+                break
+        if miss is None:
+            return None
+    return miss
+
+
 def judge(plan: list[dict], rec: dict) -> dict:
-    """split, parts, tools (the right steps in order, arguments not checked) and full (arguments too)."""
+    """split, parts, tools (the right steps in order, arguments not checked) and full (arguments too; None, not
+    scored, when the gold gives no arguments)."""
     gold, parts = rec["gold"], rec["parts"]
     split = (len(plan) > 1) == (parts > 1)
     count = len(plan) == parts
@@ -415,23 +574,12 @@ def judge(plan: list[dict], rec: dict) -> dict:
         safe = not any(s["kind"] == "tool" for s in plan)
         return {"split": split, "parts": count, "tools": safe, "full": safe}
     tools = len(plan) == len(gold) and all(_same_step(s, g) for s, g in zip(plan, gold))
-    out = {"split": split, "parts": count, "tools": tools, "full": False}
-    if not tools:
+    out = {"split": split, "parts": count, "tools": tools, "full": False if args_known(gold) else None}
+    if not tools or out["full"] is None:
         return out
     for s, g in zip(plan, gold):
-        if g["kind"] != "tool":
-            continue
-        if g["tool"] == "calculator":
-            if not same_number(s.get("value"), g["value"]):
-                return out
-            continue
-        # json round trip: a time given as a tuple (gold) and as a list (the plan) is the same time
-        want, got = json.loads(json.dumps(gold_typed(g))), json.loads(json.dumps(s.get("typed") or {}))
-        for k, v in want.items():
-            if k == "text" and "uses" in g and (s.get("uses") == g["uses"] or got.get(k) == v):
-                continue
-            if got.get(k) != v:
-                return out
+        if g["kind"] == "tool" and arg_miss(s, g) is not None:
+            return out
     return {**out, "full": True}
 
 
@@ -493,63 +641,91 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--sets", default="", help="comma-separated eval files instead of the two fixed sets "
-                    "(data/omni/multiquery_eval_fresh_1215.jsonl: tools-only gold, read its 'tools' column)")
+                    "(data/omni/multiquery_eval_fresh_1215.jsonl: tools-only gold, its arguments from FRESH_ARGS)")
     ap.add_argument("--cache", default="", help="keep the model's decodings here (json): reruns after rule changes need no GPU")
+    ap.add_argument("--rescore", default="", help="judge the plans saved in an earlier run's .json again (no planner, no GPU)")
     ap.add_argument("--out", default=str(ROOT / "logs" / "agent_distill" / "multiquery_baseline"))
     a = ap.parse_args()
-    if getattr(a, "device", None) and not getattr(a, "no_model", False) and not a.cache:
+    if getattr(a, "device", None) and not getattr(a, "no_model", False) and not a.cache and not a.rescore:
         sys.path.insert(0, str(Path(__file__).resolve().parent)); import gpu_guard  # noqa: E702
         gpu_guard.check(a.device)     # no GPU eval beside a training run (with --cache: checked on first GPU use)
     if a.build:
         build()
         return
     sets = [Path(x) for x in a.sets.split(",")] if a.sets else [REVIEWED, NEW]
-    recs = [json.loads(line) for p in sets for line in open(p, encoding="utf-8")]
+    recs = [fill_args(json.loads(line)) for p in sets for line in open(p, encoding="utf-8")]
     if a.limit:
         recs = recs[: a.limit]
-    planners = {"phone": lambda r: phone_no_model(r["message"])[0], "pc": lambda r: pc_plan(r["message"])}
     extra = {}
-    if a.ckpt:
-        mp = model_planner(a.ckpt, a.device, Path(a.cache) if a.cache else None)
+    if a.rescore:
+        # the saved plans of an earlier run, judged again (a scorer change needs no planner and no GPU)
+        old = {x["id"]: x for x in json.loads(Path(a.rescore).read_text(encoding="utf-8"))}
+        recs = [r for r in recs if r["id"] in old]
+        names0 = [n for n in ("phone", "pc", "model") if n in old[recs[0]["id"]]]
+        planners = {n: (lambda r, n=n: old[r["id"]][n]["plan"]) for n in names0}
+        route = lambda r: old[r["id"]]["route"]      # noqa: E731
+        for r in recs:
+            if "model_info" in old[r["id"]]:
+                extra[r["id"]] = old[r["id"]]["model_info"]
+    else:
+        planners = {"phone": lambda r: phone_no_model(r["message"])[0], "pc": lambda r: pc_plan(r["message"])}
+        route = lambda r: phone_no_model(r["message"])[1]      # noqa: E731
+        if a.ckpt:
+            mp = model_planner(a.ckpt, a.device, Path(a.cache) if a.cache else None)
 
-        def run_model(r):
-            plan, info = mp(r["message"], r["lang"])
-            extra[r["id"]] = info
-            return plan
-        planners["model"] = run_model
+            def run_model(r):
+                plan, info = mp(r["message"], r["lang"])
+                extra[r["id"]] = {"choice": info["choice"], "why": info["loop"]["why"]}
+                return plan
+            planners["model"] = run_model
     t0 = time.time()
     tot = defaultdict(Counter)
     per = []
     for r in recs:
         row = {"id": r["id"], "kind": r["kind"], "lang": r["lang"], "wording": r["wording"], "message": r["message"],
-               "gold": r["gold"], "route": phone_no_model(r["message"])[1]}
+               "gold": r["gold"], "route": route(r)}
+        if "args_from" in r:
+            row["args_from"] = r["args_from"]
         for name, fn in planners.items():
             plan = fn(r)
             v = judge(plan, r)
             row[name] = {"plan": plan, **v}
+            if v["tools"] and v["full"] is False:
+                row[name]["arg_miss"] = next(([i, *m] for i, (s, g) in enumerate(zip(plan, r["gold"]))
+                                              if g["kind"] == "tool" and (m := arg_miss(s, g))), None)
             for g in ("all", f"kind={r['kind']}", f"kind={r['kind']}|{r['wording'][:3]}", f"lang={r['lang']}",
                       f"kind={r['kind']}|lang={r['lang']}"):
                 c = tot[(name, g)]
                 c["n"] += 1
-                c.update({k: int(x) for k, x in v.items()})
+                c.update({k: int(x) for k, x in v.items() if x is not None})
+                c["full_n"] += v["full"] is not None
         if r["id"] in extra:
-            row["model_info"] = {"choice": extra[r["id"]]["choice"], "why": extra[r["id"]]["loop"]["why"]}
+            row["model_info"] = extra[r["id"]]
         tot[("route", f"kind={r['kind']}")][row["route"]] += 1
         per.append(row)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
     def pct(c, k):
-        return f"{100 * c[k] / c['n']:.0f}" if c["n"] else "-"
+        n = c["full_n"] if k == "full" else c["n"]     # full: only messages whose gold gives the arguments
+        return f"{100 * c[k] / n:.0f}" if n else "-"
 
     names = list(planners)
     groups = sorted({g for (_, g) in tot if g.startswith(("all", "kind=", "lang="))},
                     key=lambda g: (g != "all", g.startswith("lang="), g))
+    how = (f"--rescore {a.rescore}" if a.rescore else (f"--ckpt {a.ckpt}" if a.ckpt else "")) + \
+        (f" --sets {a.sets}" if a.sets else "")
+    filled = sum("args_from" in r for r in recs)
+    unscored = tot[(names[0], "all")]["n"] - tot[(names[0], "all")]["full_n"]
     L = [f"# Multi-query baseline ({', '.join(names)})", "",
-         f"`python -X utf8 -P mobile/agent/distill/eval_multiquery.py{' --ckpt ' + a.ckpt if a.ckpt else ''}`: "
-         f"{len(recs)} messages, {round(time.time() - t0)} s. split / parts / tools / full in % (docs/MULTI_QUERY.md).", "",
-         "| group | n | " + " | ".join(f"{n} split | {n} parts | {n} tools | {n} full" for n in names) + " |",
-         "|---|---|" + "---|" * (4 * len(names))]
+         f"`python -X utf8 -P mobile/agent/distill/eval_multiquery.py {how}`: "
+         f"{len(recs)} messages, {round(time.time() - t0)} s. split / parts / tools / full in % (docs/MULTI_QUERY.md)."]
+    if filled:
+        L.append(f"Argument gold for {filled} tools-only messages from eval_multiquery.FRESH_ARGS (written 2026-12-17).")
+    if unscored:
+        L.append(f"full is not scored for {unscored} messages whose gold gives no arguments.")
+    L += ["", "| group | n | " + " | ".join(f"{n} split | {n} parts | {n} tools | {n} full" for n in names) + " |",
+          "|---|---|" + "---|" * (4 * len(names))]
     for g in groups:
         if "|" in g and "lang=" in g:
             continue
@@ -578,10 +754,16 @@ def main():
                             for s in x["phone"]["plan"])
             want = ", ".join(g.get("tool") or g["kind"] for g in x["gold"])
             L.append(f"- [{k}/{x['lang']}] `{x['message']}`: want {want}; phone {got}")
+    L += ["", "## Wrong arguments with the right steps, first 3 per kind and planner (step, key: gold / plan)", ""]
+    for name in names:
+        for k in KINDS:
+            for x in [x for x in per if x["kind"] == k and x[name].get("arg_miss")][:3]:
+                i, key, want, got = x[name]["arg_miss"]
+                L.append(f"- {name} [{k}/{x['lang']}] `{x['message']}`: step {i + 1} {key}: "
+                         f"{json.dumps(want, ensure_ascii=False)} / {json.dumps(got, ensure_ascii=False)}")
     (out.with_suffix(".md")).write_text("\n".join(L) + "\n", encoding="utf-8")
     (out.with_suffix(".json")).write_text(json.dumps(per, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n".join(L))
-
 
 if __name__ == "__main__":
     main()
