@@ -117,7 +117,7 @@ def answer(a):
                 prompt = template_for(q.strip(), eng.qa_templates).format(q=q.strip())
                 cont = lambda t: eng.generate(t, 80, 0.0, 0, 0, mode="continue", repetition_penalty=1.1)["completion"]
                 # The answer states the last step's result (calc_steps.copy_final, as the app's reason()).
-                return calc_steps.copy_final(calc_steps.generate(cont, prompt).strip().split("\n")[0])
+                return calc_steps.copy_final(calc_steps.generate(cont, prompt, question=q.strip()).strip().split("\n")[0])
     elif kind == "ollama":
         ollama_local(name)
         # qwen3 reasons aloud even with think off: a short cap cuts it mid-sum and the last number

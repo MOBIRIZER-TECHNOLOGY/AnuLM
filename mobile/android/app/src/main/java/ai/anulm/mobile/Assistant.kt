@@ -170,14 +170,19 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // "Remember that …", "what did I study yesterday?", "when is my exam?": the phone's own memory (StudyMemory).
         memory?.let { m -> runCatching { m.reply(q, lang == "hi") }.getOrNull()?.let { return Answer(Kind.NOTE, lang, it) } }
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
-        // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
-        // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11).
-        fromPage(q)?.let { return it }
         // A trig ratio, a current from V and R, a quadratic's zeroes: worked out in code (Anim.solved).
         runCatching { Anim.solved(q, lang) }.getOrNull()?.let { return Answer(Kind.CALC, lang, it) }
+        // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
+        // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11). Before the page and the
+        // packs, whose nearest passage is no answer to a sum ("Reena is shorter than Meena…" found a passage on
+        // shadows); a pack's own sample question still gets its worked answer.
+        if (toolCalls && CalcSteps.isWordProblem(q)) {
+            packQuestion(q)?.let { return it }
+            reason(q, lang)?.let { return it }
+        }
+        fromPage(q)?.let { return it }
         // Our own course material on the phone (study packs): the book's lines before the model's guess.
         fromPack(q)?.let { return it }
-        if (toolCalls && CalcSteps.isWordProblem(q)) reason(q, lang)?.let { return it }
         val plan = kb.plan(q)
         return when (plan.mode) {
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
@@ -230,20 +235,24 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         return v
     }
 
-    fun fromPack(raw: String): Answer? {
-        val packs = searched
-        if (packs.isEmpty()) return null
-        val q = sentenceCase(raw.trim())
-        // A question from the pack itself (a demo's sample question): its own worked answer, the book's words.
+    /** A question from a pack itself (a demo's sample question): its own worked answer, the book's words. */
+    private fun packQuestion(q: String): Answer? {
         val key = PointCheck.norm(q)
-        packs.firstNotNullOfOrNull { p -> p.questions.firstOrNull { PointCheck.norm(it.question) == key }?.let { p to it } }?.let { (p, pq) ->
+        return searched.firstNotNullOfOrNull { p -> p.questions.firstOrNull { PointCheck.norm(it.question) == key }?.let { p to it } }?.let { (p, pq) ->
             val l = if (pq.lang == "hi") "hi" else kb.langOf(q)
             val body = (pq.steps + pq.answerText).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n")
             val title = p.titleIn(l) + (p.chunks.firstOrNull { it.id.substringBeforeLast('_').substringAfterLast('_') ==
                 pq.chapter.padStart(2, '0') && it.lang == pq.lang }?.chapter?.let { " · $it" } ?: "")
-            return Answer(Kind.READ, l, body, source = Knowledge.Passage(pq.id, l, false, title, body, emptySet(), emptySet(), emptySet()),
+            Answer(Kind.READ, l, body, source = Knowledge.Passage(pq.id, l, false, title, body, emptySet(), emptySet(), emptySet()),
                 grounded = true, modelText = body)
         }
+    }
+
+    fun fromPack(raw: String): Answer? {
+        val packs = searched
+        if (packs.isEmpty()) return null
+        val q = sentenceCase(raw.trim())
+        packQuestion(q)?.let { return it }
         // A question our own answer bank (qa.jsonl) answers closely, or "an example from <chapter>": that answer.
         fromBank(q, packs)?.let { return it }
         // A question that names a chapter: that chapter's chunks, best first (one hit already counts).
@@ -374,7 +383,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val prompt = templates[lang]!!.replace("{q}", q)
         var stats: AnuLMEngine.Stats? = null
         val raw = engine.withAdapter(true) {
-            CalcSteps.generate(prompt) { text ->
+            CalcSteps.generate(prompt, question = q) { text ->
                 val (out, st) = engine.generate(engine.tok.encode(text), maxNew = 60, temperature = 0f, repPenalty = 1.1f) { gen ->
                     val t = engine.tok.bytesToText(engine.tok.bytes(gen))
                     t.contains('\n') || (t.lastIndexOf("<<") > t.lastIndexOf(">>") && t.endsWith("="))

@@ -53,16 +53,104 @@ object CalcSteps {
         return num(v)
     }
 
+    private val WORD = Regex("""[\p{L}\p{M}\p{N}_]+""")
+
+    /** The people an order question compares (twin of calc_steps.order_names): each fact's first word and the
+     *  word after "than" or before "से" / "se". */
+    fun orderNames(question: String): List<String> {
+        val names = mutableListOf<String>()
+        for (sent in question.split(Regex("[.।?!]"))) {
+            val words = WORD.findAll(sent).map { it.value }.toList()
+            if (words.size < 3 || words.none { it.lowercase() in setOf("than", "se", "से") }) continue
+            val found = mutableListOf(words[0])
+            for ((i, w) in words.withIndex()) {
+                if (w.lowercase() == "than" && i + 1 < words.size) found += words[i + 1]
+                if ((w == "से" || w == "se") && i > 0) found += words[i - 1]
+            }
+            for (n in found) if (n !in names) names += n
+        }
+        return names
+    }
+
+    private fun dist(a: String, b: String): Int {
+        val row = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            var prev = row[0]; row[0] = i
+            for (j in 1..b.length) {
+                val cur = row[j]
+                row[j] = minOf(row[j] + 1, row[j - 1] + 1, prev + if (a[i - 1].lowercaseChar() == b[j - 1].lowercaseChar()) 0 else 1)
+                prev = cur
+            }
+        }
+        return row[b.length]
+    }
+
+    private fun stem(w0: String): String {
+        val w = w0.lowercase()
+        for (suf in listOf("est", "er", "ा", "ी", "े", "a", "i", "e"))
+            if (w.endsWith(suf) && w.length > suf.length + 1) return w.dropLast(suf.length)
+        return w
+    }
+
+    /** Which end of the chain the question asks for (twin of calc_steps.order_end): "first" when it asks for
+     *  the most of the facts' one trait word ("heaviest" for "heavier"), "last" for another word ("lightest");
+     *  null when the facts mix words or no asked word is found. */
+    fun orderEnd(question: String): String? {
+        val facts = mutableSetOf<String>(); var asked: String? = null
+        for (sent in question.split(Regex("[.।?!]"))) {
+            val low = WORD.findAll(sent).map { it.value.lowercase() }.toList()
+            for ((i, w) in low.withIndex()) when {
+                w == "than" && i > 0 -> facts += stem(low[i - 1])
+                (w == "से" || w == "se") && i + 1 < low.size -> facts += stem(low[i + 1])
+                (w == "सबसे" || w == "sabse") && i + 1 < low.size -> asked = stem(low[i + 1])
+                w.endsWith("est") && w.length > 4 -> asked = stem(w)
+            }
+        }
+        if (facts.size != 1 || asked == null) return null
+        return if (asked in facts) "first" else "last"
+    }
+
+    /** An order step checked against its question (twin of calc_steps.snap_order): misspelt names put back to
+     *  the nearest name in the question, and the end set by orderEnd. Other steps come back unchanged. */
+    fun snapOrder(expr: String, question: String): String {
+        val m = ORDER.matchEntire(expr.trim()) ?: return expr
+        val names = orderNames(question)
+        if (names.isEmpty()) return expr
+        val fixed = m.groupValues[2].split('>').map { it.trim() }.map { n -> if (n in names) n else names.minBy { dist(n, it) } }
+        return "${orderEnd(question) ?: m.groupValues[1]}(${fixed.joinToString(" > ")})"
+    }
+
+    /** A weekday step from a day the question never names, put back to the one day it names (twin of
+     *  calc_steps.snap_day): "Wednesday + 9" for "Today is Thursday…" -> "Thursday + 9". */
+    fun snapDay(expr: String, question: String): String {
+        for ((_, days) in DAYS) for (d in days) {
+            val m = Regex("""\s*""" + Regex.escape(d) + """(\s*[+-]\s*[\d०-९]+\s*)""", RegexOption.IGNORE_CASE).matchEntire(expr) ?: continue
+            val named = days.filter { question.contains(it, ignoreCase = true) }
+            if (named.any { it.equals(d, ignoreCase = true) } || named.size != 1) return expr
+            return named[0] + m.groupValues[1]
+        }
+        return expr
+    }
+
+    /** A step checked against its question before the calculator runs it: snapOrder, then snapDay. */
+    fun checkStep(expr: String, question: String) = snapDay(snapOrder(expr, question), question)
+
     /** cont(text) -> the model's continuation of text. Each step's own "=..." is cut and the calculator's
-     *  result put in; returns the answer after the prompt (one line). */
-    fun generate(prompt: String, maxSteps: Int = 4, cont: (String) -> String): String {
+     *  result put in; returns the answer after the prompt (one line). With the question, order steps are
+     *  checked first (checkStep). */
+    fun generate(prompt: String, maxSteps: Int = 4, question: String = "", cont: (String) -> String): String {
         var out = ""
         repeat(maxSteps + 1) {
             val piece = cont(prompt + out)
             val m = STEP_END.find(piece) ?: return (out + piece).substringBefore('\n').trim()
             out += piece.substring(0, m.range.last + 1)
             val i = out.lastIndexOf("<<")
-            val res = try { evaluate(out.substring(i + 2, out.length - 1)) } catch (e: Exception) { "?" }
+            var step = out.substring(i + 2, out.length - 1)
+            if (question.isNotEmpty()) {
+                step = checkStep(step, question)
+                out = out.substring(0, i + 2) + step + "="
+            }
+            val res = try { evaluate(step) } catch (e: Exception) { "?" }
             out += "$res>>"
         }
         return out.substringBefore('\n').trim()

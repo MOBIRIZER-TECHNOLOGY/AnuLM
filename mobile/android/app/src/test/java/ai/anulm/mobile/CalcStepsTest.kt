@@ -69,4 +69,34 @@ class CalcStepsTest {
         for (t in listOf("<<454 > 902=no>> No, it is not.", "<<abc=?>> I am not sure.", "No step here, 5 apples."))
             assertEquals(t, CalcSteps.copyFinal(t))
     }
+
+    @Test fun orderNamesReadTheFacts() {
+        assertEquals(listOf("किरण", "सलमा", "निधि"), CalcSteps.orderNames("किरण, सलमा से भारी है। निधि, किरण से भारी है। सबसे हल्का कौन है?"))
+        assertEquals(listOf("Ravi", "Sita", "Mohan"), CalcSteps.orderNames("Ravi Sita se lamba hai. Sita Mohan se lamba hai. Sabse lamba kaun hai?"))
+        assertEquals(emptyList<String>(), CalcSteps.orderNames("What is 5 + 7?"))
+    }
+
+    @Test fun orderEndSameWordFirstOtherWordLast() {
+        assertEquals("first", CalcSteps.orderEnd("Ravi is taller than Sita. Sita is taller than Mohan. Who is the tallest?"))
+        assertEquals("last", CalcSteps.orderEnd("Ravi is taller than Sita. Sita is taller than Mohan. Who is the shortest?"))
+        assertEquals("last", CalcSteps.orderEnd("रवि, सीता से भारी है। सीता, मोहन से भारी है। सबसे हल्का कौन है?"))
+        assertEquals("first", CalcSteps.orderEnd("Ravi Sita se chhota hai. Sita Mohan se chhota hai. Sabse chhoti kaun hai?"))
+        assertEquals(null, CalcSteps.orderEnd("Ravi is taller than Sita. Mohan is shorter than Sita. Who is the tallest?"))
+    }
+
+    @Test fun snapOrderFixesNamesAndEnd() {
+        val q = "भावना, सुरेश से ताकतवर है। सुरेश, दीपक से ताकतवर है। सबसे ताकतवर कौन है?"
+        assertEquals("first(भावना > सुरेश > दीपक)", CalcSteps.snapOrder("last(भावना > सुरेश > दीपूर्वा)", q))
+        assertEquals("5 * 4", CalcSteps.snapOrder("5 * 4", q))
+        val out = CalcSteps.generate("Q: $q\nA:", question = q) { t -> if (!t.endsWith(">>")) "<<last(भावना > सुरेश > दीपूर्वा)=x>> भावना" else " भावना" }
+        assertTrue(out, out.startsWith("<<first(भावना > सुरेश > दीपक)=भावना>>"))
+    }
+
+    @Test fun snapDayPutsBackTheNamedDay() {
+        val q = "Today is Thursday. What day will it be after 9 days?"
+        assertEquals("Thursday + 9", CalcSteps.snapDay("Wednesday + 9", q))
+        assertEquals("सोमवार + 10", CalcSteps.snapDay("मंगलवार + 10", "आज सोमवार है। 10 दिन बाद कौन सा दिन होगा?"))
+        assertEquals("Friday - 2", CalcSteps.snapDay("Friday - 2", "Monday or Tuesday?"))
+        assertEquals("12 * 4", CalcSteps.checkStep("12 * 4", q))
+    }
 }

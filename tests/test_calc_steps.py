@@ -62,3 +62,37 @@ def test_copy_final_wandering_tail():
 def test_copy_final_leaves_yes_no_and_unread():
     for t in ("<<454 > 902=no>> No, it is not.", "<<abc=?>> I am not sure.", "No step here, 5 apples."):
         assert C.copy_final(t) == t
+
+
+def test_order_names_reads_the_facts():
+    assert C.order_names("किरण, सलमा से भारी है। निधि, किरण से भारी है। सबसे हल्का कौन है?") == ["किरण", "सलमा", "निधि"]
+    assert C.order_names("Ravi is taller than Sita. Sita is taller than Mohan. Who is the tallest?") == ["Ravi", "Sita", "Mohan"]
+    assert C.order_names("Ravi Sita se lamba hai. Sita Mohan se lamba hai. Sabse lamba kaun hai?") == ["Ravi", "Sita", "Mohan"]
+    assert C.order_names("What is 5 + 7?") == []
+
+
+def test_order_end_same_word_is_first_other_word_is_last():
+    assert C.order_end("Ravi is taller than Sita. Sita is taller than Mohan. Who is the tallest?") == "first"
+    assert C.order_end("Ravi is taller than Sita. Sita is taller than Mohan. Who is the shortest?") == "last"
+    assert C.order_end("रवि, सीता से भारी है। सीता, मोहन से भारी है। सबसे भारी कौन है?") == "first"
+    assert C.order_end("रवि, सीता से भारी है। सीता, मोहन से भारी है। सबसे हल्का कौन है?") == "last"
+    assert C.order_end("Ravi Sita se chhota hai. Sita Mohan se chhota hai. Sabse chhoti kaun hai?") == "first"
+    # facts with two different words: the chain may be built either way, so the model's choice stands
+    assert C.order_end("Ravi is taller than Sita. Mohan is shorter than Sita. Who is the tallest?") is None
+
+
+def test_snap_order_fixes_names_and_end_and_leaves_other_steps():
+    q = "भावना, सुरेश से ताकतवर है। सुरेश, दीपक से ताकतवर है। सबसे ताकतवर कौन है?"
+    assert C.snap_order("last(भावना > सुरेश > दीपूर्वा)", q) == "first(भावना > सुरेश > दीपक)"
+    assert C.snap_order("5 * 4", q) == "5 * 4"
+    out = C.generate(lambda t: "<<last(भावना > सुरेश > दीपूर्वा)=x>> भावना" if not t.endswith(">>") else " भावना", "Q: " + q + "\nA:", question=q)
+    assert out.startswith("<<first(भावना > सुरेश > दीपक)=भावना>>")
+
+
+def test_snap_day_puts_back_the_named_day():
+    q = "Today is Thursday. What day will it be after 9 days?"
+    assert C.snap_day("Wednesday + 9", q) == "Thursday + 9"
+    assert C.snap_day("Thursday + 9", q) == "Thursday + 9"
+    assert C.snap_day("मंगलवार + 10", "आज सोमवार है। 10 दिन बाद कौन सा दिन होगा?") == "सोमवार + 10"
+    assert C.snap_day("Friday - 2", "Monday or Tuesday?") == "Friday - 2"      # two days named: leave it
+    assert C.check_step("12 * 4", q) == "12 * 4"
