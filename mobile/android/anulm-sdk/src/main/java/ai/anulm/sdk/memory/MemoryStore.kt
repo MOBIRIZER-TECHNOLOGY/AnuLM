@@ -46,8 +46,10 @@ class MemoryStore(
 
     @Synchronized fun size(): Int = items.size
 
-    /** Saves [text]; the same text again (same kind) only moves the old item's time. Returns the item. */
-    @Synchronized fun add(kind: Kind, text: String, tags: Map<String, String> = emptyMap(), at: Long = now()): Item {
+    /** Saves [text]; the same text again (same kind) only moves the old item's time. Returns the item. [embedNow]
+     *  false leaves the vector for the next search (as [upsert]). */
+    @Synchronized fun add(kind: Kind, text: String, tags: Map<String, String> = emptyMap(), at: Long = now(),
+                          embedNow: Boolean = true): Item {
         val t = text.trim()
         require(t.isNotEmpty()) { "empty memory" }
         items.firstOrNull { it.kind == kind && norm(it.text) == norm(t) }?.let { old ->
@@ -57,7 +59,7 @@ class MemoryStore(
             return moved
         }
         val item = Item(nextId++, kind, t, at, tags)
-        embed(item)
+        if (embedNow) embed(item)
         items += item
         trim()
         save()

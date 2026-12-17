@@ -199,7 +199,7 @@ class KidProgressMathTest {
 
 class NavSaveTest {
     @Test fun everyRouteSurvivesItsSavedText() {
-        val all = listOf(Route.Home, Route.Onboarding, Route.Settings, Route.Chat, Route.Progress(), Route.Progress("class6_maths"),
+        val all = listOf(Route.Home, Route.Onboarding, Route.Settings, Route.Memory, Route.Chat, Route.Progress(), Route.Progress("class6_maths"),
             Route.Subject("class6_maths"), Route.Chapter("class6_maths", 7), Route.Learn("class6_science", 4),
             Route.Practice("class6_maths", null), Route.Practice("class6_maths", 2), Route.SheetCheck("class6_maths"),
             Route.Scene("class6_maths", 2, 1))

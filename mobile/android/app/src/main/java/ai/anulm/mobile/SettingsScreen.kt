@@ -80,6 +80,10 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Text(soon, style = MaterialTheme.typography.bodySmall.fit(soon), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 
             SectionTitle(tr(lang, "More", "और"))
+            BigButton("🧠", tr(lang, "What I remember", "मुझे क्या याद है"), { save(kid.profile.copy(name = name)); kid.go(Route.Memory) },
+                bg = soft(0xFF7E57C2), fg = onSoft(0xFF7E57C2),
+                sub = tr(lang, "See and delete what you told me and your study diary.", "तुम्हारी बताई बातें और पढ़ाई की डायरी देखो और मिटाओ।"))
+            Spacer(Modifier.height(10.dp))
             BigButton("👋", tr(lang, "Show the welcome again", "स्वागत फिर से दिखाओ"), { save(kid.profile.copy(name = name)); kid.redoOnboarding() },
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
                 sub = tr(lang, "Nothing is deleted: stars and progress stay.", "कुछ नहीं मिटता: सितारे और प्रगति बने रहते हैं।"))

@@ -1131,6 +1131,25 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
      *  phone only, in the app's private files. */
     val memory = StudyMemory(ai.anulm.sdk.memory.MemoryStore(File(app.filesDir, "memory.json")))
 
+    /** Bumped after the memory screen deletes or restores a line, so it reads the list again. */
+    var memoryVersion by mutableStateOf(0)
+        private set
+    /** The last line deleted on the memory screen, for "undo" (null after undo, or once deleting everything). */
+    var memoryUndo by mutableStateOf<ai.anulm.sdk.memory.MemoryStore.Item?>(null)
+        private set
+
+    /** Disk work off the main thread; then (on the main thread) [after] and a fresh list. */
+    private fun <T> memoryWork(work: () -> T, after: (T?) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val r = runCatching(work).getOrNull()
+            withContext(Dispatchers.Main) { after(r); memoryVersion++ }
+        }
+    }
+    fun forgetMemory(id: Long) = memoryWork({ memory.forget(id) }) { it?.let { gone -> memoryUndo = gone } }
+    fun undoForget() { val it = memoryUndo ?: return; memoryUndo = null; memoryWork({ memory.restore(it) }) }
+    fun forgetAllMemory() { memoryUndo = null; memoryWork({ memory.forgetAll() }) }
+    fun dropUndo() { memoryUndo = null }
+
     /** A Learn step or practice set into the diary; never fails the session. */
     private fun diary(packId: String, chapterNo: Int?, write: (String, String, Int, String, String) -> Unit) {
         runCatching {

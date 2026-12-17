@@ -19,6 +19,8 @@ sealed interface Route {
     /** Progress of one subject, or of every subject of the class when [packId] is null. */
     data class Progress(val packId: String? = null) : Route
     data object Settings : Route
+    /** "What I remember": the facts the child told and the study diary, to see and delete (MemoryScreen.kt). */
+    data object Memory : Route
     /** The chat screen (free questions, page scan, copy check, voice tutor, a subject's or chapter's chat). */
     data object Chat : Route
     data class Learn(val packId: String, val no: Int) : Route
@@ -65,6 +67,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "home" -> Route.Home
                 "onboarding" -> Route.Onboarding
                 "settings" -> Route.Settings
+                "memory" -> Route.Memory
                 "chat" -> Route.Chat
                 "progress" -> Route.Progress(p.getOrNull(1))
                 "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
@@ -83,6 +86,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Home -> "home"
             Route.Onboarding -> "onboarding"
             Route.Settings -> "settings"
+            Route.Memory -> "memory"
             Route.Chat -> "chat"
             is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
             is Route.Subject -> "subject:${r.packId}"
@@ -103,7 +107,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         fun depth(r: Route): Int = when (r) {
             Route.Onboarding, Route.Home -> 0
             is Route.Subject, is Route.Progress, Route.Settings, Route.Chat -> 1
-            is Route.Chapter -> 2
+            is Route.Chapter, Route.Memory -> 2
             else -> 3
         }
     }

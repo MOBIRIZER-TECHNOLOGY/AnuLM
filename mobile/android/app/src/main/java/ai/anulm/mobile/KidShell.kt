@@ -88,6 +88,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 is Route.Chapter -> ChapterScreen(vm, kid, r.packId, r.no, actions)
                 is Route.Progress -> ProgressScreen(vm, kid, r.packId)
                 Route.Settings -> SettingsScreen(vm, kid)
+                Route.Memory -> MemoryScreen(vm, kid)
                 Route.Chat -> ChatPlace(vm, kid)
                 is Route.Learn -> NeedsPack(vm, kid, r.packId) {
                     LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = { kid.replace(Route.Practice(r.packId, r.no)) },

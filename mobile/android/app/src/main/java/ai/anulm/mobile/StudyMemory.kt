@@ -76,6 +76,30 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         return null
     }
 
+    /** One line of the "What I remember" screen (MemoryScreen.kt). */
+    class Entry(val id: Long, val fact: Boolean, val text: String, val date: String)
+
+    /** Everything saved, for the memory screen: the facts the child told, then the study diary; newest first. */
+    fun entries(hi: Boolean): Pair<List<Entry>, List<Entry>> {
+        val fmt = SimpleDateFormat("d MMM", if (hi) Locale("hi", "IN") else Locale.ENGLISH)
+        val facts = store.all(MemoryStore.Kind.FACT).asReversed().map { Entry(it.id, true, it.text, fmt.format(java.util.Date(it.at))) }
+        val diary = store.all(MemoryStore.Kind.EPISODE).asReversed().map { Entry(it.id, false, line(it, hi, null), fmt.format(java.util.Date(it.at))) }
+        return facts to diary
+    }
+
+    /** Deletes one saved line; returns it, so the screen can put it back ("undo"). */
+    fun forget(id: Long): MemoryStore.Item? = store.all().firstOrNull { it.id == id }?.also { store.forget(id) }
+
+    /** Puts back a line [forget] removed (same words, tags and time; a new id). */
+    fun restore(item: MemoryStore.Item) {
+        val key = item.tags["key"]
+        if (key != null) store.upsert(item.kind, key, item.text, item.tags - "key", item.at, embedNow = false)
+        else store.add(item.kind, item.text, item.tags, item.at, embedNow = false)
+    }
+
+    /** "Delete everything": the facts and the study diary. Stars and progress (Progress) are kept. */
+    fun forgetAll(): Int = store.size().also { store.clear() }
+
     private fun diary(f: String, hi: Boolean): String {
         val cal = Calendar.getInstance().apply { timeInMillis = now() }
         cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
@@ -96,16 +120,16 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         return head + "\n" + lines.joinToString("\n") { "• $it" }
     }
 
-    private fun line(e: MemoryStore.Item, hi: Boolean, fmt: SimpleDateFormat): String {
+    private fun line(e: MemoryStore.Item, hi: Boolean, fmt: SimpleDateFormat?): String {
         val t = e.tags
         val pack = if (hi) t["pack_hi"].orEmpty().ifEmpty { t["pack_en"].orEmpty() } else t["pack_en"].orEmpty()
         val ch = if (hi) t["ch_hi"].orEmpty().ifEmpty { t["ch_en"].orEmpty() } else t["ch_en"].orEmpty()
-        val date = fmt.format(java.util.Date(e.at))
+        val date = fmt?.let { " (" + it.format(java.util.Date(e.at)) + ")" } ?: ""
         val done = t["done"].orEmpty(); val of = t["of"].orEmpty()
         return when (t["type"]) {
-            "learn" -> if (hi) "$pack · $ch — $of में से $done कदम ($date)" else "$pack · $ch — $done of $of steps ($date)"
-            "practice" -> if (hi) "$pack · $ch का अभ्यास — $of में से $done सही ($date)" else "$pack · $ch practice — $done of $of right ($date)"
-            else -> "${e.text} ($date)"
+            "learn" -> if (hi) "$pack · $ch — $of में से $done कदम$date" else "$pack · $ch — $done of $of steps$date"
+            "practice" -> if (hi) "$pack · $ch का अभ्यास — $of में से $done सही$date" else "$pack · $ch practice — $done of $of right$date"
+            else -> "${e.text}$date"
         }
     }
 

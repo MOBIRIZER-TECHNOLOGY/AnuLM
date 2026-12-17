@@ -12,8 +12,11 @@ import java.nio.file.Files
 class StudyMemoryTest {
     private var clock = 1_765_000_000_000L          // a fixed "now"; days are moved by hand
     private val day = 24L * 3600 * 1000
-    private fun memory() = StudyMemory(MemoryStore(Files.createTempDirectory("sm").toFile().resolve("memory.json"), now = { clock }),
-        now = { clock })
+    private lateinit var file: java.io.File
+    private fun memory(): StudyMemory {
+        file = Files.createTempDirectory("sm").toFile().resolve("memory.json")
+        return StudyMemory(MemoryStore(file, now = { clock }), now = { clock })
+    }
 
     @Test fun rememberAndAskBack() {
         val m = memory()
@@ -39,6 +42,35 @@ class StudyMemoryTest {
         // about the lesson, or long: not a question about the child
         assertNull(m.reply("मेरी किताब के पाठ 4 में क्या है?", hi = true))
         assertNull(m.reply("what is the meaning of my in this sentence", hi = false))
+    }
+
+    @Test fun memoryScreenListsDeletesAndRestores() {
+        val m = memory()
+        m.reply("याद रखना कि मेरी परीक्षा 20 मार्च को है", hi = true)
+        clock += 1000
+        m.reply("Remember that my best friend is Riya", hi = false)
+        m.learned("Class 6 Science", "कक्षा 6 विज्ञान", 4, "Exploring Magnets", "चुंबकों की खोज", 8, 10, 2)
+        var (facts, diary) = m.entries(hi = true)
+        assertEquals(listOf("my best friend is Riya", "मेरी परीक्षा 20 मार्च को है"), facts.map { it.text })   // newest first
+        assertEquals(listOf("कक्षा 6 विज्ञान · चुंबकों की खोज — 10 में से 8 कदम"), diary.map { it.text })
+        assertTrue(facts.all { it.fact } && diary.none { it.fact })
+        assertEquals("Class 6 Science · Exploring Magnets — 8 of 10 steps", m.entries(hi = false).second.single().text)
+
+        // delete one, then undo: the same line comes back, the same day; the diary line keeps updating in place
+        val gone = m.forget(facts[1].id)!!
+        assertEquals(listOf("my best friend is Riya"), m.entries(true).first.map { it.text })
+        assertNull(m.reply("मेरी परीक्षा कब है?", hi = true)?.takeIf { it.startsWith("तुमने बताया था") })
+        m.restore(gone)
+        assertEquals("तुमने बताया था: मेरी परीक्षा 20 मार्च को है", m.reply("मेरी परीक्षा कब है?", hi = true))
+        val d = m.forget(diary[0].id)!!; m.restore(d)
+        m.learned("Class 6 Science", "कक्षा 6 विज्ञान", 4, "Exploring Magnets", "चुंबकों की खोज", 10, 10, 3)
+        assertEquals(1, m.entries(true).second.size)
+        assertNull(m.forget(987654))
+
+        // delete everything: facts and diary; the file stays readable
+        assertEquals(3, m.forgetAll())
+        m.entries(true).let { (f, dd) -> assertTrue(f.isEmpty() && dd.isEmpty()) }
+        assertEquals(0, StudyMemory(MemoryStore(file, now = { clock })).entries(true).let { it.first.size + it.second.size })
     }
 
     @Test fun diaryByDay() {
