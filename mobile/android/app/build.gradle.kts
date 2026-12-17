@@ -41,8 +41,12 @@ android {
     }
     buildTypes {
         release {
-            // No R8: ExecuTorch and fbjni find their Java classes from native code by name.
-            isMinifyEnabled = false
+            // R8 shrinks the code and unused resources. ExecuTorch, fbjni, ONNX Runtime, sherpa-onnx and the
+            // SDK's SQLite find Java classes from native code by name: proguard-rules.pro keeps them, and
+            // drops Log.v/d/i lines (they can print what the child asked). Keep mapping.txt per shipped build.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (ks != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }

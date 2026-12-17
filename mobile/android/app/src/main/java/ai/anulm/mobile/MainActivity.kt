@@ -21,6 +21,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Local crash log (CrashLog.kt): stack trace only, in private files; a note on the next start.
+        CrashLog.install(applicationContext)
+        if (savedInstanceState == null && CrashLog.takePending(this)) android.widget.Toast.makeText(this,
+            if (resources.configuration.locales[0].language == "hi") "पिछली बार ऐप अचानक बंद हो गया था। माफ़ करना!"
+            else "AnuLM closed unexpectedly last time. Sorry!", android.widget.Toast.LENGTH_LONG).show()
         if (BuildConfig.DEBUG) ChatViewModel.debugNoModel = intent.getBooleanExtra("nomodel", false)
         // debug: "--ez mute true" opens the animations with their narration off (screenshots at night, a quiet room)
         if (BuildConfig.DEBUG) SceneSound.debugMute = intent.getBooleanExtra("mute", false)
