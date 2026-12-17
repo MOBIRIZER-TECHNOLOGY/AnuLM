@@ -303,10 +303,28 @@ def snap_sum(expr: str, question: str) -> str:
     return out
 
 
+MORE = re.compile(r"\b(more|greater|larger|bigger|higher|zyada|jyada|adhik|bada|badi)\b|अधिक|ज़्यादा|ज्यादा|बड़ा|बड़ी", re.I)
+LESS = re.compile(r"\b(less|smaller|lower|fewer|kam|chhota|chhoti)\b|कम|छोटा|छोटी", re.I)
+
+
+def snap_compare(expr: str, question: str) -> str:
+    """A yes/no comparison step written as the question asks it: the question's two numbers in its order and
+    the sign its word gives ("Kya 9559, 7438 se zyada hai?" -> "9559 > 7438"; "kam" / "chhota" / "smaller" ->
+    "<"). Unchanged when the step is not a comparison, or the question has other than two numbers or both or
+    neither kind of word."""
+    if not re.fullmatch(r"\s*[\d०-९,.]+\s*[<>]\s*[\d०-९,.]+\s*", expr):
+        return expr
+    q = _nums(question)
+    more, less = bool(MORE.search(question)), bool(LESS.search(question))
+    if len(q) != 2 or more == less:
+        return expr
+    return f"{q[0]} {'>' if more else '<'} {q[1]}"
+
+
 def check_step(expr: str, question: str, first: bool = False) -> str:
     """A step checked against its question before the calculator runs it: snap_order, snap_day, snap_numbers,
-    rebuild_broken, and for the answer's first step (later steps may use earlier results) snap_sum."""
-    e = rebuild_broken(snap_numbers(snap_day(snap_order(expr, question), question), question), question)
+    rebuild_broken, snap_compare, and for the answer's first step (later steps may use earlier results) snap_sum."""
+    e = snap_compare(rebuild_broken(snap_numbers(snap_day(snap_order(expr, question), question), question), question), question)
     return snap_sum(e, question) if first else e
 
 

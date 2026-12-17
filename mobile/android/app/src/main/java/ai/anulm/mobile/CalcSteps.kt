@@ -248,8 +248,22 @@ object CalcSteps {
         return expr
     }
 
+    private val MORE = Regex("""\b(more|greater|larger|bigger|higher|zyada|jyada|adhik|bada|badi)\b|अधिक|ज़्यादा|ज्यादा|बड़ा|बड़ी""", RegexOption.IGNORE_CASE)
+    private val LESS = Regex("""\b(less|smaller|lower|fewer|kam|chhota|chhoti)\b|कम|छोटा|छोटी""", RegexOption.IGNORE_CASE)
+    private val COMPARE_STEP = Regex("""\s*[\d०-९,.]+\s*[<>]\s*[\d०-९,.]+\s*""")
+
+    /** A yes/no comparison step written as the question asks it (twin of calc_steps.snap_compare): its two
+     *  numbers in its order, the sign its word gives ("zyada" ->, "kam" / "chhota" <). Unchanged otherwise. */
+    fun snapCompare(expr: String, question: String): String {
+        if (!COMPARE_STEP.matches(expr)) return expr
+        val q = nums(question)
+        val more = MORE.containsMatchIn(question); val less = LESS.containsMatchIn(question)
+        if (q.size != 2 || more == less) return expr
+        return "${q[0]} ${if (more) ">" else "<"} ${q[1]}"
+    }
+
     fun checkStep(expr: String, question: String, first: Boolean = false): String {
-        val e = rebuildBroken(snapNumbers(snapDay(snapOrder(expr, question), question), question), question)
+        val e = snapCompare(rebuildBroken(snapNumbers(snapDay(snapOrder(expr, question), question), question), question), question)
         return if (first) snapSum(e, question) else e
     }
 

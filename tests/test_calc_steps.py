@@ -152,3 +152,12 @@ def test_rebuild_broken_weekday_and_clock_steps():
     assert C.rebuild_broken("clock3: 9", "It is 3 o'clock now. What will the clock show 9 hours later?") == "clock(3 + 9)"
     assert C.rebuild_broken("Friday + 3", "Today is Friday. What day is it after 3 days?") == "Friday + 3"      # readable: kept
     assert C.rebuild_broken("Mon@ 3", "Today is Friday. What day is it after 3 days?") == "Mon@ 3"            # not like the day
+
+
+def test_snap_compare_follows_the_question():
+    assert C.snap_compare("9559 < 7438", "Kya number 9559, number 7438 se zyada hai? Haan ya nahi batao.") == "9559 > 7438"
+    assert C.snap_compare("8319 > 5719", "Kya 1983 5719 se zyada hai?") == "1983 > 5719"
+    assert C.snap_compare("1857 > 789", "1857, 789 se chhota hai kya?") == "1857 < 789"
+    assert C.snap_compare("1582 > 1877", "Is 1582 larger than 1877?") == "1582 > 1877"
+    assert C.snap_compare("5163 > 6325", "5163 and 6325: is 5163 the bigger one?") == "5163 > 6325"   # three numbers: kept
+    assert C.snap_compare("710 - 40", "Is 710 more than 40?") == "710 - 40"                        # not a comparison

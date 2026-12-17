@@ -152,4 +152,13 @@ class CalcStepsTest {
         assertEquals("Friday + 3", CalcSteps.rebuildBroken("Friday + 3", "Today is Friday. What day is it after 3 days?"))
         assertEquals("Mon@ 3", CalcSteps.rebuildBroken("Mon@ 3", "Today is Friday. What day is it after 3 days?"))
     }
+
+    @Test fun snapCompareFollowsTheQuestion() {
+        assertEquals("9559 > 7438", CalcSteps.snapCompare("9559 < 7438", "Kya number 9559, number 7438 se zyada hai? Haan ya nahi batao."))
+        assertEquals("1983 > 5719", CalcSteps.snapCompare("8319 > 5719", "Kya 1983 5719 se zyada hai?"))
+        assertEquals("1857 < 789", CalcSteps.snapCompare("1857 > 789", "1857, 789 se chhota hai kya?"))
+        assertEquals("1065 < 4239", CalcSteps.snapCompare("1065 > 4239", "क्या 1065, 4239 से छोटा है?"))
+        assertEquals("5163 > 6325", CalcSteps.snapCompare("5163 > 6325", "5163 and 6325: is 5163 the bigger one?"))
+        assertEquals("710 - 40", CalcSteps.snapCompare("710 - 40", "Is 710 more than 40?"))
+    }
 }
