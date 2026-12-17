@@ -371,9 +371,23 @@ first and seen failing):
       Running: `ANULM_EXPORT_SRC=ckpt_agent_multistep.pt`, out `mobile/out/anulm_omni_agent.pte`,
       with the ExecuTorch 1.5.1 venv (the training Python has no torchao). **Done: 497 MB** (496,611,072 bytes, the same as `anulm_omni_tools.pte`: merging adds nothing), json `toolcall` + `multistep` true. Load time: measure on the phone.
       **Use v3 instead:** `ANULM_EXPORT_SRC=ckpt_agent_multistep_v3.pt` → `mobile/out/anulm_omni_agent_v3.pte` (497 MB; passes every gate, step 200 failed English WER).
-- [ ] **Phone checks:** `mobile/eval/check_all.py` passes, the new multi-step set passes, and
+- [x] **Phone checks:** `mobile/eval/check_all.py` passes, the new multi-step set passes, and
       tokens/s on the OPPO is measured (keep the phone unlocked).
-- [ ] **Keep the way back:** `anulm_omni_tools.pte` / `.json` stays on hand.
+      **v6 on the OPPO, 2026-12-15** (`docs/OVERNIGHT_LOG.md`): answers 15/15, speech WER en 12.9 /
+      hi 43.1, photos 23/23, model_tools 61/65 (after the m10/m19 port fixes), agent plans 342/342 and
+      model tool-call path 336/342. **v11 replaced it on 2026-12-16** (`check_20261216_015052.md`): all
+      pass but model_tools 62/65 against the 63/65 bar. **Speed, 2026-12-17** (`phone_run.py --sets everyday`,
+      phone unlocked, answers with 8+ generated tokens): v11 one-file model **16.5 tokens/s** median
+      (10th–90th percentile 15.4–17.3, n 17), median 3.2 s and worst 9.1 s per generated answer; the tools model on
+      2026-12-10, same set, was 18.0 (17.7–19.6, n 15). The adapter branch is in the graph whatever the gate
+      value, so tool calls decode at this speed too. **Same-day A/B** (tools model swapped in by renaming
+      the phone's files, then v11 back, hashes checked identical after): tools model 17.1 tokens/s, v11 16.7.
+      Answers were the same tokens on 38/40 (adapter off = the tools model). On the 17 answers with the same
+      prompt and the same tokens, paired: v11 decodes **3% slower** (median ratio 0.968, slower on 12 of 17)
+      and takes **7–8% longer** per answer in total (median 1.074, sum 1.084), so the long prompts' prefill
+      pays more than decoding. Half of the drop from 18.0 on 2026-12-10 was the phone, not the model.
+- [x] **Keep the way back:** on the phone: `anulm.before_v6.pte` (the tools model), `anulm.v6.pte`,
+      `anulm.v10.pte`; active `anulm.pte` = v11. On the PC, `mobile/out/anulm_omni_tools.pte` / `.json`.
 
 ## Phase 7: decide
 
