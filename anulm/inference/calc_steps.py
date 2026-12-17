@@ -17,6 +17,7 @@ What a step may hold:
 Mirrored in the app's CalcSteps.kt.
 """
 import re
+from collections import Counter
 
 DAYS = {
     "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -155,24 +156,83 @@ def snap_order(expr: str, question: str) -> str:
     return f"{order_end(question) or m.group(1)}({' > '.join(fixed)})"
 
 
+def _named_day(question: str) -> str | None:
+    """The one weekday a question names (in any of the three spellings), else None."""
+    named = {d for days in DAYS.values() for d in days if re.search(re.escape(d), question, re.I)}
+    return named.pop() if len(named) == 1 else None
+
+
 def snap_day(expr: str, question: str) -> str:
-    """A weekday step that starts from a day the question never names, put back to the one day it names
-    ("Today is Thursday ... after 9 days": "Wednesday + 9" -> "Thursday + 9"). Unchanged otherwise."""
-    for days in DAYS.values():
-        for d in days:
-            m = re.fullmatch(r"\s*" + re.escape(d) + r"(\s*[+-]\s*[\d०-९]+\s*)", expr, re.I)
-            if not m:
-                continue
-            named = {x for x in days if re.search(re.escape(x), question, re.I)}
-            if d.lower() in {x.lower() for x in named} or len(named) != 1:
-                return expr
-            return named.pop() + m.group(1)
-    return expr
+    """A weekday step that starts from a day the question never names, put back to the one day it names:
+    "Wednesday + 9" for "Today is Thursday ... after 9 days" -> "Thursday + 9"; a misspelt day that starts like
+    it, "Gurvar + 20" / "Shan invoice + 8" for Guruvar / Shanivar, too. Unchanged otherwise."""
+    m = re.fullmatch(r"\s*([^\d+\-()<>=]+?)\s*([+-]\s*[\d०-९]+)\s*", expr)
+    day = _named_day(question)
+    if not m or not day:
+        return expr
+    head = m.group(1)
+    is_day = any(head.lower() == d.lower() for days in DAYS.values() for d in days)
+    if head.lower() == day.lower() or (not is_day and head[:3].lower() != day[:3].lower()):
+        return expr
+    return f"{day} {m.group(2)}"
 
 
-def check_step(expr: str, question: str) -> str:
-    """A step checked against its question before the calculator runs it: snap_order, then snap_day."""
-    return snap_day(snap_order(expr, question), question)
+def _nums(t: str) -> list[str]:
+    return [n.translate(DEV) for n in re.findall(r"[\d०-९]+", t)]
+
+
+def snap_numbers(expr: str, question: str) -> str:
+    """A clock or weekday step uses only the question's own numbers (the hours, the days); a number it made up
+    ("clock(7 + 2)" for "7 o'clock ... 8 hours later") is put back to the one question number it left unused.
+    Sums are not touched: their steps may use a result of an earlier step."""
+    m = re.fullmatch(r"\s*clock\((.+)\)\s*", expr)
+    day = re.fullmatch(r"\s*(\S+)\s*[+-]\s*[\d०-९]+\s*", expr) if not m else None
+    if not m and not (day and any(day.group(1).lower() == d.lower() for v in DAYS.values() for d in v)):
+        return expr
+    q = _nums(question)
+    used = _nums(expr)
+    stray = list((Counter(used) - Counter(q)).elements())
+    left = list((Counter(q) - Counter(used)).elements())
+    if len(stray) != 1 or len(left) != 1:
+        return expr
+    k = [x.start() for x in re.finditer(r"[\d०-९]+", expr) if x.group().translate(DEV) == stray[0]][-1]   # the later one: the start is copied first
+    return expr[:k] + left[0] + expr[k + len(re.match(r"[\d०-९]+", expr[k:]).group()):]
+
+
+def snap_sum(expr: str, question: str) -> str:
+    """The first step of a sum uses the question's own numbers; a number the model copied wrong ("4920 - 1123"
+    for 1255, "6 * 120" for 140) is put back to the unused question number of the same length that differs from
+    it in the fewest places (and at least one digit agrees, in place). A number with no such partner (60 for
+    minutes in an hour, a 2 for "double") is kept: it is the model's own."""
+    if not re.fullmatch(r"[\d०-९\s.+\-*/x×÷()<>,]+", expr) or not re.search(r"[\d०-९]", expr):
+        return expr
+    q, used = _nums(question), _nums(expr)
+    left = list((Counter(q) - Counter(used)).elements())
+    extra = Counter(used) - Counter(q)
+    if not extra or not left:
+        return expr
+    spots = list(re.finditer(r"[\d०-९]+", expr))
+    out, shift = expr, 0
+    for sp in reversed(spots):                                   # later copies first, as in snap_numbers
+        n = sp.group().translate(DEV)
+        if extra[n] <= 0:
+            continue
+        same = [c for c in left if len(c) == len(n)]
+        diff = lambda c: sum(a != b for a, b in zip(c, n))
+        best = min(same, key=lambda c: (diff(c), abs(int(c) - int(n))), default=None)
+        if best is None or diff(best) >= len(n):
+            continue
+        extra[n] -= 1
+        left.remove(best)
+        out = out[:sp.start()] + best + out[sp.end():]
+    return out
+
+
+def check_step(expr: str, question: str, first: bool = False) -> str:
+    """A step checked against its question before the calculator runs it: snap_order, snap_day, snap_numbers,
+    and for the answer's first step (later steps may use earlier results) snap_sum."""
+    e = snap_numbers(snap_day(snap_order(expr, question), question), question)
+    return snap_sum(e, question) if first else e
 
 
 def generate(cont, prompt: str, max_steps: int = 4, question: str = "") -> str:
@@ -189,7 +249,7 @@ def generate(cont, prompt: str, max_steps: int = 4, question: str = "") -> str:
         out += piece[: m.end()]
         step = open_step(out) or ""
         if question:
-            fixed = check_step(step, question)
+            fixed = check_step(step, question, first=CLOSE not in out)
             out = out[: len(out) - len(step) - 1] + fixed + "="
             step = fixed
         try:

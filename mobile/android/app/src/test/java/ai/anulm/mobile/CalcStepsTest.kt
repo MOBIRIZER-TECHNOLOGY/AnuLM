@@ -99,4 +99,34 @@ class CalcStepsTest {
         assertEquals("Friday - 2", CalcSteps.snapDay("Friday - 2", "Monday or Tuesday?"))
         assertEquals("12 * 4", CalcSteps.checkStep("12 * 4", q))
     }
+
+    @Test fun snapDayMisspeltHinglishDay() {
+        assertEquals("Guruvar + 20", CalcSteps.snapDay("Gurvar + 20", "Guruvar se 20 din aage kaun sa din hai?"))
+        assertEquals("Shanivar + 8", CalcSteps.snapDay("Shan invoice + 8", "Mera exam Shanivar se 8 din baad hai. Exam kis din hai?"))
+        assertEquals("Monkey + 8", CalcSteps.snapDay("Monkey + 8", "Mera exam Shanivar se 8 din baad hai."))
+    }
+
+    @Test fun snapNumbersUseTheQuestionNumbers() {
+        assertEquals("clock(7 + 8)", CalcSteps.snapNumbers("clock(7 + 2)", "It is 7 o'clock now. What will the clock show 8 hours later?"))
+        assertEquals("clock(10 + 10)", CalcSteps.snapNumbers("clock(10 + 4)", "अभी 10 बजे हैं। 10 घंटे बाद कितने बजेंगे?"))
+        assertEquals("clock(2 - 10)", CalcSteps.snapNumbers("clock(2 - 2)", "It is 2 o'clock now. What did the clock show 10 hours ago?"))
+        assertEquals("Friday + 3", CalcSteps.snapNumbers("Friday + 2", "Today is Friday. What day is it after 3 days?"))
+        assertEquals("710 - 40 - 80", CalcSteps.snapNumbers("710 - 40 - 80", "She had 710 and spent 40."))
+        assertEquals("clock(5 + 2)", CalcSteps.snapNumbers("clock(5 + 2)", "It is 5 o'clock. 8 or 9 hours later?"))
+    }
+
+    @Test fun snapSumPutsBackMiscopiedNumbers() {
+        val q = "Out of 4920 rupees, Komal spent 1255 rupees on a ticket and 1150 rupees on petrol. How many rupees remain?"
+        assertEquals("4920 - 1255 - 1150", CalcSteps.snapSum("4920 - 1123 - 1155", q))
+        assertEquals("6 * 140 + 210", CalcSteps.snapSum("6 * 120 + 210", "एक कप चाय 140 रुपये की है। किरण 6 कप चाय और 210 रुपये का समोसा लेती है।"))
+        assertEquals("2 * 60", CalcSteps.snapSum("2 * 60", "How many minutes are there in 2 hours?"))
+        assertEquals("clock(7 + 2)", CalcSteps.snapSum("clock(7 + 2)", "7 o'clock, 8 hours later"))
+    }
+
+    @Test fun generateSnapsOnlyTheFirstStep() {
+        val q = "A box has 140 pens. 6 boxes and 210 more pens. How many pens?"
+        val pieces = ArrayDeque(listOf("<<6 * 120=", " <<840 + 210=", " 1050 pens."))
+        val out = CalcSteps.generate("Q: $q\nA:", question = q) { pieces.removeFirst() }
+        assertTrue(out, out.startsWith("<<6 * 140=840>> <<840 + 210=1050>>"))
+    }
 }

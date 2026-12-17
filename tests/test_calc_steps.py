@@ -96,3 +96,35 @@ def test_snap_day_puts_back_the_named_day():
     assert C.snap_day("मंगलवार + 10", "आज सोमवार है। 10 दिन बाद कौन सा दिन होगा?") == "सोमवार + 10"
     assert C.snap_day("Friday - 2", "Monday or Tuesday?") == "Friday - 2"      # two days named: leave it
     assert C.check_step("12 * 4", q) == "12 * 4"
+
+
+def test_snap_day_misspelt_hinglish_day():
+    assert C.snap_day("Gurvar + 20", "Guruvar se 20 din aage kaun sa din hai?") == "Guruvar + 20"
+    assert C.snap_day("Shan invoice + 8", "Mera exam Shanivar se 8 din baad hai. Exam kis din hai?") == "Shanivar + 8"
+    assert C.snap_day("Monkey + 8", "Mera exam Shanivar se 8 din baad hai.") == "Monkey + 8"      # not like the day
+
+
+def test_snap_numbers_clock_and_day_use_the_question_numbers():
+    assert C.snap_numbers("clock(7 + 2)", "It is 7 o'clock now. What will the clock show 8 hours later?") == "clock(7 + 8)"
+    assert C.snap_numbers("clock(10 + 4)", "अभी 10 बजे हैं। 10 घंटे बाद कितने बजेंगे?") == "clock(10 + 10)"
+    assert C.snap_numbers("Friday + 2", "Today is Friday. What day is it after 3 days?") == "Friday + 3"
+    assert C.snap_numbers("710 - 40 - 80", "She had 710 and spent 40.") == "710 - 40 - 80"           # sums untouched
+    assert C.snap_numbers("clock(5 + 2)", "It is 5 o'clock. 8 or 9 hours later?") == "clock(5 + 2)"   # two unused: leave
+def test_snap_numbers_replaces_the_later_copy():
+    assert C.snap_numbers("clock(2 - 2)", "It is 2 o'clock now. What did the clock show 10 hours ago?") == "clock(2 - 10)"
+
+
+def test_snap_sum_puts_back_miscopied_numbers():
+    q = "Out of 4920 rupees, Komal spent 1255 rupees on a ticket and 1150 rupees on petrol. How many rupees remain?"
+    assert C.snap_sum("4920 - 1123 - 1155", q) == "4920 - 1255 - 1150"
+    assert C.snap_sum("6 * 120 + 210", "एक कप चाय 140 रुपये की है। किरण 6 कप चाय और 210 रुपये का समोसा लेती है।") == "6 * 140 + 210"
+    assert C.snap_sum("2 * 60", "How many minutes are there in 2 hours?") == "2 * 60"           # 60 is the model's own
+    assert C.snap_sum("450 - 120 - 75", "Asha has 450 rupees. She spends 120 and 75.") == "450 - 120 - 75"
+    assert C.snap_sum("clock(7 + 2)", "7 o'clock, 8 hours later") == "clock(7 + 2)"            # not a sum
+
+
+def test_generate_snaps_only_the_first_step():
+    q = "A box has 140 pens. 6 boxes and 210 more pens. How many pens?"
+    pieces = iter(["<<6 * 120=", " <<840 + 210=", " 1050 pens."])
+    out = C.generate(lambda t: next(pieces), "Q: " + q + "\nA:", question=q)
+    assert out.startswith("<<6 * 140=840>> <<840 + 210=1050>>")

@@ -120,20 +120,76 @@ object CalcSteps {
         return "${orderEnd(question) ?: m.groupValues[1]}(${fixed.joinToString(" > ")})"
     }
 
+    private val ALL_DAYS = DAYS.values.flatten()
+
+    /** The one weekday a question names (any spelling), else null. */
+    private fun namedDay(question: String): String? =
+        ALL_DAYS.filter { question.contains(it, ignoreCase = true) }.toSet().singleOrNull()
+
     /** A weekday step from a day the question never names, put back to the one day it names (twin of
-     *  calc_steps.snap_day): "Wednesday + 9" for "Today is Thursday…" -> "Thursday + 9". */
+     *  calc_steps.snap_day): "Wednesday + 9" for "Today is Thursday…" -> "Thursday + 9"; a misspelt day that
+     *  starts like it ("Gurvar + 20", "Shan invoice + 8") too. */
     fun snapDay(expr: String, question: String): String {
-        for ((_, days) in DAYS) for (d in days) {
-            val m = Regex("""\s*""" + Regex.escape(d) + """(\s*[+-]\s*[\d०-९]+\s*)""", RegexOption.IGNORE_CASE).matchEntire(expr) ?: continue
-            val named = days.filter { question.contains(it, ignoreCase = true) }
-            if (named.any { it.equals(d, ignoreCase = true) } || named.size != 1) return expr
-            return named[0] + m.groupValues[1]
-        }
-        return expr
+        val m = Regex("""\s*([^\d+\-()<>=]+?)\s*([+-]\s*[\d०-९]+)\s*""").matchEntire(expr) ?: return expr
+        val day = namedDay(question) ?: return expr
+        val head = m.groupValues[1]
+        val isDay = ALL_DAYS.any { it.equals(head, ignoreCase = true) }
+        if (head.equals(day, ignoreCase = true) || (!isDay && !head.take(3).equals(day.take(3), ignoreCase = true))) return expr
+        return "$day ${m.groupValues[2]}"
     }
 
-    /** A step checked against its question before the calculator runs it: snapOrder, then snapDay. */
-    fun checkStep(expr: String, question: String) = snapDay(snapOrder(expr, question), question)
+    private fun nums(t: String) = Regex("""[\d०-९]+""").findAll(t).map { digits(it.value) }.toList()
+
+    private fun minus(a: List<String>, b: List<String>): List<String> {
+        val left = b.toMutableList()
+        return a.filter { !left.remove(it) }
+    }
+
+    /** A clock or weekday step uses only the question's own numbers (twin of calc_steps.snap_numbers): a made-up
+     *  number ("clock(7 + 2)" for "7 o'clock … 8 hours later") is put back to the one question number left
+     *  unused. Sums are not touched. */
+    fun snapNumbers(expr: String, question: String): String {
+        val clock = CLOCK.matchEntire(expr.trim()) != null
+        val day = Regex("""\s*(\S+)\s*[+-]\s*[\d०-९]+\s*""").matchEntire(expr)
+        if (!clock && !(day != null && ALL_DAYS.any { it.equals(day.groupValues[1], ignoreCase = true) })) return expr
+        val q = nums(question); val used = nums(expr)
+        val stray = minus(used, q); val left = minus(q, used)
+        if (stray.size != 1 || left.size != 1) return expr
+        val hit = Regex("""[\d०-९]+""").findAll(expr).last { digits(it.value) == stray[0] }   // the later one
+        return expr.substring(0, hit.range.first) + left[0] + expr.substring(hit.range.last + 1)
+    }
+
+    /** The first step of a sum uses the question's own numbers (twin of calc_steps.snap_sum): a number copied
+     *  wrong ("4920 - 1123" for 1255) is put back to the unused question number of the same length that differs
+     *  from it in the fewest places, if at least one digit agrees in place; a number with no such partner (60
+     *  minutes in an hour) is the model's own and stays. */
+    fun snapSum(expr: String, question: String): String {
+        if (!Regex("""[\d०-९\s.+\-*/x×÷()<>,]+""").matches(expr) || expr.none { it.isDigit() }) return expr
+        val q = nums(question); val used = nums(expr)
+        val left = minus(q, used).toMutableList()
+        val extra = minus(used, q).groupingBy { it }.eachCount().toMutableMap()
+        if (extra.isEmpty() || left.isEmpty()) return expr
+        var out = expr
+        for (sp in Regex("""[\d०-९]+""").findAll(expr).toList().reversed()) {        // later copies first
+            val n = digits(sp.value)
+            if ((extra[n] ?: 0) <= 0) continue
+            fun diff(c: String) = c.indices.count { c[it] != n[it] }
+            val best = left.filter { it.length == n.length }
+                .minWithOrNull(compareBy<String>({ diff(it) }, { Math.abs(it.toLong() - n.toLong()) })) ?: continue
+            if (diff(best) >= n.length) continue
+            extra[n] = extra[n]!! - 1
+            left.remove(best)
+            out = out.substring(0, sp.range.first) + best + out.substring(sp.range.last + 1)
+        }
+        return out
+    }
+
+    /** A step checked against its question before the calculator runs it: snapOrder, snapDay, snapNumbers, and
+     *  for the answer's first step (later ones may use earlier results) snapSum. */
+    fun checkStep(expr: String, question: String, first: Boolean = false): String {
+        val e = snapNumbers(snapDay(snapOrder(expr, question), question), question)
+        return if (first) snapSum(e, question) else e
+    }
 
     /** cont(text) -> the model's continuation of text. Each step's own "=..." is cut and the calculator's
      *  result put in; returns the answer after the prompt (one line). With the question, order steps are
@@ -147,7 +203,7 @@ object CalcSteps {
             val i = out.lastIndexOf("<<")
             var step = out.substring(i + 2, out.length - 1)
             if (question.isNotEmpty()) {
-                step = checkStep(step, question)
+                step = checkStep(step, question, first = !out.substring(0, i).contains(">>"))
                 out = out.substring(0, i + 2) + step + "="
             }
             val res = try { evaluate(step) } catch (e: Exception) { "?" }
