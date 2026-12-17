@@ -8,8 +8,9 @@ description: Export an AnuLM adapter to the phone format, install it and the lat
 Git Bash, repo root. `export MSYS_NO_PATHCONV=1`; `A=/c/Users/mobirizer/Android/Sdk/platform-tools/adb.exe`;
 OPPO `-s TSUKZTW8MR6LOV7P`, emulator `-s emulator-5554`. The phone must be on USB and unlocked.
 
-1. **Export** (GPU free; needs the ExecuTorch 1.5.1 venv - its python is `ET`, today
-   `C:/Users/mobirizer/AppData/Local/Temp/claude/s/761647331995/scratchpad/et151_venv/Scripts/python.exe`):
+1. **Export** (needs the ExecuTorch 1.5.1 venv - its python is `ET`,
+   `C:/Users/mobirizer/.venvs/et151/Scripts/python.exe`: Python 3.11, CPU-only torch, so it runs beside a training
+   run; rebuilt 17 Dec 2026 with `pip install executorch==1.5.1 numpy safetensors tokenizers`):
    `ANULM_EXPORT_SRC=ckpt_omni_tools.pt $ET mobile/speech/export_omni.py --adapter <ckpt> --out mobile/out/anulm_omni_onefile_<v>.pte`
    then the same command with `--parity`. Required: "exported graph g=0 vs onefile g=0" and
    "g=1 vs onefile g=1" both 100% argmax agree. Log to `logs/agent_multistep/<v>_export.log`.
