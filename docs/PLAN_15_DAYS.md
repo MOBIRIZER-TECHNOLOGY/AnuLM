@@ -119,3 +119,6 @@ Rules for the whole plan:
 - **18 Dec, calculator checks** (b9bb78b): order chains solved from the question's facts; unreadable weekday and
   clock steps rebuilt from the question. On v14's saved validation replies: +33, 0 lost (estimate; real run
   `logs/dpo/val_v14_checks4.jsonl` on CPU). The night chain's v15 validation and v14 test pick these up.
+- **18 Dec, validation (real, CPU) v14 with the order/weekday/clock checks: 98.1%** (633/645, 0 lost; clock 100,
+  weekday 100, order 98, compare 93; en 100, hi 98, hl 97). snap_compare (yes/no compares follow the question's
+  numbers and word) fixes 6 of the 12 left on the saved replies, 0 lost: about 99.1% (estimate).
