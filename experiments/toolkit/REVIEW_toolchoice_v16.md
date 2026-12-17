@@ -35,12 +35,12 @@ ans_unsup (music, food, cab, social media).
 
 - **Leak check**: `build_toolkit_v13.leak_check` (exact, normalised edit similarity > 0.8, shared 6-word run)
   against 29,611 strings from 46 eval/test files, plus a new rule: no message may contain a whole eval message
-  of 3-12 words ("hey anulm, <eval message>?"). Any template with a hit is dropped whole: 26 of 128
+  of 3-12 words ("hey anulm, <eval message>?"). Any template with a hit is dropped whole: 26 of 132
   templates were dropped (mostly short date/time questions such as "आज कौन सा दिन है", which the eval sets
   already hold). Final: 0 hits; highest similarity 0.760.
 - **Validation split**: one template in four per kind and language is held out, so validation measures new
   wordings. Train/validation share no message; neither shares a message with `toolcall_validation.jsonl`;
-  14 training messages equal rows of `toolcall_train.jsonl` (harmless: both are training data).
+  3 training messages equal rows of `toolcall_train.jsonl` (harmless: both are training data).
 - **Spans**: every set_timer duration is a span of its message (`toolcall_data.row` asserts it).
 - **Licence**: `python -m anulm.data.licences check`: train 1,104 rows and validation 346 rows, 0
   problems (src `anulm_written`, `gen` `build_toolchoice_v16`).
