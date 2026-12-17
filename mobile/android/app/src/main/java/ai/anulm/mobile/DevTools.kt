@@ -243,7 +243,8 @@ object DevTools {
             val r = JSONObject(line)
             val q = r.getString("q")
             val t0 = System.nanoTime()
-            val steps = a.actionPlan(q)                // a command: what the chat screen would show
+            // a command: what the chat screen would show ("study": true asks as the kid app does, with no actions)
+            val steps = if (r.optBoolean("study")) null else a.actionPlan(q)
             if (steps != null) {
                 val lang = a.langOf(q)
                 r.put("mode", "act").put("answer", steps.joinToString("\n") { Tools.describe(it, lang) })
