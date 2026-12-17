@@ -27,6 +27,9 @@ import java.util.Locale
  *    nothing that cannot be undone; they run at once. A saved note has an Undo.
  */
 object Tools {
+    /** Past chats as diary lines (StudyMemory, set by the app): search_chats reads them first. */
+    @Volatile var chatMemory: StudyMemory? = null
+
     val HANDOFF = setOf("set_alarm", "set_timer", "set_reminder", "call", "send_sms", "send_email")
 
     data class Result(val ok: Boolean, val text: String, val value: String? = null)
@@ -251,6 +254,10 @@ object Tools {
             }
             "search_chats" -> {
                 val q = (s.args["query"] as? String).orEmpty()
+                // Past chats in the phone's memory: by date ("yesterday") and by meaning; the chat files otherwise.
+                val byMemory = chatMemory?.let { m -> runCatching {
+                    m.pastChats(s.q, q.split(' ').filter { it.isNotBlank() }.ifEmpty { Memory.chatQuery(s.q) }, h) }.getOrNull() }
+                if (byMemory != null) return Result(true, byMemory, byMemory.lineSequence().drop(1).firstOrNull()?.substringAfter(": ")?.trim())
                 val hits = Memory.searchChats(Memory.savedChats(ctx), q.ifEmpty { s.q })
                 val fmt = SimpleDateFormat("d MMM", if (h) Locale.forLanguageTag("hi-IN") else Locale.forLanguageTag("en-IN"))
                 if (hits.isEmpty()) Result(true, if (q.isEmpty()) (if (h) "अभी कोई पुरानी बातचीत नहीं है" else "No past chats yet")

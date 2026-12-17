@@ -173,6 +173,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val snapshot = messages.toList(); val id = chatId
         viewModelScope.launch(Dispatchers.IO) {
             try { store.save(id, snapshot) } catch (_: Throwable) {}
+            snapshot.firstOrNull { it.user }?.let { first -> runCatching { memory.chatted(id, first.text) } }
             val l = store.list()
             withContext(Dispatchers.Main) { chats = l }
         }
@@ -189,12 +190,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteChat(id: Long) {
         store.delete(id)
+        viewModelScope.launch(Dispatchers.IO) { runCatching { memory.chatGone(id) } }
         if (id == chatId) { messages.clear(); chatId = System.currentTimeMillis() }
         chats = store.list()
     }
 
     fun deleteAllChats() {
         store.deleteAll()
+        viewModelScope.launch(Dispatchers.IO) { runCatching { memory.chatsGone() } }
         messages.clear(); chatId = System.currentTimeMillis()
         chats = emptyList()
     }
@@ -1143,6 +1146,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
      *  phone only, in the app's private files. */
     val memory = StudyMemory(ai.anulm.sdk.memory.MemoryStore(File(app.filesDir, "memory.json")))
 
+    /** Past chats become diary lines (search_chats reads them by date and meaning); chats saved before that,
+     *  once, at start. */
+    init {
+        Tools.chatMemory = memory
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { memory.backfillChats(store.list().map { Triple(it.id, it.title, it.updated) }) }
+                .onSuccess { if (it > 0) android.util.Log.i("AnuLM", "memory: $it past chats added to the diary") }
+        }
+    }
+
     /** Bumped after the memory screen deletes or restores a line, so it reads the list again. */
     var memoryVersion by mutableStateOf(0)
         private set
@@ -1519,6 +1532,25 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             lang = before
             if (flags == setOf("heard")) { log("DONE"); return@launch }
+        }
+        // 0f. Past chats as diary lines: two typed chats, then "what did I ask today / about X" in each language
+        //     (the agent's search_chats tool reads StudyMemory). The test chats are deleted again at the end.
+        if ("chats" in flags) {
+            val before = lang
+            val made = ArrayList<Long>()
+            suspend fun chat(q: String): String? { clear(); made += chatId; ask(q); idle(); kotlinx.coroutines.delay(500); return last() }
+            for ((l, qs) in listOf("en" to listOf("What is a magnet?", "Why do plants need sunlight?", "what did I ask today?",
+                                                  "did we talk about magnets before?", "did we talk about volcanoes before?"),
+                                   "hi" to listOf("मैंने आज क्या पूछा?", "पिछली बातचीत में पौधों के बारे में क्या पूछा था?"))) {
+                lang = l
+                for (q in qs) log("CHATS $l Q=$q ${chat(q)}")
+            }
+            log("CHATS diary=${memory.store.all(ai.anulm.sdk.memory.MemoryStore.Kind.EPISODE).count { it.tags["type"] == "chat" }} lines")
+            clear(); for (id in made) deleteChat(id)
+            kotlinx.coroutines.delay(500)
+            log("CHATS after delete: ${memory.store.all(ai.anulm.sdk.memory.MemoryStore.Kind.EPISODE).count { it.tags["chat"]?.toLongOrNull() in made }} test lines left")
+            lang = before
+            if (flags == setOf("chats")) { log("DONE"); return@launch }
         }
         // 0d. Learn, Practice and the answer sheet, per Class 6 pack and language; "show_*" leaves one screen open
         if ("learn" in flags || flags.any { it.startsWith("show_") }) {

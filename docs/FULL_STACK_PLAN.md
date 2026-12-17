@@ -15,14 +15,16 @@ the first app on it.
 | Answer-bank search by meaning | `qa_vectors.f16` in every Class 6 pack, `AnswerBank.byMeaning` | **new today**: 19 of 24 own rewordings found, 0 wrong |
 | Semantic memory (facts) | `anulm-sdk` `memory/MemoryStore.kt` (Kind.FACT), app `StudyMemory.kt` | **new today**: "याद रखना कि …", answered back by meaning or words; forget one / forget all |
 | Episodic memory (what happened) | `MemoryStore` (Kind.EPISODE), written by Learn and practice sessions | **new today**: study diary, "मैंने कल क्या पढ़ा?"; past chats were already searchable (`Memory.searchChats`) |
-| Privacy | app-private files, `allowBackup=false`, nothing uploaded | memory screen to view and delete items: next |
+| Past chats as episodes | `StudyMemory.chatted` / `pastChats` (one EPISODE per chat: its first question), `search_chats` tool and the tutor's own reply both read it | **done 17 Dec**: by date ("what did I ask today?", "मैंने आज क्या पूछा?") and by meaning or words ("did we talk about magnets?"); a deleted chat takes its line with it; 88 old chats backfilled on the OPPO |
+| Privacy | app-private files, `allowBackup=false`, nothing uploaded | memory screen to view and delete items: done (37c50d8) |
 
 ## Order
 
 1. (done) Memory store in the SDK + the study app's first slice (facts, diary, forget), JVM-tested.
-2. Phone check of the slice on the OPPO (typed questions only while people sleep; no voice).
-3. A "My memory" screen: list facts and diary lines, delete one, delete all.
-4. Past chats into the same store as episodes (one line per chat: date + first question), searched by meaning.
+2. (done) Phone check of the slice on the OPPO.
+3. (done) A "My memory" screen: list facts and diary lines, delete one, delete all.
+4. (done 17 Dec) Past chats into the same store as episodes (one line per chat: date + first question), searched
+   by date and meaning. Open: a Hindi question about an English chat ("पौधों" vs "plants") is not found yet.
 5. SDK packaging: `AnuLM.create(context)` that wires engine + tools + packs + memory, and a sample app module
    that uses only the SDK (the proof that another app can use it).
 6. Memory in the agent graph: a `recall` node before planning (facts the question needs), a `remember`

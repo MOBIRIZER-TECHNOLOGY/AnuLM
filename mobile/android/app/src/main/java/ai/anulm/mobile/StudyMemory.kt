@@ -37,6 +37,80 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
                 "ch_en" to chapterEn, "ch_hi" to chapterHi, "done" to "$score", "of" to "$of"), embedNow = false)
     }
 
+    /** A chat, as one diary line: its first question, at the time of its last answer (episodic memory, so
+     *  "what did I ask yesterday?" and "did I ask about magnets?" find it by date and by meaning). Photos with
+     *  no words are not kept. */
+    fun chatted(chatId: Long, firstQuestion: String, at: Long = now()) {
+        val q = firstQuestion.trim().replace(Regex("""\s+"""), " ").take(200)
+        if (q.none { it.isLetterOrDigit() }) return
+        store.upsert(MemoryStore.Kind.EPISODE, "chat|$chatId", q, mapOf("type" to "chat", "chat" to "$chatId"), at, embedNow = false)
+    }
+
+    /** The chat was deleted: its diary line goes too. */
+    fun chatGone(chatId: Long) {
+        store.all(MemoryStore.Kind.EPISODE).filter { it.tags["key"] == "chat|$chatId" }.forEach { store.forget(it.id) }
+    }
+
+    /** Every chat was deleted. */
+    fun chatsGone() {
+        store.all(MemoryStore.Kind.EPISODE).filter { it.tags["type"] == "chat" }.forEach { store.forget(it.id) }
+    }
+
+    /** Chats saved before this memory existed (one line each, once); returns how many were added. */
+    fun backfillChats(chats: List<Triple<Long, String, Long>>): Int {
+        val have = store.all(MemoryStore.Kind.EPISODE).mapNotNull { it.tags["chat"] }.toSet()
+        var n = 0
+        for ((id, title, at) in chats) if ("$id" !in have && title.any { it.isLetterOrDigit() }) { chatted(id, title, at); n++ }
+        return n
+    }
+
+    /** "What did I ask yesterday?", "did I ask about magnets before?": past chats by date, then by meaning (or by
+     *  words without the embedding model). [topic] is the question without its chat words ([Memory.chatQuery]).
+     *  Null when no chat is saved here (the caller then reads the chat files). */
+    fun pastChats(q: String, topic: List<String>, hi: Boolean): String? {
+        val all = store.all(MemoryStore.Kind.EPISODE).filter { it.tags["type"] == "chat" && !Memory.CHATS.containsMatchIn(Agent.fold(it.text)) }
+        if (all.isEmpty()) return null
+        val ids = all.map { it.id }.toSet()
+        val f = Agent.fold(q)
+        val (since, until, whenEn, whenHi) = window(f)
+        val fmt = SimpleDateFormat("d MMM", if (hi) Locale("hi", "IN") else Locale.ENGLISH)
+        val inTime = all.filter { it.at in since until until }
+        val topic = topic.filter { Agent.fold(it) !in TIME_WORDS }     // "today", "कल": the date, not the topic
+        val rows = (if (topic.isEmpty()) inTime.asReversed()
+        else {
+            val hits = store.search(topic.joinToString(" "), k = 40, kinds = setOf(MemoryStore.Kind.EPISODE), since = since, until = until - 1)
+                .filter { h -> h.item.id in ids && (h.words >= 0.5 || (!h.cosine.isNaN() && h.cosine >= CHAT_COSINE)) }
+            hits.map { it.item }
+        }).distinctBy { Agent.fold(it.text).filter { c -> c.isLetterOrDigit() } }.take(6)   // the same question asked again: once
+        val about = topic.joinToString(" ")
+        if (rows.isEmpty()) return when {
+            about.isNotEmpty() -> if (hi) "पिछली बातचीत में \"$about\" के बारे में कुछ नहीं मिला${if (whenHi.isEmpty()) "" else " ($whenHi)"}।"
+                else "Nothing about \"$about\" in past chats${if (whenEn.isEmpty()) "" else " $whenEn"}."
+            else -> if (hi) "${whenHi.ifEmpty { "अभी तक" }} कोई बातचीत नहीं हुई।" else "No chats ${whenEn.ifEmpty { "yet" }}."
+        }
+        val head = when {
+            about.isNotEmpty() -> if (hi) "\"$about\" के बारे में तुमने यह पूछा था:" else "You asked about \"$about\":"
+            whenEn.isNotEmpty() -> if (hi) "$whenHi तुमने यह पूछा:" else "What you asked $whenEn:"
+            else -> if (hi) "हाल में तुमने यह पूछा:" else "What you asked recently:"
+        }
+        return head + "\n" + rows.joinToString("\n") { "• " + fmt.format(java.util.Date(it.at)) + ": " + it.text }
+    }
+
+    private data class Window(val since: Long, val until: Long, val en: String, val hi: String)
+
+    private fun window(f: String): Window {
+        val cal = Calendar.getInstance().apply { timeInMillis = now() }
+        cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+        val today = cal.timeInMillis
+        val day = 24L * 3600 * 1000
+        return when {
+            YESTERDAY.containsMatchIn(f) -> Window(today - day, today, "yesterday", "कल")
+            TODAY.containsMatchIn(f) -> Window(today, Long.MAX_VALUE, "today", "आज")
+            WEEK.containsMatchIn(f) -> Window(today - 6 * day, Long.MAX_VALUE, "this week", "इस हफ़्ते")
+            else -> Window(0, Long.MAX_VALUE, "", "")
+        }
+    }
+
     /** The answer when [q] is a memory request, else null. */
     fun reply(q: String, hi: Boolean): String? {
         val f = Agent.fold(q)
@@ -62,6 +136,12 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
             else "OK, I'll remember: $fact\n(It stays on this phone only.)"
         }
         if (DIARY.containsMatchIn(f)) return diary(f, hi)
+        // "what did I ask today?", "did we talk about magnets?", "मैंने आज क्या पूछा?": past chats (in study mode no
+        // agent tool runs, so the tutor answers this itself; the model made up "Yes, we talked about volcanoes").
+        if (Memory.CHATS.containsMatchIn(f) || ASKED.containsMatchIn(f)) {
+            pastChats(q, Memory.chatQuery(q), hi)?.let { return it }
+            return if (hi) "अभी कोई पुरानी बातचीत सेव नहीं है।" else "No past chats are saved yet."
+        }
         if (PERSONAL.containsMatchIn(f) && store.all(MemoryStore.Kind.FACT).isNotEmpty()) {
             val hits = store.search(q, k = 2, kinds = setOf(MemoryStore.Kind.FACT))
             val hit = hits.firstOrNull()?.takeIf { h ->
@@ -105,7 +185,7 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
         val today = cal.timeInMillis
         val day = 24L * 3600 * 1000
-        val all = store.all(MemoryStore.Kind.EPISODE)
+        val all = store.all(MemoryStore.Kind.EPISODE).filter { it.tags["type"] != "chat" }   // study only, not chats
         val (rows, whenEn, whenHi) = when {
             YESTERDAY.containsMatchIn(f) -> Triple(all.filter { it.at in (today - day) until today }, "yesterday", "कल")
             TODAY.containsMatchIn(f) -> Triple(all.filter { it.at >= today }, "today", "आज")
@@ -128,6 +208,7 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         val done = t["done"].orEmpty(); val of = t["of"].orEmpty()
         return when (t["type"]) {
             "learn" -> if (hi) "$pack · $ch — $of में से $done कदम$date" else "$pack · $ch — $done of $of steps$date"
+            "chat" -> (if (hi) "पूछा: " else "Asked: ") + e.text + date
             "practice" -> if (hi) "$pack · $ch का अभ्यास — $of में से $done सही$date" else "$pack · $ch practice — $done of $of right$date"
             else -> "${e.text}$date"
         }
@@ -140,6 +221,10 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
          *  0.48-0.71 and a wrong one at most 0.41: edtech/packs/vectors, 17 Dec). */
         const val FACT_COSINE_LOW = 0.45
         const val FACT_MARGIN = 0.06
+        /** A past chat found by meaning alone (no word in common) needs this cosine. */
+        const val CHAT_COSINE = 0.55
+        private val TIME_WORDS = setOf("today", "yesterday", "week", "this", "aaj", "kal", "hafte", "आज", "कल", "हफ्ते",
+            "हफ़्ते", "सप्ताह", "इस", "is")
 
         private fun words(f: String) = f.split(Regex("""\s+""")).count { it.isNotBlank() }
         /** "my …" with a question word: a question about the child, not the lesson. */
@@ -154,6 +239,8 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
             """|पढ़ा|पढा|पढ़ाई|पढाई|सीखा|अभ्यास|\b(padha|padhai|seekha|sikha)\b)"""
         val DIARY = Regex("""(?=.*$ME)(?=.*$STUDY)(?=.*(\b(what|which|kya)\b|क्या|कौन|कितना))""")
         val PERSONAL = Regex(ME)
+        /** "मैंने आज क्या पूछा?", "what did I ask?", "maine kal kya pucha": a question about the child's own past questions. */
+        val ASKED = Regex("""(?=.*$ME)(?=.*(\b(asked?|pucha|poocha|puchha|puchhi)\b|पूछा|पूछी|पूछे|पूछ\s+रह))(?=.*(\b(what|which|kya|when|kab)\b|क्या|कौन|कब|किस))""")
         val YESTERDAY = Regex("""\byesterday\b|कल\b|\bkal\b""")
         val TODAY = Regex("""\btoday\b|आज|\baaj\b""")
         val WEEK = Regex("""\bthis\s+week\b|इस\s+हफ्ते|इस\s+सप्ताह|\bis\s+hafte\b""")
