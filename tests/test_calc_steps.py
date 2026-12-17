@@ -161,3 +161,19 @@ def test_snap_compare_follows_the_question():
     assert C.snap_compare("1582 > 1877", "Is 1582 larger than 1877?") == "1582 > 1877"
     assert C.snap_compare("5163 > 6325", "5163 and 6325: is 5163 the bigger one?") == "5163 > 6325"   # three numbers: kept
     assert C.snap_compare("710 - 40", "Is 710 more than 40?") == "710 - 40"                        # not a comparison
+
+
+def test_snap_sum_fixes_a_number_copied_twice():
+    rows = "एक कक्षा में 6 कतारें हैं और हर कतार में 8 बच्चे हैं। कुल कितने बच्चे हैं?"
+    assert C.check_step("6 * 6", rows, first=True) == "6 * 8"
+    assert C.check_step("6 * 6", "A square has a side of 6 m. Find its area.", first=True) == "6 * 6"
+    assert C.check_step("6 * 8", rows, first=True) == "6 * 8"
+
+
+def test_fill_left_takes_away_every_amount():
+    q = "Asha has 450 rupees. She spends 120 on a bag and 75 on a book. How many rupees are left?"
+    assert C.check_step("450 - 120", q, first=True) == "450 - 120 - 75"
+    assert C.check_step("450 - 120 - 75", q, first=True) == "450 - 120 - 75"
+    assert C.check_step("330 - 75", q) == "330 - 75"                       # a later step is the model's own
+    assert C.check_step("450 - 120", "Asha has 450 rupees. She earns 75 and spends 120. How many are left?", first=True) == "450 - 120"
+    assert C.check_step("120 - 75", "A bag costs 120 and a book 75. How much more is the bag?", first=True) == "120 - 75"

@@ -278,7 +278,9 @@ def snap_sum(expr: str, question: str) -> str:
     """The first step of a sum uses the question's own numbers; a number the model copied wrong ("4920 - 1123"
     for 1255, "6 * 120" for 140) is put back to the unused question number of the same length that differs from
     it in the fewest places (and at least one digit agrees, in place). A number with no such partner (60 for
-    minutes in an hour, a 2 for "double") is kept: it is the model's own."""
+    minutes in an hour, a 2 for "double") is kept: it is the model's own. A question number copied twice, when
+    the step has as many numbers as the question and one question number is left unused ("6 * 6" for 6 rows
+    of 8), becomes that unused number."""
     if not re.fullmatch(r"[\d०-९\s.+\-*/x×÷()<>,]+", expr) or not re.search(r"[\d०-९]", expr):
         return expr
     q, used = _nums(question), _nums(expr)
@@ -286,6 +288,7 @@ def snap_sum(expr: str, question: str) -> str:
     extra = Counter(used) - Counter(q)
     if not extra or not left:
         return expr
+    dup = len(used) == len(q) and len(left) == 1                  # "6 * 6" for 6 rows of 8: a number copied twice
     spots = list(re.finditer(r"[\d०-९]+", expr))
     out, shift = expr, 0
     for sp in reversed(spots):                                   # later copies first, as in snap_numbers
@@ -295,7 +298,9 @@ def snap_sum(expr: str, question: str) -> str:
         same = [c for c in left if len(c) == len(n)]
         diff = lambda c: sum(a != b for a, b in zip(c, n))
         best = min(same, key=lambda c: (diff(c), abs(int(c) - int(n))), default=None)
-        if best is None or diff(best) >= len(n):
+        if dup and n in q and left:
+            best = left[0]                                       # the repeat takes the one number left unused
+        if best is None or (diff(best) >= len(n) and not (dup and n in q)):
             continue
         extra[n] -= 1
         left.remove(best)
@@ -321,11 +326,30 @@ def snap_compare(expr: str, question: str) -> str:
     return f"{q[0]} {'>' if more else '<'} {q[1]}"
 
 
+LEFT = re.compile(r"\b(left|remain\w*|bache|bacha|bachi|baaki|baki)\b|बच|बाकी|बाक़ी", re.I)
+GAIN = re.compile(r"\b(earn\w*|gets?|got|gives?|gave|receiv\w*|adds?|added|more|plus|mile|mila|mili|kamaye|kamaya)\b|मिल|कमा|और दिए|जोड़", re.I)
+
+
+def fill_left(expr: str, question: str) -> str:
+    """The first step of a "how much is left" question takes away every amount the question names: a step that
+    stopped early ("450 - 120" for 450 rupees, 120 on a bag and 75 on a book) gets the unused question numbers
+    taken away too ("450 - 120 - 75"). Only when the step subtracts question numbers alone, starts from the
+    largest, and the question has no word that adds (earns, gets, more, mile ...)."""
+    if not re.fullmatch(r"\s*[\d०-९]+(\s*-\s*[\d०-९]+)+\s*", expr) or not LEFT.search(question) or GAIN.search(question):
+        return expr
+    q, used = _nums(question), _nums(expr)
+    left = list((Counter(q) - Counter(used)).elements())
+    if not left or Counter(used) - Counter(q) or int(used[0]) != max(int(n) for n in q):
+        return expr
+    return expr.rstrip() + "".join(f" - {n}" for n in left)
+
+
 def check_step(expr: str, question: str, first: bool = False) -> str:
     """A step checked against its question before the calculator runs it: snap_order, snap_day, snap_numbers,
-    rebuild_broken, snap_compare, and for the answer's first step (later steps may use earlier results) snap_sum."""
+    rebuild_broken, snap_compare, and for the answer's first step (later steps may use earlier results) snap_sum
+    and fill_left."""
     e = snap_compare(rebuild_broken(snap_numbers(snap_day(snap_order(expr, question), question), question), question), question)
-    return snap_sum(e, question) if first else e
+    return fill_left(snap_sum(e, question), question) if first else e
 
 
 def generate(cont, prompt: str, max_steps: int = 4, question: str = "") -> str:

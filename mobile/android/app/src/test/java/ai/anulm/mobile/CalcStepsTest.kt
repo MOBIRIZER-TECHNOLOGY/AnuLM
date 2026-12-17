@@ -153,6 +153,22 @@ class CalcStepsTest {
         assertEquals("Mon@ 3", CalcSteps.rebuildBroken("Mon@ 3", "Today is Friday. What day is it after 3 days?"))
     }
 
+    @Test fun snapSumFixesANumberCopiedTwice() {
+        val rows = "एक कक्षा में 6 कतारें हैं और हर कतार में 8 बच्चे हैं। कुल कितने बच्चे हैं?"
+        assertEquals("6 * 8", CalcSteps.checkStep("6 * 6", rows, first = true))
+        assertEquals("6 * 6", CalcSteps.checkStep("6 * 6", "A square has a side of 6 m. Find its area.", first = true))
+        assertEquals("6 * 8", CalcSteps.checkStep("6 * 8", rows, first = true))
+    }
+
+    @Test fun fillLeftTakesAwayEveryAmount() {
+        val q = "Asha has 450 rupees. She spends 120 on a bag and 75 on a book. How many rupees are left?"
+        assertEquals("450 - 120 - 75", CalcSteps.checkStep("450 - 120", q, first = true))
+        assertEquals("450 - 120 - 75", CalcSteps.checkStep("450 - 120 - 75", q, first = true))
+        assertEquals("330 - 75", CalcSteps.checkStep("330 - 75", q))
+        assertEquals("450 - 120", CalcSteps.checkStep("450 - 120", "Asha has 450 rupees. She earns 75 and spends 120. How many are left?", first = true))
+        assertEquals("120 - 75", CalcSteps.checkStep("120 - 75", "A bag costs 120 and a book 75. How much more is the bag?", first = true))
+    }
+
     @Test fun snapCompareFollowsTheQuestion() {
         assertEquals("9559 > 7438", CalcSteps.snapCompare("9559 < 7438", "Kya number 9559, number 7438 se zyada hai? Haan ya nahi batao."))
         assertEquals("1983 > 5719", CalcSteps.snapCompare("8319 > 5719", "Kya 1983 5719 se zyada hai?"))

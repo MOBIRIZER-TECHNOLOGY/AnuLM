@@ -198,14 +198,16 @@ object CalcSteps {
         val left = minus(q, used).toMutableList()
         val extra = minus(used, q).groupingBy { it }.eachCount().toMutableMap()
         if (extra.isEmpty() || left.isEmpty()) return expr
+        val dup = used.size == q.size && left.size == 1                 // "6 * 6" for 6 rows of 8: a number copied twice
         var out = expr
         for (sp in Regex("""[\d०-९]+""").findAll(expr).toList().reversed()) {        // later copies first
             val n = digits(sp.value)
             if ((extra[n] ?: 0) <= 0) continue
             fun diff(c: String) = c.indices.count { c[it] != n[it] }
-            val best = left.filter { it.length == n.length }
-                .minWithOrNull(compareBy<String>({ diff(it) }, { Math.abs(it.toLong() - n.toLong()) })) ?: continue
-            if (diff(best) >= n.length) continue
+            val twice = dup && n in q && left.isNotEmpty()                   // the repeat takes the one number left unused
+            val best = (if (twice) left[0] else left.filter { it.length == n.length }
+                .minWithOrNull(compareBy<String>({ diff(it) }, { Math.abs(it.toLong() - n.toLong()) }))) ?: continue
+            if (!twice && diff(best) >= n.length) continue
             extra[n] = extra[n]!! - 1
             left.remove(best)
             out = out.substring(0, sp.range.first) + best + out.substring(sp.range.last + 1)
@@ -262,9 +264,24 @@ object CalcSteps {
         return "${q[0]} ${if (more) ">" else "<"} ${q[1]}"
     }
 
+    private val LEFT = Regex("""\b(left|remain\w*|bache|bacha|bachi|baaki|baki)\b|बच|बाकी|बाक़ी""", RegexOption.IGNORE_CASE)
+    private val GAIN = Regex("""\b(earn\w*|gets?|got|gives?|gave|receiv\w*|adds?|added|more|plus|mile|mila|mili|kamaye|kamaya)\b|मिल|कमा|और दिए|जोड़""", RegexOption.IGNORE_CASE)
+    private val TAKE_AWAY = Regex("""\s*[\d०-९]+(\s*-\s*[\d०-९]+)+\s*""")
+
+    /** Twin of calc_steps.fill_left: the first step of a "how much is left" question takes away every amount the
+     *  question names ("450 - 120" -> "450 - 120 - 75"), only when it subtracts question numbers alone, starts
+     *  from the largest, and the question has no word that adds. */
+    fun fillLeft(expr: String, question: String): String {
+        if (!TAKE_AWAY.matches(expr) || !LEFT.containsMatchIn(question) || GAIN.containsMatchIn(question)) return expr
+        val q = nums(question); val used = nums(expr)
+        val left = minus(q, used)
+        if (left.isEmpty() || minus(used, q).isNotEmpty() || used[0].toLong() != q.maxOf { it.toLong() }) return expr
+        return expr.trimEnd() + left.joinToString("") { " - $it" }
+    }
+
     fun checkStep(expr: String, question: String, first: Boolean = false): String {
         val e = snapCompare(rebuildBroken(snapNumbers(snapDay(snapOrder(expr, question), question), question), question), question)
-        return if (first) snapSum(e, question) else e
+        return if (first) fillLeft(snapSum(e, question), question) else e
     }
 
     /** cont(text) -> the model's continuation of text. Each step's own "=..." is cut and the calculator's
