@@ -241,8 +241,8 @@ object Anim {
     val CHAPTER_SCENES: Map<String, List<Scene>> = mapOf(
         "class6_maths|7" to listOf(
             sc("pizza", "Pizza fractions", "पिज़्ज़ा से भिन्न", "🍕", "fraction_pizza", JSONObject().put("n", 3).put("d", 8)),
-            sc("equiv", "Equivalent fractions", "तुल्य भिन्न", "🟪", "fraction_equiv", JSONObject().put("n", 1).put("d", 2).put("times", JSONArray().put(2).put(4))),
-            sc("add", "Adding like fractions", "समान भिन्नों का जोड़", "➕", "fraction_add", JSONObject().put("a", 1).put("b", 2).put("d", 5))),
+            sc("equiv", "Equivalent fractions", "तुल्य भिन्न", "🍫", "fraction_equiv", JSONObject().put("n", 1).put("d", 2).put("times", JSONArray().put(2).put(4))),
+            sc("add", "Adding like fractions", "समान भिन्नों का जोड़", "🧮", "fraction_add", JSONObject().put("a", 1).put("b", 2).put("d", 5))),
         "class6_maths|2" to listOf(sc("angles", "Kinds of angles", "कोण के प्रकार", "📐", "angle_types")),
         "class6_maths|6" to listOf(sc("perimeter", "Walk round a rectangle", "आयत के चारों ओर", "🐜", "perimeter_walk", JSONObject().put("l", 6).put("b", 4))),
         "class6_maths|10" to listOf(sc("numline", "Jumps on the number line", "संख्या रेखा पर छलाँग", "🦘", "number_line",

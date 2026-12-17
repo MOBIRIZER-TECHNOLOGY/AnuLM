@@ -22,6 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (BuildConfig.DEBUG) ChatViewModel.debugNoModel = intent.getBooleanExtra("nomodel", false)
+        // debug: "--ez mute true" opens the animations with their narration off (screenshots at night, a quiet room)
+        if (BuildConfig.DEBUG) SceneSound.debugMute = intent.getBooleanExtra("mute", false)
         enableEdgeToEdge()
         // Android throttles a screen-off app to a third of its speed; keep the screen on while open.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

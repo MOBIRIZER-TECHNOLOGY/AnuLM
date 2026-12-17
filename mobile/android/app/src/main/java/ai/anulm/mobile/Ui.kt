@@ -1439,6 +1439,8 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
 private fun AnimCard(scene: String) {
     androidx.compose.ui.viewinterop.AndroidView(factory = { ctx ->
         android.webkit.WebView(ctx).apply {
+            // fill the fixed box (wrap-content would make the page's 100% height 0)
+            layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.blockNetworkLoads = true          // the engine is one local file; nothing goes online
             webViewClient = object : android.webkit.WebViewClient() {
@@ -1448,7 +1450,7 @@ private fun AnimCard(scene: String) {
             }
             loadUrl("file:///android_asset/anim/engine.html")
         }
-    }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 300.dp).clip(RoundedCornerShape(16.dp)))
+    }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp).clip(RoundedCornerShape(16.dp)))   // the engine fills its box: picture, line, buttons
 }
 
 /** While listening: a pill with bars that follow the voice, in place of the text box. */

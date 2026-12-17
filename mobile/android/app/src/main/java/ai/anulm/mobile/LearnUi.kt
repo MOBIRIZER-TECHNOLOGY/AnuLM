@@ -130,9 +130,9 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Header(l?.let { "${it.title} · ${it.chapter}" } ?: "", lang, leave, stars = l?.stars)
-            if (l != null) LinearProgressIndicator(progress = { l.results.size.toFloat() / l.steps.size.coerceAtLeast(1) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
-                color = Good, trackColor = c.surfaceVariant)
+            // our own bar: Material's new one draws a dot at the far end, which read as a bug ("already done?")
+            if (l != null) FillBar(l.results.size.toFloat() / l.steps.size.coerceAtLeast(1), Good,
+                Modifier.padding(horizontal = 16.dp), track = c.surfaceVariant, height = 10.dp)
             when {
                 l == null -> WaitOrNote(vm.voiceNote, lang)
                 l.done -> LearnSummary(vm, l, lang, leave, onPractice)

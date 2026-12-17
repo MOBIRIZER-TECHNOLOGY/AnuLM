@@ -1,5 +1,17 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -159,17 +171,26 @@ private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, cont
     if (vm.pack(packId) != null) { content(); return }
     val lang = vm.lang
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(kid.subject(packId)?.title(lang) ?: "", lang, onBack = { kid.back() }, emoji = kid.subject(packId)?.style?.emoji)
+        KidTopBar(kid.subject(packId)?.title(lang) ?: "", lang, onBack = { kid.back() }, subject = kid.subject(packId)?.style)
         Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(60.dp))
-            Text("📚", fontSize = 64.sp)
-            Spacer(Modifier.height(16.dp))
+            val st = kid.subject(packId)?.style
+            Box(Modifier.size(112.dp).clip(CircleShape).background(if (st != null) subjectBrush(st) else androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = Color.White, modifier = Modifier.size(56.dp))
+            }
+            Spacer(Modifier.height(20.dp))
             when (vm.load) {
                 is ChatViewModel.Load.Missing, is ChatViewModel.Load.Failed -> {
                     val t = tr(lang, "First the study helper needs its model. Open the chat to get it.", "पहले पढ़ाई के साथी का मॉडल चाहिए। उसे लेने के लिए चैट खोलो।")
                     Text(t, style = MaterialTheme.typography.titleMedium.fit(t), textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
-                    TextButton(onClick = { kid.go(Route.Chat) }) { Text(tr(lang, "Open the chat", "चैट खोलो")) }
+                    // a real button (it was a small text link): this is the only way on from here
+                    Button(onClick = { kid.go(Route.Chat) }, Modifier.heightIn(min = 56.dp).fillMaxWidth(0.8f), shape = RoundedCornerShape(28.dp)) {
+                        Icon(Icons.AutoMirrored.Rounded.Chat, null); Spacer(Modifier.width(10.dp))
+                        val b = tr(lang, "Open the chat", "चैट खोलो")
+                        Text(b, style = MaterialTheme.typography.titleMedium.fit(b))
+                    }
                 }
                 else -> {
                     val t = tr(lang, "Getting your book ready…", "तुम्हारी किताब तैयार हो रही है…")

@@ -159,13 +159,20 @@ fun FillBar(fraction: Float, color: Color, modifier: Modifier = Modifier, track:
 /** The kid screens' top bar: a big back button, a title (and an emoji), actions on the right. */
 @Composable
 fun KidTopBar(title: String, lang: String, onBack: (() -> Unit)?, emoji: String? = null, color: Color = MaterialTheme.colorScheme.background,
-              fg: Color = MaterialTheme.colorScheme.onBackground, actions: @Composable RowScope.() -> Unit = {}) {
+              fg: Color = MaterialTheme.colorScheme.onBackground, subject: SubjectStyle? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+              actions: @Composable RowScope.() -> Unit = {}) {
     Surface(color = color) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) IconButton(onClick = onBack, Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = fg)
             } else Spacer(Modifier.width(12.dp))
-            if (emoji != null) { Text(emoji, fontSize = 22.sp); Spacer(Modifier.width(8.dp)) }
+            when {
+                // a subject's own drawn picture on its colour, or a plain icon, instead of an emoji
+                subject != null -> { Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(subjectBrush(subject)), contentAlignment = Alignment.Center) {
+                    SubjectIcon(subject.key, Modifier.size(22.dp)) }; Spacer(Modifier.width(10.dp)) }
+                icon != null -> { Icon(icon, null, tint = fg, modifier = Modifier.size(26.dp)); Spacer(Modifier.width(10.dp)) }
+                emoji != null -> { Text(emoji, fontSize = 22.sp); Spacer(Modifier.width(8.dp)) }
+            }
             Text(title, style = MaterialTheme.typography.titleLarge.fit(title), fontWeight = FontWeight.Bold, color = fg, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
             actions()

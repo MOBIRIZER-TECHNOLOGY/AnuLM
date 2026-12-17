@@ -1,5 +1,8 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,8 +60,10 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
     LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item { Banner(s, lang, whole, onBack = { kid.back() }) }
         item {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp).enter(1),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // wraps instead of scrolling: the third chip was cut at the edge and looked broken
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 18.dp, vertical = 14.dp).enter(1),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatChip("💬", tr(lang, "Ask about ${s.name(lang)}", "${s.name(lang)} पर पूछो"), soft(st.color), onSoft(st.color)) { act.subjectChat(packId) }
                 StatChip("📝", tr(lang, "Check my answer sheet", "मेरी उत्तर पुस्तिका जाँचो"), soft(0xFF43A047), onSoft(0xFF43A047)) { act.sheet(packId) }
                 StatChip("📊", tr(lang, "Progress", "प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1)) { kid.go(Route.Progress(packId)) }
@@ -80,7 +85,8 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
 private fun Banner(s: KidSubject, lang: String, fraction: Float, onBack: () -> Unit) {
     val st = s.style
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)).background(subjectBrush(st))) {
-        Text(st.emoji, fontSize = 120.sp, color = Color.White.copy(alpha = 0.16f), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp))
+        // the subject's picture, big and faint, low between the title and the ring (behind the ring, the two fought)
+        SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = (-104).dp, y = 34.dp).size(124.dp), Color.White.copy(alpha = 0.12f))
         Column(Modifier.statusBarsPadding().padding(bottom = 22.dp)) {
             IconButton(onClick = onBack, Modifier.padding(start = 4.dp, top = 4.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White)
@@ -111,7 +117,7 @@ fun ChapterRow(s: KidSubject, ch: KidChapter, lang: String, fraction: Float, sta
     TapCard(onClick, modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(22.dp),
         label = tr(lang, "Chapter ${ch.no}: $title, ${(fraction * 100).toInt()}% done", "अध्याय ${ch.no}: $title, ${(fraction * 100).toInt()}% पूरा")) {
         Row(Modifier.heightIn(min = 76.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(fraction, Color(st.color), 54.dp, 6.dp) {
+            ProgressRing(fraction, Color(st.color), 54.dp, 6.dp, track = Color(st.color).copy(alpha = if (isDark()) 0.32f else 0.18f)) {
                 Text(if (fraction >= 1f) "✓" else "${ch.no}", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = onSoft(st.color))
             }
             Spacer(Modifier.width(14.dp))
@@ -125,7 +131,7 @@ fun ChapterRow(s: KidSubject, ch: KidChapter, lang: String, fraction: Float, sta
                     if (moving) { val m = tr(lang, "🎬 Moving pictures", "🎬 चलती तस्वीरें"); Text(m, style = MaterialTheme.typography.labelMedium.fit(m), color = onSoft(st.color)) }
                 }
             }
-            Text("›", fontSize = 28.sp, color = Color(st.color))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = onSoft(st.color), modifier = Modifier.size(28.dp))
         }
     }
 }

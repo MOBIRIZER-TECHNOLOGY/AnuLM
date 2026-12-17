@@ -80,7 +80,7 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
                 item(key = s.packId) {
                     Row(Modifier.padding(top = 22.dp, bottom = 8.dp).enter(2), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(subjectBrush(s.style)), contentAlignment = Alignment.Center) {
-                            Text(s.style.emoji, fontSize = 20.sp, color = Color.White)
+                            SubjectIcon(s.style.key, Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {

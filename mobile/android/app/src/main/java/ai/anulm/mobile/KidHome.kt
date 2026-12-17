@@ -23,6 +23,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.DocumentScanner
+import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -113,10 +119,10 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             item {
                 SectionTitle(tr(lang, "Quick help", "झटपट मदद"), Modifier.enter(8))
                 val tools = listOf(
-                    Tool("💬", tr(lang, "Ask anything", "कुछ भी पूछो"), tr(lang, "Type or speak", "लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
-                    Tool("📷", tr(lang, "Scan a page", "पेज स्कैन करो"), tr(lang, "Photo of a book page", "किताब के पेज की फ़ोटो"), 0xFF00ACC1) { act.chatTool("scan") },
-                    Tool("✅", tr(lang, "Check my copy", "मेरी कॉपी जाँचो"), tr(lang, "Photo of your answer", "अपने उत्तर की फ़ोटो"), 0xFF43A047) { act.chatTool("copy") },
-                    Tool("🎙️", tr(lang, "Voice tutor", "बोलकर पढ़ो"), tr(lang, "Talk, listen, ask", "बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
+                    Tool(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask anything", "कुछ भी पूछो"), tr(lang, "Type or speak", "लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
+                    Tool(Icons.Rounded.DocumentScanner, tr(lang, "Scan a page", "पेज स्कैन करो"), tr(lang, "Photo of a book page", "किताब के पेज की फ़ोटो"), 0xFF00ACC1) { act.chatTool("scan") },
+                    Tool(Icons.Rounded.FactCheck, tr(lang, "Check my copy", "मेरी कॉपी जाँचो"), tr(lang, "Photo of your answer", "अपने उत्तर की फ़ोटो"), 0xFF43A047) { act.chatTool("copy") },
+                    Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Voice tutor", "बोलकर पढ़ो"), tr(lang, "Talk, listen, ask", "बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
                 )
                 Grid(tools) { t, m -> ToolTile(t, m.enter(9)) }
                 Spacer(Modifier.navigationBarsPadding())
@@ -127,14 +133,14 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     }
 }
 
-private class Tool(val emoji: String, val title: String, val sub: String, val color: Long, val onClick: () -> Unit)
+private class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val color: Long, val onClick: () -> Unit)
 
 @Composable
 private fun ToolTile(t: Tool, modifier: Modifier) {
     TapCard(t.onClick, modifier.heightIn(min = 112.dp), color = soft(t.color), shape = RoundedCornerShape(24.dp), label = t.title) {
         Column(Modifier.padding(14.dp)) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(Color(t.color)), contentAlignment = Alignment.Center) {
-                Text(t.emoji, fontSize = 24.sp)
+                Icon(t.icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
             }
             Spacer(Modifier.height(10.dp))
             Text(t.title, style = MaterialTheme.typography.titleSmall.fit(t.title), fontWeight = FontWeight.Bold, color = onSoft(t.color))
@@ -149,11 +155,11 @@ fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifi
     val st = s.style
     TapCard(onClick, modifier.heightIn(min = 150.dp), brush = subjectBrush(st), shape = RoundedCornerShape(26.dp), label = s.title(lang)) {
         Box(Modifier.fillMaxWidth()) {
-            // A big faint emoji in the corner, for fun.
-            Text(st.emoji, fontSize = 72.sp, color = Color.White.copy(alpha = 0.22f), modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp))
+            // The subject's picture again, big and faint, running off the corner.
+            SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 22.dp).size(100.dp), Color.White.copy(alpha = 0.13f))
             Column(Modifier.padding(16.dp)) {
                 Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
-                    Text(st.emoji, fontSize = 26.sp, color = Color.White)
+                    SubjectIcon(st.key, Modifier.size(30.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 val name = s.name(lang)
@@ -174,7 +180,7 @@ private fun ContinueCard(s: KidSubject, ch: KidChapter, lang: String, modifier: 
     TapCard(onClick, modifier.fillMaxWidth(), color = soft(st.color), label = tr(lang, "Continue: $title", "जारी रखो: $title")) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp)).background(subjectBrush(st)), contentAlignment = Alignment.Center) {
-                Text(st.emoji, fontSize = 28.sp, color = Color.White)
+                SubjectIcon(st.key, Modifier.size(32.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -183,7 +189,7 @@ private fun ContinueCard(s: KidSubject, ch: KidChapter, lang: String, modifier: 
                 Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Box(Modifier.size(48.dp).clip(CircleShape).background(Color(st.color)), contentAlignment = Alignment.Center) {
-                Text("▶", color = Color.White, fontSize = 20.sp)
+                Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(30.dp))
             }
         }
     }

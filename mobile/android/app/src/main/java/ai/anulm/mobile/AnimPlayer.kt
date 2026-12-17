@@ -1,5 +1,10 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material3.Icon
 import android.annotation.SuppressLint
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -54,7 +59,9 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
     val s = kid.subject(packId)
     if (scenes.isEmpty() || s == null) { LaunchedEffect(Unit) { kid.back() }; return }
     var i by remember { mutableIntStateOf(start.coerceIn(0, scenes.size - 1)) }
-    var sound by remember { mutableStateOf(true) }
+    val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences(SceneSound.PREFS, 0)
+    // the sound switch is remembered: a child who turned the voice off does not get it back on the next scene
+    var sound by remember { mutableStateOf(prefs.getBoolean(SceneSound.KEY, true) && !SceneSound.debugMute) }
     val party = rememberCelebrator()
     val st = s.style
     val speakNow by rememberUpdatedState<(String) -> Unit> { text -> if (sound && text.isNotBlank()) vm.speaker.speak(SPEAK_ID, text, lang) }
@@ -62,24 +69,28 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            KidTopBar(s.chapter(no)?.title(lang) ?: s.title(lang), lang, onBack = { kid.back() }, emoji = "🎬") {
-                IconButton(onClick = { sound = !sound; if (!sound) vm.speaker.stop() },
-                    Modifier.semantics { contentDescription = if (sound) tr(lang, "Sound on", "आवाज़ चालू") else tr(lang, "Sound off", "आवाज़ बंद") }) {
-                    Text(if (sound) "🔊" else "🔇", fontSize = 22.sp)
+            KidTopBar(s.chapter(no)?.title(lang) ?: s.title(lang), lang, onBack = { kid.back() }, subject = st) {
+                IconButton(onClick = { sound = !sound; prefs.edit().putBoolean(SceneSound.KEY, sound).apply(); if (!sound) vm.speaker.stop() }, Modifier.size(48.dp)) {
+                    Icon(if (sound) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+                        if (sound) tr(lang, "Sound on", "आवाज़ चालू") else tr(lang, "Sound off", "आवाज़ बंद"))
                 }
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
-                if (scenes.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // wraps instead of scrolling: the last chip was cut at the edge ("समान f")
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                if (scenes.size > 1) androidx.compose.foundation.layout.FlowRow(Modifier.padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((k, sc) in scenes.withIndex()) {
                         val on = k == i
                         StatChip(sc.emoji, sc.title(lang), if (on) Color(st.color) else soft(st.color), if (on) Color.White else onSoft(st.color)) { vm.speaker.stop(); i = k }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                SceneView(scenes[i].json(lang), Modifier.fillMaxWidth().height(372.dp).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White),
+                SceneView(scenes[i].json(lang), Modifier.fillMaxWidth().height(420.dp).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White),
                     onStep = { _, _, text -> speakNow(text) }, onDone = { party.fire(CelebrateKind.STAR) })
                 Spacer(Modifier.height(14.dp))
-                val tip = tr(lang, "Tip: ⏸ pauses, ⏮ ⏭ go back and on, ↻ plays it again.", "सुझाव: ⏸ से रोको, ⏮ ⏭ से पीछे-आगे, ↻ से फिर से चलाओ।")
+                val tip = tr(lang, "Tip: the big button stops and starts it; the arrows go back and on; the round arrow plays it again.",
+                    "सुझाव: बड़ा बटन रोकता और चलाता है; तीर पीछे-आगे ले जाते हैं; गोल तीर फिर से चलाता है।")
                 Text(tip, style = MaterialTheme.typography.bodySmall.fit(tip), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 BigButton("💬", tr(lang, "Ask about this chapter", "इस अध्याय पर पूछो"), {
@@ -96,6 +107,13 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
 
 private const val SPEAK_ID = -7700L
 
+/** The animations' narration switch, kept between scenes; [debugMute] is set by a debug intent (MainActivity). */
+object SceneSound {
+    const val PREFS = "anulm_ui"
+    const val KEY = "scene_sound"
+    @Volatile var debugMute = false
+}
+
 /**
  * The engine in a WebView: plays [scene] once loaded and again whenever it changes. Network loads are blocked (the
  * engine is one local file). [onStep] and [onDone] come back on the main thread.
@@ -109,6 +127,9 @@ fun SceneView(scene: String, modifier: Modifier = Modifier, onStep: (Int, Int, S
     val ready = remember { mutableStateOf(false) }
     AndroidView(factory = { ctx ->
         WebView(ctx).apply {
+            // fill the box Compose gives it: with the default wrap-content size the page's 100% height is 0 and the
+            // engine (picture on top, buttons at the bottom) has nowhere to lay out
+            layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.blockNetworkLoads = true
             settings.allowContentAccess = false

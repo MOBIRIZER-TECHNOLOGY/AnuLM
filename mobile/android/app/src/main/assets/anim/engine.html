@@ -1,26 +1,32 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-html,body{margin:0;background:#fff;font-family:sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-canvas{display:block;width:100%;height:auto;touch-action:manipulation}
-#say{min-height:3.4em;padding:8px 12px 4px;font-size:17px;line-height:1.7;color:#1b1c20}
-#bar{display:flex;align-items:center;gap:8px;padding:2px 10px 10px}
-#bar button{border:0;border-radius:24px;min-width:48px;height:44px;padding:0 12px;background:#ede7ff;color:#3b1f8f;font-size:20px}
+html,body{margin:0;height:100%;background:#fff;font-family:sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+/* the picture on top, the line under it takes what is left (and scrolls if long), the buttons always at the bottom */
+body{display:flex;flex-direction:column}
+canvas{display:block;width:100%;height:auto;flex:none;touch-action:manipulation}
+#say{flex:1 1 auto;min-height:2.2em;overflow-y:auto;padding:8px 14px 4px;font-size:18px;line-height:1.7;color:#1b1c20}
+#dots{flex:none;display:flex;gap:6px;justify-content:center;padding:4px 0 6px}
+#dots i{width:8px;height:8px;border-radius:4px;background:#d6d3e0;display:block;transition:width .25s,background .25s}
+#dots i.done{background:#b39ddb}
+#dots i.on{background:#6c3ce0;width:22px}
+#bar{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 10px 12px}
+#bar button{border:0;border-radius:50%;width:48px;height:48px;padding:0;background:#ede7ff;color:#4527a0;display:flex;align-items:center;justify-content:center}
+#bar button svg{width:26px;height:26px;fill:currentColor}
+#bar button#pp{width:60px;height:60px;background:#6c3ce0;color:#fff;box-shadow:0 3px 8px rgba(108,60,224,.35)}
+#bar button#pp svg{width:32px;height:32px}
 #bar button:active{transform:scale(.92)}
-#dots{flex:1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
-#dots i{width:9px;height:9px;border-radius:50%;background:#d6d3e0;display:block}
-#dots i.on{background:#6c3ce0;width:20px;border-radius:5px}
 #err{color:#b00020;font-size:13px;padding:0 12px}
 </style></head>
 <body>
 <canvas id="c"></canvas>
 <div id="say" aria-live="polite"></div>
+<div id="dots"></div>
 <div id="bar">
-  <button id="prev" aria-label="Back">⏮</button>
-  <button id="pp" aria-label="Pause">⏸</button>
-  <button id="next" aria-label="Next">⏭</button>
-  <div id="dots"></div>
-  <button id="again" aria-label="Play again">↻</button>
+  <button id="again" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+  <button id="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M6 6h2.2v12H6zm3.6 6L18 18V6z"/></svg></button>
+  <button id="pp" aria-label="Pause"></button>
+  <button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.8 6H18v12h-2.2zM6 18l8.4-6L6 6z"/></svg></button>
 </div>
 <div id="err"></div>
 <script>
@@ -32,7 +38,9 @@ canvas{display:block;width:100%;height:auto;touch-action:manipulation}
 // and moving things (rain, vapour, a spinning Earth) keep moving. docs/ANIM_SCENES.md has the schema.
 "use strict";
 const cv = document.getElementById("c"), g = cv.getContext("2d");
-const W = 640, H = 400;
+// A 480 x 300 board (it was 640 x 400): on a phone the board is ~330 px wide, so every label and line is a third
+// bigger than before, where 15 px labels came out at 8 px and could not be read.
+const W = 480, H = 300;
 const DPR = Math.min(3, window.devicePixelRatio || 1);
 cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
 const COL = {ink: "#263238", a: "#5e35b1", b: "#e53935", c: "#2e7d32", d: "#f9a825", e: "#1e88e5", f: "#fb8c00", g: "#ec407a",
@@ -46,8 +54,8 @@ let LANG = "en";
 
 // ---------------------------------------------------------------- coordinates
 // A view maps maths coordinates (x0..x1, y0..y1) to the canvas with margins.
-function view(x0, x1, y0, y1) {
-  const m = 36, sx = (W - 2 * m) / (x1 - x0), sy = (H - 2 * m) / (y1 - y0), s = Math.min(sx, sy);
+function view(x0, x1, y0, y1, m = 24) {
+  const sx = (W - 2 * m) / (x1 - x0), sy = (H - 2 * m) / (y1 - y0), s = Math.min(sx, sy);
   const ox = (W - s * (x1 - x0)) / 2 - s * x0, oy = (H + s * (y1 - y0)) / 2 + s * y0;
   return {x: v => ox + s * v, y: v => oy - s * v, s, x0, x1, y0, y1};
 }
@@ -199,7 +207,7 @@ const P = {
     const [ax, ay, bx, by] = it.area, n = it.n || 14;
     for (let i = 0; i < n; i++) {
       const ph = (tt * 0.35 + i / n * 1.7) % 1, x = ax + (bx - ax) * ((i * 0.618) % 1) + Math.sin(tt * 2 + i) * 0.15, y = ay + (by - ay) * ph;
-      g.globalAlpha = ease(k) * (1 - ph) * 0.9; g.strokeStyle = col(it.c || "soft"); g.lineWidth = 3; g.beginPath();
+      g.globalAlpha = ease(k) * (1 - ph) * 0.95; g.strokeStyle = col(it.c || "#7986cb"); g.lineWidth = 3; g.beginPath();
       const px = v.x(x), py = v.y(y);
       g.moveTo(px, py + 8); g.quadraticCurveTo(px - 6, py, px, py - 8); g.quadraticCurveTo(px + 6, py - 16, px, py - 22); g.stroke();
     }
@@ -386,7 +394,7 @@ const T = {
       {items: cuts.map((a, i) => ({t: "line", from: [-0.9, 0], to: [-0.9 + 1.2 * Math.cos(rad(a)), 1.2 * Math.sin(rad(a))], c: "white", w: 4, delay: i / d * 0.6})),
         say: both(`इसे ${d} बराबर टुकड़ों में काटा। हर टुकड़ा 1/${d} है।`, `We cut it into ${d} equal slices. Each slice is 1/${d}.`)},
       {items: [...Array(n)].map((_, i) => ({t: "sector", at: [-0.9, 0], r: 1.2, from: cuts[i], to: cuts[i] + 360 / d, c: "a", fill: 0.8, delay: i / Math.max(1, n) * 0.6}))
-               .concat([{t: "emoji", text: "😋", at: [1.6, 0.9], size: 44, bob: true}]),
+               .concat([{t: "emoji", text: "😋", at: [2.25, 1.2], size: 34, bob: true}]),
         say: both(`${n} टुकड़े खा लिए: यह पिज़्ज़ा का ${n}/${d} भाग है।`, `${n} slices are eaten: that is ${n}/${d} of the pizza.`)},
       {items: [{t: "text", text: `${n}`, at: [1.6, 0.1], c: "a", size: 44, bold: true}, {t: "line", from: [1.25, -0.05], to: [1.95, -0.05], w: 4, c: "ink"},
                {t: "text", text: `${d}`, at: [1.6, -0.75], c: "e", size: 44, bold: true, delay: 0.3},
@@ -439,7 +447,7 @@ const T = {
     ]};
   },
   water_cycle() {                    // evaporation → condensation → precipitation → collection
-    const v = view(0, 16, 0, 10);
+    const v = view(0, 16, 0, 10, 0);
     const hill = [[8.6, 0], [16, 0], [16, 4.6], [14.2, 6.6], [12.6, 5.0], [11.2, 3.2], [9.6, 2.3], [8.6, 1.9]];
     return {v, steps: [
       {items: [{t: "rect", at: [0, 0], w: 16, h: 10, c: "sky", fill: 1, stroke: false, grow: false},
@@ -451,7 +459,7 @@ const T = {
                {t: "text", text: both("वाष्पन", "Evaporation"), at: [4.2, 6.7], c: "f", size: 18, bold: true, delay: 0.5}],
         say: both("गर्मी से पानी भाप (वाष्प) बनकर ऊपर उठता है। इसे वाष्पन कहते हैं।", "The heat turns water into vapour, which rises. This is evaporation.")},
       {items: [{t: "cloud", at: [6.6, 8.3], r: 1.1}, {t: "cloud", at: [11.4, 8.6], r: 1.2, delay: 0.3},
-               {t: "text", text: both("संघनन", "Condensation"), at: [9.0, 9.5], c: "a", size: 18, bold: true, delay: 0.5}],
+               {t: "text", text: both("संघनन", "Condensation"), at: [9.0, 6.9], c: "a", size: 18, bold: true, delay: 0.5}],
         say: both("ऊपर ठंड होती है: भाप ठंडी होकर छोटी-छोटी बूँदें बनती है और बादल बनते हैं। यह संघनन है।",
                   "High up it is cold: the vapour cools into tiny drops that make clouds. This is condensation.")},
       {items: [{t: "drops", area: [10.2, 5.4, 12.8, 7.6], n: 18}, {t: "text", text: both("वर्षण", "Precipitation"), at: [14.6, 8.0], c: "e", size: 18, bold: true, delay: 0.4}],
@@ -583,11 +591,12 @@ function go(i, now) {
   cur = clamp(i, 0, steps.length - 1); stepAt = now === undefined ? performance.now() : now;
   const s = steps[cur].say || {}, t = s[LANG] || s.en || s.hi || "";
   document.getElementById("say").textContent = t;
-  [...document.getElementById("dots").children].forEach((d, j) => d.className = j === cur ? "on" : "");
+  [...document.getElementById("dots").children].forEach((d, j) => d.className = j === cur ? "on" : j < cur ? "done" : "");
   bridge("onStep", cur, steps.length, t);
 }
 function bridge(fn, ...a) { try { if (window.AnuAnim && AnuAnim[fn]) AnuAnim[fn](...a); } catch (e) {} }
-function setPP(on) { const b = document.getElementById("pp"); b.textContent = on ? "⏸" : "▶"; b.setAttribute("aria-label", on ? "Pause" : "Play"); }
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>', ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+function setPP(on) { const b = document.getElementById("pp"); b.innerHTML = on ? ICON_PAUSE : ICON_PLAY; b.setAttribute("aria-label", on ? "Pause" : "Play"); }
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 function play(json) {
   cancelAnimationFrame(raf); raf = 0; document.getElementById("err").textContent = "";
@@ -619,6 +628,7 @@ document.getElementById("again").onclick = replay;
 document.getElementById("next").onclick = next;
 document.getElementById("prev").onclick = prev;
 document.getElementById("pp").onclick = toggle;
+setPP(false);
 document.addEventListener("visibilitychange", () => { if (document.hidden && !paused && raf) toggle(); });
 window.play = play; window.next = next; window.prev = prev; window.toggle = toggle; window.replay = replay;
 window.templates = Object.keys(T); window.primitives = Object.keys(P);
