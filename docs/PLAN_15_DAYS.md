@@ -1,0 +1,73 @@
+# AnuLM: 15-day plan, 17 Dec – 31 Dec 2026
+
+Pawan, 17 Dec: AnuLM is the top priority for 15 days. Targets: **90% reasoning, 90% tool calling, and the
+app runs fully on the phone.** Local only: no push, no paid runs, no cloud.
+
+## Where we start (numbers as of 17 Dec)
+
+| Score | Set | Now | Target |
+|---|---|---|---|
+| Reasoning, calculator steps | `experiments/reasoning/reasoning_set.jsonl` (144) | v14 77.1%, v11 (phone) 66.0% | **90%** (130/144) |
+| Tool call, model alone | `mobile/eval/model_tools.jsonl` (65 hard commands) | v11 81.5%, v14 80.0% (0 malformed) | **90%** (59/65) |
+| Tool call, app planner | same 65 | v11 98.5%, v14 100% | keep ≥ 95% |
+| Multi-step | `multistep_test` (705) / `fresh_s41` (837) | 93.5 / 95.3 (v14) | keep ≥ 93 |
+| Multi-query full | main 591 / fresh 72 | v11 96 / 93 | keep ≥ 93 |
+| Class 6 tutor, model alone | private eval (130) | 7.7%, 2 real hits | not a 15-day target; the app answers from the bank and the book |
+
+Rules for the whole plan:
+- Choose between models on **validation** sets. The test sets above are scored once per candidate, at the end.
+- 144 reasoning questions means one question is 0.7 points. Report counts, not just percentages.
+- One GPU job at a time (`TRAINING.lock`).
+
+## Days
+
+**Day 1 (17–18 Dec): DPO v1 and where the misses are**
+- Train DPO v1 on v11's own mistakes (2,573 reviewed pairs, `experiments/dpo/REVIEW_dpo_v1.md`), then score it
+  on every set (`experiments/dpo/score_dpo.sh`).
+- Sort every reasoning miss for v11, v14 and DPO by kind (money, days, ordering, multiply, units, Hindi vs English,
+  wrong step vs right step and wrong copy).
+- Sort every model-alone tool-call miss by pattern.
+
+**Days 2–4: Reasoning to 90%**
+- Make new calculator-step training rows for the kinds that miss: new wordings, numbers and names, built by
+  `build_calc_train.py` with its test-overlap guard.
+- When the step is right but the final number is wrong, decode so the final number is copied from the step,
+  in the app and on the PC alike (`calc_steps.py`, `CalcSteps.kt`). This is a decoding rule, not training.
+- DPO v2 from the new adapter's own mistakes on training questions.
+- Measure the phone's own word-problem path (`CalcSteps`) on the same 144. The kid sees that path, not the
+  bare model.
+
+**Days 4–6: Tool calling, model alone, to 90%**
+- The misses are wrong tools, not format: "count down N", questions marked `unsupported`, `show_notes` vs
+  `add_note`, `send_email` with an address, `answer` vs tool.
+- Write fresh training rows for these patterns, never taken from the eval set. Use the patterns already listed
+  in `NEXT_TRAINING_ROUND.md`: volume up/down, "what time is it", "tell X".
+- Add tool-choice DPO pairs: the right tool chosen, the model's wrong tool rejected.
+
+**Day 7: v15 training**
+- v15 = the best of v11/v14/DPO + the new reasoning rows + the tool rows + `live_v1` at a low weight.
+- Score on everything. Keep it only if multi-step and multi-query do not drop.
+
+**Days 8–10: The app runs fully on the phone (OPPO)**
+- Export v15 to `.pte` and run the parity check. Install it, keeping `anulm.v<N>.pte` as the previous model.
+- Run the phone checks: `check_all.py --only plans,agent,answers,model_tools,speech,photos`.
+- Each day, walk through the full kid flow in Hindi and English: Learn, practice, chat, voice, page scan, copy
+  check, memory, settings. Also go offline, kill and reopen the app, and run a 15-minute session.
+- Record per-screen latency and the local crash log, and fix what breaks.
+- Open app gaps: Hindi questions about English chats; 5 of 24 rewordings missed by the answer bank; repeated
+  questions in memory.
+
+**Days 11–12: SDK step 5**
+- `AnuLM.create(context)` and a sample app that uses only the SDK (`FULL_STACK_PLAN.md` step 5).
+
+**Days 13–14: Second round where still under 90**
+- Train another round on whichever target is still short.
+- Final scoring on the fresh sets. Freeze the model.
+
+**Day 15 (31 Dec): Release candidate**
+- Release APK (R8) on the OPPO and the production checklist (`PRODUCTION_READINESS.md`).
+- One report with every number, its set and its date. Push only if Pawan says yes, and only to the backup branch.
+
+## Log
+
+- 17 Dec: DPO v1 trained (400 steps) and scoring started. See the results section below once it lands.

@@ -34,6 +34,8 @@ sys.path.insert(0, str(ROOT / "experiments" / "tutor"))
 SRC = {"reasoning": ROOT / "data/reasoning/calc_v12/train.jsonl",
        "tutor": ROOT / "data/edtech/tutor_v14/train.jsonl"}
 OUT = ROOT / "data/edtech/dpo_v1"
+# Our own code-made rows: their manifest source is anulm_written; "gen" keeps the builder name.
+GEN_SRC = {"build_calc_train": "anulm_written"}
 DEV = str.maketrans("०१२३४५६७८९", "0123456789")
 WORD = re.compile(r"[\wऀ-ॿ]+")
 LOOP = re.compile(r"(\S+(?:\s+\S+){2,}?)(?:\s+\1){2,}")      # a 3+ word phrase said 3 times in a row
@@ -158,7 +160,7 @@ def main():
             v, why = verdict(r, reply)
             rec = {"task": a.task, "id": r.get("id") or f"{a.task}{i}", "question": r["question"],
                    "lang": r.get("lang"), "kind": r.get("kind"), "reference": r["answer"],
-                   "reply": reply, "verdict": v, "why": why, "src": r.get("src")}
+                   "reply": reply, "verdict": v, "why": why, "src": GEN_SRC.get(r.get("src"), r.get("src")), "gen": r.get("src")}
             done[r["question"]] = rec
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             f.flush()
