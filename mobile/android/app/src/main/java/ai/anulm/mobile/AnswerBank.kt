@@ -104,6 +104,39 @@ object AnswerBank {
         return best
     }
 
+    /** The bank row whose question MEANS what [q] asks, for a question [best] did not match by its words
+     *  ("Why does a huge iron ship float while an iron nail sinks?" / "A big iron ship floats on the sea, but a
+     *  small iron nail sinks. How can this be?"). [qv] is the question's EmbeddingGemma vector (Embedder.query),
+     *  each row's [StudyPack.Qa.vec] its bank question's. Rules: the same language; cosine at least
+     *  [StudyPack.BankEmbedding.minCosine] (0.70, picked on our own rewordings: edtech/packs/vectors/qa_bench.py);
+     *  every number in [q] in the bank question (a different sum is a different question); and one word in common,
+     *  unless the cosine is very high (a Hinglish question against a Devanagari one shares no spelling). */
+    fun byMeaning(q: String, qv: FloatArray, lang: String, rows: List<StudyPack.Qa>, e: StudyPack.BankEmbedding): Match? {
+        val v = VecMath.truncate(qv, e.dims)
+        if (v.size != e.dims) return null
+        val qt = terms(q)
+        val qNums = numbers(q)
+        var best: Match? = null
+        for (row in rows) {
+            if (row.lang != lang) continue
+            val rv = row.vec ?: continue
+            if (rv.size != e.dims) continue
+            var s = 0.0
+            for (j in 0 until e.dims) s += rv[j] * v[j]
+            if (s < e.minCosine || (best != null && s <= best.score)) continue
+            if (!numbers(row.question).containsAll(qNums)) continue
+            if (s < SURE_COSINE) {
+                val d = terms(row.question)
+                if (qt.none { found(it, d) }) continue
+            }
+            best = Match(row, s)
+        }
+        return best
+    }
+
+    /** A cosine this high needs no word in common (see [byMeaning]). */
+    const val SURE_COSINE = 0.85
+
     private val EXPLAINS = setOf("concept", "explain", "short")
 
     /** "Give me an example from Exploring Magnets": the question names chapter [chapterNo] ([chapterName]) and

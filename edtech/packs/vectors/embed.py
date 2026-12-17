@@ -93,8 +93,23 @@ def _vectors_cli(chunks_file: str, dims: int, out: str) -> None:
         "prompt_version": PROMPT_VERSION, "count": len(chunks), "dims": dims}, ensure_ascii=False))
 
 
+def _qvectors_cli(qa_file: str, dims: int, out: str) -> None:
+    """Answer-bank questions (qa.jsonl rows) with the QUERY prompt: a child's question is matched against
+    our questions, both sides questions (edtech/packs/vectors/qa_bench.py)."""
+    import json
+    rows = [json.loads(l) for l in open(qa_file, encoding="utf-8") if l.strip()]
+    e = Embedder(threads=4)
+    v = np.stack([e.query(r["question"], dims) for r in rows]).astype("<f2")
+    Path(out).write_bytes(v.tobytes())
+    print(json.dumps({"model_sha256": {MODEL_FILE: sha256_file(MODEL_DIR / MODEL_FILE)},
+                      "prompt": PROMPT_QUERY + "{question}", "prompt_version": PROMPT_VERSION,
+                      "count": len(rows), "dims": dims}, ensure_ascii=False))
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 5 and sys.argv[1] == "vectors":
         _vectors_cli(sys.argv[2], int(sys.argv[3]), sys.argv[4])
+    elif len(sys.argv) == 5 and sys.argv[1] == "qvectors":
+        _qvectors_cli(sys.argv[2], int(sys.argv[3]), sys.argv[4])
     else:
         print(__doc__)

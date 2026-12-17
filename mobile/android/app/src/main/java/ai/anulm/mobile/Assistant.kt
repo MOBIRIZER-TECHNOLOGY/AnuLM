@@ -153,6 +153,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // The date and time come from the phone's clock.
         if (LiveGuard.isClock(q)) return Answer(Kind.NOTE, lang, LiveGuard.clockReply(lang == "hi"))
         if (LiveGuard.isLive(q)) return Answer(Kind.NOTE, lang, LiveGuard.liveReply(lang == "hi"))
+        // "Remember that …", "what did I study yesterday?", "when is my exam?": the phone's own memory (StudyMemory).
+        memory?.let { m -> runCatching { m.reply(q, lang == "hi") }.getOrNull()?.let { return Answer(Kind.NOTE, lang, it) } }
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
         // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
         // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11).
@@ -201,6 +203,19 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** EmbeddingGemma for meaning search in the packs (optional download); null: keyword search only. */
     @Volatile var embedder: Embedder? = null
 
+    /** The child's facts and study diary, on this phone (StudyMemory); null: no memory answers. */
+    @Volatile var memory: StudyMemory? = null
+
+    /** The question's EmbeddingGemma vector, made once per question (the bank and the chunk search both use it);
+     *  null without the embedder. */
+    private var lastVec: Pair<String, FloatArray?>? = null
+    private fun queryVec(q: String): FloatArray? {
+        lastVec?.let { (k, v) -> if (k == q) return v }
+        val v = embedder?.let { e -> runCatching { e.query(q) }.getOrNull() }
+        lastVec = q to v
+        return v
+    }
+
     fun fromPack(raw: String): Answer? {
         val packs = searched
         if (packs.isEmpty()) return null
@@ -223,7 +238,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val hits = byChapter?.let { (p, cs) -> cs.take(2).map { p to StudyPack.Hit(it, 1.0, qn) } }
             ?: run {
                 // Meaning search when the embedder and the pack's vectors are there; the keyword rule otherwise.
-                val qv = embedder?.let { e -> runCatching { e.query(q) }.getOrNull() }
+                val qv = queryVec(q)
                 packs.flatMap { p -> p.searchHybrid(q, qv?.takeIf { p.hasVectors() }, k = 3).filter { p.accept(it, q) }.map { p to it } }
                     .sortedByDescending { it.second.score }.take(2)
             }
@@ -253,6 +268,12 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val named = packs.firstNotNullOfOrNull { p -> p.chapter(q).firstOrNull()?.let { p to it } }
         val hit = named?.let { (p, c) -> AnswerBank.forChapter(q, lang, p.bank, c.chapterNo, c.chapter)?.let { p to it } }
             ?: packs.mapNotNull { p -> AnswerBank.best(q, lang, p.bank)?.let { p to it } }.maxByOrNull { it.second.score }
+            ?: queryVec(q)?.let { qv ->
+                packs.mapNotNull { p ->
+                    p.bankEmbedding?.takeIf { it.modelSha256.equals(Embedder.MODEL_SHA256, ignoreCase = true) }
+                        ?.let { e -> AnswerBank.byMeaning(q, qv, lang, p.bank, e)?.let { p to it } }
+                }.maxByOrNull { it.second.score }
+            }
             ?: return null
         val (p, m) = hit
         val chapter = p.chunks.firstOrNull { it.chapterNo == m.qa.chapterNo && it.lang == lang }?.chapter

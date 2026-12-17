@@ -139,6 +139,29 @@ def vectors(subject: str, chunks_file: Path, n: int) -> tuple[bytes, dict]:
     }
 
 
+# A child's question matches a bank question by meaning when the cosine reaches this and the other rules hold
+# (AnswerBank.byMeaning). Picked on our own rewordings (edtech/packs/vectors/qa_bench.py, qa_paraphrases.jsonl):
+# 0.70 took 19 of 24 rewordings and none wrongly; lower let off-topic questions through.
+QA_MIN_COSINE = 0.70
+
+
+def qa_vectors(subject: str, qa: bytes) -> tuple[bytes, dict]:
+    OUT.mkdir(parents=True, exist_ok=True)
+    src, out = OUT / f"class6_{subject}_v{VERSION}.qa.jsonl", OUT / f"class6_{subject}_v{VERSION}.qa_vectors.f16"
+    src.write_bytes(qa)
+    r = subprocess.run([VENV_PY, "-X", "utf8", str(HERE / "vectors" / "embed.py"), "qvectors", str(src), str(DIMS), str(out)],
+                       capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        raise SystemExit("embedding the answer bank failed:\n" + r.stderr[-2000:])
+    meta = json.loads(r.stdout.strip().splitlines()[-1])
+    n = qa.count(b"\n")
+    b = out.read_bytes()
+    assert len(b) == n * DIMS * 2 and meta["count"] == n
+    return b, {"file": "qa_vectors.f16", "dtype": "float16", "dims": DIMS, "count": n, "normalised": True,
+               "model_sha256": meta["model_sha256"], "prompt": meta["prompt"], "prompt_version": meta["prompt_version"],
+               "min_cosine": QA_MIN_COSINE}
+
+
 QA = ROOT / "edtech" / "qa" / "class6"
 CALC = __import__("re").compile(r"<<(.*?)=([^=<>]*?)>>")
 
@@ -181,9 +204,10 @@ def build(subject: str, with_vectors: bool) -> Path:
         data.update(photos(subject, demo, work))
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    embedding = None
+    embedding = qa_embedding = None
     if with_vectors:
         data["vectors.f16"], embedding = vectors(subject, d / "chunks.jsonl", len(chunks))
+        data["qa_vectors.f16"], qa_embedding = qa_vectors(subject, data["qa.jsonl"])
     manifest = {
         "pack_id": f"class6_{subject}", "class": 6, "subject": subject, "lang": "hi+en",
         "title": f"Class 6 {TITLES[subject]}", "version": VERSION, "created": CREATED, "demo": True,
@@ -196,6 +220,7 @@ def build(subject: str, with_vectors: bool) -> Path:
         "min_app_version": "0.3.0",
         "retrieval": "bm25-v1+vec-rrf-v1" if embedding else "bm25-v1",
         "embedding": embedding,
+        **({"qa_embedding": qa_embedding} if qa_embedding else {}),
     }
     mbytes = (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
     OUT.mkdir(parents=True, exist_ok=True)

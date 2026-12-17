@@ -42,9 +42,14 @@ class StudyPack private constructor(
     val learn: List<Learn.Step> = emptyList(),
     /** The answer bank (qa.jsonl), empty when the pack has none. */
     val bank: List<Qa> = emptyList(),
+    val bankEmbedding: BankEmbedding? = null,
 ) {
     /** One answer-bank row: a question we wrote and its answer, for chapter [chapterNo] (0: any chapter). */
-    class Qa(val id: String, val chapterNo: Int, val lang: String, val kind: String, val question: String, val answer: String)
+    class Qa(val id: String, val chapterNo: Int, val lang: String, val kind: String, val question: String, val answer: String,
+             /** The question's EmbeddingGemma vector (qa_vectors.f16, normalised), null when the pack has none. */
+             val vec: FloatArray? = null)
+    /** The manifest's "qa_embedding": how the bank questions' vectors were made; null without them. */
+    class BankEmbedding(val dims: Int, val modelSha256: String, val minCosine: Double)
     fun extra(name: String): ByteArray? = extras[name]
     /** The demo's title in [lang] ("Class 6 Science" / "कक्षा 6 विज्ञान"); the pack title otherwise. */
     fun titleIn(lang: String): String = demo?.optJSONObject("title")?.optString(lang)?.takeIf { it.isNotBlank() } ?: title
@@ -142,7 +147,7 @@ class StudyPack private constructor(
             FloatArray(keep.size * d).also { out -> keep.forEachIndexed { r, i -> System.arraycopy(m, i * d, out, r * d, d) } } }
         return StudyPack(id, title, version, keep.map { chunks[it] }, questions.filter { it.chapter.toIntOrNull() == no },
             v, embedding.takeIf { v != null }, classNo, subject, demo, extras, learn.filter { it.chapterNo == no },
-            bank.filter { it.chapterNo == no || it.chapterNo == 0 })
+            bank.filter { it.chapterNo == no || it.chapterNo == 0 }, bankEmbedding)
     }
 
     /** The chunks of the chapter whose name the question contains ("त्रिभुज: आसान भाषा में समझाइए", a tap
@@ -195,9 +200,12 @@ class StudyPack private constructor(
                     o.optInt("chapter_no", 0).takeIf { it > 0 } ?: (names.indexOf(o.optString("chapter")) + 1))
             }
             val learn = lines("learn.jsonl").takeIf { listed.has("learn.jsonl") }.orEmpty().mapNotNull { runCatching { Learn.parse(it) }.getOrNull() }
-            val bank = lines("qa.jsonl").takeIf { listed.has("qa.jsonl") }.orEmpty().map { o ->
+            val bankRows = lines("qa.jsonl").takeIf { listed.has("qa.jsonl") }.orEmpty().toList()
+            val (bankVecs, bankEmbedding) = bankVectorsOf(man, files, bankRows.size)
+            val bank = bankRows.mapIndexed { i, o ->
                 Qa(o.getString("id"), o.optInt("chapter_no", 0), o.optString("lang", "hi"), o.optString("kind"),
-                    o.getString("question"), o.getString("answer"))
+                    o.getString("question"), o.getString("answer"),
+                    bankVecs?.let { m -> val d = bankEmbedding!!.dims; m.copyOfRange(i * d, (i + 1) * d) })
             }
             val questions = lines("questions.jsonl").map { o ->
                 Question(o.getString("id"), o.optString("chapter_no"), o.optString("lang", "hi"), o.optInt("marks", 1), o.getString("question"),
@@ -211,7 +219,20 @@ class StudyPack private constructor(
             val demo = files["demo.json"]?.takeIf { listed.has("demo.json") }?.let { JSONObject(String(it, Charsets.UTF_8)) }
             val extras = if (demo == null) emptyMap() else files.filterKeys { listed.has(it) && it.endsWith(".jpg") }
             return StudyPack(man.getString("pack_id"), title, man.optString("version"), chunks, questions, vectors, embedding,
-                man.optInt("class"), man.optString("subject"), demo, extras, learn, bank)
+                man.optInt("class"), man.optString("subject"), demo, extras, learn, bank, bankEmbedding)
+        }
+
+        /** The answer bank's question vectors (qa_vectors.f16) and their manifest entry; (null, null) when the pack
+         *  has none or they do not fit the rows (the bank is still used, by keyword). */
+        private fun bankVectorsOf(man: JSONObject, files: Map<String, ByteArray>, n: Int): Pair<FloatArray?, BankEmbedding?> {
+            val e = man.optJSONObject("qa_embedding") ?: return null to null
+            val name = e.optString("file", "qa_vectors.f16")
+            if (n == 0 || !man.getJSONObject("files").has(name)) return null to null
+            val b = files[name] ?: return null to null
+            val dims = e.optInt("dims"); val count = e.optInt("count", n)
+            if (dims <= 0 || count != n || e.optString("dtype", "float16") != "float16" || b.size != n * dims * 2) return null to null
+            val sha = e.optJSONObject("model_sha256")?.optString("onnx/model_q4.onnx").orEmpty()
+            return VecMath.readF16(b, n, dims) to BankEmbedding(dims, sha, e.optDouble("min_cosine", 0.70))
         }
 
         /** The pack's vectors and their manifest entry; (null, null) when it has none or they do not fit the chunks

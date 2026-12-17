@@ -374,6 +374,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
             set { allPacks = a.packs.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } }; packInfo = info; packPractice = pq; demos = a.packs.filter { it.demo != null }.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } } }
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
+            a.memory = memory
+            memory.store.embedder = a.embedder?.let { GemmaQueryEmbedder(it) }
             set { betterSearch = if (a.embedder != null) "on" else "off" }
             android.util.Log.i("AnuLM", "meaning search: " + (if (a.embedder != null) "on" else "off (keyword search)"))
             android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
@@ -846,6 +848,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     viewModelScope.launch(Dispatchers.Main) { betterSearch = "downloading $pct%" } })
                 val e = Embedder.open(ctx) ?: error("the model did not open")
                 assistant?.embedder = e
+                memory.store.embedder = e?.let { GemmaQueryEmbedder(it) }
                 set { betterSearch = "on" }
             } catch (e: Throwable) {
                 android.util.Log.w("AnuLM", "meaning search download failed", e)
@@ -1123,6 +1126,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** The child's progress (stars, streak, chapter progress): on this phone only. */
     val progress = Progress(Progress.prefs(app))
 
+    /** Facts the child asked to keep and the study diary (StudyMemory, ai.anulm.sdk.memory.MemoryStore): this
+     *  phone only, in the app's private files. */
+    val memory = StudyMemory(ai.anulm.sdk.memory.MemoryStore(File(app.filesDir, "memory.json")))
+
+    /** A Learn step or practice set into the diary; never fails the session. */
+    private fun diary(packId: String, chapterNo: Int?, write: (String, String, Int, String, String) -> Unit) {
+        runCatching {
+            val n = chapterNo ?: return
+            val p = pack(packId) ?: return
+            val c = chapters(packId).firstOrNull { it.no == n }
+            write(p.titleIn("en"), p.titleIn("hi"), n, c?.title("en") ?: "chapter $n", c?.title("hi") ?: "अध्याय $n")
+        }
+    }
+
     /** The open subject or chapter chat (not a demo): its title, for the screen. */
     val scope: String? get() = scopePack?.let { id -> pack(id)?.let { p ->
         scopeChapter?.let { n -> chapters(id).firstOrNull { it.no == n }?.let { "${p.titleIn(lang)} · ${it.title(lang)}" } } ?: p.titleIn(lang) } }
@@ -1211,6 +1228,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             // every finished step is saved at once (best kept), not only when the session ends
             val finished = n.results.size
             progress.learned(n.packId, n.chapterNo, finished, n.steps.size, n.stars, n.revisit.map { it.q })
+            diary(n.packId, n.chapterNo) { pe, ph, c, ce, chh -> memory.learned(pe, ph, c, ce, chh, finished, n.steps.size, n.stars) }
             keepLesson(if (finished == n.steps.size) null else n)
         }
     }
@@ -1223,8 +1241,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closeLearn() {
         val l = lesson
-        if (l != null && l.results.isNotEmpty() && l.results.size < l.steps.size)
+        if (l != null && l.results.isNotEmpty() && l.results.size < l.steps.size) {
             progress.learned(l.packId, l.chapterNo, l.results.size, l.steps.size, l.stars, l.revisit.map { it.q })
+            diary(l.packId, l.chapterNo) { pe, ph, c, ce, chh -> memory.learned(pe, ph, c, ce, chh, l.results.size, l.steps.size, l.stars) }
+        }
         speaker.stop(); lesson = null; learnHeard = null
         if (listening) { listening = false; level = 0f; runCatching { recorder.stop() } }
     }
@@ -1317,6 +1337,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         practiceSet = s.copy(marked = m)
         val (sc, of) = ai.anulm.mobile.Practice.total(m)
         progress.practised(s.packId, s.chapterNo, sc, of, m.filter { !it.ok }.map { it.q.topic.ifEmpty { it.q.q } }.distinct())
+        diary(s.packId, s.chapterNo) { pe, ph, c, ce, chh -> memory.practised(pe, ph, c, ce, chh, sc, of) }
     }
 
     fun closePractice() { practiceSet = null }
@@ -1359,7 +1380,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val m = Paper.check(s.qs, lines, s.lang)
             practiceSet = practiceSet?.copy(sheet = m, sheetLines = lines, sheetImage = bmp, sheetExample = example, ms = System.currentTimeMillis() - t0)
             val (sc, of) = ai.anulm.mobile.Practice.total(m)
-            if (!example) progress.practised(s.packId, s.chapterNo, sc, of)
+            if (!example) {
+                progress.practised(s.packId, s.chapterNo, sc, of)
+                diary(s.packId, s.chapterNo) { pe, ph, c, ce, chh -> memory.practised(pe, ph, c, ce, chh, sc, of) }
+            }
             android.util.Log.i("AnuLM", "SHEET lines=${lines.size} score=$sc/$of")
         }
     }
