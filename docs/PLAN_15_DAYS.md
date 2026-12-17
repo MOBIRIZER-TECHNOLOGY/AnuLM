@@ -109,3 +109,13 @@ Rules for the whole plan:
 - **Night 17–18 Dec**: v15 = v14 + calc_v15 data (REVIEW_calc_v15.md), trained and scored by
   `experiments/reasoning/run_v15_night.sh`. Tool-choice misses of v14 (model alone, 13 of 65) for Days 4–6:
   set_timer taken as calculator (3) or reminder (2), datetime and answer taken as unsupported (2 each).
+- **18 Dec, export** (3c20d5e): ExecuTorch export venv `C:/Users/mobirizer/.venvs/et151` (Python 3.14, torch 2.14 CPU,
+  executorch 1.5.1, tokenizers 0.22.2). Smart App Control blocks a Python 3.11 torch, tokenizers 1.0, the ExecuTorch
+  runtime DLLs and flatc.exe; the export needs none of them. v14 exported (508 MB) with parity 100% (g=0 and g=1).
+- **18 Dec, tool choice** (4e85f4b): `build_toolchoice_v16.py` (REVIEW_toolchoice_v16.md): 1,104 train / 346
+  validation rows for set_timer, datetime and answer with contrasts; held-out templates; leak check incl. containment
+  (26 of 132 templates dropped). Model alone on its validation (CPU, `score_toolchoice.py`): v14 58.7%, v11 59.8%.
+  Training mode `v16` = v15 + these rows (not started).
+- **18 Dec, calculator checks** (b9bb78b): order chains solved from the question's facts; unreadable weekday and
+  clock steps rebuilt from the question. On v14's saved validation replies: +33, 0 lost (estimate; real run
+  `logs/dpo/val_v14_checks4.jsonl` on CPU). The night chain's v15 validation and v14 test pick these up.
