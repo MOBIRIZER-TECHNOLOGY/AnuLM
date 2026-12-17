@@ -245,6 +245,8 @@ object DevTools {
             val t0 = System.nanoTime()
             // a command: what the chat screen would show ("study": true asks as the kid app does, with no actions)
             val steps = if (r.optBoolean("study")) null else a.actionPlan(q)
+            // and searches every pack, as the kid app does for its class (Assistant.allow), when none is set yet
+            if (r.optBoolean("study") && a.allow == null && a.only == null) a.allow = a.packs.map { it.id }.toSet()
             if (steps != null) {
                 val lang = a.langOf(q)
                 r.put("mode", "act").put("answer", steps.joinToString("\n") { Tools.describe(it, lang) })

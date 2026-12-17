@@ -32,6 +32,15 @@ class StudyMemoryTest {
             assertNull(q, m.reply(q, hi = q.any { it in 'ऀ'..'ॿ' }))
     }
 
+    @Test fun ownQuestionsWithNothingSavedAreNotGuessed() {
+        val m = memory()
+        assertEquals("यह मुझे अभी नहीं पता। बताना हो तो ऐसे बोलो: याद रखना कि …", m.reply("मेरा नाम क्या है?", hi = true))
+        assertTrue(m.reply("When is my exam?", hi = false)!!.startsWith("I don't know that yet"))
+        // about the lesson, or long: not a question about the child
+        assertNull(m.reply("मेरी किताब के पाठ 4 में क्या है?", hi = true))
+        assertNull(m.reply("what is the meaning of my in this sentence", hi = false))
+    }
+
     @Test fun diaryByDay() {
         val m = memory()
         clock -= day

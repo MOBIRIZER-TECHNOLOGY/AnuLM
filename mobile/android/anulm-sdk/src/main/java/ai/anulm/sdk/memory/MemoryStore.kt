@@ -180,7 +180,7 @@ class MemoryStore(
         const val PROMPT_QUERY = "task: search result | query: "
         const val PROMPT_DOC = "title: none | text: "
         /** A meaning match without a word in common must reach this cosine. */
-        const val MIN_COSINE = 0.55
+        const val MIN_COSINE = 0.40     // a floor only: callers decide (StudyMemory needs 0.60, or 0.45 with a margin)
         const val WORD_WEIGHT = 0.3
 
         private val WORD = Regex("""[\p{L}\p{M}\p{N}]+""")

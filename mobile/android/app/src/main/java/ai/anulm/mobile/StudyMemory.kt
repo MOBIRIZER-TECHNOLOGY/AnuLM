@@ -63,10 +63,16 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         }
         if (DIARY.containsMatchIn(f)) return diary(f, hi)
         if (PERSONAL.containsMatchIn(f) && store.all(MemoryStore.Kind.FACT).isNotEmpty()) {
-            val hit = store.search(q, k = 1, kinds = setOf(MemoryStore.Kind.FACT)).firstOrNull()
-                ?.takeIf { (!it.cosine.isNaN() && it.cosine >= FACT_COSINE) || it.words >= 0.5 }
+            val hits = store.search(q, k = 2, kinds = setOf(MemoryStore.Kind.FACT))
+            val hit = hits.firstOrNull()?.takeIf { h ->
+                h.words >= 0.5 || (!h.cosine.isNaN() && (h.cosine >= FACT_COSINE ||
+                    (h.cosine >= FACT_COSINE_LOW && (hits.getOrNull(1)?.cosine?.takeIf { !it.isNaN() }?.let { h.cosine - it >= FACT_MARGIN } ?: true))))
+            }
             if (hit != null) return if (hi) "तुमने बताया था: ${hit.item.text}" else "You told me: ${hit.item.text}"
         }
+        // "मेरा नाम क्या है?", "when is my exam?" with nothing saved about it: say so, never guess (the model would)
+        if (OWN_QUESTION.containsMatchIn(f) && words(f) <= 8 && !LESSON.containsMatchIn(f))
+            return if (hi) "यह मुझे अभी नहीं पता। बताना हो तो ऐसे बोलो: याद रखना कि …" else "I don't know that yet. To tell me, say: remember that …"
         return null
     }
 
@@ -106,6 +112,15 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
     companion object {
         /** A fact answers a personal question by meaning from this cosine (EmbeddingGemma query vs document). */
         const val FACT_COSINE = 0.60
+        /** Or from this cosine when it beats the next fact by [FACT_MARGIN] (on our own checks a right fact scored
+         *  0.48-0.71 and a wrong one at most 0.41: edtech/packs/vectors, 17 Dec). */
+        const val FACT_COSINE_LOW = 0.45
+        const val FACT_MARGIN = 0.06
+
+        private fun words(f: String) = f.split(Regex("""\s+""")).count { it.isNotBlank() }
+        /** "my …" with a question word: a question about the child, not the lesson. */
+        val OWN_QUESTION = Regex("""(?=.*(\b(my|mera|meri|mere)\b|मेरा|मेरी|मेरे))(?=.*(\b(what|when|where|who|which|kab|kahan|kaun|kya)\b|क्या|कब|कहाँ|कहां|कौन|किस|कितन))""")
+        private val LESSON = Regex("""\b(chapter|lesson|book|class|page|example|explain|meaning)\b|पाठ|अध्याय|किताब|पुस्तक|कक्षा|पेज|पन्न|उदाहरण|समझाओ|मतलब|अर्थ""")
 
         // Agent.fold'ed text: lower case, nukta dropped
         val FORGET_ALL = Regex("""\bforget\s+(everything|all)\b|सब\s*(कुछ)?\s*भूल\s*जा|सारी\s+बातें\s+भूल|\bsab\s*(kuch)?\s*bhool\s*ja""")
