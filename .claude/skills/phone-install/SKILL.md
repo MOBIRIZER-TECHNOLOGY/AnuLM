@@ -9,8 +9,11 @@ Git Bash, repo root. `export MSYS_NO_PATHCONV=1`; `A=/c/Users/mobirizer/Android/
 OPPO `-s TSUKZTW8MR6LOV7P`, emulator `-s emulator-5554`. The phone must be on USB and unlocked.
 
 1. **Export** (needs the ExecuTorch 1.5.1 venv - its python is `ET`,
-   `C:/Users/mobirizer/.venvs/et151/Scripts/python.exe`: Python 3.11, CPU-only torch, so it runs beside a training
-   run; rebuilt 17 Dec 2026 with `pip install executorch==1.5.1 numpy safetensors tokenizers`):
+   `C:/Users/mobirizer/.venvs/et151/Scripts/python.exe`: Python 3.14, torch 2.14.0+cpu (from the PyTorch CPU index),
+   executorch 1.5.1, safetensors, tokenizers; CPU only, so it runs beside a training run. Rebuilt 17 Dec 2026.
+   Smart App Control blocks a Python 3.11 torch and every ExecuTorch runtime DLL (1.5.1 and 1.6) and flatc.exe:
+   the export writes flatbuffers in Python (`fbs_py`), and parity compares the exported graph with PyTorch; the
+   .pte itself is checked on the phone):
    `ANULM_EXPORT_SRC=ckpt_omni_tools.pt $ET mobile/speech/export_omni.py --adapter <ckpt> --out mobile/out/anulm_omni_onefile_<v>.pte`
    then the same command with `--parity`. Required: "exported graph g=0 vs onefile g=0" and
    "g=1 vs onefile g=1" both 100% argmax agree. Log to `logs/agent_multistep/<v>_export.log`.
