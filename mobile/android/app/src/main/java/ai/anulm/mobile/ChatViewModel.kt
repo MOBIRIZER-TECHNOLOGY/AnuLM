@@ -388,7 +388,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 waitingPhoto?.let { (u, q, d) -> waitingPhoto = null; lookUri(u, q, d) }
             }
         } catch (e: Throwable) {
-            set { load = Load.Failed(e.toString()) }
+            // the error text can carry file paths: shown in full only in debug builds
+            set { load = Load.Failed(if (BuildConfig.DEBUG) e.toString() else e.javaClass.simpleName) }
         }
     }
 

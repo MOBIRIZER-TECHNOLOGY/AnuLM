@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Voice questions only: audio is turned into text on the phone and never stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Offline mode only: the one-time model download (the SDK's ModelDownloader), from the address in
@@ -66,5 +67,12 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- ONNX Runtime's library adds a start-up provider that loads it (36 MB) and starts its telemetry client at
+             every app start, before any app code. The app loads ONNX Runtime itself, only for meaning search
+             (Embedder.kt), and sends nothing: the provider is removed (docs/PRODUCTION_READINESS.md). -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
     </application>
 </manifest>

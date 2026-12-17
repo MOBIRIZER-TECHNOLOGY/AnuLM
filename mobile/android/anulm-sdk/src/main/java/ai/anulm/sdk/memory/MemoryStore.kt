@@ -153,11 +153,27 @@ class MemoryStore(
             it.vec?.let { v -> o.put("vec", JSONArray().apply { v.forEach { x -> put(Math.round(x * 1e5) / 1e5) } }); o.put("vec_model", it.vecModel) }
             a.put(o)
         }
-        file.parentFile?.mkdirs()
-        val tmp = File(file.path + ".tmp")
-        tmp.writeText(JSONObject().put("version", 1).put("items", a).toString(), Charsets.UTF_8)
-        if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+        // Write a new file, sync it, then move it over the old one in one step: a full disk or a crash leaves
+        // the old memory as it was, never a half-written or missing file.
+        saveFailed = runCatching {
+            file.parentFile?.mkdirs()
+            val tmp = File(file.path + ".tmp")
+            java.io.FileOutputStream(tmp).use { out ->
+                out.write(JSONObject().put("version", 1).put("items", a).toString().toByteArray(Charsets.UTF_8))
+                out.fd.sync()
+            }
+            try {
+                java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            } catch (e: java.nio.file.AtomicMoveNotSupportedException) {
+                java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+        }.isFailure
     }
+
+    /** The last save did not reach the disk (full storage): what is in memory now may be lost at restart. */
+    @Volatile var saveFailed: Boolean = false
+        private set
 
     companion object {
         /** EmbeddingGemma's retrieval prompts (edtech/packs/vectors/embed.py). */
