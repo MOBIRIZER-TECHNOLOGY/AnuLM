@@ -32,6 +32,8 @@ sys.path.insert(0, str(ROOT))
 LOCK = ROOT / "logs/agent_multistep/TRAINING.lock"
 PAIRS = [ROOT / "data/edtech/dpo_v1/reasoning.jsonl", ROOT / "data/edtech/dpo_v1/tutor.jsonl"]
 REPLAY = [ROOT / "data/omni/multistep_train_v10.jsonl", ROOT / "data/omni/toolcall_train.jsonl"]
+# v2: calculator-step rows too, so the <<expr=value>> format stays (v1 lost the "=" and fell 66 -> 55)
+REPLAY_CALC = ROOT / "data/reasoning/calc_v12/train.jsonl"
 MAX_ANS = 160          # answer tokens kept (a looping rejected answer is long; its start is what matters)
 
 
@@ -64,8 +66,9 @@ def encode(tok, question: str, answer: str, lang):
     return p[-(1024 - MAX_ANS - 1):], a[:MAX_ANS]
 
 
-def seq_logps(m, tv, batch, dev):
-    """Sum of answer-token log-probs and answer length for each (prompt, answer) in batch."""
+def seq_logps(m, tv, batch, dev, starts=None):
+    """Sum of answer-token log-probs and answer length for each (prompt, answer) in batch.
+    starts[k]: score answer tokens from this index on (the first token where chosen and rejected differ)."""
     emb = m.embed_tokens
     S = max(len(p) + len(a) for p, a in batch)
     eb = torch.zeros(len(batch), S, m.cfg.hidden_size, device=dev, dtype=emb.weight.dtype)
@@ -73,7 +76,8 @@ def seq_logps(m, tv, batch, dev):
     for k, (p, a) in enumerate(batch):
         ids = torch.tensor(p + a, device=dev)
         eb[k, :len(ids)] = emb(ids)
-        tb[k, len(p) - 1: len(p) - 1 + len(a)] = ids[len(p):]
+        s0 = min(starts[k], len(a) - 1) if starts else 0
+        tb[k, len(p) - 1 + s0: len(p) - 1 + len(a)] = ids[len(p) + s0:]
     caught = {}
     h = m.norm.register_forward_hook(lambda _m, _i, out: caught.setdefault("h", out))
     try:
@@ -103,6 +107,10 @@ def main():
     ap.add_argument("--replay", type=float, default=0.5)
     ap.add_argument("--held", type=int, default=120, help="pairs held out to watch the margin")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--tasks", default="reasoning,tutor", help="pair files to use, by task name")
+    ap.add_argument("--from-diverge", action="store_true",
+                    help="DPO terms score only the answer tokens from where chosen and rejected first differ")
+    ap.add_argument("--calc-replay", type=int, default=0, help="calculator-step rows added to the replay")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
     dev = a.device
@@ -120,7 +128,8 @@ def run(a, dev):
     rng = random.Random(a.seed)
     torch.manual_seed(a.seed)
     m, ck, tok, tv = load_policy(a.v11, a.base, dev)
-    pairs = [r for p in PAIRS if p.exists() for r in read(p)]
+    tasks = set(a.tasks.split(","))
+    pairs = [r for p in PAIRS if p.exists() and p.stem in tasks for r in read(p)]
     rng.shuffle(pairs)
     held, train = pairs[:a.held], pairs[a.held:]
     enc = lambda r, side: encode(tok, r["question"], r[side], r.get("lang"))
@@ -129,7 +138,30 @@ def run(a, dev):
         rows = read(p)
         rng.shuffle(rows)
         replay += [encode(tok, r["question"], r["answer"], r.get("lang")) for r in rows[:4000]]
+    if a.calc_replay:
+        rows = read(REPLAY_CALC)
+        rng.shuffle(rows)
+        replay += [encode(tok, r["question"], r["answer"], r.get("lang")) for r in rows[:a.calc_replay]]
     rng.shuffle(replay)
+    cache = {}
+
+    def enc_pair(r):
+        """(chosen, rejected, start): start = first answer token where they differ (0 without --from-diverge)."""
+        if id(r) not in cache:
+            c, j = enc(r, "chosen"), enc(r, "rejected")
+            s0 = 0
+            if a.from_diverge:
+                while s0 < min(len(c[1]), len(j[1])) and c[1][s0] == j[1][s0]:
+                    s0 += 1
+            cache[id(r)] = (c, j, s0)
+        return cache[id(r)]
+
+    def pair_logps(chunk):
+        e = [enc_pair(r) for r in chunk]
+        st = [x[2] for x in e]
+        c, _ = seq_logps(m, tv, [x[0] for x in e], dev, st)
+        j, _ = seq_logps(m, tv, [x[1] for x in e], dev, st)
+        return c, j
     print(f"pairs {len(pairs)} (train {len(train)}, held {len(held)}), replay rows {len(replay)}", flush=True)
 
     # Reference log-probs, once, before any update
@@ -138,8 +170,7 @@ def run(a, dev):
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=dev.startswith("cuda")):
         for i in range(0, len(pairs), 8):
             chunk = pairs[i:i + 8]
-            c, _ = seq_logps(m, tv, [enc(r, "chosen") for r in chunk], dev)
-            j, _ = seq_logps(m, tv, [enc(r, "rejected") for r in chunk], dev)
+            c, j = pair_logps(chunk)
             for r, x, y in zip(chunk, c.tolist(), j.tolist()):
                 ref[id(r)] = (x, y)
     print(f"reference log-probs for {len(ref)} pairs", flush=True)
@@ -151,8 +182,7 @@ def run(a, dev):
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=dev.startswith("cuda")):
             for i in range(0, len(rows), 8):
                 chunk = rows[i:i + 8]
-                c, _ = seq_logps(m, tv, [enc(r, "chosen") for r in chunk], dev)
-                j, _ = seq_logps(m, tv, [enc(r, "rejected") for r in chunk], dev)
+                c, j = pair_logps(chunk)
                 for r, x, y in zip(chunk, c.tolist(), j.tolist()):
                     rc, rj = ref[id(r)]
                     d = (x - rc) - (y - rj)
@@ -178,12 +208,12 @@ def run(a, dev):
         rep = replay[ri:ri + a.replay_batch]
         ri = (ri + a.replay_batch) % max(1, len(replay) - a.replay_batch)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=dev.startswith("cuda")):
-            c, cl = seq_logps(m, tv, [enc(r, "chosen") for r in chunk], dev)
-            j, _ = seq_logps(m, tv, [enc(r, "rejected") for r in chunk], dev)
+            c, j = pair_logps(chunk)
+            fc, cl = seq_logps(m, tv, [enc_pair(r)[0] for r in chunk], dev)   # whole chosen answer, for the NLL
             rc = torch.tensor([ref[id(r)][0] for r in chunk], device=dev)
             rj = torch.tensor([ref[id(r)][1] for r in chunk], device=dev)
             dpo = -F.logsigmoid(a.beta * ((c - rc) - (j - rj))).mean()
-            nll = -(c / cl).mean()
+            nll = -(fc / cl).mean()
             rs, rl = seq_logps(m, tv, rep, dev)
             rep_nll = -(rs.sum() / rl.sum())
             loss = dpo + a.nll * nll + a.replay * rep_nll
@@ -199,7 +229,8 @@ def run(a, dev):
     out = {k: v for k, v in ck.items() if k not in ("model", "lora")}
     out.update({"model": merged_state_dict(m), "lora": lora_state_dict(m), "step": a.steps,
                 "dpo": {"from": a.v11, "pairs": len(pairs), "beta": a.beta, "nll": a.nll, "replay": a.replay,
-                        "lr": a.lr, "steps": a.steps}})
+                        "lr": a.lr, "steps": a.steps, "tasks": a.tasks,
+                        "from_diverge": a.from_diverge, "calc_replay": a.calc_replay}})
     torch.save(out, ROOT / a.out)
     print("saved", ROOT / a.out, flush=True)
 

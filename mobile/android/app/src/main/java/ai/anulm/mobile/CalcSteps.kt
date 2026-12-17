@@ -68,6 +68,49 @@ object CalcSteps {
         return out.substringBefore('\n').trim()
     }
 
+    private val NUM = Regex("""-?[\d०-९][\d०-९,]*(?:\.\d+)?""")
+    private val STEP = Regex("""<<(.*?)=([^>]*)>>""")
+
+    /** The answer after the last step states that step's result, as the calculator gave it (twin of
+     *  calc_steps.copy_final). A small model writes the right step and then retypes the result wrong
+     *  ("<<23 * 37=851>> 891 eggs") or wanders off ("<<Friday + 4=Tuesday>> It is p.m."). Keep the first
+     *  sentence after the last step; put the result in place of its first number (number results) or its
+     *  first day / order name (word results); end it at the result if a list follows; write the result
+     *  alone when the sentence never states it. yes/no and "?" steps are left alone. */
+    fun copyFinal(text: String): String {
+        val last = STEP.findAll(text).lastOrNull() ?: return text
+        val expr = last.groupValues[1]; val res = last.groupValues[2].trim()
+        if (res in setOf("?", "yes", "no", "")) return text
+        val head = text.substring(0, last.range.last + 1)
+        var tail = firstSentence(text.substring(last.range.last + 1))
+        if (Regex("""-?\d+(?:\.\d+)?""").matches(res)) {
+            val n = NUM.find(tail)
+            if (n != null && digits(n.value).replace(",", "") != res)
+                tail = tail.substring(0, n.range.first) + res + tail.substring(n.range.last + 1)
+        } else {
+            val all = DAYS.values.flatten()
+            val o = ORDER.matchEntire(expr.trim())
+            val words = if (res in all) all else o?.groupValues?.get(2)?.split(">")?.map { it.trim() } ?: listOf(res)
+            val pat = Regex(words.filter { it.isNotEmpty() }.sortedByDescending { it.length }
+                .joinToString("|") { Regex.escape(it) }, RegexOption.IGNORE_CASE)
+            val w = pat.find(tail)
+            if (w != null && w.value != res) tail = tail.substring(0, w.range.first) + res + tail.substring(w.range.last + 1)
+        }
+        return head + state(tail, res)
+    }
+
+    private fun firstSentence(t: String): String {
+        val m = Regex("""[।!?]|\.(?=\s|$)|\n""").find(t) ?: return t
+        return if (m.value == "\n") t.substring(0, m.range.first) else t.substring(0, m.range.last + 1)
+    }
+
+    private fun state(t: String, res: String): String {
+        val k = t.indexOf(res)
+        if (k < 0) return " $res."
+        val end = Regex("""[,;]""").find(t, k + res.length) ?: return t
+        return t.substring(0, end.range.first) + "."
+    }
+
     /** "<<710 - 40 - 80=590>> 590 rupees are left." -> "710 - 40 - 80 = 590. 590 rupees are left." */
     fun show(answer: String): String =
         Regex("""<<([^=]+)=([^>]*)>>\s*""").replace(answer) { m ->

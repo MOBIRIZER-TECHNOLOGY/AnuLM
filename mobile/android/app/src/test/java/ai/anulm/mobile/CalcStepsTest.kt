@@ -45,4 +45,28 @@ class CalcStepsTest {
         assertFalse(CalcSteps.isWordProblem("What is the capital of India?"))
         assertFalse(CalcSteps.isWordProblem("Set an alarm for 6 am"))
     }
+
+    // copyFinal: twin of tests/test_calc_steps.py (cases written here, not from an eval set).
+    @Test fun copyFinalFixesTheRetypedResult() {
+        assertEquals("<<23 * 37=851>> कुल 851 अंडे हैं।", CalcSteps.copyFinal("<<23 * 37=851>> कुल 891 अंडे हैं।"))
+        val right = "<<710 - 40 - 80=590>> 590 rupees are left."
+        assertEquals(right, CalcSteps.copyFinal(right))
+    }
+
+    @Test fun copyFinalDayAndName() {
+        assertEquals("<<Friday + 4=Tuesday>> It is Tuesday.", CalcSteps.copyFinal("<<Friday + 4=Tuesday>> It is Monday."))
+        assertEquals("<<last(Ravi > Sita > Rahul)=Rahul>> Rahul is the shortest.",
+            CalcSteps.copyFinal("<<last(Ravi > Sita > Rahul)=Rahul>> Sita is the shortest."))
+    }
+
+    @Test fun copyFinalWanderingTail() {
+        assertEquals("<<Friday + 4=Tuesday>> Tuesday.", CalcSteps.copyFinal("<<Friday + 4=Tuesday>> It is p.m."))
+        assertEquals("<<24 / 2=12>> Each gets 12.", CalcSteps.copyFinal("<<24 / 2=12>> Each gets 12, 13, 14, 16, 16"))
+        assertEquals("<<5 * 6=30>> कुल 30 हैं।", CalcSteps.copyFinal("<<5 * 6=30>> कुल 30 हैं। कुल 30 हैं। कुल"))
+    }
+
+    @Test fun copyFinalLeavesYesNoAndUnread() {
+        for (t in listOf("<<454 > 902=no>> No, it is not.", "<<abc=?>> I am not sure.", "No step here, 5 apples."))
+            assertEquals(t, CalcSteps.copyFinal(t))
+    }
 }

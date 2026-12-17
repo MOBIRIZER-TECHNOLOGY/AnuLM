@@ -100,3 +100,53 @@ def generate(cont, prompt: str, max_steps: int = 4) -> str:
             res = "?"
         out += res + CLOSE
     return out
+
+
+_NUM = re.compile(r"-?[\d०-९][\d०-९,]*(?:\.\d+)?")
+_ALL_DAYS = [d for v in DAYS.values() for d in v]
+
+
+def copy_final(text: str) -> str:
+    """The answer after the last step states that step's result, as the calculator gave it.
+
+    A small model often writes the right step and then retypes the result wrong ("<<23 * 37=851>> 891 eggs")
+    or wanders off ("<<Friday + 4=Tuesday>> It is p.m."). So: keep the first sentence after the last step;
+    put the result in place of its first number (number results) or its first day / order name (word results);
+    end the sentence at the result if a list follows ("12, 13, 14, ..."); write the result alone when the
+    sentence never states it. yes/no and unreadable ("?") steps are left as they are. Mirrored in CalcSteps.kt.
+    """
+    steps = list(re.finditer(r"<<(.*?)=([^>]*)>>", text))
+    if not steps:
+        return text
+    expr, res = steps[-1].group(1), steps[-1].group(2).strip()
+    if res in ("?", "yes", "no", ""):
+        return text
+    cut = steps[-1].end()
+    head, tail = text[:cut], _first_sentence(text[cut:])
+    if re.fullmatch(r"-?\d+(?:\.\d+)?", res):
+        n = _NUM.search(tail)
+        if n and n.group().translate(DEV).replace(",", "") != res:
+            tail = tail[:n.start()] + res + tail[n.end():]
+    else:
+        m = re.fullmatch(r"(?:first|last)\((.+)\)", expr.strip())
+        words = _ALL_DAYS if res in _ALL_DAYS else ([w.strip() for w in m.group(1).split(">")] if m else [res])
+        pat = re.compile("|".join(re.escape(w) for w in sorted(words, key=len, reverse=True) if w), re.I)
+        w = pat.search(tail)
+        if w and w.group() != res:
+            tail = tail[:w.start()] + res + tail[w.end():]
+    return head + _state(tail, res)
+
+
+def _first_sentence(t: str) -> str:
+    m = re.search(r"[।!?]|\.(?=\s|$)|\n", t)
+    if not m:
+        return t
+    return t[:m.start()] if m.group() == "\n" else t[:m.end()]
+
+
+def _state(t: str, res: str) -> str:
+    k = t.find(res)
+    if k < 0:
+        return " " + res + "."
+    end = re.search(r"[,;]", t[k + len(res):])
+    return t[:k + len(res) + end.start()] + "." if end else t

@@ -384,7 +384,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             }
         }
         if (!raw.contains("<<") && raw.none { it.isDigit() }) return null
-        val txt = CalcSteps.show(raw)
+        val txt = CalcSteps.show(CalcSteps.copyFinal(raw))
         return Answer(Kind.FREE, lang, txt, modelText = raw, stats = stats)
     }
 
