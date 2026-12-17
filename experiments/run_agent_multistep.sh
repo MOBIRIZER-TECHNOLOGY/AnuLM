@@ -121,6 +121,14 @@ elif [ "$MODE" = v14 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_v14.pt; STEPS=2700; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v15 ]; then
+  # v14 + calculator-step data v15 (build_calc_train.py --version v15, REVIEW_calc_v15.md): order chains of 3-5
+  # people with facts out of order, more money/total/weekday rows, aimed at what v14 still got wrong on
+  # validation once the calculator checks were in (order chains, copied digits). Reasoning gets a second task
+  # (0.10) next to v12's (0.18); 3000 steps (v14: 2700) so the other tasks keep v14's batches.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task reasoning15=text:data/reasoning/calc_v15/train.jsonl:0.10:8 --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v15.pt; STEPS=3000; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat

@@ -456,6 +456,44 @@ V12_KINDS = {**KINDS, "weekday": weekday_v12, "order": order_v12, "compare": com
 V12_TIMES = {"order": 2.5, "weekday": 2.0, "compare": 2.0, "money": 2.0}    # rows per kind, times --per
 
 
+# v15: v14 with calculator checks on validation (17 Dec) still missed order chains the model put together wrong
+# (a person left out or written twice, 21 of 112; nearly all from facts given out of order or four people),
+# Hinglish day names written as other words ("Shan invoice", "Rav@gmail") and digits copied wrong in money
+# and total sums. So: order chains of 3-5 people with facts out of order 80% of the time, and more weekday,
+# money and total rows. Same templates and checks as v12; a new seed; no question of calc_v12 (its validation
+# set is the selection set).
+def order_v15(r, lang):
+    k = r.choice([3, 4, 4, 5])
+    ppl = []
+    while len(ppl) < k:
+        p = who(r, lang)
+        if p not in ppl:
+            ppl.append(p)
+    more, top, bottom = r.choice(TRAITS12[lang])
+    ask_top = r.random() < 0.5
+    x, fn, word = (ppl[0], "first", top) if ask_top else (ppl[-1], "last", bottom)
+    pairs = list(zip(ppl, ppl[1:]))
+    if r.random() < 0.8:
+        r.shuffle(pairs)
+    if lang == "en":
+        facts = " ".join(f"{a} is {more} than {b}." for a, b in pairs)
+        q = f"{facts} " + r.choice([f"Who is the {word}?", f"Which of them is the {word}?", f"Who is {word} of all?"])
+        ans = f"{x} is the {word}."
+    elif lang == "hi":
+        facts = " ".join(f"{a}, {b} से {fem(a, more)} है।" for a, b in pairs)
+        q = f"{facts} " + r.choice([f"सबसे {word} कौन है?", f"इनमें सबसे {word} कौन है?"])
+        ans = f"{x} सबसे {fem(x, word)} है।"
+    else:
+        facts = " ".join(f"{a} {b} se {fem(a, more)} hai." for a, b in pairs)
+        q = f"{facts} " + r.choice([f"Sabse {word} kaun hai?", f"Inmein sabse {word} kaun hai?"])
+        ans = f"{x} sabse {fem(x, word)} hai."
+    return q, f"<<{fn}({' > '.join(ppl)})={x}>> {ans}", x, ppl, ("order", *ppl)
+
+
+V15_KINDS = {**V12_KINDS, "order": order_v15}
+V15_TIMES = {"order": 3.0, "weekday": 2.5, "money": 2.5, "total": 1.5, "clock": 1.5, "compare": 1.0}
+
+
 def frame(q: str) -> str:
     """A question's wording with numbers, names and days blanked: two questions with the same frame are the
     same template."""
@@ -478,10 +516,14 @@ def build(per: int, seed: int = 1215, version: str = "v12"):
     tests = [json.loads(l) for l in open(HERE / "reasoning_set.jsonl", encoding="utf-8")]
     FRAME_WORDS.update(o for t in tests for o in t.get("options", []) if t["kind"] == "order")
     test_frames = {frame(t["q"]) for t in tests}
-    kinds = KINDS if version == "v11" else V12_KINDS
+    kinds = {"v11": KINDS, "v12": V12_KINDS, "v15": V15_KINDS}[version]
+    times = V15_TIMES if version == "v15" else V12_TIMES
     rows, seen, drop = [], set(), Counter()
+    if version == "v15":                       # calc_v12's questions: its validation set picks the models
+        for f in ("train.jsonl", "validation.jsonl"):
+            seen |= {json.loads(l)["question"] for l in open(OUT.parent / "calc_v12" / f, encoding="utf-8")}
     for kind, make in kinds.items():
-        n_kind = per if version == "v11" else int(per * V12_TIMES.get(kind, 1))
+        n_kind = per if version == "v11" else int(per * times.get(kind, 1))
         for lang in ("en", "hi", "hl"):
             made = tries = 0
             while made < n_kind and tries < n_kind * 30:
@@ -496,7 +538,7 @@ def build(per: int, seed: int = 1215, version: str = "v12"):
                 if runs(q) & test_runs:
                     drop["test overlap: shares an 8-word run"] += 1; continue
                 if q in seen:
-                    drop["duplicate"] += 1; continue
+                    drop["duplicate (or a calc_v12 question)"] += 1; continue
                 if not check_steps(a):
                     drop["a step's result is not the calculator's"] += 1; continue
                 g = {"kind": GRADE_KIND[kind], "answer": key, **({"options": opts} if opts else {})}
@@ -506,7 +548,7 @@ def build(per: int, seed: int = 1215, version: str = "v12"):
                 # "lang" picks the training prompt (make_qa.PROMPTS); the app picks it by script
                 # (make_qa.template_for), so Hinglish, in Latin letters, gets the English prompt.
                 rows.append({"question": q, "answer": a, "lang": "hi" if lang == "hi" else "en", "language": lang,
-                             "kind": kind, "key": key, "src": "build_calc_train"})
+                             "kind": kind, "key": key, "src": "anulm_written", "gen": "build_calc_train"})
                 made += 1
     r.shuffle(rows)
     return rows, drop
@@ -515,11 +557,12 @@ def build(per: int, seed: int = 1215, version: str = "v12"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--per", type=int, default=400, help="rows per kind and language (v12: weak kinds times V12_TIMES)")
-    ap.add_argument("--version", default="v12", choices=["v11", "v12"], help="v11 rebuilds v11's data exactly")
+    ap.add_argument("--version", default="v12", choices=["v11", "v12", "v15"], help="v11 rebuilds v11's data exactly")
+    ap.add_argument("--seed", type=int, default=1215, help="v15 uses 1217")
     ap.add_argument("--out", default=None, help="output folder (default data/reasoning/calc for v11, calc_v12 for v12)")
     a = ap.parse_args()
-    rows, drop = build(a.per, version=a.version)
-    out = Path(a.out) if a.out else (OUT if a.version == "v11" else OUT.parent / "calc_v12")
+    rows, drop = build(a.per, seed=a.seed, version=a.version)
+    out = Path(a.out) if a.out else (OUT if a.version == "v11" else OUT.parent / f"calc_{a.version}")
     out.mkdir(parents=True, exist_ok=True)
     n_val = max(len(rows) // 25, 1)
     for name, part in (("validation.jsonl", rows[:n_val]), ("train.jsonl", rows[n_val:])):
