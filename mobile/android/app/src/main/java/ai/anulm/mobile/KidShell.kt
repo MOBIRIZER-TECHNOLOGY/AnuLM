@@ -138,7 +138,7 @@ private fun ChatPlace(vm: ChatViewModel, kid: KidViewModel) {
     val suggest = remember(lang, vm.scopePack, vm.scopeChapter, vm.allPacks, kid.subjects, kid.profile.classNo) { KidSuggest.questions(vm, kid, lang) }
     AnuApp(vm, kidBar = { actions ->
         KidTopBar(vm.scope ?: vm.demo?.titleIn(lang) ?: tr(lang, "Ask anything", "कुछ भी पूछो"), lang,
-            onBack = { vm.speaker.stop(); kid.back() }, emoji = "💬", actions = actions)
+            onBack = { vm.speaker.stop(); kid.back() }, icon = Icons.AutoMirrored.Rounded.Chat, subject = vm.scopePack?.let { kid.subject(it)?.style }, actions = actions)
     }, suggest = suggest)
 }
 

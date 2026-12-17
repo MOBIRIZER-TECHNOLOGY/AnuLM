@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +51,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
     fun save(np: Profile) = kid.save(np)
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "Settings", "सेटिंग"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, emoji = "⚙️")
+        KidTopBar(tr(lang, "Settings", "सेटिंग"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 AvatarBubble(p.avatar, 72.dp, lang = lang)

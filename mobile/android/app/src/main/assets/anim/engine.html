@@ -350,11 +350,13 @@ const T = {
   },
   number_line({from = -5, to = 5, mark = [2], jump = null}) {
     const v = view(from - 0.5, to + 0.5, -2, 2);
-    const ticks = [...Array(to - from + 1)].map((_, i) => from + i);
-    const st = [{items: [{t: "line", from: [from - 0.3, 0], to: [to + 0.3, 0], w: 2}].concat(ticks.map(x => ({t: "text", text: String(x), at: [x, -0.5], size: 14}))),
+    const ticks = [...Array(to - from + 1)].map((_, i) => from + i), num = x => String(x).replace("-", "−");
+    const st = [{items: [{t: "line", from: [from - 0.3, 0], to: [to + 0.3, 0], w: 2}].concat(ticks.map(x => ({t: "line", from: [x, -0.12], to: [x, 0.12], w: 2})),
+        ticks.map(x => ({t: "text", text: num(x), at: [x, -0.62], size: 16, c: x < 0 ? "b" : x > 0 ? "e" : "ink"}))),
       say: {hi: "संख्या रेखा।", en: "A number line."}}];
-    st.push({items: mark.map(x => ({t: "dot", at: [x, 0], label: String(x)})), say: {hi: `${mark.join(", ")} यहाँ हैं।`, en: `${mark.join(", ")} sit here.`}});
-    if (jump) st.push({items: [{t: "arc", at: [mark[0] + jump / 2, 0], r: Math.abs(jump) / 2, from: jump > 0 ? 180 : 0, to: jump > 0 ? 0 : 180, c: "c"}, {t: "dot", at: [mark[0] + jump, 0], c: "c", label: String(mark[0] + jump)}],
+    st.push({items: mark.map(x => ({t: "dot", at: [x, 0]})), say: {hi: `${mark.join(", ")} यहाँ हैं।`, en: `${mark.join(", ")} sit here.`}});
+    if (jump) st.push({items: [{t: "arc", at: [mark[0] + jump / 2, 0], r: Math.abs(jump) / 2, from: jump > 0 ? 180 : 0, to: jump > 0 ? 0 : 180, c: "c"}, {t: "dot", at: [mark[0] + jump, 0], c: "c"},
+        {t: "text", text: `${num(mark[0])} ${jump > 0 ? "+" : "−"} ${Math.abs(jump)} = ${num(mark[0] + jump)}`, at: [(from + to) / 2, 3.2], c: "c", size: 28, bold: true, delay: 0.5}],
       say: {hi: `${mark[0]} ${jump > 0 ? "+" : "−"} ${Math.abs(jump)} = ${mark[0] + jump}।`, en: `${mark[0]} ${jump > 0 ? "+" : "−"} ${Math.abs(jump)} = ${mark[0] + jump}.`}});
     return {v, steps: st};
   },
@@ -407,7 +409,7 @@ const T = {
   fraction_equiv({n = 1, d = 2, times = [2, 4]}) {   // n/d = 2n/2d = 4n/4d, shown on bars
     d = int(d, 1, 6, 2); n = int(n, 0, d, 1);
     const ks = (Array.isArray(times) ? times : [times]).map(t => int(t, 2, 4, 2)).slice(0, 2);
-    const L = 8, rows = [1].concat(ks), v = view(-0.5, L + 3.2, -0.4 - 1.6 * (rows.length - 1), 1.6);
+    const L = 8, rows = [1].concat(ks), v = view(-0.5, L + 3.2, -1.6 * rows.length - 0.1, 1.6);
     const barRow = (k, y, c, i0) => {
       const parts = d * k, w = L / parts, items = [];
       for (let i = 0; i < parts; i++) {
@@ -462,7 +464,7 @@ const T = {
                {t: "text", text: both("संघनन", "Condensation"), at: [9.0, 6.9], c: "a", size: 18, bold: true, delay: 0.5}],
         say: both("ऊपर ठंड होती है: भाप ठंडी होकर छोटी-छोटी बूँदें बनती है और बादल बनते हैं। यह संघनन है।",
                   "High up it is cold: the vapour cools into tiny drops that make clouds. This is condensation.")},
-      {items: [{t: "drops", area: [10.2, 5.4, 12.8, 7.6], n: 18}, {t: "text", text: both("वर्षण", "Precipitation"), at: [14.6, 8.0], c: "e", size: 18, bold: true, delay: 0.4}],
+      {items: [{t: "drops", area: [10.2, 5.4, 12.8, 7.6], n: 18}, {t: "text", text: both("वर्षण", "Precipitation"), at: [15.75, 7.4], c: "e", size: 17, bold: true, align: "right", delay: 0.4}],
         say: both("बूँदें मिलकर भारी हो जाती हैं और बारिश (या बर्फ़) बनकर गिरती हैं। यह वर्षण है।",
                   "The drops join, grow heavy and fall as rain (or snow). This is precipitation.")},
       {items: [{t: "flow", pts: [[13.4, 5.6], [12.4, 4.4], [11.3, 3.3], [10.2, 2.6], [9.2, 2.1], [7.8, 1.8]], w: 4},

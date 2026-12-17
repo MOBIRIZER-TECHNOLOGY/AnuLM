@@ -85,8 +85,8 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
 private fun Banner(s: KidSubject, lang: String, fraction: Float, onBack: () -> Unit) {
     val st = s.style
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)).background(subjectBrush(st))) {
-        // the subject's picture, big and faint, low between the title and the ring (behind the ring, the two fought)
-        SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = (-104).dp, y = 34.dp).size(124.dp), Color.White.copy(alpha = 0.12f))
+        // the subject's picture, big and faint, running off the bottom corner (a detailed emoji there fought the ring)
+        SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = 40.dp, y = 44.dp).size(132.dp), Color.White.copy(alpha = 0.12f))
         Column(Modifier.statusBarsPadding().padding(bottom = 22.dp)) {
             IconButton(onClick = onBack, Modifier.padding(start = 4.dp, top = 4.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White)

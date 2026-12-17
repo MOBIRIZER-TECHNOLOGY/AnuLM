@@ -80,7 +80,7 @@ class ReminderReceiver : BroadcastReceiver() {
         Reminders.channel(ctx)
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = android.app.Notification.Builder(ctx, Reminders.CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_stat_anu)          // our own mark, not the system alarm clock
             .setContentTitle("AnuLM reminder")
             .setContentText(intent.getStringExtra("text") ?: "")
             .setContentIntent(open).setAutoCancel(true).build()

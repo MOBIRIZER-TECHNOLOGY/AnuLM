@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +56,7 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
 
     Column(Modifier.fillMaxSize()) {
         KidTopBar(subject?.let { tr(lang, "${it.name(lang)}: progress", "${it.name(lang)}: प्रगति") } ?: tr(lang, "My progress", "मेरी प्रगति"),
-            lang, onBack = { kid.back() }, emoji = "📊")
+            lang, onBack = { kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Insights, subject = subject?.style)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.enter(0)) {

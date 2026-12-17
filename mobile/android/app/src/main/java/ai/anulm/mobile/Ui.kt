@@ -596,12 +596,16 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
         item {
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((emoji, label, req) in listOf(Triple("📷", if (hi) "पेज स्कैन करो" else "Scan a page", "scan"),
-                    Triple("✅", if (hi) "कॉपी जाँचो" else "Check my copy", "copy"), Triple("🎙️", if (hi) "बोलकर पूछो" else "Talk to me", "live")))
+                // the same icons and colours as the home screen's quick-help tiles (they were emoji here)
+                for ((tool, label, req) in listOf(Triple(Icons.Rounded.DocumentScanner to 0xFF00ACC1, if (hi) "पेज स्कैन करो" else "Scan a page", "scan"),
+                    Triple(Icons.Rounded.FactCheck to 0xFF43A047, if (hi) "कॉपी जाँचो" else "Check my copy", "copy"),
+                    Triple(Icons.Rounded.RecordVoiceOver to 0xFFFF7043, if (hi) "बोलकर पूछो" else "Talk to me", "live")))
                     Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow,
-                        modifier = Modifier.weight(1f).heightIn(min = 84.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.studyRequest = req }) {
+                        modifier = Modifier.weight(1f).heightIn(min = 92.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.studyRequest = req }) {
                         Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Text(emoji, fontSize = 24.sp)
+                            Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Color(tool.second)), contentAlignment = Alignment.Center) {
+                                Icon(tool.first, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                            }
                             Spacer(Modifier.height(4.dp))
                             Text(label, style = MaterialTheme.typography.labelLarge.fit(label), textAlign = TextAlign.Center, maxLines = 2)
                         }
