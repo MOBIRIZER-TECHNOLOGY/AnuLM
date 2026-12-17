@@ -90,7 +90,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.Settings -> SettingsScreen(vm, kid)
                 Route.Chat -> ChatPlace(vm, kid)
                 is Route.Learn -> NeedsPack(vm, kid, r.packId) {
-                    LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = { kid.replace(Route.Practice(r.packId, r.no)) })
+                    LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = { kid.replace(Route.Practice(r.packId, r.no)) },
+                        onScene = if (Anim.forChapter(r.packId, r.no).isNotEmpty()) { { actions.scene(r.packId, r.no) } } else null)
                 }
                 is Route.Practice -> NeedsPack(vm, kid, r.packId) { PracticeScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }) }
                 is Route.SheetCheck -> NeedsPack(vm, kid, r.packId) { SheetCheckScreen(vm, r.packId, lang, onClose = { kid.back() }) }

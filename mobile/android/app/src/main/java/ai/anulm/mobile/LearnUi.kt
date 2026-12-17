@@ -113,7 +113,8 @@ private val Star = Color(0xFFFFB627)
 /** Learn mode for chapter [chapterNo] of [packId]: one small bit at a time (read aloud on request), its question,
  *  the child's answer by tap, typing or voice, praise and a star or a gentle hint, and the chapter's stars at the end. */
 @Composable
-fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String, onClose: () -> Unit, onPractice: (() -> Unit)? = null) {
+fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String, onClose: () -> Unit, onPractice: (() -> Unit)? = null,
+                onScene: (() -> Unit)? = null) {
     // leaving saves the progress so far and ends the session (so no other screen shows it again)
     val leave = { vm.closeLearn(); onClose() }
     LaunchedEffect(packId, chapterNo, lang) {
@@ -136,7 +137,7 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
             when {
                 l == null -> WaitOrNote(vm.voiceNote, lang)
                 l.done -> LearnSummary(vm, l, lang, leave, onPractice)
-                else -> LearnStep(vm, l, lang)
+                else -> LearnStep(vm, l, lang, onScene)
             }
         }
         CelebrationHost(party)
@@ -178,7 +179,7 @@ private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int?
 }
 
 @Composable
-private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String) {
+private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -> Unit)? = null) {
     val s = l.step ?: return
     val c = MaterialTheme.colorScheme
     val f = l.feedback
@@ -209,10 +210,18 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String) {
                 Column(Modifier.padding(18.dp)) {
                     Text(s.bit, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 28.sp))
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = { vm.speakStep() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, Modifier.size(20.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(LS.listen.of(lang))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { vm.speakStep() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                            Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(LS.listen.of(lang))
+                        }
+                        // the chapter's moving pictures, one tap away while learning (the lesson waits here)
+                        if (onScene != null) TextButton(onClick = { vm.speaker.stop(); onScene() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                            Icon(Icons.Rounded.Movie, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (lang == "hi") "चलती तस्वीर" else "See it move")
+                        }
                     }
                 }
             }
