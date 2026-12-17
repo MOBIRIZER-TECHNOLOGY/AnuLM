@@ -1506,6 +1506,26 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             lang = before
             if (flags == setOf("demo")) { log("DONE"); return@launch }
         }
+        // 0d. Word problems with calculator steps (Assistant.reason, CalcSteps.copyFinal): written here, not
+        //     taken from any eval set. Logs the answer shown and the model's raw text.
+        if ("words" in flags) {
+            val before = lang
+            val qs = mapOf(
+                "en" to listOf("Asha has 450 rupees. She spends 120 on a bag and 75 on a book. How many rupees are left?",
+                    "There are 14 boxes with 25 pencils in each. How many pencils are there in all?",
+                    "Today is Thursday. What day will it be after 9 days?",
+                    "Mohan is taller than Gita. Gita is taller than Sunil. Who is the tallest?"),
+                "hi" to listOf("सीमा के पास 600 रुपये हैं। उसने 150 रुपये की चप्पल और 80 रुपये की किताब ली। कितने रुपये बचे?",
+                    "एक कक्षा में 6 कतारें हैं और हर कतार में 8 बच्चे हैं। कुल कितने बच्चे हैं?",
+                    "आज मंगलवार है। 10 दिन बाद कौन सा दिन होगा?",
+                    "रीना, मीना से छोटी है। मीना, टीना से छोटी है। सबसे छोटी कौन है?"))
+            for ((l, list) in qs) { lang = l
+                for (q in list) { ask(q); idle()
+                    val m = messages.lastOrNull()
+                    log("WORDS $l q=$q kind=${m?.answer?.kind} text=${m?.text?.replace("\n", " | ")?.take(200)} raw=${m?.answer?.modelText?.take(160)}") } }
+            lang = before
+            if (flags == setOf("words")) { log("DONE"); return@launch }
+        }
         // 0e. Hands-free: too little speech is asked again (HeardCheck), in each language. Short clips are
         //     spoken by the phone's own voice, plus silence and room noise if pushed; each goes through the
         //     live ear exactly as a microphone utterance would.
