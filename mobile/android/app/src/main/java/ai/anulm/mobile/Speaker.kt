@@ -24,6 +24,8 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     /** The message being read now, for the stop button. */
     var speaking by mutableStateOf<Long?>(null); private set
     var available by mutableStateOf(true); private set
+    /** Speech rate, 1 = the voice's normal (UI point 19: the child's chosen speed, Profile.speechRate). */
+    @Volatile var rate = 1f
     /** The word being spoken now, as the voice says it: (message id, word, a counter that moves on every word), for
      *  the karaoke highlight (UI point 18). Null when nothing is spoken. Engines that do not report word ranges
      *  leave it null; the text is then read without a highlight, as before. */
@@ -129,6 +131,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         if (!ready) return false
         val voice = voiceFor(lang) ?: return false
         tts.voice = voice
+        tts.setSpeechRate(rate)
         val say = clean(text).take(TextToSpeech.getMaxSpeechInputLength() - 1)
         if (say.isEmpty()) return false
         speaking = id

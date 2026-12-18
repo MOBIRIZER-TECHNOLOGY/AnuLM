@@ -76,6 +76,15 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
                 if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
 
+            SectionTitle(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
+            Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "Normal", "सामान्य"),
+                Profile.SPEED_FAST to tr(lang, "🐇 Fast", "🐇 तेज़")), p.speed()) { sp ->
+                save(kid.profile.copy(voiceSpeed = sp, name = name))
+                // a sample at the new speed, so the child hears the difference at once
+                vm.speaker.rate = kid.profile.copy(voiceSpeed = sp).speechRate()
+                vm.speaker.speak(SCREEN_SPEECH, tr(lang, "I will read like this.", "मैं ऐसे पढ़कर सुनाऊँगा।"), lang)
+            }
+
             SectionTitle(tr(lang, "Board", "बोर्ड"))
             Choice(listOf(Profile.BOARD_CBSE to "CBSE", Profile.BOARD_BIHAR to tr(lang, "Bihar Board", "बिहार बोर्ड")), p.board) { save(kid.profile.copy(board = it, name = name)) }
 

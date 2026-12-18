@@ -19,12 +19,22 @@ data class Profile(
     /** The app's look: [LOOK_BRIGHT] (default: a children's study app reads best bright and warm, also on a
      *  phone set to dark), [LOOK_DARK], or [LOOK_PHONE] (follows the phone's setting). */
     val look: String = LOOK_BRIGHT,
+    /** How fast the voice reads (UI point 19): [SPEED_SLOW], [SPEED_NORMAL], [SPEED_FAST], or "" (not chosen: slow
+     *  up to class 7, normal from class 8). */
+    val voiceSpeed: String = "",
 ) {
+    /** The chosen speed, or the class's default when none was chosen. */
+    fun speed(): String = voiceSpeed.takeIf { it in SPEEDS } ?: if (classNo <= 7) SPEED_SLOW else SPEED_NORMAL
+    /** Android TTS speech rate for [speed]. */
+    fun speechRate(): Float = when (speed()) { SPEED_SLOW -> 0.8f; SPEED_FAST -> 1.2f; else -> 1.0f }
+
     companion object {
         const val BOARD_CBSE = "cbse"
         const val BOARD_BIHAR = "bihar"
         const val LOOK_BRIGHT = "bright"; const val LOOK_DARK = "dark"; const val LOOK_PHONE = "phone"
         val LOOKS = listOf(LOOK_BRIGHT, LOOK_DARK, LOOK_PHONE)
+        const val SPEED_SLOW = "slow"; const val SPEED_NORMAL = "normal"; const val SPEED_FAST = "fast"
+        val SPEEDS = listOf(SPEED_SLOW, SPEED_NORMAL, SPEED_FAST)
         val BOARDS = listOf(BOARD_CBSE, BOARD_BIHAR)
         val CLASSES = 6..10
         const val NAME_MAX = 20
@@ -87,6 +97,7 @@ class ProfileStore(val kv: KeyValue) {
         onboarded = kv.getBool(DONE, false),
         readAloud = kv.getBool(READ_ALOUD, true),
         look = kv.getString(LOOK)?.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT,
+        voiceSpeed = kv.getString(VOICE_SPEED)?.takeIf { it in Profile.SPEEDS }.orEmpty(),
     )
 
     fun save(p: Profile) {
@@ -97,6 +108,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putBool(DONE, p.onboarded)
         kv.putBool(READ_ALOUD, p.readAloud)
         kv.putString(LOOK, p.look.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT)
+        kv.putString(VOICE_SPEED, p.voiceSpeed.takeIf { it in Profile.SPEEDS }.orEmpty())
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -131,6 +143,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val BOARD = "board"; private const val CLASS = "class"; private const val NAME = "name"
         private const val AVATAR = "avatar"; private const val DONE = "onboarded"; private const val DAYS = "days"
         private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
+        private const val VOICE_SPEED = "voice_speed"
         const val KEEP_DAYS = 60
     }
 }
