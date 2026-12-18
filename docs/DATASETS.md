@@ -120,6 +120,7 @@ dense retriever.
 | IIT Bombay English–Hindi corpus | https://huggingface.co/datasets/cfilt/iitb-english-hindi | **research use** (CC BY-NC 4.0 on the Hub card) | `fetch_hf.py cfilt/iitb-english-hindi` | `ckpt_translate` |
 | OpenCodeInstruct | https://huggingface.co/datasets/nvidia/OpenCodeInstruct | CC BY 4.0 | `fetch_hf.py nvidia/OpenCodeInstruct --prefix data/train-00000-` | `ckpt_coder_sft` (43,728 Python pairs with test score ≥ 0.9) |
 | glaive-code-assistant | https://huggingface.co/datasets/glaiveai/glaive-code-assistant | Apache 2.0 | `fetch_hf.py glaiveai/glaive-code-assistant` | `ckpt_coder_sft` (40,000 Python pairs) |
+| Study Q&A, Class 12 maths and Class 10 Hindi maths / science (`class10_12_qa_v1`) | own questions written by local qwen3:30b-a3b (answers recomputed with sympy or judged) and Hindi Q&A from CC passages in `data/edtech/open/chunks_by_class.jsonl` | own 419 rows; CC BY-SA 4.0 325 (Wikipedia); CC BY 4.0 51 (DIKSHA, OpenStax); per-row `src` / attribution | `experiments/tutor/gen_class10_12_qa_v1.py` (REVIEW_class10_12_qa_v1.md) | planned |
 
 ## Classification (Decide) and reading comprehension
 

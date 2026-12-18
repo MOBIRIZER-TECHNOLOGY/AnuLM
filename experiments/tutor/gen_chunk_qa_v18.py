@@ -73,9 +73,12 @@ def picked():
             yield r
 
 
-def ask(model: str, prompt: str) -> list[dict]:
-    body = {"model": model, "stream": False, "think": False, "format": SCHEMA,
-            "options": {"temperature": 0.6, "num_ctx": 4096},
+def ask(model: str, prompt: str, schema: dict = SCHEMA, temperature: float = 0.6, num_ctx: int = 4096,
+        seed: int | None = None, think: bool = False, num_predict: int | None = None) -> list[dict]:
+    """One local Ollama call; the reply's `items` (the JSON schema forces the shape). Defaults are v18's."""
+    opts = {"temperature": temperature, "num_ctx": num_ctx, **({"seed": seed} if seed is not None else {}),
+            **({"num_predict": num_predict} if num_predict else {})}
+    body = {"model": model, "stream": False, "think": think, "format": schema, "options": opts,
             "messages": [{"role": "user", "content": prompt}]}
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as f:
