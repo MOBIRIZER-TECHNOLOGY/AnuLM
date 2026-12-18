@@ -40,6 +40,11 @@ class packs (edtech/packs/REVIEW_class_packs_v1.md).
 
 - **StoryWeaver (Pratham Books)**: children's story books in Hindi and English, most under CC BY 4.0. This would
   fill Class 1-5 English/Hindi reading. Each book's licence must be checked; skip NC ones.
+  18 Dec: the owner said yes. The public search API lists 5,168 Hindi and 10,000+ English books (metadata only).
+  But the story text is not served without signing in ("You are not authorized to read this story"), and the per-book
+  licence is not in the public metadata either. So nothing has been downloaded. It needs either the owner's own
+  StoryWeaver account (they sign in and download; Claude does not create accounts or enter passwords) or a bulk
+  copy from Pratham Books.
 - **Pratham "Read India" / other CC BY primary maths material**: not checked yet.
 - More DIKSHA items tagged Class 1-5 for students (not teacher courses). The fetcher already does this and found
   few CC BY ones.
