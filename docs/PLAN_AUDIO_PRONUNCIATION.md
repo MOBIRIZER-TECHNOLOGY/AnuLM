@@ -43,6 +43,22 @@ sentence on the OPPO, and a second model to keep up to date. Step 1 gets most of
   word-level pronunciation scores from 5 experts; licence to be checked before download: CC BY 4.0 as published)
   and our own recordings. Target: correlation of the word score with the experts' score, and the share of
   words the experts marked wrong that we also mark (recall) at a false-alarm rate under 10%.
+- **Measured on speechocean762 (18 Dec, model v16, `experiments/pron/eval_so762.py`).** Every choice (the feature
+  `lp`, the threshold -6.20, the rule "at most 1 good word in 10 sent back") was made on the train half (2,500
+  sentences) and frozen in `logs/pron/choice.json`; the test half (2,500 sentences, 15,967 words, 1,220 words the
+  experts scored under 6 of 10) was then scored once:
+
+  | test half | AnuLM word score (step 1) | the app's check today (free decode + word match) |
+  |---|---|---|
+  | correlation with the experts' word score | 0.40 | 0.36 |
+  | separates bad words from good (AUC) | 0.86 | 0.80 |
+  | bad words caught / good words sent back, at the frozen threshold | 51% / 10.7% | - |
+  | bad words caught when as many good words are sent back as today (28%) | 88% | 87% |
+  | sentence: correlation with the experts' accuracy / total / fluency (pauses) | 0.44 / 0.45 / 0.55 | - |
+
+  So the step-1 score separates bad words better than today's word match (AUC 0.86 vs 0.80), and at a
+  child-friendly 10% false-alarm rate it catches half of the clearly bad words. Adding "the free decode missed
+  the word" helps very little (AUC 0.862). Step 2 (phoneme feedback) aims at the other half.
 - **Does not slow the 31 Dec work:** no GPU training; the eval runs on the GPU only between training runs
   (TRAINING.lock rule).
 
