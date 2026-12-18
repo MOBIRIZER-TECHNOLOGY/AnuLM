@@ -9,6 +9,15 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 11 v18 data -> v18 training overnight -> morning: v18 vs v17, export, HF `v18/`. Beside it on CPU: 13, 8, 7.
 Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to HF in their own `v<N>/` folder (owner's yes, 18 Dec).
 
+## Needs Pawan (left undone; work moves on to the next task)
+
+Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed here and skipped.
+
+- **StoryWeaver books:** story text and per-book licence need a signed-in account (401 without). Pawan downloads with his
+  own account, or asks Pratham Books for a bulk CC BY copy. Nothing downloaded (docs/OPEN_BOOK_GAPS.md).
+- **Common Voice Hindi, Svarah, LibriSpeech clean-100:** downloads for pronunciation step 2 need a yes.
+- **v18 upload to HF `v18/`:** only if v18 beats v17 in the morning check; the coordinator asked to hold it for Pawan's yes.
+
 This PC does the model and SDK work only; the app is built on the Mac (docs/PC_MAC_SYNC.md).
 Local commits here; docs and SDK go to AnuLMMobile `pc/sdk-model`; no paid run, no new dataset download without a yes.
 
