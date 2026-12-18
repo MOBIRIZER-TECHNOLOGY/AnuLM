@@ -61,4 +61,16 @@ class SpeakEnglishTest {
         val r = SpeakEnglish.check(item("greet01"), "यह हमारे रूटीन का हिस्सा है")
         assertTrue(r.tips.isEmpty())
     }
+
+    @Test fun aWordHeardRightButWeakIsAskedToBeSaidMoreClearly() {
+        val (f, t) = Pron.FEATURE to Pron.THRESHOLD
+        Pron.FEATURE = "lp_min"; Pron.THRESHOLD = -5f
+        val r = SpeakEnglish.check(item("greet01"), "hello how are you")
+        val p = Pron.Result(listOf(Pron.Word("hello", -0.1f, -0.1f, 0f), Pron.Word("how", -8f, -8f, -6f),
+            Pron.Word("are", -0.2f, -0.2f, 0f), Pron.Word("you", -0.1f, -0.1f, 0f)), 0, 0f, 1f)
+        assertEquals(listOf("how"), SpeakEnglish.unclear(r, p))
+        assertTrue(SpeakEnglish.report(r, "hello how are you", listOf("how")).contains("और साफ़ बोलो: how"))
+        assertEquals(emptyList<String>(), SpeakEnglish.unclear(r, null))
+        Pron.FEATURE = f; Pron.THRESHOLD = t
+    }
 }

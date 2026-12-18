@@ -289,6 +289,31 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
         }
     }
 
+    /** Pronunciation (anulm/inference/pron_score.py): after an audio [prefix] of [n] positions, feed the
+     *  known sentence [gold] (its tokens, then EOS) and return, per gold token, log p(token) and
+     *  log p(token) - log p(best token). The model is run once per gold token, as in greedy decoding. */
+    fun scoreAfterEmbeds(prefix: FloatArray, n: Int, gold: IntArray): Pair<FloatArray, FloatArray> {
+        var logits = FloatArray(0)
+        var p = 0
+        while (p < n) {
+            val e = minOf(p + maxChunk, n)
+            logits = stepEmbeds(prefix.copyOfRange(p * HIDDEN, e * HIDDEN), e - p, p)
+            p = e
+        }
+        val lp = FloatArray(gold.size); val gop = FloatArray(gold.size)
+        for ((i, g) in gold.withIndex()) {
+            var mx = logits[0]
+            for (v in logits) if (v > mx) mx = v
+            var sum = 0.0
+            for (v in logits) sum += Math.exp((v - mx).toDouble())
+            val lse = mx + Math.log(sum).toFloat()
+            lp[i] = logits[g] - lse
+            gop[i] = logits[g] - mx
+            if (i < gold.size - 1 && p < maxLen) { logits = step(intArrayOf(g), 0, 1, p); p++ }
+        }
+        return lp to gop
+    }
+
     fun argmaxUnderTeacher(prompt: IntArray, gold: List<Int>): Pair<List<Int>, Double> {
         var logits = FloatArray(0)
         var p = 0

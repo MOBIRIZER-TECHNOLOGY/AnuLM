@@ -114,6 +114,26 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     data class Heard(val text: String, val seconds: Float, val melMs: Long, val encMs: Long, val decMs: Long,
                      val tokens: Int)
 
+    /** Pronunciation (Pron.kt): how well each word of [target] was said in [audio], from the model's own
+     *  ear with the known sentence fed in (no free decoding). Null when there is no speech or no words.
+     *  Up to 30 s; the sentences of the English section are a few seconds. */
+    fun pronounce(audio: FloatArray, target: String): Pron.Result? {
+        if (!SpeechGate.hasSpeech(audio)) return null
+        val words = Pron.wordsOf(target)
+        if (words.isEmpty()) return null
+        val per = words.map { engine.tok.encode(" $it") }
+        val gold = IntArray(per.sumOf { it.size } + 1)
+        var k = 0
+        for (ids in per) for (t in ids) gold[k++] = t
+        gold[k] = engine.tok.eosId
+        val (mel, frames) = Mel.logMel(if (audio.size > 30 * 16000) audio.copyOf(30 * 16000) else audio)
+        if (frames < 8) return null
+        val (prefix, n) = engine.audioPrefix(mel, frames)
+        val (lp, gop) = engine.scoreAfterEmbeds(prefix, n, gold)
+        val p = Pron.pauses(audio)
+        return Pron.Result(Pron.group(words, per.map { it.size }, lp, gop), p.count, p.longest, p.speechS)
+    }
+
     /** 16 kHz speech -> transcript, through the model's own ear (Whisper-small encoder + projector)
      *  and the same decoder that answers. At most 30 s is heard. */
     fun hear(audio: FloatArray): Heard {

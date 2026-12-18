@@ -58,7 +58,15 @@ object SpeakEnglish {
     }
 
     /** The feedback card, in Hindi (with the English sentence as it should be). */
-    fun report(r: Result, heard: String): String = buildString {
+    /** Words the text check took as right but AnuLM's ear (Pron) found weak: "say these more clearly".
+     *  Only words marked RIGHT, matched by their place among the target's words. */
+    fun unclear(r: Result, pron: Pron.Result?): List<String> {
+        if (pron == null) return emptyList()
+        val right = r.read.words.filter { it.mark == ReadAloud.Mark.RIGHT }.map { Pron.wordsOf(it.text).joinToString(" ") }.toMutableList()
+        return pron.words.filter { w -> w.weak && right.remove(w.w) }.map { it.w }
+    }
+
+    fun report(r: Result, heard: String, unclear: List<String> = emptyList()): String = buildString {
         append("🗣️ तुमने कहा: ").append(heard.trim().ifEmpty { "…" }).append("\n")
         append("✅ सही वाक्य: ").append(r.target).append("\n\n")
         append(r.read.words.joinToString(" ") { w ->
@@ -74,6 +82,7 @@ object SpeakEnglish {
         }
         if (missed.isNotEmpty()) append("\n○ छूट गया: " + missed.joinToString(", ") { it.text })
         if (wrong.isNotEmpty()) append("\n✗ अलग सुना: " + wrong.joinToString(", ") { "${it.text} (सुना: ${it.heard})" })
+        if (unclear.isNotEmpty()) append("\n🔈 और साफ़ बोलो: " + unclear.joinToString(", "))
         for (t in r.tips) append("\n💡 ").append(t)
     }
 

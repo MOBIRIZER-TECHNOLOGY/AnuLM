@@ -199,6 +199,14 @@ object DevTools {
                     val h = a.hear(audio)
                     r.put("hyp", h.text).put("seconds", h.seconds).put("mel_ms", h.melMs).put("enc_ms", h.encMs)
                         .put("dec_ms", h.decMs).put("tokens", h.tokens)
+                    if (r.has("target")) {                          // pronunciation scores (Pron.kt)
+                        val t0 = System.nanoTime()
+                        val p = a.pronounce(audio, r.getString("target"))
+                        r.put("pron_ms", (System.nanoTime() - t0) / 1_000_000)
+                        if (p != null) r.put("pron", org.json.JSONArray(p.words.map {
+                            JSONObject().put("w", it.w).put("lp", it.lp.toDouble()).put("lp_min", it.lpMin.toDouble()).put("gop", it.gop.toDouble())
+                        })).put("pauses", p.pauses).put("longest_pause", p.longestPause.toDouble())
+                    }
                 }
             } catch (e: Throwable) {
                 r.put("error", e.toString())

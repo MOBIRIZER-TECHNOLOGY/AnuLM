@@ -21,6 +21,16 @@ sys.path.insert(0, str(ROOT))
 SO = ROOT / "data/speech_eval/speechocean762"
 OUT = ROOT / "logs/pron"
 FEATS = ["lp", "lp_min", "gop"]
+GOOD_FLAG_MAX = 0.10          # kid-friendly: at most 1 good word in 10 is sent back (fixed before any test look)
+HEARD_PENALTY = [0.5, 1, 2, 3, 5]
+
+
+def values(R, f):
+    """Word scores for feature f; "lp_min+heard<p>" also subtracts p when the free decode missed the word."""
+    if "+heard" in f:
+        base, p = f.split("+heard")
+        return np.array([w[base] - (0 if h else float(p)) for r in R for w, h in zip(r["words"], r["heard"])])
+    return np.array([w[f] for r in R for w in r["words"]])
 
 
 def rows(split):
@@ -95,29 +105,44 @@ def report(a):
                                      "auc_imperfect": round(auc(h[ew < 10], h[ew == 10]), 3),
                                      "bad_words_missed": round(float(h[ew < 6].mean()), 3),
                                      "good_words_flagged": round(float(1 - h[ew >= 6].mean()), 3)}
+    cands = FEATS + ([f"lp_min+heard{p}" for p in HEARD_PENALTY] if all("heard" in r for r in R) else [])
+    for f in cands[3:]:
+        v = values(R, f)
+        word[f] = {"pcc": round(pcc(v, ew), 3), "auc_bad": round(auc(v[ew < 6], v[ew >= 6]), 3),
+                   "auc_imperfect": round(auc(v[ew < 10], v[ew == 10]), 3)}
+
+    def at_rate(v):                               # threshold flagging GOOD_FLAG_MAX of good words
+        return float(np.quantile(v[ew >= 6], GOOD_FLAG_MAX))
     if a.frozen:
         ch = json.load(open(a.frozen, encoding="utf-8"))
     else:                                         # choose on this split (train only)
         assert a.split == "train", "choices are made on train only; pass --frozen for test"
-        best = max(FEATS, key=lambda f: word[f]["auc_bad"])
-        v = np.array([w[best] for r in R for w in r["words"]])
-        # threshold: flag a word when its score is below t; pick t for ~90% of bad words caught... no:
-        # pick the t that maximises balanced accuracy on train
-        ts = np.quantile(v, np.linspace(0.01, 0.6, 120))
-        bacc = [((v[ew < 6] < t).mean() + (v[ew >= 6] >= t).mean()) / 2 for t in ts]
-        ch = {"feature": best, "threshold": float(ts[int(np.argmax(bacc))])}
+        caught = lambda f: (values(R, f)[ew < 6] < at_rate(values(R, f))).mean()
+        best = max(FEATS, key=caught)              # a combination with the free decode costs a second decode:
+        combo = max(cands[3:], key=caught, default=None)   # only if it catches 2 points more
+        if combo and caught(combo) >= caught(best) + 0.02:
+            best = combo
+        ch = {"feature": best, "threshold": at_rate(values(R, best)), "rule": f"good words flagged <= {GOOD_FLAG_MAX}"}
         json.dump(ch, open(OUT / "choice.json", "w"), indent=1)
     f, t = ch["feature"], ch["threshold"]
-    v = np.array([w[f] for r in R for w in r["words"]])
+    v = values(R, f)
     flag = v < t
+    res["caught_at_10pct_good_flagged"] = {c: round(float((values(R, c)[ew < 6] < at_rate(values(R, c))).mean()), 3)
+                                          for c in cands}
     res["chosen"] = {**ch, "bad_words_caught": round(float(flag[ew < 6].mean()), 3),
                      "good_words_flagged": round(float(flag[ew >= 6].mean()), 3)}
     # sentences: mean word score vs expert accuracy/total; pauses vs fluency
-    sm = [np.mean([w[f] for w in r["words"]]) for r in R]
+    sm = [np.mean([w[f.split("+heard")[0]] - (0 if "+heard" not in f or h else float(f.split("+heard")[1]))
+                   for w, h in zip(r["words"], r.get("heard", [True] * len(r["words"])))]) for r in R]
     res["sentence"] = {k: round(pcc(sm, [r["expert"][k] for r in R]), 3) for k in ("accuracy", "total")}
     res["sentence"]["fluency~pauses"] = round(pcc([-r["pauses"] for r in R], [r["expert"]["fluency"] for r in R]), 3)
     res["sentence"]["fluency~longest_pause"] = round(pcc([-r["longest_pause"] for r in R], [r["expert"]["fluency"] for r in R]), 3)
     res["sentence"]["fluency~rate"] = round(pcc([r["rate"] for r in R], [r["expert"]["fluency"] for r in R]), 3)
+    if "baseline_app_match" in res:                # like for like: step 1 at the app check's good-word flag rate
+        rate = res["baseline_app_match"]["good_words_flagged"]
+        tt = float(np.quantile(v[ew >= 6], rate))
+        res["chosen_at_app_rate"] = {"good_words_flagged": rate, "bad_words_caught": round(float((v[ew < 6] < tt).mean()), 3),
+                                     "app_bad_words_caught": round(1 - res["baseline_app_match"]["bad_words_missed"], 3)}
     print(json.dumps(res, indent=1))
     json.dump(res, open(OUT / f"report_{a.split}.json", "w"), indent=1)
 

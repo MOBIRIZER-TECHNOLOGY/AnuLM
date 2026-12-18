@@ -751,7 +751,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             if (h == null || HeardCheck.junk(h.text)) { learnVoice = false; voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again" }
             else if (forLearn) learnHeardText(h.text.trim())
             else if (target != null) readResult(target, h.text, audio)
-            else if (speakTarget != null) speakResult(speakTarget!!, h.text)
+            else if (speakTarget != null) {
+                val item = speakTarget!!
+                val r0 = SpeakEnglish.check(item, h.text)
+                val pron = if (r0.percent >= 50 && !SpeakEnglish.notEnglish(h.text))
+                    try { withContext(worker) { a.pronounce(audio, r0.target) } } catch (e: Throwable) { null } else null
+                speakResult(item, h.text, pron)
+            }
             else if (talk != null) talkResult(h.text)
             else { heard = (nextId++ to h.text); voiceTurn = true }
         }
@@ -865,7 +871,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Tries in a row that were not right: after two the microphone waits for a tap (no endless listening). */
     private var speakMisses = 0
 
-    private fun speakResult(item: SpeakEnglish.Item, heardText: String) {
+    private fun speakResult(item: SpeakEnglish.Item, heardText: String, pron: Pron.Result? = null) {
         if (SpeakEnglish.notEnglish(heardText)) {
             speakMisses++
             val t = "🙂 मुझे हिंदी सुनाई दी: \"${heardText.trim()}\"\nइसे English में बोलो: ${item.en[0]}" +
@@ -879,7 +885,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val r = SpeakEnglish.check(item, heardText)
         val ok = r.percent >= 80
         if (ok) speakPrefs.edit().putInt("done", speakDone + 1).apply()
-        val t = SpeakEnglish.report(r, heardText) + if (ok) "\n\nअगला वाक्य 👇" else "\n\n🔊 सुनो और फिर से बोलो: ${r.target}"
+        val t = SpeakEnglish.report(r, heardText, SpeakEnglish.unclear(r, pron)) + if (ok) "\n\nअगला वाक्य 👇" else "\n\n🔊 सुनो और फिर से बोलो: ${r.target}"
         messages.add(Msg(nextId++, user = true, text = heardText))
         val id = nextId++
         messages.add(Msg(id, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
