@@ -71,6 +71,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
         if (kid.loaded && !kid.devChat) vm.setClassPacks(kid.classSubjects.map { it.packId }.toSet().ifEmpty { kid.subjects.map { it.packId }.toSet() }.ifEmpty { null })
     }
 
+    LaunchedEffect(kid.profile.readAloud, kid.devChat) { vm.readAloud = kid.profile.readAloud && !kid.devChat }
+
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }
     // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
     androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

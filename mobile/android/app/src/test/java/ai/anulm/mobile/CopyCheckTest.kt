@@ -1,7 +1,9 @@
 package ai.anulm.mobile
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import ai.anulm.mobile.CopyCheck.Mark
 
@@ -28,6 +30,19 @@ class CopyCheckTest {
         assertEquals(true, r.finalOk); assertEquals(2, r.score)
         assertEquals(Mark.WRONG, CopyCheck.checkLine("12 × 15 = 170", emptyList()))
         assertEquals(Mark.RIGHT, CopyCheck.checkLine("12 × 15 = 180", emptyList()))
+    }
+
+    @Test fun theReportPraisesThenGivesOneHintAndAsksForARewrite() {
+        val r = CopyCheck.check(listOf("2 x (18 + 12)", "= 2 x 20", "= 40 m", "40 x 2 = 80 m"), listOf(120.0), 3)
+        val t = CopyCheck.report(r, hi = true)
+        assertTrue(t.startsWith("अच्छी कोशिश!"))
+        assertTrue(t, t.contains("ऊपर वाली पंक्ति 60 के बराबर है, पर ✗ वाली पंक्ति से 40 बनता है"))
+        assertTrue(t.contains("दोबारा लिखो"))
+        // An equation's lines are not one value: the hint only points at the line.
+        val e = CopyCheck.report(CopyCheck.check(listOf("2x + 3 = 11", "2x = 11 + 3", "2x = 14", "x = 7"), listOf(4.0), 3), hi = false)
+        assertTrue(e, e.contains("Hint: everything is fine up to the ✗ line"))
+        val ok = CopyCheck.report(CopyCheck.check(listOf("2x + 3 = 11", "2x = 8", "x = 4"), listOf(4.0), 2), hi = false)
+        assertTrue(ok.startsWith("Well done!")); assertFalse(ok.contains("Hint")); assertFalse(ok.contains("write it again"))
     }
 
     @Test fun aQuadraticHasTwoAnswers() {

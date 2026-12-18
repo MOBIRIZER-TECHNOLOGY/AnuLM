@@ -14,6 +14,8 @@ data class Profile(
     val name: String = "",
     val avatar: Int = 0,
     val onboarded: Boolean = false,
+    /** Every answer is read aloud, not only those to a spoken question (for a child who reads slowly). */
+    val readAloud: Boolean = true,
 ) {
     companion object {
         const val BOARD_CBSE = "cbse"
@@ -78,6 +80,7 @@ class ProfileStore(private val kv: KeyValue) {
         name = Profile.cleanName(kv.getString(NAME).orEmpty()),
         avatar = kv.getInt(AVATAR, 0).mod(Avatars.ALL.size),
         onboarded = kv.getBool(DONE, false),
+        readAloud = kv.getBool(READ_ALOUD, true),
     )
 
     fun save(p: Profile) {
@@ -86,6 +89,7 @@ class ProfileStore(private val kv: KeyValue) {
         kv.putString(NAME, Profile.cleanName(p.name))
         kv.putInt(AVATAR, p.avatar.mod(Avatars.ALL.size))
         kv.putBool(DONE, p.onboarded)
+        kv.putBool(READ_ALOUD, p.readAloud)
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -119,7 +123,7 @@ class ProfileStore(private val kv: KeyValue) {
     companion object {
         private const val BOARD = "board"; private const val CLASS = "class"; private const val NAME = "name"
         private const val AVATAR = "avatar"; private const val DONE = "onboarded"; private const val DAYS = "days"
-        private const val LAST = "last"
+        private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"
         const val KEEP_DAYS = 60
     }
 }

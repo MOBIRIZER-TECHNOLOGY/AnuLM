@@ -58,12 +58,21 @@ object PointCheck {
 
     fun report(r: Result, question: String, model: String, hi: Boolean): String = buildString {
         append(if (hi) "कॉपी जाँच — $question\n(फ़ोटो से पढ़ी पंक्तियाँ)\n\n" else "Copy check — $question\n(lines read from the photo)\n\n")
+        append(when {
+            r.score == r.marks -> if (hi) "शाबाश! सारी ज़रूरी बातें लिखी हैं। 🌟" else "Well done! Every key point is there. 🌟"
+            r.score > 0 -> if (hi) "अच्छी कोशिश! ${r.marks} में से ${r.score} ज़रूरी बातें लिखी हैं। 👏" else "Good try! ${r.score} of ${r.marks} key points are there. 👏"
+            else -> if (hi) "अच्छी कोशिश! नीचे देखो कौन-सी बातें जोड़नी हैं।" else "Good try! See below which points to add."
+        }).append("\n\n")
         r.lines.forEach { append("  ").append(it).append('\n') }
         append(if (hi) "\nज़रूरी बातें:\n" else "\nKey points:\n")
         r.points.forEach { p -> append(if (p.found) "✓ " else "✗ ").append(p.label)
             append(if (p.found) "" else if (hi) "  ← छूट गया" else "  ← missing").append('\n') }
         append('\n')
         append(if (hi) "अनुमानित अंक: ${r.score}/${r.marks} (अभ्यास का अनुमान)" else "Estimated marks: ${r.score}/${r.marks} (a practice estimate)")
+        if (r.score < r.marks) {
+            val miss = r.points.filter { !it.found }.joinToString(", ") { it.label }
+            append(if (hi) "\n✍️ \"$miss\" जोड़कर दोबारा लिखो और फिर फ़ोटो दिखाओ।" else "\n✍️ Add \"$miss\", write it again and show the photo again.")
+        }
         if (model.isNotBlank()) append(if (hi) "\nआदर्श उत्तर: $model" else "\nModel answer: $model")
     }
 }

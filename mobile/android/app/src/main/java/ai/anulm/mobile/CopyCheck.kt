@@ -172,8 +172,44 @@ object CopyCheck {
         return roots.map { kotlin.math.round(it * 1e6) / 1e6 }.distinct()
     }
 
+    /** Praise for the effort and the method first: a child who wrote steps hears what went right. */
+    fun praise(r: Result, hi: Boolean): String {
+        val right = r.lines.count { it.mark == Mark.RIGHT }
+        return when {
+            r.finalOk == true -> if (hi) "शाबाश! पूरा हल सही है। 🌟" else "Well done! The whole working is right. 🌟"
+            right == 1 -> if (hi) "अच्छी कोशिश! तुम्हारा एक कदम सही है, और तरीका लिखना बहुत अच्छी आदत है। 👏" else "Good try! One of your steps is right, and writing the method is a great habit. 👏"
+            right > 1 -> if (hi) "अच्छी कोशिश! तुम्हारे $right कदम सही हैं, और तरीका लिखना बहुत अच्छी आदत है। 👏" else "Good try! $right of your steps are right, and writing the method is a great habit. 👏"
+            else -> if (hi) "अच्छी कोशिश! हर कदम लिखना बहुत अच्छी आदत है। 👏" else "Good try! Writing every step is a great habit. 👏"
+        }
+    }
+
+    /** The value a plain sum line comes to ("= 2 × 20" -> 40); null for a line with an unknown (an equation's
+     *  two sides are not one value) or with no numbers. */
+    private fun lastValue(line: String): Double? {
+        // "2 x (18 + 12)": an x between a number and a number or bracket is a times sign, not an unknown.
+        val t = UNIT.replace(ANSWER.replace(line, ""), "").replace(Regex("""(?<=[\d)])\s*[xX]\s*(?=[\d(])"""), "*")
+        if (VAR.containsMatchIn(normal(t))) return null
+        return t.split('=').map { it.trim() }.lastOrNull { it.any { c -> c.isDigit() } }?.let { value(it) }
+    }
+
+    private fun show(v: Double): String = if (v == Math.rint(v) && kotlin.math.abs(v) < 1e12) v.toLong().toString() else "%.2f".format(java.util.Locale.ROOT, v).trimEnd('0').trimEnd('.')
+
+    /** One hint for the first mistake, without the answer: what the line above comes to and what this line
+     *  makes instead ("2 × (18 + 12)" is 60, "= 2 × 20" makes 40); null when there is no mistake or no numbers. */
+    fun hint(r: Result, hi: Boolean): String? {
+        val w = r.firstWrong ?: return null
+        val cur = lastValue(r.lines[w].text)
+        val prev = (w - 1 downTo 0).firstNotNullOfOrNull { i -> r.lines[i].takeIf { it.mark != Mark.WRONG && it.mark != Mark.UNCLEAR }?.let { lastValue(it.text) } }
+        return if (cur != null && prev != null && !same(cur, prev))
+            if (hi) "संकेत: ऊपर वाली पंक्ति ${show(prev)} के बराबर है, पर ✗ वाली पंक्ति से ${show(cur)} बनता है। वहीं का हिसाब फिर से करके देखो।"
+            else "Hint: the line above comes to ${show(prev)}, but the ✗ line makes ${show(cur)}. Work that step out again."
+        else if (hi) "संकेत: ✗ वाली पंक्ति तक सब ठीक है। उसी पंक्ति का हिसाब फिर से करके देखो।"
+        else "Hint: everything is fine up to the ✗ line. Work that line out again."
+    }
+
     /** A short report for the chat, in the question's language. */
     fun report(r: Result, hi: Boolean): String = buildString {
+        append(praise(r, hi)).append("\n\n")
         for ((i, l) in r.lines.withIndex()) {
             val sign = when (l.mark) { Mark.RIGHT -> "✓"; Mark.WRONG -> "✗"; Mark.UNCHECKED, Mark.GIVEN -> "·"; Mark.UNCLEAR -> "?" }
             append("$sign ${l.text}")
@@ -189,5 +225,8 @@ object CopyCheck {
             null -> append(if (hi) "अंतिम उत्तर की जाँच नहीं हो सकी। " else "The final answer could not be checked. ")
         }
         append(if (hi) "अनुमानित अंक: ${r.score}/${r.marks} (अभ्यास के लिए अनुमान)" else "Estimated marks: ${r.score}/${r.marks} (a practice estimate)")
+        hint(r, hi)?.let { append("\n\n").append(it) }
+        if (r.finalOk != true) append(if (hi) "\n✍️ ठीक करके दोबारा लिखो, फिर \"कॉपी जाँचो\" से फ़ोटो दिखाओ: यही सवाल फिर से जाँचा जाएगा।"
+            else "\n✍️ Fix it and write it again, then show the photo with \"Check my copy\": the same question is checked again.")
     }
 }

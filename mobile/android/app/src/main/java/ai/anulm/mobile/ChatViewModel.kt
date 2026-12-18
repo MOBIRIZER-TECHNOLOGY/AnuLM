@@ -74,7 +74,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** After a question asked by voice, the answer is read out too. */
     private fun speakIfVoice(id: Long, spoken: Boolean) {
         val early = earlySaid.remove(id)
-        if (!spoken) return
+        if (!spoken && !readAloud) return
         // Short sentences when listening: a free, read or photo answer is cut to its first two
         // sentences; a checked safety card and phone actions are read whole.
         messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let {
@@ -148,6 +148,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Study mode (the default): a learning app first. The home screen is the study home, and messages are
      *  questions to the tutor, never phone actions (alarms, calls, messages); the full assistant is one
      *  switch away in the menu. */
+    /** The kid app's "read every answer aloud" (Profile.readAloud); off in the plain chat. */
+    @Volatile var readAloud = false
     var studyMode by mutableStateOf(prefs.getBoolean("study_mode", true)); private set
     fun setStudy(on: Boolean) { studyMode = on; prefs.edit().putBoolean("study_mode", on).apply() }
     /** The study packs' titles and chapters, for the study home (set when the model has loaded). */
@@ -457,7 +459,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     a.answer(q, onPartial = { partial ->
                         viewModelScope.launch(Dispatchers.Main) {
                             update(id) { if (it.answer == null) it.copy(text = partial, pending = false, streaming = true) else it }
-                            if (byVoice) speakEarly(id, partial, a.langOf(q))
+                            if (byVoice || readAloud) speakEarly(id, partial, a.langOf(q))
                         }
                     }, stop = { stopFlag.get() })
                 }

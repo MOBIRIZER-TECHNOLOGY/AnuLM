@@ -22,6 +22,13 @@ class ProfileStoreTest {
         assertEquals(Profile(Profile.BOARD_BIHAR, 8, "Riya Kumari", 4, true), p)
     }
 
+    @Test fun readAloudIsOnByDefaultAndKeptWhenTurnedOff() {
+        assertTrue(ProfileStore(MapKeyValue()).load().readAloud)
+        val kv = MapKeyValue()
+        ProfileStore(kv).save(Profile(readAloud = false))
+        assertFalse(ProfileStore(kv).load().readAloud)
+    }
+
     @Test fun badStoredValuesFallBackSafely() {
         val kv = MapKeyValue(mutableMapOf("board" to "icse", "class" to "42", "avatar" to "-3", "onboarded" to "yes", "name" to "a\u0000b"))
         val p = ProfileStore(kv).load()
