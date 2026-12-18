@@ -42,6 +42,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -585,14 +586,16 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
                 Spacer(Modifier.height(10.dp))
             }
         }
-        items(suggest) { q ->
-            Surface(shape = RoundedCornerShape(18.dp), color = c.primaryContainer.copy(alpha = 0.55f),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.ask(q) }) {
-                Row(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("💡", fontSize = 20.sp)
+        // Each idea in its own bright colour (the home's palette), so the list reads as a set of cards, not a form.
+        itemsIndexed(suggest) { i, q ->
+            val tone = longArrayOf(0xFF7C4DFF, 0xFF00A884, 0xFFFF7043, 0xFFE91E63, 0xFF1E88E5)[i % 5]
+            Surface(shape = RoundedCornerShape(20.dp), color = soft(tone),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(20.dp)).clickable(enabled = !vm.busy) { vm.ask(q) }) {
+                Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(tone)), contentAlignment = Alignment.Center) { Text("💡", fontSize = 20.sp) }
                     Spacer(Modifier.width(12.dp))
                     Text(q, style = MaterialTheme.typography.bodyLarge.fit(q), modifier = Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp), tint = c.primary)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(20.dp), tint = onSoft(tone))
                 }
             }
         }
