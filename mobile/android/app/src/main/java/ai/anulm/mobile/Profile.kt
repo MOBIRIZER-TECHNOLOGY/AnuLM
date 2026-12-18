@@ -73,7 +73,7 @@ class PrefsKeyValue(private val sp: android.content.SharedPreferences) : KeyValu
     }
 }
 
-class ProfileStore(private val kv: KeyValue) {
+class ProfileStore(val kv: KeyValue) {
     fun load(): Profile = Profile(
         board = kv.getString(BOARD)?.takeIf { it in Profile.BOARDS } ?: Profile.BOARD_CBSE,
         classNo = kv.getInt(CLASS, 6).takeIf { it in Profile.CLASSES } ?: 6,

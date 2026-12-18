@@ -37,6 +37,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,7 +109,21 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     tools.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
                 }
             }
-            if (last != null) item {
+            // Today's lesson: one big button for the day (review, the next lesson, its questions); it takes the place
+            // of "pick up where you left off", which is its first step anyway.
+            if (subjects.isNotEmpty()) item {
+                var plan by remember(ver, subjects, kid.nav) { mutableStateOf(TodayPlan.today(kid.store.kv, last, subjects)) }
+                if (plan.steps.isNotEmpty()) {
+                    SectionTitle(tr(lang, "Today's lesson", "आज का पाठ"), Modifier.enter(2))
+                    TodayCard(plan, kid, lang, Modifier.enter(2)) { st ->
+                        plan = TodayPlan.mark(kid.store.kv, plan, st.kind)
+                        when (st.kind) {
+                            TodayPlan.Kind.LEARN -> act.learn(st.packId, st.no)
+                            TodayPlan.Kind.REVIEW, TodayPlan.Kind.QUIZ -> act.practice(st.packId, st.no)
+                        }
+                    }
+                }
+            } else if (last != null) item {
                 val s = kid.subject(last.packId)
                 val ch = s?.chapter(last.chapterNo)
                 if (s != null && ch != null) {
@@ -174,6 +190,50 @@ fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifi
                 Spacer(Modifier.height(8.dp))
                 FillBar(fraction, Color.White, track = Color.White.copy(alpha = 0.3f), height = 6.dp)
             }
+        }
+    }
+}
+
+/** Today's lesson: the day's steps with a tick for each one done, and one big button for the next. */
+@Composable
+private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, modifier: Modifier, onStep: (TodayPlan.Step) -> Unit) {
+    val next = plan.next
+    val s = kid.subject((next ?: plan.steps.last()).packId) ?: return
+    val st = s.style
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(soft(st.color)).padding(16.dp)) {
+        for ((i, step) in plan.steps.withIndex()) {
+            val done = step.kind in plan.done
+            val now = step == next
+            val ch = kid.subject(step.packId)?.chapter(step.no)
+            val what = when (step.kind) {
+                TodayPlan.Kind.REVIEW -> tr(lang, "Revise: questions from the last lesson", "दोहराओ: पिछले पाठ के सवाल")
+                TodayPlan.Kind.LEARN -> tr(lang, "New lesson, in short steps", "नया पाठ, छोटे-छोटे हिस्सों में")
+                TodayPlan.Kind.QUIZ -> tr(lang, "Questions on the new lesson", "नए पाठ के सवाल")
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).clip(CircleShape).background(if (done || now) Color(st.color) else MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center) {
+                    Text(if (done) "✓" else "${i + 1}", color = if (done || now) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(what, style = MaterialTheme.typography.titleSmall.fit(what), fontWeight = if (now) FontWeight.Bold else FontWeight.Normal,
+                        color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                    ch?.let { c ->
+                        val sub = "${s.name(lang)} · ${tr(lang, "Ch ${c.no}", "अध्याय ${c.no}")}: ${c.title(lang)}"
+                        Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = onSoft(st.color), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        if (next != null) {
+            val go = if (plan.done.isEmpty()) tr(lang, "Start today's lesson", "आज का पाठ शुरू करो") else tr(lang, "Next step", "अगला कदम")
+            BigButton(if (plan.done.isEmpty()) "▶️" else "➡️", go, { onStep(next) }, bg = Color(st.color), fg = Color.White)
+        } else {
+            val t = tr(lang, "Today's lesson is done! 🎉 See you tomorrow.", "आज का पाठ पूरा! 🎉 कल फिर मिलेंगे।")
+            Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, color = onSoft(st.color))
         }
     }
 }
