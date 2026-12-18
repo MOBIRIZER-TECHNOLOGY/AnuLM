@@ -217,6 +217,8 @@ def suite_speech(a):
     media = ROOT / "examples/samples/media"
     stress = HERE / "stress/media"
     rows = [{"id": i, "wav": f"{i}.wav"} for i in clips]
+    # The Hindi clips again through the app's Hindi ear (indic-lekhan), which a Hindi voice turn uses.
+    rows += [{"id": f"{i}#ear", "wav": f"{i}.wav", "ear": "hindi"} for i, c in clips.items() if c["lang"] == "hi"]
     for i in clips:
         push(media / f"{i}.wav")
     for i in ("silence-3s", "noise-3s"):
@@ -237,13 +239,21 @@ def suite_speech(a):
         res[lang] = 100 * e / max(n, 1)
         if res[lang] > LIMITS[f"wer_{lang}"]:
             status = "FAIL"; details.append(f"{lang} WER {res[lang]:.1f}% > {LIMITS[f'wer_{lang}']}%")
+    e = n = 0
+    ears = {r.get("ear") for k, r in got.items() if k.endswith("#ear")}
+    for i, c in clips.items():
+        if c["lang"] == "hi" and f"{i}#ear" in got:
+            x, y = wer(c["reference"], got[f"{i}#ear"].get("hyp", ""))
+            e += x; n += y
+    ear_hi = f"; Hindi with the app's Hindi ear {100 * e / max(n, 1):.1f}%" if n and ears == {"indic-lekhan"} else \
+        ("; Hindi ear not on the phone" if n else "")
     for i in ("silence-3s", "noise-3s"):
         if i in got and got[i].get("hyp"):
             status = "FAIL"; details.append(f"{i}: wrote {got[i]['hyp']!r} (should be nothing)")
     errs = [i for i, r in got.items() if "error" in r]
     if errs:
         status = "FAIL"; details.append(f"errors: {errs}")
-    return Result("speech", status, f"WER English {res['en']:.1f}%, Hindi {res['hi']:.1f}%; silence/hiss give no text: "
+    return Result("speech", status, f"WER English {res['en']:.1f}%, Hindi {res['hi']:.1f}% (model's ear){ear_hi}; silence/hiss give no text: "
                   f"{'yes' if not any('should be nothing' in d for d in details) else 'NO'}", details)
 
 

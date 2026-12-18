@@ -719,6 +719,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startListening() {
         if (live || busy || listening || assistant?.engine?.multimodal != true) return
+        if (lang == "hi" || lesson?.lang == "hi") prepareHindiEar()
         // Stops by itself after a pause (the person can still tap ■ sooner).
         try {
             recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
@@ -738,8 +739,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val forLearn = learnVoice && lesson?.waiting == true
         val learnLang = lesson?.lang ?: lang
         viewModelScope.launch {
-            // A Learn answer in Hindi goes to the Hindi ear when it is ready (far better on Hindi than the model's ear).
-            val hiText = if (forLearn && learnLang == "hi") try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
+            // Hindi goes to the Hindi ear when it is ready (on the OPPO, 18 Dec: WER 23.9% against the model's ear
+            // 43.1% on the 25 Hindi clips): a Learn answer in Hindi, and a question spoken while the app is in Hindi
+            // (as hands-free voice does). Reading practice keeps the model's ear.
+            val hindiTurn = if (forLearn) learnLang == "hi" else readTarget == null && lang == "hi"
+            val hiText = if (hindiTurn) try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
             val h = if (hiText != null) Assistant.Heard(hiText, audio.size / 16000f, 0, 0, 0, 0) else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
             val target = readTarget
@@ -980,7 +984,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
         val a = assistant ?: return@launch
         busy = true
-        withContext(worker) { DevTools.runAsr(getApplication(), a, name) }
+        // Rows marked "ear":"hindi" go through the app's Hindi ear (indic-lekhan), as a Hindi voice turn does.
+        prepareHindiEar()
+        var waited = 0
+        while (hindiEar == null && hindiEarLoading && waited < 120_000) { kotlinx.coroutines.delay(200); waited += 200 }
+        val ear: ((FloatArray) -> String?)? = if (hindiEar != null) { audio -> hearHindi(audio) } else null
+        withContext(worker) { DevTools.runAsr(getApplication(), a, name, ear) }
         busy = false
     }
 

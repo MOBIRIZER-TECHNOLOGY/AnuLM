@@ -173,7 +173,7 @@ object DevTools {
 
     /** Every {"id","wav"} line of files/<name> through [Assistant.hear]; writes files/<name>.out.jsonl.
      *  The first clip's log-mel is also written to files/<id>.mel.f32 to compare with the PC. */
-    fun runAsr(ctx: Context, a: Assistant, name: String) {
+    fun runAsr(ctx: Context, a: Assistant, name: String, hindi: ((FloatArray) -> String?)? = null) {
         val dir = ctx.getExternalFilesDir(null)!!
         val outF = File(dir, "$name.out.jsonl")
         outF.writeText("")
@@ -190,9 +190,16 @@ object DevTools {
                     File(dir, r.getString("id") + ".mel.f32").writeBytes(bb.array())
                     r.put("mel_frames", frames)
                 }
-                val h = a.hear(audio)
-                r.put("hyp", h.text).put("seconds", h.seconds).put("mel_ms", h.melMs).put("enc_ms", h.encMs)
-                    .put("dec_ms", h.decMs).put("tokens", h.tokens)
+                if (r.optString("ear") == "hindi") {
+                    // The app's Hindi ear (indic-lekhan); "" with ear_missing when its files are not on the phone.
+                    val t0 = System.nanoTime()
+                    val t = hindi?.invoke(audio)
+                    r.put("hyp", t.orEmpty()).put("seconds", (System.nanoTime() - t0) / 1e9).put("ear", if (hindi == null) "missing" else "indic-lekhan")
+                } else {
+                    val h = a.hear(audio)
+                    r.put("hyp", h.text).put("seconds", h.seconds).put("mel_ms", h.melMs).put("enc_ms", h.encMs)
+                        .put("dec_ms", h.decMs).put("tokens", h.tokens)
+                }
             } catch (e: Throwable) {
                 r.put("error", e.toString())
             }
