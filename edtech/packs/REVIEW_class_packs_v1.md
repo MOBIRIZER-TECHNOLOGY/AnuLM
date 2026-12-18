@@ -47,6 +47,22 @@ say `share_alike: true`: that text stays CC BY-SA 4.0.
 - Bihar Board: every pack is `both`, but the syllabus entries for Bihar are not checked against Bihar sources
   ("close" for English, Hindi and social science).
 
+## Classes 1-10 (18 Dec, owner: focus on Classes 1-10)
+
+Built for Classes 6-10 as well: 25 packs, `cbse_6..8_*` and `both_9..10_*` (Bihar Board 6-8 is "unsure" in
+edtech/syllabus/classes.json, so those packs are CBSE only until the Bihar syllabus is checked).
+
+- Teacher-facing DIKSHA items (D.El.Ed units, "how to teach multiplication" quizzes; 1,670 items, DIKSHA only) are
+  dropped for every class: they talk to teachers, not children.
+- **Classes 1-5: no packs.** After that filter only 5-22 pieces per class were left, all Class 1-5 maths, and they
+  are pitched years too high (square roots and cube tanks filed under "Numbers 1 to 20" and "Length in cm").
+  A child's pack would mislead, so the builder skips Classes 1-5 (`PRIMARY_MAX`). There is no English, Hindi or EVS
+  material at all for these classes. Our own generated sets (language_v1, Classes 1-5) are the fix for now.
+- Hand check, 20 random links per class (seed 7): Class 6 about 15/20, Class 7 about 12/20, Class 8 about 18/20,
+  Class 9 about 17/20 on topic. Wrong: "decimal separator" history under fractions, the Sun's magnetic cycle under
+  heat, triangle medians under mean/median/mode, circuits under work and energy. Many Wikipedia passages are far
+  above Class 6-7 level (titration curves, superbases); the tutor must answer in its own words, never read them out.
+
 ## Not done yet
 
 Vectors (`vectors.f16`): keyword search only for now. Adding them needs embed.py on the CPU for about 6,000

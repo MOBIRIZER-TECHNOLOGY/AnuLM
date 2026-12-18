@@ -17,7 +17,7 @@ holds for bseb-N) and one variant seed. The topic decides the job's kind:
   speaking  4 everyday questions with a sample answer a child could say
 English items carry `hint_hi`: the question's meaning in simple Hindi, for Hindi-medium children.
 
-The order is the app's: Classes 6-10 first, then 11-12, then 1-5 (classes_order). judge: a second qwen3 pass at
+The order (CLASSES_ORDER): Classes 6-10, then 5 down to 1, then 11-12 last (owner, 18 Dec: focus on 1-10). judge: a second qwen3 pass at
 temperature 0 marks each item ok / wrong (answer wrong, more than one right option, unclear, not this topic, looks
 copied from a published text). finish keeps judged-ok items that also pass: the right script (hi >= 60% Devanagari
 letters in question and answer; en <= 5% outside hint_hi / why), lengths, MCQ answer is one of 4 distinct options,
@@ -49,7 +49,7 @@ SYL = ROOT / "edtech" / "syllabus" / "classes.json"
 LOCK = ROOT / "logs" / "agent_multistep" / "TRAINING.lock"
 MODEL = "qwen3:30b-a3b"
 SEED = 1218
-CLASSES_ORDER = [6, 7, 8, 9, 10, 11, 12, 5, 4, 3, 2, 1]
+CLASSES_ORDER = [6, 7, 8, 9, 10, 5, 4, 3, 2, 1, 11, 12]   # owner, 18 Dec: Classes 1-10 first, 11-12 last
 
 # passage length (words) and writing length by class
 def size(c: int) -> tuple[int, int]:
@@ -89,8 +89,9 @@ def topics() -> list[dict]:
     return out
 
 
-def jobs(variants: int) -> list[dict]:
-    return [{**t, "variant": v, "job": f"{t['topic_id']}.v{v}"} for v in range(variants) for t in topics()]
+def jobs(variants: int, classes: set[int] | None = None) -> list[dict]:
+    return [{**t, "variant": v, "job": f"{t['topic_id']}.v{v}"} for v in range(variants) for t in topics()
+            if classes is None or t["class"] in classes]
 
 
 # ------------------------------------------------------------------ prompts
@@ -189,7 +190,7 @@ def gen(a):
     OUT.mkdir(parents=True, exist_ok=True)
     raw = OUT / "raw.jsonl"
     done = {json.loads(l)["job"] for l in open(raw, encoding="utf-8")} if raw.exists() else set()
-    todo = [j for j in jobs(a.variants) if j["job"] not in done]
+    todo = [j for j in jobs(a.variants, a.classes) if j["job"] not in done]
     todo = todo[:a.limit] if a.limit else todo
     print(f"jobs to do: {len(todo)} (done before: {len(done)})", flush=True)
     t0 = time.time()
@@ -407,7 +408,7 @@ def finish(a):
 
 
 def plan(a):
-    js = jobs(a.variants)
+    js = jobs(a.variants, a.classes)
     print(f"{len(js)} jobs ({a.variants} per topic)")
     print(collections.Counter(j["kind"] for j in js))
     print(collections.Counter(f"{j['class']:02d} {j['subject']}" for j in js))
@@ -421,7 +422,13 @@ def main():
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--variants", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--classes", default="", help="e.g. 1-10 or 6,7,8 (default: all)")
     a = ap.parse_args()
+    if a.classes:
+        lo, _, hi = a.classes.partition("-")
+        a.classes = set(range(int(lo), int(hi) + 1)) if hi else {int(c) for c in a.classes.split(",")}
+    else:
+        a.classes = None
     {"plan": plan, "gen": gen, "judge": judge, "finish": finish}[a.cmd](a)
 
 

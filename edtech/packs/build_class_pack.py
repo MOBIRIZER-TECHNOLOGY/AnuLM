@@ -33,6 +33,9 @@ OUT = ROOT / "data" / "packs" / "classes"
 VERSION = 1
 CREATED = "2026-12-18"
 MAX_WORDS = 180
+# Teacher-facing items (D.El.Ed course units, "how to teach X" quizzes): fine for teachers, wrong for a child's pack.
+TEACHER = re.compile(r"d\.?\s*el\.?\s*ed|b\.?\s*ed\b|शिक्षक|अध्यापक|सिखाने|छात्रों को|बच्चों में|बच्चे को|छात्र को|शिक्षण|पढ़ाने|teacher|teaching|pedagog", re.I)
+PRIMARY_MAX = 5
 BOILER = re.compile(r"^((section )?learning objectives|by the end of this section)", re.I)
 
 
@@ -95,6 +98,8 @@ def main():
         r = json.loads(l)
         if r["src"] not in show_ok:
             skipped["licence not show"] += 1; continue
+        if r["src"].startswith("diksha") and (TEACHER.search(r.get("title", "")) or TEACHER.search(r.get("text", "")[:3000])):
+            skipped["teacher-facing"] += 1; continue
         best = {}
         for s in r["serves"]:
             if s["class"] in want and s["level"] == "fits" and s["score"] >= a.min_score and s["topic_id"] in topic:
@@ -107,6 +112,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     built = {}
     for (cls, subj), links in sorted(groups.items()):
+        if cls <= PRIMARY_MAX:
+            # Classes 1-5: the only matches are DIKSHA quizzes pitched years above the class (square roots for
+            # "Numbers 1 to 20"); a child's pack would mislead. Left out until fitting open books (REVIEW_class_packs_v1.md).
+            skipped[f"class {cls} {subj}: no fitting open material"] += 1; continue
         rows, credits, topics = [], {}, collections.Counter()
         for r, s in sorted(links, key=lambda x: (x[1]["topic_id"], x[0]["id"])):
             tp = topic[s["topic_id"]]
