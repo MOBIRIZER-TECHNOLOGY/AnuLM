@@ -100,9 +100,17 @@ class Knowledge(json: String) {
         }.filter { it.first > 0 }.sortedByDescending { it.first }.map { it.second }
     }
 
+    /** "Tell me a story", "write a poem": something to write, not a fact to look up (knowledge.json "creative"). */
+    fun isCreative(question: String): Boolean = split(question).any { norm(it) in creative }
+
+    /** A story or poem to write ("tell me a short story about a farmer", "ek kavita sunao"), not a question about
+     *  one in a book ("What is the moral of the story?", "कविता का कवि कौन है?"). */
+    fun wantsWriting(question: String): Boolean = isCreative(question) && !ASKS_ABOUT.containsMatchIn(question)
+    private val ASKS_ABOUT = Regex("""\b(what|who|whom|whose|why|how|which|when|where|moral|character|poet|author|writer|lesson|chapter|meaning|summary|title|kya|kaun|kyon|kyun|kaise|kab|kahan)\b|क्या|कौन|क्यों|कैसे|कब|कहाँ|पाठ|अर्थ|कवि|लेखक|सार|शीर्षक""", RegexOption.IGNORE_CASE)
+
     fun plan(question: String): Plan {
         val lang = langOf(question)
-        if (split(question).any { norm(it) in creative }) return Plan("free", lang, emptyList(), question)
+        if (isCreative(question)) return Plan("free", lang, emptyList(), question)
         val hits = search(question, 2)
         if (hits.isEmpty() || hits[0].first < readMin) return Plan("free", lang, emptyList(), question)
         if (hits[0].second.safety && hits[0].first >= cardMin) {

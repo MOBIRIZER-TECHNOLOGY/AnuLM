@@ -181,8 +181,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             reason(q, lang)?.let { return it }
         }
         fromPage(q)?.let { return it }
-        // Our own course material on the phone (study packs): the book's lines before the model's guess.
-        fromPack(q)?.let { return it }
+        // Our own course material on the phone (study packs): the book's lines before the model's guess. A story
+        // or poem to write is not looked up ("a short story about a farmer" found a passage on farming).
+        if (!kb.wantsWriting(q)) fromPack(q)?.let { return it }
         val plan = kb.plan(q)
         return when (plan.mode) {
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
@@ -209,12 +210,13 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
 
     /** Study packs on the phone (StudyPack.loadAll), searched for every question. */
     @Volatile var packs: List<StudyPack> = emptyList()
-    /** The open demo's pack: while set, only it is searched. Demo packs are never searched otherwise. */
+    /** The open demo's pack: while set, only it is searched. */
     @Volatile var only: StudyPack? = null
     /** The kid app's class: free questions are searched in these packs (the child's class books, demo pages and
-     *  all); null: every pack without a demo, as before the kid app. */
+     *  all); null (the plain chat, no class chosen): every pack on the phone. The Class 6 books are demo packs;
+     *  leaving them out sent "What is a magnet?" to the model's free answer, which made one up (OPPO, 18 Dec). */
     @Volatile var allow: Set<String>? = null
-    private val searched get() = only?.let { listOf(it) } ?: allow?.let { a -> packs.filter { it.id in a } } ?: packs.filter { it.demo == null }
+    private val searched get() = only?.let { listOf(it) } ?: allow?.let { a -> packs.filter { it.id in a } } ?: packs
 
     /** A question the study packs answer: the reader's checked answer from the best chunks, else those chunks
      *  shown as the source (the book's own words, no model text). Null when no chunk shares enough of the
