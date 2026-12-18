@@ -2,6 +2,33 @@
 
 Kept in step with the phone's team to-do list (`mobile/android/app/src/main/assets/todo_team_v1.json`).
 
+## GPU PC: next 15-20 hours (from 18 Dec, 17:30)
+
+This PC does the model and SDK work only; the app is built on the Mac (docs/PC_MAC_SYNC.md).
+Local commits only: no push, no upload, no paid run, no new dataset download without a yes.
+
+| # | task | GPU | hours | done when |
+|---|---|---|---|---|
+| 1 | v17 finishes training (step 2,600 of 2,900 at 17:25) | yes | 0.5 | `ckpt_agent_multistep_v17.pt` final, lock gone |
+| 2 | v17 vs v16 on validation: tool choice (all + Hinglish, v16 87.0% / 71.6%), reasoning (v16 98.9%), multi-step | yes | 1.5 | table in docs/RESULTS.md, pick the better one |
+| 3 | If v17 wins: export `anulm_omni_onefile_v17.pte` + parity check (no phone install) | yes | 1 | parity passes; phone install waits for the OPPO |
+| 4 | Class 12 maths question data with local qwen3 (the 8 thin topics first) | yes | 3 | set + REVIEW, licences check, registry entry |
+| 5 | Class 10 + 12 Hindi-medium science and maths questions (qwen3) | yes | 3 | same |
+| 6 | Class 10 + 12 English and Hindi language practice (unseen passages, letters) written by us | yes | 2 | same |
+| 7 | Per-class PC eval sets (held out, never trained on) and PC scores for Classes 6, 10, 12 | yes | 1.5 | score table in docs/CLASS_SCORES.md |
+| 8 | Class 10/12 search packs built from the mapped open passages (+ CC BY-SA credits) | no | 2 | packs + manifests per docs/CLASS_PACKS.md |
+| 9 | Pronunciation: the owed numbers on speechocean762 test (score vs human, words) | yes | 1 | numbers in docs/PLAN_AUDIO_PRONUNCIATION.md |
+| 10 | Pronunciation step 2: phoneme LoRA, overnight run | yes | 4-6 | trained, scored on speechocean762 dev |
+| 11 | Tool calling toward 90%: fix the misses v17 still has, plan v18 data (gen_chunk_qa_v18 + numericals_v18) | mixed | 2 | v18 mode ready, not run until v17 is decided |
+| 12 | Classes 1-5: own short readers and questions for the zero-coverage topics (qwen3) | yes | 2 | set + REVIEW |
+| 13 | SDK logging (levels, tags, a shareable log file, no user data) in `anulm-sdk` | no | 1 | tests pass; goes to the Mac with the next push the owner approves |
+| 14 | Docs and work log kept current after each step (OVERNIGHT_LOG, RESULTS, this list) | no | ongoing | |
+
+Waiting for the OPPO (not done until it is connected): Class 6 accuracy run (`experiments/tutor/phone_class_eval.py`, 23f95ea),
+v17 install and phone checks, Class 10/12 runs on the phone, the Hindi highlight, permission explainer and camera-guide audio checks.
+
+Waiting for the owner's yes: Common Voice Hindi and CMUdict downloads; any push or upload.
+
 ## Reasoning and tool calling (target 90%)
 
 - [x] v16 on the OPPO: reasoning 98.9% (val), tool choice 87.0% (val), phone check all pass
