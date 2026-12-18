@@ -47,8 +47,8 @@
     },
     {
      "id": "m4",
-     "text": "Datasets: Svarah and speechocean762 (ask, check licence, add to licences.json; speechocean eval only)",
-     "done": false
+     "text": "speechocean762 downloaded (CC BY 4.0, eval only, data/speech_eval/); Svarah left for now (gated on Hugging Face)",
+     "done": true
     },
     {
      "id": "m5",

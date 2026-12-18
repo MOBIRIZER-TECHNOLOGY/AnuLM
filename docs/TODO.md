@@ -14,7 +14,7 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 - [x] Plan written: docs/PLAN_AUDIO_PRONUNCIATION.md
 - [ ] Step 1: word pronunciation score from AnuLM itself (pron_score.py), test on clear speech
 - [ ] Step 1 on the OPPO: 'say it again' marks and pauses in the English section
-- [ ] Datasets: Svarah and speechocean762 (ask, check licence, add to licences.json; speechocean eval only)
+- [x] speechocean762 downloaded (CC BY 4.0, eval only, data/speech_eval/); Svarah left for now (gated on Hugging Face)
 - [ ] Step 2: phoneme task LoRA (AnuLM writes the sounds it heard), overnight GPU run
 
 ## Hindi accuracy
