@@ -194,11 +194,8 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
         if ((f?.kind == Lesson.Kind.RETRY || f?.kind == Lesson.Kind.PICK) && k != cleared) { text = ""; cleared = k }
     }
     val ctx = LocalContext.current
-    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.learnListen() else vm.voiceNote = micNote(lang) }
-    val mic = {
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.learnListen()
-        else micPermission.launch(Manifest.permission.RECORD_AUDIO)
-    }
+    val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang),
+        onDenied = { vm.note(micNote(lang), "settings") }) { vm.learnListen() }
     // A new step starts at its top; a hint or praise below the options scrolls into view (on a small screen it
     // would sit under the answer bar, unseen).
     val scroll = rememberScrollState()

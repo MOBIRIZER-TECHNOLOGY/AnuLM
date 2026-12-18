@@ -57,8 +57,9 @@ val LocalExtra = staticCompositionLocalOf { Extra(Color(0xFFFFF3D6), Color(0xFF6
 
 private val Type = Typography().run {
     copy(
-        bodyLarge = bodyLarge.copy(fontSize = 16.sp, lineHeight = 24.sp),
-        bodyMedium = bodyMedium.copy(fontSize = 14.5.sp, lineHeight = 21.sp),
+        // UI point 66: reading text 17-18 sp for children on cheap screens (UX4G asks 16 px at least)
+        bodyLarge = bodyLarge.copy(fontSize = 17.sp, lineHeight = 25.sp),
+        bodyMedium = bodyMedium.copy(fontSize = 15.sp, lineHeight = 22.sp),
         titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
         headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold),
         labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -85,8 +86,8 @@ private val TypeHi = Type.run {
         titleLarge = titleLarge.hi(line = 36.sp),
         titleMedium = titleMedium.hi(line = 28.sp),
         titleSmall = titleSmall.hi(line = 26.sp),
-        bodyLarge = bodyLarge.hi(line = 29.sp),
-        bodyMedium = bodyMedium.hi(line = 26.sp),
+        bodyLarge = bodyLarge.hi(18.sp, 32.sp),          // UI point 66: 18 sp, line 1.8 (matras and halant not cut)
+        bodyMedium = bodyMedium.hi(16.sp, 28.sp),
         bodySmall = bodySmall.hi(13.sp, 23.sp),
         labelLarge = labelLarge.hi(line = 24.sp),
         labelMedium = labelMedium.hi(13.sp, 22.sp),

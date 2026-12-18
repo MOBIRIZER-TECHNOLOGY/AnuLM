@@ -24,6 +24,14 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     /** The message being read now, for the stop button. */
     var speaking by mutableStateOf<Long?>(null); private set
     var available by mutableStateOf(true); private set
+    /** The word being spoken now, as the voice says it: (message id, word, a counter that moves on every word), for
+     *  the karaoke highlight (UI point 18). Null when nothing is spoken. Engines that do not report word ranges
+     *  leave it null; the text is then read without a highlight, as before. */
+    var word by mutableStateOf<Spoken?>(null); private set
+    class Spoken(val id: Long, val word: String, val n: Int)
+    private var wordN = 0
+    /** The text of each utterance, to cut the word out of a reported range. */
+    private val said = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private val tts: TextToSpeech = TextToSpeech(ctx.applicationContext) { status ->
         ready = status == TextToSpeech.SUCCESS
@@ -31,13 +39,21 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     }.also { t ->
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String) {}
+            override fun onRangeStart(id: String, start: Int, end: Int, frame: Int) {
+                val t = said[id] ?: return
+                val base = id.substringBefore('.').toLongOrNull() ?: return
+                if (start < 0 || end > t.length || start >= end) return
+                val w = t.substring(start, end)
+                main.post { if (speaking == base) word = Spoken(base, w, ++wordN) }
+            }
             // Utterance ids: "<message id>" and, for parts queued later, "<message id>.<n>". The message is
             // being spoken until the last of its parts is done.
             override fun onDone(id: String) {
                 synthDone.remove(id)?.invoke(true)
                 outstanding.remove(id)
+                said.remove(id)
                 val base = id.substringBefore('.')
-                main.post { if (speaking?.toString() == base && outstanding.none { it.substringBefore('.') == base }) speaking = null }
+                main.post { if (speaking?.toString() == base && outstanding.none { it.substringBefore('.') == base }) { speaking = null; word = null } }
             }
             // A voice listed as on the phone whose data was never downloaded fails here (Google's
             // Hindi voices do): the person is told how to add it, nothing goes to the network.
@@ -116,8 +132,10 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         val say = clean(text).take(TextToSpeech.getMaxSpeechInputLength() - 1)
         if (say.isEmpty()) return false
         speaking = id
+        word = null
         speakingLang = lang
         outstanding.clear(); outstanding.add(id.toString())
+        said.clear(); said[id.toString()] = say
         @Suppress("DEPRECATION")   // older engines read these; newer ones go by the voice chosen above
         val params = android.os.Bundle().apply {    // never the network voice, even as a fallback
             putString(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS, "false")
@@ -135,6 +153,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         if (say.isEmpty()) return false
         val uid = "$id.${++part}"
         outstanding.add(uid)
+        said[uid] = say
         @Suppress("DEPRECATION")
         val params = android.os.Bundle().apply {
             putString(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS, "false")
@@ -146,7 +165,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     private val outstanding = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private var part = 0
 
-    fun stop() { outstanding.clear(); tts.stop(); speaking = null }
+    fun stop() { outstanding.clear(); said.clear(); tts.stop(); speaking = null; word = null }
 
     fun shutdown() { tts.stop(); tts.shutdown() }
 }

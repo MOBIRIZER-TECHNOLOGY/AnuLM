@@ -72,8 +72,13 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                 Text("${ch.no}", fontSize = 140.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.14f),
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp))
                 Column(Modifier.statusBarsPadding().padding(bottom = 20.dp)) {
-                    IconButton(onClick = { kid.back() }, Modifier.padding(start = 4.dp, top = 4.dp)) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White)
+                    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { kid.back() }) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        ReplayButton(tr(lang, "Chapter ${ch.no}. ", "अध्याय ${ch.no}। ") + title + ". " +
+                            ch.topics(lang).take(6).joinToString(", "), lang, tint = Color.White)
                     }
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         val sub = "${s.name(lang)} · ${tr(lang, "Chapter ${ch.no}", "अध्याय ${ch.no}")}"

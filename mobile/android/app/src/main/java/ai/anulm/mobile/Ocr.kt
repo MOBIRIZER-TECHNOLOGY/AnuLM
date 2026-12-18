@@ -11,14 +11,15 @@ import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 object Ocr {
     private val recognizer by lazy { TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build()) }
 
-    class Line(val text: String, val top: Int, val left: Int, val height: Int, val confidence: Float)
+    /** [width]: the line's box width in photo pixels (for marks drawn on the photo, PhotoMarks.kt). */
+    class Line(val text: String, val top: Int, val left: Int, val height: Int, val confidence: Float, val width: Int = 0)
 
     /** Lines in reading order: top to bottom, then left to right within a band of one line height. */
     fun lines(bmp: Bitmap): List<Line> {
         val r = Tasks.await(recognizer.process(InputImage.fromBitmap(bmp, 0)))
         val out = r.textBlocks.flatMap { b -> b.lines.map { l ->
             val box = l.boundingBox
-            Line(l.text, box?.top ?: 0, box?.left ?: 0, box?.height() ?: 0, l.confidence)
+            Line(l.text, box?.top ?: 0, box?.left ?: 0, box?.height() ?: 0, l.confidence, box?.width() ?: 0)
         } }
         val h = out.map { it.height }.sorted().getOrElse(out.size / 2) { 20 }.coerceAtLeast(1)
         return out.sortedWith(compareBy<Line> { it.top / h }.thenBy { it.left })

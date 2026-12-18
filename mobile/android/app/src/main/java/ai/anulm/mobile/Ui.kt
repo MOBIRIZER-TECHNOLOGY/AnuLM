@@ -250,6 +250,14 @@ val SAMPLE_QUESTIONS: List<String> get() = CATS.filter { it.icon != Icons.Rounde
 
 private val HELPLINES = listOf("1800-180-1551", "14555", "1930", "1947", "1098", "112", "108", "181", "101", "100")
 /** Said when the microphone is refused: what to do instead, kindly. */
+/** The button word for a note's fix (ChatViewModel.noteFix). */
+internal fun fixLabel(fix: String?, lang: String): String? = when (fix) {
+    "copy", "scan" -> tr(lang, "Photo again", "फिर फ़ोटो लो")
+    "mic" -> tr(lang, "Try again", "फिर कोशिश")
+    "tts", "settings" -> tr(lang, "Open settings", "सेटिंग खोलो")
+    else -> null
+}
+
 internal fun micNote(lang: String) = if (lang == "hi") "बोलने के लिए माइक चाहिए। कोई बात नहीं: लिखकर पूछो। (माइक बाद में फ़ोन की सेटिंग में चालू कर सकते हो।)"
     else "I need the microphone to hear you. No problem: type instead. (You can turn the mic on later in the phone's settings.)"
 
@@ -837,18 +845,27 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
     val a = m.answer
     // A Hinglish answer keeps the screen's own words; only its content is in Roman letters.
     val lang = if (a?.roman == true) uiLang else a?.lang ?: uiLang
+    // the word being read aloud now, when it is this message being read (UI point 18)
+    val spoken = vm.speaker.word?.takeIf { it.id == m.id }
     AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 6 }) { LangText(lang) {
         Column(Modifier.fillMaxWidth().animateContentSize()) {
+            // a photo with the check's marks drawn on it (copy check, UI point 30): whole, not cropped
+            m.image?.let { img ->
+                val bmp = remember(img) { img.asImageBitmap() }
+                Image(bmp, tr(lang, "Your copy with the marks", "तुम्हारी कॉपी, निशानों के साथ"), contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(18.dp)))
+                Spacer(Modifier.height(8.dp))
+            }
             when {
                 m.pending -> Thinking(lang)
-                a == null -> FreeCard(m.text, lang, streaming = true, stopped = false)
+                a == null -> FreeCard(m.text, lang, streaming = true, stopped = false, glow = m.id to spoken)
                 a.kind == Assistant.Kind.CARD -> SafetyCard(a, lang)
-                a.kind == Assistant.Kind.READ -> ReadCard(a, lang)
+                a.kind == Assistant.Kind.READ -> ReadCard(a, lang, glow = m.id to spoken)
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
-                a.kind == Assistant.Kind.NOTE -> NoteCard(a.text)
+                a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
-                else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped)
+                else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped, glow = m.id to spoken)
             }
             m.anim?.let { AnimCard(it) }
             val again = a?.kind == Assistant.Kind.FREE && !vm.busy && vm.messages.lastOrNull()?.id == m.id
@@ -947,14 +964,14 @@ private fun SafetyCard(a: Assistant.Answer, lang: String) {
 }
 
 @Composable
-private fun ReadCard(a: Assistant.Answer, lang: String) {
+private fun ReadCard(a: Assistant.Answer, lang: String, glow: Pair<Long, Speaker.Spoken?>? = null) {
     val c = MaterialTheme.colorScheme
     val src = a.source ?: return
     var open by remember { mutableStateOf(!a.grounded) }
     AnswerShell(Trust.PACK, lang) {
         if (a.grounded) {
             // A short span stays large; a written answer of a few sentences (answer bank, book sentences) reads as text.
-            Text(a.text.replaceFirstChar { it.uppercase() },
+            Text(glowing(AnnotatedString(a.text.replaceFirstChar { it.uppercase() }), glow),
                 style = if (a.text.length <= 90) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(12.dp))
         }
@@ -1007,23 +1024,22 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
     // A reminder the app keeps itself is a notification: ask for that permission (Android 13+)
     // when the person taps, then set it either way (without it the reminder is kept but silent).
     var pendingTap by remember { mutableStateOf(-1) }
-    val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (pendingTap >= 0) vm.openAction(m.id, pendingTap, ctx); pendingTap = -1
-    }
+    val goOn = { if (pendingTap >= 0) vm.openAction(m.id, pendingTap, ctx); pendingTap = -1 }
+    val notifPermission = rememberExplainedPermission(if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else "",
+        lang, PermissionText.notify(lang), onDenied = goOn, onGranted = goOn)
     // A call or SMS to a name with no number: ask once to read the phone's contacts (read only, never
     // leaves the phone), then open it either way (without it, saved numbers still work).
-    val contactsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (pendingTap >= 0) vm.openAction(m.id, pendingTap, ctx); pendingTap = -1
-    }
+    val contactsPermission = rememberExplainedPermission(Manifest.permission.READ_CONTACTS, lang, PermissionText.contacts(lang),
+        onDenied = goOn, onGranted = goOn)
     val tap = { i: Int ->
         val st = m.actions[i].step
         if (st.tool == "set_reminder" && Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            pendingTap = i; notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            pendingTap = i; notifPermission()
         } else if (st.tool in setOf("call", "send_sms") && (st.args["number"] as String?).isNullOrEmpty() &&
             !(st.args["contact"] as String?).isNullOrBlank() && !Memory.hasContactsPermission(ctx) &&
             Memory.matchContacts(People(ctx).all(), st.args["contact"] as String).isEmpty()) {
-            pendingTap = i; contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+            pendingTap = i; contactsPermission()
         } else vm.openAction(m.id, i, ctx)
     }
     val planning = m.actions.any { it.state == "planned" || it.state == "dropped" }
@@ -1160,12 +1176,12 @@ private fun DoneMark(label: String, tint: Color, fresh: Boolean) {
 }
 
 @Composable
-private fun NoteCard(text: String) {
+private fun NoteCard(text: String, glow: Pair<Long, Speaker.Spoken?>? = null) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.padding(16.dp)) {
             AnuBadge()
             Spacer(Modifier.height(8.dp))
-            Text(text, style = MaterialTheme.typography.bodyLarge)
+            Text(glowing(AnnotatedString(text), glow), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -1173,13 +1189,16 @@ private fun NoteCard(text: String) {
 /** A short note for the child (could not read the photo, no microphone, nothing heard): kind words on a soft
  *  colour with a bulb, not red error text; the cross hides it. */
 @Composable
-internal fun NoteBar(text: String, onClose: (() -> Unit)? = null) {
+internal fun NoteBar(text: String, onClose: (() -> Unit)? = null, action: String? = null, onAction: (() -> Unit)? = null) {
     val ex = LocalExtra.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(ex.caution)
         .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("💡", fontSize = 18.sp)
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium.fit(text), color = ex.onCaution, modifier = Modifier.weight(1f))
+        // UI point 89: one button that does the fix ("take the photo again", "open settings")
+        if (action != null && onAction != null) FilledTonalButton(onClick = onAction, Modifier.padding(start = 6.dp).heightIn(min = 44.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp)) { Text(action, style = MaterialTheme.typography.labelLarge, maxLines = 2) }
         if (onClose != null) IconButton(onClick = onClose, Modifier.size(36.dp)) { Icon(Icons.Rounded.Close, null, Modifier.size(18.dp), tint = ex.onCaution) }
     }
 }
@@ -1199,16 +1218,36 @@ private fun marked(text: String, answer: String) = buildAnnotatedString {
 
 @Composable
 private fun FreeCard(text: String, lang: String, streaming: Boolean, stopped: Boolean, note: String = S.unchecked.of(lang),
-                     trust: Trust = Trust.MODEL) {
+                     trust: Trust = Trust.MODEL, glow: Pair<Long, Speaker.Spoken?>? = null) {
     val c = MaterialTheme.colorScheme
     AnswerShell(trust, lang) {
-        Text(rich(text + if (streaming) " ▍" else ""), style = MaterialTheme.typography.bodyLarge)
+        Text(glowing(rich(text + if (streaming) " ▍" else ""), glow), style = MaterialTheme.typography.bodyLarge)
         if (!streaming) {
             if (stopped) Text(S.stopped.of(lang), style = Caption, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(10.dp))
             Text(note, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
     }
+}
+
+/** [display] with the word being read aloud lit up (UI point 18). [glow]: the message's id and the word the voice is
+ *  saying now (null between words and when the message is not being read). The place found last is kept per
+ *  message, so a growing (streaming) text does not start the search over. */
+@Composable
+private fun glowing(display: AnnotatedString, glow: Pair<Long, Speaker.Spoken?>?): AnnotatedString {
+    if (glow == null) return display
+    var from by remember(glow.first) { mutableIntStateOf(0) }
+    var at by remember(glow.first) { mutableStateOf<IntRange?>(null) }
+    val w = glow.second
+    LaunchedEffect(glow.first, w?.n) {
+        if (w == null) { from = 0; at = null }
+        else Karaoke.find(display.text, w.word, from)?.let { at = it; from = it.last + 1 }
+    }
+    val r = at?.takeIf { w != null && it.last < display.length } ?: return display
+    return AnnotatedString.Builder(display).apply {
+        addStyle(SpanStyle(background = MaterialTheme.colorScheme.tertiaryContainer, color = MaterialTheme.colorScheme.onTertiaryContainer,
+            fontWeight = FontWeight.SemiBold), r.first, r.last + 1)
+    }.toAnnotatedString()
 }
 
 /** The little markdown a model writes: "- " or "* " lists become bullets, **words** bold. */
@@ -1294,20 +1333,11 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     val media = vm.assistant?.engine?.multimodal == true
     // A transcript lands in the box to be checked (and edited) before it is sent.
     LaunchedEffect(vm.heard) { vm.heard?.let { text = it.second } }
-    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) vm.startListening() else vm.voiceNote = micNote(lang)
-    }
-    val mic = {
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-            vm.startListening() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
-    }
-    val livePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) vm.startLive() else vm.voiceNote = micNote(lang)
-    }
-    val goLive = {
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-            vm.startLive() else livePermission.launch(Manifest.permission.RECORD_AUDIO)
-    }
+    // the app's own explainer first, then Android's box (UI point 3; Permissions.kt)
+    val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang),
+        onDenied = { vm.note(micNote(lang), "settings") }) { vm.startListening() }
+    val goLive = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang),
+        onDenied = { vm.note(micNote(lang), "settings") }) { vm.startLive() }
     // The next photo is a book page to scan (page scan), not a picture to describe.
     var scanNext by rememberSaveable { mutableStateOf(false) }
     // The next photo is the student's written working, to be checked.
@@ -1352,8 +1382,8 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     // The study home's buttons: the camera and the microphone are started here, where their launchers live.
     LaunchedEffect(vm.studyRequest) {
         when (vm.studyRequest) {
-            "scan" -> { scanNext = true; takePhoto() }
-            "copy" -> { copyNext = true; takePhoto() }
+            "scan" -> { scanNext = true; vm.guideCamera(copy = false); takePhoto() }
+            "copy" -> { copyNext = true; vm.guideCamera(copy = true); takePhoto() }
             "live" -> goLive()
             "speak" -> vm.speakPractice()
         }
@@ -1367,7 +1397,15 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         val last = vm.messages.lastOrNull()
         if (vm.busy && last?.pending != true && last?.streaming != true)
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).clip(RoundedCornerShape(50)))
-        if (!vm.live) vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }   // live: shown big in LivePanel
+        if (!vm.live) vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }, action = fixLabel(vm.noteFix, lang),
+            onAction = { val f = vm.noteFix; vm.voiceNote = null; when (f) {
+                "copy" -> { copyNext = true; takePhoto() }
+                "scan" -> { scanNext = true; takePhoto() }
+                "mic" -> mic()
+                "tts" -> runCatching { ctx.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                "settings" -> runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", ctx.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            } }) }   // live: shown big in LivePanel
         if (vm.pageLines > 0) Row(Modifier.padding(start = 20.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.DocumentScanner, null, tint = c.primary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))

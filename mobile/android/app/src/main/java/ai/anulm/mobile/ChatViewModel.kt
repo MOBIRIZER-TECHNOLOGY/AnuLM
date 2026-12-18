@@ -57,7 +57,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private val worker = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
     /** Answers read aloud: by the speaker button, and on their own after a spoken question. */
-    val speaker = Speaker(app) { l -> voiceNote = noVoice(l) }
+    val speaker = Speaker(app) { l -> note(noVoice(l), "tts") }
     private var voiceTurn = false
 
     private fun noVoice(l: String) =
@@ -68,7 +68,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val a = m.answer ?: return
         if (speaker.speaking == m.id) speaker.stop()
         else if (!speaker.speak(m.id, a.text.ifBlank { if (a.kind == Assistant.Kind.READ) a.source?.text.orEmpty() else "" }, a.lang))
-            voiceNote = noVoice(a.lang)
+            note(noVoice(a.lang), "tts")
     }
 
     /** After a question asked by voice, the answer is read out too. */
@@ -593,7 +593,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** The latest transcript for the input box, with a counter so the same words twice still land. */
     var heard by mutableStateOf<Pair<Long, String>?>(null); private set
     var hearing by mutableStateOf(false); private set
-    var voiceNote by mutableStateOf<String?>(null)
+    private var noteText by mutableStateOf<String?>(null)
+    var voiceNote: String?
+        get() = noteText
+        set(v) { noteText = v; noteFix = null }
+    /** UI point 89: the one thing to do about [voiceNote], shown as its single button: "copy" or "scan" (take the
+     *  photo again), "tts" (the phone's voice settings), "mic" (try the microphone again), "settings" (this app's
+     *  permissions). Null: the note only has its cross. A new note clears it. */
+    var noteFix by mutableStateOf<String?>(null); private set
+    fun note(text: String, fix: String) { voiceNote = text; noteFix = fix }
+    /** Says the note aloud when answers are read aloud (the child is looking at the paper, not the screen). */
+    private fun speakNote() { if (readAloud) voiceNote?.let { speaker.speak(GUIDE_SPEECH, it, lang) } }
+    /** Spoken as the camera opens for a copy check or a page scan (UI point 26). */
+    fun guideCamera(copy: Boolean) { if (readAloud) speaker.speak(GUIDE_SPEECH, PhotoQuality.guide(copy, lang), lang) }
     /** Microphone loudness, 0..1, while listening: the wave in the input bar. */
     var level by mutableStateOf(0f); private set
 
@@ -667,7 +679,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             onLevel = { l -> viewModelScope.launch(Dispatchers.Main) { level = l } },
         )
         v.phoneTalking = { speaker.speaking != null }
-        try { v.start() } catch (e: Throwable) { voiceNote = e.message; return }
+        try { v.start() } catch (e: Throwable) { android.util.Log.w("AnuLM", "live mic", e); note(if (lang == "hi") "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।" else "The microphone did not start. If another app is using it, close that app and tap again.", "mic"); return }
         liveVoice = v; live = true; liveState = "listening"; voiceNote = null
     }
 
@@ -726,7 +738,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
                             onEnd = { viewModelScope.launch(Dispatchers.Main) { stopListening() } })
             listening = true; voiceNote = null
-        } catch (e: Throwable) { voiceNote = e.message }
+        } catch (e: Throwable) { android.util.Log.w("AnuLM", "mic", e); note(if (lang == "hi") "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।" else "The microphone did not start. If another app is using it, close that app and tap again.", "mic") }
     }
 
     /** Stops the microphone and puts the transcript in the input box, for the user to check and send. */
@@ -802,12 +814,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val hi = lang == "hi"
         viewModelScope.launch {
             val cr = getApplication<Application>().contentResolver
-            val lines = try { withContext(Dispatchers.IO) { Ocr.lines(Vision.load(cr, uri)) } } catch (e: Throwable) { null }
+            val photo = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } } catch (e: Throwable) { null }
+            val lines = try { photo?.let { withContext(Dispatchers.IO) { Ocr.lines(it) } } } catch (e: Throwable) { null }
             if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
             busy = false
             val pieces = PageText.pieces(lines?.map { it.text }.orEmpty())
             if (pieces.isEmpty()) {
-                voiceNote = if (hi) "इस फ़ोटो में पढ़ने लायक कुछ नहीं मिला। पेज सीधा रखकर, रोशनी में फिर से फ़ोटो लो।" else "I could not find words in that photo. Hold the page straight, in good light, and try again."
+                val why = photo?.let { p -> runCatching { withContext(Dispatchers.Default) { PhotoQuality.advice(PhotoQuality.problem(p), lang) } }.getOrNull() }
+                note(why ?: if (hi) "इस फ़ोटो में पढ़ने लायक कुछ नहीं मिला। पेज सीधा रखकर, रोशनी में फिर से फ़ोटो लो।" else "I could not find words in that photo. Hold the page straight, in good light, and try again.", "scan")
+                speakNote()
                 return@launch
             }
             a.page = pieces; pageLines = lines!!.size; pageRaw = lines.map { it.text }
@@ -1053,9 +1068,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } } catch (e: Throwable) { null }
             val lines = try { bmp?.let { withContext(Dispatchers.IO) { Ocr.lines(it) } } } catch (e: Throwable) { null }
             if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
-            busy = false
             if (bmp == null || lines.isNullOrEmpty()) {
-                voiceNote = if (hi) "कॉपी का लिखा पढ़ नहीं पाया। कॉपी सीधी रखकर, पास से और रोशनी में फिर से फ़ोटो लो।" else "I could not read the writing. Take the photo straight, close up and in good light, and try again."
+                val why = bmp?.let { p -> runCatching { withContext(Dispatchers.Default) { PhotoQuality.advice(PhotoQuality.problem(p), lang) } }.getOrNull() }
+                note(why ?: if (hi) "कॉपी का लिखा पढ़ नहीं पाया। कॉपी सीधी रखकर, पास से और रोशनी में फिर से फ़ोटो लो।" else "I could not read the writing. Take the photo straight, close up and in good light, and try again.", "copy")
+                speakNote()
+                busy = false
                 return@launch
             }
             val r = CopyCheck.check(lines.map { it.text }, q.answers, q.marks, q.question, lines.map { it.confidence })
@@ -1063,8 +1080,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val head = if (hi) "कॉपी जाँच — ${q.question}\n(फ़ोटो से पढ़ी पंक्तियाँ; कोई शब्द गलत पढ़ा गया हो तो उस पर अंक नहीं कटे)\n\n"
                 else "Copy check — ${q.question}\n(lines read from the photo; a misread word costs no marks)\n\n"
             val t = head + CopyCheck.report(r, hi)
+            // UI point 30: the marks on the photo itself, next to the lines the child wrote
+            val marked = runCatching { withContext(Dispatchers.Default) { PhotoMarks.draw(bmp, PhotoMarks.boxes(lines, r.lines.map { it.mark })) } }.getOrNull()
             messages.add(Msg(nextId++, user = true, text = if (hi) "मेरी कॉपी जाँचें" else "Check my copy", image = bmp))
-            messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
+            messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), image = marked))
+            busy = false   // only now: the marks are drawn off the main thread first (a second photo waits)
             persist()
         }
     }

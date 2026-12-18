@@ -74,9 +74,13 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     LaunchedEffect(kid.profile.readAloud, kid.devChat) { vm.readAloud = kid.profile.readAloud && !kid.devChat }
 
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }
+    // a screen read aloud by "फिर सुनाओ" stops when the child goes to another screen
+    LaunchedEffect(nav.top) { if (vm.speaker.speaking == SCREEN_SPEECH) vm.speaker.stop() }
     // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
+    androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker) {
     androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        AnimatedContent(targetState = nav.top, label = "kid-nav", transitionSpec = {
+      Column(Modifier.fillMaxSize()) {
+        AnimatedContent(modifier = Modifier.weight(1f), targetState = nav.top, label = "kid-nav", transitionSpec = {
             val fwd = NavState.depth(targetState) > NavState.depth(initialState) ||
                 (NavState.depth(targetState) == NavState.depth(initialState) && kid.nav.forward)
             val d = 320
@@ -86,6 +90,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
             when (r) {
                 Route.Onboarding -> Onboarding(vm, kid, onDone = { p -> kid.finishOnboarding(p); vm.closeTutorial() })
                 Route.Home -> KidHome(vm, kid, actions)
+                Route.Check -> CheckScreen(vm, kid, actions)
+                Route.Me -> MeScreen(vm, kid)
                 is Route.Subject -> SubjectScreen(vm, kid, r.packId, actions)
                 is Route.Chapter -> ChapterScreen(vm, kid, r.packId, r.no, actions)
                 is Route.Progress -> ProgressScreen(vm, kid, r.packId)
@@ -103,6 +109,10 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 is Route.Scene -> ScenePlayer(vm, kid, r.packId, r.no, r.index)
             }
         }
+        // the four bottom tabs (UI point 8), on the four tab screens only: deeper screens keep the whole height
+        if (nav.top in NavState.TABS && !kid.devChat) KidTabBar(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
+      }
+    }
     }
 }
 
@@ -144,7 +154,9 @@ private fun ChatPlace(vm: ChatViewModel, kid: KidViewModel) {
     val suggest = remember(lang, vm.scopePack, vm.scopeChapter, vm.allPacks, kid.subjects, kid.profile.classNo) { KidSuggest.questions(vm, kid, lang) }
     AnuApp(vm, kidBar = { actions ->
         KidTopBar(vm.scope ?: vm.demo?.titleIn(lang) ?: tr(lang, "Ask anything", "कुछ भी पूछो"), lang,
-            onBack = { vm.speaker.stop(); kid.back() }, icon = Icons.AutoMirrored.Rounded.Chat, subject = vm.scopePack?.let { kid.subject(it)?.style }, actions = actions)
+            onBack = { vm.speaker.stop(); kid.back() }, icon = Icons.AutoMirrored.Rounded.Chat, subject = vm.scopePack?.let { kid.subject(it)?.style },
+            say = vm.messages.lastOrNull { !it.user && !it.pending }?.let { m -> m.answer?.text?.ifBlank { null } ?: m.text }?.ifBlank { null } ?: tr(lang, "Ask anything: type, speak, or take a photo.", "कुछ भी पूछो: लिखकर, बोलकर या फ़ोटो से।"),
+            actions = actions)
     }, suggest = suggest)
 }
 

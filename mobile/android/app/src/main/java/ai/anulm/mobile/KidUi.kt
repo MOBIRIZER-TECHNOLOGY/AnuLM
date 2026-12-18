@@ -6,6 +6,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -160,7 +162,7 @@ fun FillBar(fraction: Float, color: Color, modifier: Modifier = Modifier, track:
 @Composable
 fun KidTopBar(title: String, lang: String, onBack: (() -> Unit)?, emoji: String? = null, color: Color = MaterialTheme.colorScheme.background,
               fg: Color = MaterialTheme.colorScheme.onBackground, subject: SubjectStyle? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-              actions: @Composable RowScope.() -> Unit = {}) {
+              say: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     Surface(color = color) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) IconButton(onClick = onBack, Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
@@ -175,8 +177,33 @@ fun KidTopBar(title: String, lang: String, onBack: (() -> Unit)?, emoji: String?
             }
             Text(title, style = MaterialTheme.typography.titleLarge.fit(title), fontWeight = FontWeight.Bold, color = fg, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
+            if (say != null) ReplayButton(say, lang, tint = fg)
             actions()
         }
+    }
+}
+
+/** "फिर सुनाओ" (UI point 17): a speaker button on every kid screen that reads the screen's main words aloud with
+ *  the phone's offline voice; a second tap stops it. KidApp provides the speaker; with none, no button. */
+val LocalReplay = androidx.compose.runtime.staticCompositionLocalOf<Speaker?> { null }
+const val SCREEN_SPEECH = -17L
+/** The camera guide and photo notes: not stopped when the screen changes (the camera opens over the chat). */
+const val GUIDE_SPEECH = -26L
+
+@Composable
+fun ReplayButton(say: String, lang: String, tint: Color = MaterialTheme.colorScheme.onBackground) {
+    val sp = LocalReplay.current ?: return
+    if (say.isBlank()) return
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val on = sp.speaking == SCREEN_SPEECH
+    IconButton(onClick = {
+        if (on) sp.stop()
+        else if (!sp.speak(SCREEN_SPEECH, say, lang)) android.widget.Toast.makeText(ctx, tr(lang,
+            "No offline voice for this language: install one in Settings › Text-to-speech",
+            "इस फ़ोन पर हिंदी आवाज़ नहीं है: सेटिंग्स › टेक्स्ट-टू-स्पीच में हिंदी आवाज़ डाउनलोड करो"), android.widget.Toast.LENGTH_LONG).show()
+    }, Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+        Icon(if (on) androidx.compose.material.icons.Icons.Rounded.Stop else androidx.compose.material.icons.Icons.AutoMirrored.Rounded.VolumeUp,
+            if (on) tr(lang, "Stop reading", "रोको") else tr(lang, "Read again", "फिर सुनाओ"), tint = tint)
     }
 }
 

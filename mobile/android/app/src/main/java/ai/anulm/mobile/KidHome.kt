@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Icon
@@ -75,7 +76,14 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         val hi = tr(lang, "Hello 👋", "नमस्ते 👋")
-                        Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // "फिर सुनाओ" (UI point 17) beside the greeting, so the name and class keep their width
+                            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                                ReplayButton(tr(lang, "Hello ${p.name}. What shall we do? Check your copy, ask, scan a page, or read aloud.",
+                                    "नमस्ते ${p.name}। आज क्या करें? कॉपी जँचवाओ, कुछ पूछो, पेज स्कैन करो, या बोलकर पढ़ो।"), lang)
+                            }
+                        }
                         val hello = p.name.ifBlank { tr(lang, "Friend", "दोस्त") }
                         Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
@@ -100,10 +108,15 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             // two screens down). Short labels so all four fit one row in Hindi too.
             item {
                 Spacer(Modifier.height(14.dp))
+                // UI point 9: the copy check, the job a child opens the app for most before an exam, is the one big
+                // button; the other three tools stay one tap away under it.
+                HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
+                    tr(lang, "Photo of your written answer: each line marked", "लिखे उत्तर की फ़ोटो: हर लाइन जँचेगी"),
+                    0xFF2E7D32, Modifier.enter(2)) { act.chatTool("copy") }
+                Spacer(Modifier.height(10.dp))
                 val tools = listOf(
                     Tool(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask", "पूछो"), tr(lang, "Ask anything: type or speak", "कुछ भी पूछो: लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
                     Tool(Icons.Rounded.DocumentScanner, tr(lang, "Scan page", "पेज स्कैन"), tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"), 0xFF00ACC1) { act.chatTool("scan") },
-                    Tool(Icons.Rounded.FactCheck, tr(lang, "Check copy", "कॉपी जाँचो"), tr(lang, "Check my copy: photo of your answer", "मेरी कॉपी जाँचो: अपने उत्तर की फ़ोटो"), 0xFF43A047) { act.chatTool("copy") },
                     Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Voice", "बोलकर पढ़ो"), tr(lang, "Voice tutor: talk, listen, ask", "बोलकर पढ़ो: बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
                 )
                 Row(Modifier.fillMaxWidth().enter(2), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

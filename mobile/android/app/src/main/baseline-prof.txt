@@ -1,0 +1,21 @@
+# UI point 76: the app's own start path, compiled ahead of time (with the Compose library profiles AGP merges in).
+# Human-readable ART profile; wildcards cover each class's methods. Measured with `am start -W` on the OPPO.
+HSPLai/anulm/mobile/MainActivity;->**(**)**
+HSPLai/anulm/mobile/KidShellKt**;->**(**)**
+HSPLai/anulm/mobile/KidHomeKt**;->**(**)**
+HSPLai/anulm/mobile/KidUiKt**;->**(**)**
+HSPLai/anulm/mobile/TabScreensKt**;->**(**)**
+HSPLai/anulm/mobile/ThemeKt**;->**(**)**
+HSPLai/anulm/mobile/NavState**;->**(**)**
+HSPLai/anulm/mobile/Route**;->**(**)**
+HSPLai/anulm/mobile/KidViewModel**;->**(**)**
+HSPLai/anulm/mobile/KidActions;->**(**)**
+HSPLai/anulm/mobile/ChatViewModel;-><init>(**)V
+HSPLai/anulm/mobile/Profile**;->**(**)**
+HSPLai/anulm/mobile/Catalog**;->**(**)**
+HSPLai/anulm/mobile/KidSubject;->**(**)**
+HSPLai/anulm/mobile/SubjectStyle**;->**(**)**
+HSPLai/anulm/mobile/TodayPlan**;->**(**)**
+HSPLai/anulm/mobile/Speaker;->**(**)**
+HSPLai/anulm/mobile/CrashLog;->**(**)**
+Lai/anulm/mobile/**;

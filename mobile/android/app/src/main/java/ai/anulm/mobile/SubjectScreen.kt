@@ -88,8 +88,12 @@ private fun Banner(s: KidSubject, lang: String, fraction: Float, onBack: () -> U
         // the subject's picture, big and faint, running off the bottom corner (a detailed emoji there fought the ring)
         SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = 40.dp, y = 44.dp).size(132.dp), Color.White.copy(alpha = 0.12f))
         Column(Modifier.statusBarsPadding().padding(bottom = 22.dp)) {
-            IconButton(onClick = onBack, Modifier.padding(start = 4.dp, top = 4.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White)
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White)
+                }
+                Spacer(Modifier.weight(1f))
+                ReplayButton(s.title(lang) + ". " + s.chapters.joinToString(". ") { tr(lang, "Chapter ${it.no}, ", "अध्याय ${it.no}, ") + it.title(lang) }, lang, tint = Color.White)
             }
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

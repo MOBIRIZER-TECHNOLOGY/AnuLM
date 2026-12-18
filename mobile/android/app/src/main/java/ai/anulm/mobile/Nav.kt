@@ -14,6 +14,10 @@ import kotlinx.coroutines.withContext
 sealed interface Route {
     data object Onboarding : Route
     data object Home : Route
+    /** "जाँचो" tab (UI point 8): copy check, page scan and answer-sheet check in one place (CheckScreen.kt). */
+    data object Check : Route
+    /** "मेरा" tab: progress, tasks, what the app remembers, settings (CheckScreen.kt). */
+    data object Me : Route
     data class Subject(val packId: String) : Route
     data class Chapter(val packId: String, val no: Int) : Route
     /** Progress of one subject, or of every subject of the class when [packId] is null. */
@@ -47,6 +51,15 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         else -> NavState(stack.filter { it != r } + r, forward = true)
     }
 
+    /** A bottom tab (UI point 8): home alone, or home under the tab, so back from a tab goes home and back again
+     *  closes the app. The slide follows the tabs' order. */
+    fun tab(r: Route): NavState {
+        if (r == top) return this
+        val from = TABS.indexOf(stack.lastOrNull { it in TABS } ?: Route.Home)
+        val to = TABS.indexOf(r).coerceAtLeast(0)
+        return NavState(if (r == Route.Home) listOf(Route.Home) else listOf(Route.Home, r), forward = to > from)
+    }
+
     /** One step back, or null at the root (the activity then closes as usual). */
     fun back(): NavState? = if (canBack) NavState(stack.dropLast(1), forward = false) else null
 
@@ -54,6 +67,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
     fun replace(r: Route): NavState = NavState(stack.dropLast(1) + r, forward = true)
 
     companion object {
+        /** The four bottom tabs, in order: पढ़ो, जाँचो, बोलो, मेरा. */
+        val TABS: List<Route> = listOf(Route.Home, Route.Check, Route.English, Route.Me)
         /** The first screen: the chat alone for adb test runs and `--es open tutorial` (as before the kid app); the
          *  chat over home when opened to listen (Quick Settings tile); onboarding the first time; else home. */
         fun start(onboarded: Boolean, devChat: Boolean, voice: Boolean = false): NavState = when {
@@ -69,6 +84,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             fun n(i: Int) = p.getOrNull(i)?.toIntOrNull()
             return when (p[0]) {
                 "home" -> Route.Home
+                "check" -> Route.Check
+                "me" -> Route.Me
                 "onboarding" -> Route.Onboarding
                 "settings" -> Route.Settings
                 "memory" -> Route.Memory
@@ -90,6 +107,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
          *  the background). */
         fun spec(r: Route): String = when (r) {
             Route.Home -> "home"
+            Route.Check -> "check"
+            Route.Me -> "me"
             Route.Onboarding -> "onboarding"
             Route.Settings -> "settings"
             Route.Memory -> "memory"
@@ -113,7 +132,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
 
         /** Depth for the slide direction: deeper screens come in from the right. */
         fun depth(r: Route): Int = when (r) {
-            Route.Onboarding, Route.Home -> 0
+            Route.Onboarding, Route.Home, Route.Check, Route.Me -> 0
             is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
             is Route.Chapter, Route.Memory -> 2
             else -> 3
@@ -160,6 +179,7 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
 
     fun go(r: Route) { nav = nav.go(r) }
+    fun tab(r: Route) { nav = nav.tab(r) }
     fun back(): Boolean { val b = nav.back() ?: return false; nav = b; return true }
     fun replace(r: Route) { nav = nav.replace(r) }
 

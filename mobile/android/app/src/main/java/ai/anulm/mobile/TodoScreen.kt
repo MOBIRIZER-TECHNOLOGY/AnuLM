@@ -69,7 +69,8 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
     val open = view.count { !it.done }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        KidTopBar(tr(lang, "My tasks", "मेरे काम"), lang, { kid.back() }, emoji = "✅")
+        KidTopBar(tr(lang, "My tasks", "मेरे काम"), lang, { kid.back() }, emoji = "✅",
+            say = tr(lang, "My tasks. ", "मेरे काम। ") + view.filter { !it.done }.joinToString(". ") { it.text }.ifEmpty { tr(lang, "Nothing to do.", "कोई काम बाकी नहीं।") })
         if (team) Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for ((k, label) in listOf(Todo.MINE to tr(lang, "Mine", "मेरे काम"), Todo.TEAM to tr(lang, "AnuLM team", "AnuLM टीम"))) {
                 val on = tab == k
