@@ -1081,10 +1081,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 else "Copy check — ${q.question}\n(lines read from the photo; a misread word costs no marks)\n\n"
             val t = head + CopyCheck.report(r, hi)
             // UI point 30: the marks on the photo itself, next to the lines the child wrote
-            val marked = runCatching { withContext(Dispatchers.Default) { PhotoMarks.draw(bmp, PhotoMarks.boxes(lines, r.lines.map { it.mark })) } }.getOrNull()
+            val marked = runCatching { withContext(Dispatchers.Default) { PhotoMarks.draw(bmp, PhotoMarks.boxes(lines, r.lines.map { it.mark }, r.firstWrong)) } }.getOrNull()
             messages.add(Msg(nextId++, user = true, text = if (hi) "मेरी कॉपी जाँचें" else "Check my copy", image = bmp))
             messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), image = marked))
             busy = false   // only now: the marks are drawn off the main thread first (a second photo waits)
+            if (readAloud) speaker.speak(GUIDE_SPEECH, CopyCheck.spoken(r, hi), lang)   // UI point 32
             persist()
         }
     }

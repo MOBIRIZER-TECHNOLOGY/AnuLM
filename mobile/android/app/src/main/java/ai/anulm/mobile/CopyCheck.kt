@@ -208,6 +208,20 @@ object CopyCheck {
     }
 
     /** A short report for the chat, in the question's language. */
+    /** The result said aloud (UI point 32): how many steps were right, where the first mistake is, the marks. Short,
+     *  numbers in words the voice reads well; the screen has the rest. */
+    fun spoken(r: Result, hi: Boolean): String {
+        val checked = r.lines.count { it.mark == Mark.RIGHT || it.mark == Mark.WRONG }
+        val right = r.lines.count { it.mark == Mark.RIGHT }
+        val at = r.firstWrong?.let { w -> r.lines.take(w + 1).count { it.mark != Mark.GIVEN } }
+        return buildString {
+            if (r.finalOk == true && r.firstWrong == null) append(if (hi) "शाबाश! पूरा हल सही है। " else "Well done! The whole working is right. ")
+            else if (checked > 0) append(if (hi) "तुमने $checked में से $right कदम सही किए। " else "You got $right of $checked steps right. ")
+            if (at != null) append(if (hi) "पहली गलती $at नंबर की पंक्ति में है, उसे पहले ठीक करो। " else "The first mistake is in line $at; fix that one first. ")
+            append(if (hi) "अनुमानित अंक ${r.marks} में से ${r.score}।" else "Estimated marks: ${r.score} of ${r.marks}.")
+        }
+    }
+
     fun report(r: Result, hi: Boolean): String = buildString {
         append(praise(r, hi)).append("\n\n")
         for ((i, l) in r.lines.withIndex()) {

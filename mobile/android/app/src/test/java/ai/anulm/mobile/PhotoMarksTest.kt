@@ -22,4 +22,11 @@ class PhotoMarksTest {
         val b = PhotoMarks.boxes(listOf(Ocr.Line("x = 4", 0, 0, 0, 1f)), listOf(CopyCheck.Mark.RIGHT))
         assertEquals(0, b.size)
     }
+
+    @Test fun onlyTheFirstMistakeIsRed() {
+        val lines = (0 until 4).map { Ocr.Line("l$it", it * 30, 0, 20, 0.9f, 100) }
+        val m = listOf(CopyCheck.Mark.RIGHT, CopyCheck.Mark.WRONG, CopyCheck.Mark.WRONG, CopyCheck.Mark.RIGHT)
+        val k = PhotoMarks.boxes(lines, m, firstWrong = 1).map { it.kind }
+        assertEquals(listOf(PhotoMarks.Kind.RIGHT, PhotoMarks.Kind.WRONG, PhotoMarks.Kind.AFTER, PhotoMarks.Kind.AFTER), k)
+    }
 }
