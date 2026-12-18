@@ -11,9 +11,10 @@ import kotlin.math.sqrt
  * Pauses come from the waveform alone.
  */
 object Pron {
-    /** Feature and threshold picked on speechocean762 train (experiments/pron/eval_so762.py). */
+    /** Feature and threshold picked on speechocean762 train (experiments/pron/eval_so762.py,
+     *  logs/pron/choice.json, 18 Dec): mean log p per word, flagged below -6.2 = 1 good word in 10 sent back. */
     var FEATURE = "lp"
-    var THRESHOLD = -1.0f
+    var THRESHOLD = -6.2f
 
     data class Word(val w: String, val lp: Float, val lpMin: Float, val gop: Float) {
         fun value(feature: String = FEATURE) = when (feature) { "lp_min" -> lpMin; "gop" -> gop; else -> lp }

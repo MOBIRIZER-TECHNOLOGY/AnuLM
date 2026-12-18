@@ -126,13 +126,18 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         var k = 0
         for (ids in per) for (t in ids) gold[k++] = t
         gold[k] = engine.tok.eosId
-        val (mel, frames) = Mel.logMel(if (audio.size > 30 * 16000) audio.copyOf(30 * 16000) else audio)
-        if (frames < 8) return null
-        val (prefix, n) = engine.audioPrefix(mel, frames)
+        val (prefix, n) = lastPrefix?.takeIf { it.first === audio }?.second ?: run {
+            val (mel, frames) = Mel.logMel(if (audio.size > 30 * 16000) audio.copyOf(30 * 16000) else audio)
+            if (frames < 8) return null
+            engine.audioPrefix(mel, frames)
+        }
         val (lp, gop) = engine.scoreAfterEmbeds(prefix, n, gold)
         val p = Pron.pauses(audio)
         return Pron.Result(Pron.group(words, per.map { it.size }, lp, gop), p.count, p.longest, p.speechS)
     }
+
+    /** The audio prefix of the last [hear] when it was one piece: [pronounce] on the same audio reuses it. */
+    private var lastPrefix: Pair<FloatArray, Pair<FloatArray, Int>>? = null
 
     /** 16 kHz speech -> transcript, through the model's own ear (Whisper-small encoder + projector)
      *  and the same decoder that answers. At most 30 s is heard. */
@@ -141,6 +146,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // No speech (silence, hiss, a pocket tap): say nothing rather than let the model invent a sentence.
         if (!SpeechGate.hasSpeech(audio)) return Heard("", seconds, 0, 0, 0, 0)
         val parts = ArrayList<String>()
+        lastPrefix = null
         var melMs = 0L; var encMs = 0L; var decMs = 0L; var tokens = 0
         for (r in SpeechGate.split(audio)) {            // over 15 s: pieces cut at pauses
             if (!SpeechGate.hasSpeech(audio, r.first, r.last + 1)) continue
@@ -150,6 +156,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             val t1 = System.nanoTime()
             if (frames < 8) continue
             val (prefix, n) = engine.audioPrefix(mel, frames)
+            if (r.first == 0 && r.last + 1 == audio.size) lastPrefix = audio to (prefix to n)
             val t2 = System.nanoTime()
             val ids = engine.transcribe(prefix, n)
             val t3 = System.nanoTime()
