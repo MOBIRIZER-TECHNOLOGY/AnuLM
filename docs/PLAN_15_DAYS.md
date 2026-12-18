@@ -154,3 +154,7 @@ Rules for the whole plan:
   listen and say, Hindi to English, 8 voice role-plays; on the OPPO the mic opens after the phone speaks; Hindi
   heard is told apart, and the mic stops opening by itself after two misses. Plan for AnuLM judging pronunciation:
   docs/PLAN_AUDIO_PRONUNCIATION.md.
+- **18 Dec, to-do lists on the phone**: new "मेरे काम" screen (home card): today's lesson steps with their ticks,
+  the child's own tasks (add, tick, remove; kept in files/todo.json, offline). Team builds have a second tab
+  "AnuLM टीम" with the work plan (26 tasks, 7 done), seeded from assets/todo_team_v1.json and kept in step with
+  docs/TODO.md — the to-do list used from now on. Tested on the OPPO; 298 JVM tests pass.

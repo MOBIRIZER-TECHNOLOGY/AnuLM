@@ -92,6 +92,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.Settings -> SettingsScreen(vm, kid)
                 Route.Memory -> MemoryScreen(vm, kid)
                 Route.English -> EnglishScreen(vm, kid)
+                Route.Todo -> TodoScreen(vm, kid)
                 Route.Chat -> ChatPlace(vm, kid)
                 is Route.Learn -> NeedsPack(vm, kid, r.packId) {
                     LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = { kid.replace(Route.Practice(r.packId, r.no)) },

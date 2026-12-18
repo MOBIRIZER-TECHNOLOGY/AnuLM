@@ -1,0 +1,171 @@
+{
+ "version": 1,
+ "about": "AnuLM team work plan (18 Dec 2026); shown only in team builds",
+ "areas": [
+  {
+   "name": "Reasoning and tool calling (target 90%)",
+   "tasks": [
+    {
+     "id": "r1",
+     "text": "v16 on the OPPO: reasoning 98.9% (val), tool choice 87.0% (val), phone check all pass",
+     "done": true
+    },
+    {
+     "id": "r2",
+     "text": "v17: more Hinglish tool-choice rows (timer vs reminder, answer vs unsupported); pick on validation",
+     "done": false
+    },
+    {
+     "id": "r3",
+     "text": "Tool calls on the phone: timer, date/time and study questions that still go wrong",
+     "done": false
+    },
+    {
+     "id": "r4",
+     "text": "Calculator checks: the last 7 validation misses (diff, total, compare, weekday, clock)",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "Multimodal: AnuLM hears pronunciation",
+   "tasks": [
+    {
+     "id": "m1",
+     "text": "Plan written: docs/PLAN_AUDIO_PRONUNCIATION.md",
+     "done": true
+    },
+    {
+     "id": "m2",
+     "text": "Step 1: word pronunciation score from AnuLM itself (pron_score.py), test on clear speech",
+     "done": false
+    },
+    {
+     "id": "m3",
+     "text": "Step 1 on the OPPO: 'say it again' marks and pauses in the English section",
+     "done": false
+    },
+    {
+     "id": "m4",
+     "text": "Datasets: Svarah and speechocean762 (ask, check licence, add to licences.json; speechocean eval only)",
+     "done": false
+    },
+    {
+     "id": "m5",
+     "text": "Step 2: phoneme task LoRA (AnuLM writes the sounds it heard), overnight GPU run",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "Hindi accuracy",
+   "tasks": [
+    {
+     "id": "h1",
+     "text": "Baseline on the OPPO, FLEURS hi dev: Hindi ear 28.2%, model's ear 41.9% WER",
+     "done": true
+    },
+    {
+     "id": "h2",
+     "text": "Hindi reasoning: order questions fixed (96 -> 98% on validation)",
+     "done": true
+    },
+    {
+     "id": "h3",
+     "text": "Lower Hindi speech errors (fine-tune or a better Hindi ear), measured on FLEURS dev",
+     "done": false
+    },
+    {
+     "id": "h4",
+     "text": "Hindi answers and Hindi tool calls checked on the phone",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "English सीखो (spoken English)",
+   "tasks": [
+    {
+     "id": "e1",
+     "text": "Section on the OPPO: listen and say, Hindi to English, 8 role-plays",
+     "done": true
+    },
+    {
+     "id": "e2",
+     "text": "Words with pictures and sound; more sentences (Class 9-10 level)",
+     "done": false
+    },
+    {
+     "id": "e3",
+     "text": "Pronunciation marks from AnuLM (multimodal step 1)",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "App and UI",
+   "tasks": [
+    {
+     "id": "u1",
+     "text": "Bright look, Today's lesson hero card, lettered answer cards, coloured Ask screen",
+     "done": true
+    },
+    {
+     "id": "u2",
+     "text": "Redesign the remaining screens: subject, chapter, settings, onboarding",
+     "done": false
+    },
+    {
+     "id": "u3",
+     "text": "Screen open times on the OPPO; speed up the slow ones",
+     "done": false
+    },
+    {
+     "id": "u4",
+     "text": "Several child profiles; works on a 1 GB RAM phone",
+     "done": false
+    },
+    {
+     "id": "u5",
+     "text": "OCR text preview and fix before the copy check",
+     "done": false
+    },
+    {
+     "id": "u6",
+     "text": "To-do lists on the phone (this list)",
+     "done": true
+    }
+   ]
+  },
+  {
+   "name": "Search, memory and agent loop",
+   "tasks": [
+    {
+     "id": "s1",
+     "text": "No book open: a near passage instead of the right one ('plants need sunlight'); fix and measure",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "text": "Vector search, memory and agent loop: measure before and after each change",
+     "done": false
+    }
+   ]
+  },
+  {
+   "name": "Release by 31 Dec",
+   "tasks": [
+    {
+     "id": "x1",
+     "text": "Release plan: model, app build, phone checks, licences manifest, notes",
+     "done": false
+    },
+    {
+     "id": "x2",
+     "text": "Full phone check and study run on the release build",
+     "done": false
+    }
+   ]
+  }
+ ]
+}

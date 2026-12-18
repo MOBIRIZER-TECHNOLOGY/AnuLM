@@ -23,6 +23,8 @@ sealed interface Route {
     data object Memory : Route
     /** "English सीखो": spoken English practice for Hindi speakers (EnglishScreen.kt). */
     data object English : Route
+    /** "मेरे काम": to-do lists on the phone (TodoScreen.kt). */
+    data object Todo : Route
     /** The chat screen (free questions, page scan, copy check, voice tutor, a subject's or chapter's chat). */
     data object Chat : Route
     data class Learn(val packId: String, val no: Int) : Route
@@ -71,6 +73,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "settings" -> Route.Settings
                 "memory" -> Route.Memory
                 "english" -> Route.English
+                "todo" -> Route.Todo
                 "chat" -> Route.Chat
                 "progress" -> Route.Progress(p.getOrNull(1))
                 "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
@@ -91,6 +94,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Settings -> "settings"
             Route.Memory -> "memory"
             Route.English -> "english"
+            Route.Todo -> "todo"
             Route.Chat -> "chat"
             is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
             is Route.Subject -> "subject:${r.packId}"
@@ -110,7 +114,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         /** Depth for the slide direction: deeper screens come in from the right. */
         fun depth(r: Route): Int = when (r) {
             Route.Onboarding, Route.Home -> 0
-            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English -> 1
+            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
             is Route.Chapter, Route.Memory -> 2
             else -> 3
         }
