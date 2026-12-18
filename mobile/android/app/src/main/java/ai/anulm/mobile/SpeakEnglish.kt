@@ -36,12 +36,19 @@ object SpeakEnglish {
     fun check(item: Item, heard: String): Result {
         val best = item.en.map { it to ReadAloud.check(it, heard, 0.0) }
             .maxWith(compareBy<Pair<String, ReadAloud.Result>> { it.second.percent }.thenBy { -it.second.extra.size })
-        return Result(item, best.first, best.second, tips(best.second))
+        return Result(item, best.first, best.second, if (best.second.percent >= 40) tips(best.second) else emptyList())
+    }
+
+    /** True when what was heard is mostly Hindi script: the child (or someone near) spoke Hindi, not English. */
+    fun notEnglish(heard: String): Boolean {
+        val dev = heard.count { it in '\u0900'..'\u097F' }
+        val lat = heard.count { it in 'a'..'z' || it in 'A'..'Z' }
+        return dev > lat
     }
 
     /** Hindi tips for the small words a Hindi speaker tends to drop (each tip once). */
     fun tips(r: ReadAloud.Result): List<String> {
-        val missed = r.words.filter { it.mark != ReadAloud.Mark.RIGHT }.map { it.text }.toSet()
+        val missed = r.words.filter { it.mark == ReadAloud.Mark.MISSED }.map { it.text }.toSet()
         return buildList {
             if (missed.any { it in BE }) add("English में 'am / is / are' ज़रूरी है: I am, he is, we are। हिंदी के 'है / हूँ' की जगह यही आता है।")
             if (missed.any { it in ARTICLE }) add("'a / an / the' छोटे शब्द हैं, पर बोलने चाहिए: a bag, the sky।")

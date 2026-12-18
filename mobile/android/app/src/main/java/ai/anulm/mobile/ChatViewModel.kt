@@ -848,7 +848,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Shows the next sentence and, in repeat mode, says the English; then the microphone opens by itself. */
     fun speakPractice(mode: String = speakMode) {
-        talk = null
+        talk = null; speakMisses = 0
         speakMode = mode
         val items = speakItems
         val i = speakPrefs.getInt("next", 0).mod(items.size)
@@ -862,7 +862,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (mode == "translate") listenSoon() else { speaker.speak(id, it.en[0], "en"); listenAfterSpeech() }
     }
 
+    /** Tries in a row that were not right: after two the microphone waits for a tap (no endless listening). */
+    private var speakMisses = 0
+
     private fun speakResult(item: SpeakEnglish.Item, heardText: String) {
+        if (SpeakEnglish.notEnglish(heardText)) {
+            speakMisses++
+            val t = "🙂 मुझे हिंदी सुनाई दी: \"${heardText.trim()}\"\nइसे English में बोलो: ${item.en[0]}" +
+                if (speakMisses >= 2) "\n🎤 तैयार हो तो माइक दबाओ।" else ""
+            val id = nextId++
+            messages.add(Msg(id, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
+            speakTarget = item
+            if (speakMisses < 2) { speaker.speak(id, item.en[0], "en"); listenAfterSpeech() }
+            return
+        }
         val r = SpeakEnglish.check(item, heardText)
         val ok = r.percent >= 80
         if (ok) speakPrefs.edit().putInt("done", speakDone + 1).apply()
@@ -871,7 +884,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val id = nextId++
         messages.add(Msg(id, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
         persist()
-        if (ok) speakPractice() else { speakTarget = item; speaker.speak(id, r.target, "en"); listenAfterSpeech() }
+        if (ok) { speakMisses = 0; speakPractice() }
+        else {
+            speakTarget = item; speakMisses++
+            speaker.speak(id, r.target, "en")
+            if (speakMisses < 2) listenAfterSpeech() else voiceNote = "🎤 तैयार हो तो माइक दबाकर बोलो"
+        }
     }
 
     // ---------------------------------------------------------------- बातचीत: voice role-plays
@@ -907,10 +925,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val t = talk ?: return
         val turn = t.scene.turns[t.turn]
         messages.add(Msg(nextId++, user = true, text = heardText))
-        val ok = SpeakEnglish.answers(turn, heardText)
+        val ok = !SpeakEnglish.notEnglish(heardText) && SpeakEnglish.answers(turn, heardText)
         val last = t.turn + 1 >= t.scene.turns.size
         val reply = when {
             ok -> "✅ बढ़िया! " + if (last) "बातचीत पूरी! 🎉 ⭐ \"बातचीत\" से अगली शुरू करो।" else ""
+            t.tries == 0 && SpeakEnglish.notEnglish(heardText) -> "🙂 जवाब English में दो, जैसे: ${turn.sample}\n🎤 फिर से बोलो।"
             t.tries == 0 -> "🙂 ऐसे बोल सकते हो: ${turn.sample}\n🎤 फिर से बोलो।"
             else -> "👍 कोई बात नहीं। ऐसे कहते हैं: ${turn.sample}\nआगे चलते हैं।"
         }.trim()

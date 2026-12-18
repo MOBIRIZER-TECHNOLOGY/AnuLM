@@ -148,3 +148,9 @@ Rules for the whole plan:
   max 13.9 s), speech WER en 12.9 / hi 43.1 (Hindi ear 23.9), photos 23/23; no crash. Study run: words 8/8, demo all
   answered, copy checks with hints, chats memory right. Seen: "Why do plants need sunlight?" with no book open gets
   a book passage on living things (search picks a near passage, not about sunlight) — next for vector search.
+- **18 Dec, Hindi and English**: order steps rebuilt from the facts when garbled: v16 validation **98.9%** (638/645,
+  +4, 0 lost; Hindi 96 -> 98). Hindi speech on the OPPO, FLEURS hi dev 120 clips (validation): Hindi ear WER 28.2%
+  (folded 26.6), model's ear 41.9% — the baseline for Hindi speech work. New "English सीखो" section (244f8a8):
+  listen and say, Hindi to English, 8 voice role-plays; on the OPPO the mic opens after the phone speaks; Hindi
+  heard is told apart, and the mic stops opening by itself after two misses. Plan for AnuLM judging pronunciation:
+  docs/PLAN_AUDIO_PRONUNCIATION.md.

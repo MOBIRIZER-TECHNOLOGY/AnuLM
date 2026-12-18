@@ -54,4 +54,11 @@ class SpeakEnglishTest {
         assertTrue(SpeakEnglish.answers(doctor, "i have a headache"))
         assertTrue(!SpeakEnglish.answers(doctor, "hello"))
     }
+
+    @Test fun hindiHeardIsNotEnglishAndGetsNoGrammarTip() {
+        assertTrue(SpeakEnglish.notEnglish("यह हमारे रूटीन का हिस्सा है"))
+        assertTrue(!SpeakEnglish.notEnglish("hello how are you"))
+        val r = SpeakEnglish.check(item("greet01"), "यह हमारे रूटीन का हिस्सा है")
+        assertTrue(r.tips.isEmpty())
+    }
 }
