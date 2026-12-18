@@ -143,3 +143,8 @@ Rules for the whole plan:
   tool choice (toolchoice_v16_validation, 346, model alone) **87.0%** (v14 58.7%, v15 61.0%).
   Picked **v16**: both targets over 90% only with v16; +28 points on tool choice for -0.8 on reasoning.
   v14 is kept on the phone as `anulm.v14.pte/json`. Reasoning test, reported after the pick: v16 97.9% (v14 97.2%).
+- **18 Dec, OPPO with v16** (export parity 100%; v14 kept as `anulm.v14.pte/json`; app at faa5125): check_all
+  plans 342/342, agent 342/342 (live 336/342), answers 15/15, **model_tools 64/65** (v14 63/65; median 965 ms,
+  max 13.9 s), speech WER en 12.9 / hi 43.1 (Hindi ear 23.9), photos 23/23; no crash. Study run: words 8/8, demo all
+  answered, copy checks with hints, chats memory right. Seen: "Why do plants need sunlight?" with no book open gets
+  a book passage on living things (search picks a near passage, not about sunlight) — next for vector search.
