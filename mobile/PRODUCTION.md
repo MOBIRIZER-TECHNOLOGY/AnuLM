@@ -14,8 +14,11 @@ What is in place, how it was checked, and what is still needed before a public r
   files named in `assets/model_manifest.json` and checking their SHA-256; nothing the person types, says or
   photographs is sent. (Before Offline mode the app had no INTERNET permission at all.)
 - **The agent cannot act on its own.**
-  - No CALL_PHONE, SEND_SMS or READ_CONTACTS permission. Calls, messages, alarms and reminders open
+  - No CALL_PHONE or SEND_SMS permission. Calls, messages, alarms and reminders open
     the phone's own screen, filled in, for the person to finish.
+  - READ_CONTACTS is declared (manifest line 12): `Memory.phoneContacts` reads names and numbers, read
+    only and on the phone, to fill in "message Ravi"; without the permission the list is empty.
+    (Corrected 2026-12-18; this line used to say the app had no READ_CONTACTS.)
   - Safety questions are answered, never acted on (`eval/AGENT.md`).
 - **Nothing leaves the phone.** `allowBackup="false"` and data-extraction rules exclude everything
   from cloud backup and device-to-device transfer.
