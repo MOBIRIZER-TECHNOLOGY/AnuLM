@@ -142,4 +142,4 @@ Rules for the whole plan:
   (634/645; v14 99.1%: 6 lost — 2 garbled Hindi order chains, a weekday, a clock, a diff, a compare — 1 won);
   tool choice (toolchoice_v16_validation, 346, model alone) **87.0%** (v14 58.7%, v15 61.0%).
   Picked **v16**: both targets over 90% only with v16; +28 points on tool choice for -0.8 on reasoning.
-  v14 is kept on the phone as `anulm.v14.pte/json`.
+  v14 is kept on the phone as `anulm.v14.pte/json`. Reasoning test, reported after the pick: v16 97.9% (v14 97.2%).
