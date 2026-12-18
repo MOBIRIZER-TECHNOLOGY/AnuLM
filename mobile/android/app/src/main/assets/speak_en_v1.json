@@ -1,0 +1,478 @@
+{
+ "src": "anulm_written",
+ "licence": "Own work (AnuLM team), see edtech/licences.json",
+ "about": "Spoken English practice for Hindi speakers: say the Hindi sentence in English; any listed English form counts.",
+ "items": [
+  {
+   "id": "greet01",
+   "topic": "greet",
+   "topic_hi": "नमस्ते और हाल-चाल",
+   "hi": "नमस्ते, आप कैसे हैं?",
+   "en": [
+    "Hello, how are you?",
+    "Hi, how are you?"
+   ]
+  },
+  {
+   "id": "greet02",
+   "topic": "greet",
+   "topic_hi": "नमस्ते और हाल-चाल",
+   "hi": "मैं ठीक हूँ, धन्यवाद।",
+   "en": [
+    "I am fine, thank you.",
+    "I'm fine, thank you.",
+    "I am fine, thanks."
+   ]
+  },
+  {
+   "id": "greet03",
+   "topic": "greet",
+   "topic_hi": "नमस्ते और हाल-चाल",
+   "hi": "सुप्रभात, मैडम।",
+   "en": [
+    "Good morning, madam.",
+    "Good morning, ma'am."
+   ]
+  },
+  {
+   "id": "greet04",
+   "topic": "greet",
+   "topic_hi": "नमस्ते और हाल-चाल",
+   "hi": "फिर मिलेंगे।",
+   "en": [
+    "See you again.",
+    "See you later."
+   ]
+  },
+  {
+   "id": "greet05",
+   "topic": "greet",
+   "topic_hi": "नमस्ते और हाल-चाल",
+   "hi": "आपसे मिलकर अच्छा लगा।",
+   "en": [
+    "Nice to meet you.",
+    "It is nice to meet you."
+   ]
+  },
+  {
+   "id": "greet06",
+   "topic": "greet",
+   "topic_hi": "नमस्ते और हाल-चाल",
+   "hi": "शुभ रात्रि।",
+   "en": [
+    "Good night."
+   ]
+  },
+  {
+   "id": "me01",
+   "topic": "me",
+   "topic_hi": "अपने बारे में",
+   "hi": "मेरा नाम रिया है।",
+   "en": [
+    "My name is Riya."
+   ]
+  },
+  {
+   "id": "me02",
+   "topic": "me",
+   "topic_hi": "अपने बारे में",
+   "hi": "मैं कक्षा छह में पढ़ती हूँ।",
+   "en": [
+    "I study in class six.",
+    "I am in class six."
+   ]
+  },
+  {
+   "id": "me03",
+   "topic": "me",
+   "topic_hi": "अपने बारे में",
+   "hi": "मैं पटना में रहता हूँ।",
+   "en": [
+    "I live in Patna."
+   ]
+  },
+  {
+   "id": "me04",
+   "topic": "me",
+   "topic_hi": "अपने बारे में",
+   "hi": "मेरी उम्र ग्यारह साल है।",
+   "en": [
+    "I am eleven years old."
+   ]
+  },
+  {
+   "id": "me05",
+   "topic": "me",
+   "topic_hi": "अपने बारे में",
+   "hi": "मुझे गणित पसंद है।",
+   "en": [
+    "I like maths.",
+    "I like math.",
+    "I like mathematics."
+   ]
+  },
+  {
+   "id": "me06",
+   "topic": "me",
+   "topic_hi": "अपने बारे में",
+   "hi": "मैं बड़ा होकर डॉक्टर बनना चाहता हूँ।",
+   "en": [
+    "I want to become a doctor.",
+    "I want to be a doctor."
+   ]
+  },
+  {
+   "id": "family01",
+   "topic": "family",
+   "topic_hi": "परिवार",
+   "hi": "मेरे परिवार में पाँच लोग हैं।",
+   "en": [
+    "There are five people in my family.",
+    "My family has five people."
+   ]
+  },
+  {
+   "id": "family02",
+   "topic": "family",
+   "topic_hi": "परिवार",
+   "hi": "मेरे पिता किसान हैं।",
+   "en": [
+    "My father is a farmer."
+   ]
+  },
+  {
+   "id": "family03",
+   "topic": "family",
+   "topic_hi": "परिवार",
+   "hi": "मेरी माँ खाना बनाती हैं।",
+   "en": [
+    "My mother cooks food.",
+    "My mother cooks."
+   ]
+  },
+  {
+   "id": "family04",
+   "topic": "family",
+   "topic_hi": "परिवार",
+   "hi": "मेरा एक छोटा भाई है।",
+   "en": [
+    "I have a younger brother.",
+    "I have a little brother."
+   ]
+  },
+  {
+   "id": "family05",
+   "topic": "family",
+   "topic_hi": "परिवार",
+   "hi": "मेरी दादी कहानियाँ सुनाती हैं।",
+   "en": [
+    "My grandmother tells stories."
+   ]
+  },
+  {
+   "id": "family06",
+   "topic": "family",
+   "topic_hi": "परिवार",
+   "hi": "हम साथ में खाना खाते हैं।",
+   "en": [
+    "We eat together.",
+    "We eat food together."
+   ]
+  },
+  {
+   "id": "school01",
+   "topic": "school",
+   "topic_hi": "स्कूल",
+   "hi": "मैं रोज़ स्कूल जाता हूँ।",
+   "en": [
+    "I go to school every day."
+   ]
+  },
+  {
+   "id": "school02",
+   "topic": "school",
+   "topic_hi": "स्कूल",
+   "hi": "क्या मैं अंदर आ सकता हूँ?",
+   "en": [
+    "May I come in?",
+    "Can I come in?"
+   ]
+  },
+  {
+   "id": "school03",
+   "topic": "school",
+   "topic_hi": "स्कूल",
+   "hi": "मुझे यह समझ नहीं आया।",
+   "en": [
+    "I did not understand this.",
+    "I didn't understand this.",
+    "I do not understand this."
+   ]
+  },
+  {
+   "id": "school04",
+   "topic": "school",
+   "topic_hi": "स्कूल",
+   "hi": "कृपया फिर से बताइए।",
+   "en": [
+    "Please explain again.",
+    "Please tell me again.",
+    "Please say it again."
+   ]
+  },
+  {
+   "id": "school05",
+   "topic": "school",
+   "topic_hi": "स्कूल",
+   "hi": "मेरा गृहकार्य पूरा हो गया है।",
+   "en": [
+    "My homework is done.",
+    "I have finished my homework.",
+    "My homework is complete."
+   ]
+  },
+  {
+   "id": "school06",
+   "topic": "school",
+   "topic_hi": "स्कूल",
+   "hi": "क्या मैं पानी पीने जा सकता हूँ?",
+   "en": [
+    "May I go to drink water?",
+    "Can I go and drink water?"
+   ]
+  },
+  {
+   "id": "market01",
+   "topic": "market",
+   "topic_hi": "बाज़ार",
+   "hi": "यह कितने का है?",
+   "en": [
+    "How much is this?",
+    "What is the price of this?"
+   ]
+  },
+  {
+   "id": "market02",
+   "topic": "market",
+   "topic_hi": "बाज़ार",
+   "hi": "मुझे एक किलो चावल चाहिए।",
+   "en": [
+    "I want one kilo of rice.",
+    "I need one kilo of rice.",
+    "I want a kilo of rice."
+   ]
+  },
+  {
+   "id": "market03",
+   "topic": "market",
+   "topic_hi": "बाज़ार",
+   "hi": "यह बहुत महँगा है।",
+   "en": [
+    "This is very expensive.",
+    "It is very expensive."
+   ]
+  },
+  {
+   "id": "market04",
+   "topic": "market",
+   "topic_hi": "बाज़ार",
+   "hi": "क्या आपके पास छुट्टे हैं?",
+   "en": [
+    "Do you have change?"
+   ]
+  },
+  {
+   "id": "market05",
+   "topic": "market",
+   "topic_hi": "बाज़ार",
+   "hi": "कृपया एक थैला दीजिए।",
+   "en": [
+    "Please give me a bag.",
+    "Please give a bag."
+   ]
+  },
+  {
+   "id": "market06",
+   "topic": "market",
+   "topic_hi": "बाज़ार",
+   "hi": "दुकान कब खुलती है?",
+   "en": [
+    "When does the shop open?"
+   ]
+  },
+  {
+   "id": "time01",
+   "topic": "time",
+   "topic_hi": "समय और दिन",
+   "hi": "अभी क्या समय हुआ है?",
+   "en": [
+    "What time is it now?",
+    "What is the time now?",
+    "What time is it?"
+   ]
+  },
+  {
+   "id": "time02",
+   "topic": "time",
+   "topic_hi": "समय और दिन",
+   "hi": "आज सोमवार है।",
+   "en": [
+    "Today is Monday.",
+    "It is Monday today."
+   ]
+  },
+  {
+   "id": "time03",
+   "topic": "time",
+   "topic_hi": "समय और दिन",
+   "hi": "मैं सुबह छह बजे उठता हूँ।",
+   "en": [
+    "I get up at six in the morning.",
+    "I wake up at six in the morning.",
+    "I wake up at six o'clock in the morning."
+   ]
+  },
+  {
+   "id": "time04",
+   "topic": "time",
+   "topic_hi": "समय और दिन",
+   "hi": "कल छुट्टी है।",
+   "en": [
+    "Tomorrow is a holiday."
+   ]
+  },
+  {
+   "id": "time05",
+   "topic": "time",
+   "topic_hi": "समय और दिन",
+   "hi": "मेरा जन्मदिन मई में है।",
+   "en": [
+    "My birthday is in May."
+   ]
+  },
+  {
+   "id": "time06",
+   "topic": "time",
+   "topic_hi": "समय और दिन",
+   "hi": "हम शाम को खेलते हैं।",
+   "en": [
+    "We play in the evening."
+   ]
+  },
+  {
+   "id": "help01",
+   "topic": "help",
+   "topic_hi": "मदद माँगना",
+   "hi": "क्या आप मेरी मदद कर सकते हैं?",
+   "en": [
+    "Can you help me?",
+    "Could you help me?",
+    "Will you help me?"
+   ]
+  },
+  {
+   "id": "help02",
+   "topic": "help",
+   "topic_hi": "मदद माँगना",
+   "hi": "अस्पताल कहाँ है?",
+   "en": [
+    "Where is the hospital?"
+   ]
+  },
+  {
+   "id": "help03",
+   "topic": "help",
+   "topic_hi": "मदद माँगना",
+   "hi": "मुझे रास्ता नहीं पता।",
+   "en": [
+    "I do not know the way.",
+    "I don't know the way."
+   ]
+  },
+  {
+   "id": "help04",
+   "topic": "help",
+   "topic_hi": "मदद माँगना",
+   "hi": "कृपया धीरे बोलिए।",
+   "en": [
+    "Please speak slowly."
+   ]
+  },
+  {
+   "id": "help05",
+   "topic": "help",
+   "topic_hi": "मदद माँगना",
+   "hi": "मुझे भूख लगी है।",
+   "en": [
+    "I am hungry.",
+    "I'm hungry."
+   ]
+  },
+  {
+   "id": "help06",
+   "topic": "help",
+   "topic_hi": "मदद माँगना",
+   "hi": "बहुत-बहुत धन्यवाद।",
+   "en": [
+    "Thank you very much.",
+    "Thanks a lot."
+   ]
+  },
+  {
+   "id": "nature01",
+   "topic": "nature",
+   "topic_hi": "आसपास की दुनिया",
+   "hi": "आज बहुत गर्मी है।",
+   "en": [
+    "It is very hot today.",
+    "Today is very hot."
+   ]
+  },
+  {
+   "id": "nature02",
+   "topic": "nature",
+   "topic_hi": "आसपास की दुनिया",
+   "hi": "बाहर बारिश हो रही है।",
+   "en": [
+    "It is raining outside."
+   ]
+  },
+  {
+   "id": "nature03",
+   "topic": "nature",
+   "topic_hi": "आसपास की दुनिया",
+   "hi": "पेड़ हमें छाया देते हैं।",
+   "en": [
+    "Trees give us shade."
+   ]
+  },
+  {
+   "id": "nature04",
+   "topic": "nature",
+   "topic_hi": "आसपास की दुनिया",
+   "hi": "आसमान नीला है।",
+   "en": [
+    "The sky is blue."
+   ]
+  },
+  {
+   "id": "nature05",
+   "topic": "nature",
+   "topic_hi": "आसपास की दुनिया",
+   "hi": "सूरज पूरब में उगता है।",
+   "en": [
+    "The sun rises in the east."
+   ]
+  },
+  {
+   "id": "nature06",
+   "topic": "nature",
+   "topic_hi": "आसपास की दुनिया",
+   "hi": "हमें पानी बचाना चाहिए।",
+   "en": [
+    "We should save water.",
+    "We must save water."
+   ]
+  }
+ ]
+}

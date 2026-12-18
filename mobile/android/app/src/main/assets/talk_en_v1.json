@@ -1,0 +1,500 @@
+{
+ "src": "anulm_written",
+ "licence": "Own work (AnuLM team), see edtech/licences.json",
+ "about": "Voice role-plays for Hindi speakers learning English: the app says a line, the child answers in their own words; an answer counts when every accept group has one of its words.",
+ "scenes": [
+  {
+   "id": "friend",
+   "title": "New friend",
+   "title_hi": "नया दोस्त",
+   "emoji": "👋",
+   "turns": [
+    {
+     "say": "Hello! What is your name?",
+     "hi": "नमस्ते! तुम्हारा नाम क्या है?",
+     "accept": [
+      [
+       "name",
+       "i am",
+       "i'm"
+      ]
+     ],
+     "sample": "My name is Riya.",
+     "hint": "अपना नाम बताओ: My name is …"
+    },
+    {
+     "say": "Nice name! Which class are you in?",
+     "hi": "अच्छा नाम! तुम किस कक्षा में हो?",
+     "accept": [
+      [
+       "class"
+      ]
+     ],
+     "sample": "I am in class ten.",
+     "hint": "कक्षा बताओ: I am in class …"
+    },
+    {
+     "say": "Where do you live?",
+     "hi": "तुम कहाँ रहते हो?",
+     "accept": [
+      [
+       "live",
+       "from"
+      ]
+     ],
+     "sample": "I live in Patna.",
+     "hint": "जगह बताओ: I live in …"
+    },
+    {
+     "say": "What do you like to do?",
+     "hi": "तुम्हें क्या करना पसंद है?",
+     "accept": [
+      [
+       "like",
+       "love",
+       "enjoy"
+      ]
+     ],
+     "sample": "I like to play cricket.",
+     "hint": "पसंद बताओ: I like to …"
+    }
+   ]
+  },
+  {
+   "id": "class",
+   "title": "In class",
+   "title_hi": "कक्षा में",
+   "emoji": "🏫",
+   "turns": [
+    {
+     "say": "Good morning! Did you do your homework?",
+     "hi": "सुप्रभात! क्या तुमने गृहकार्य किया?",
+     "accept": [
+      [
+       "yes",
+       "no",
+       "did",
+       "done",
+       "finished"
+      ]
+     ],
+     "sample": "Yes, I did my homework.",
+     "hint": "हाँ या ना से शुरू करो: Yes, I did …"
+    },
+    {
+     "say": "Which subject do you like the most?",
+     "hi": "तुम्हें सबसे ज़्यादा कौन-सा विषय पसंद है?",
+     "accept": [
+      [
+       "like",
+       "love",
+       "favourite",
+       "favorite",
+       "maths",
+       "math",
+       "science",
+       "english",
+       "hindi"
+      ]
+     ],
+     "sample": "I like science the most.",
+     "hint": "विषय बताओ: I like … the most."
+    },
+    {
+     "say": "Do you have any question?",
+     "hi": "क्या तुम्हारा कोई सवाल है?",
+     "accept": [
+      [
+       "yes",
+       "no",
+       "question",
+       "doubt",
+       "explain",
+       "understand"
+      ]
+     ],
+     "sample": "Yes, please explain this again.",
+     "hint": "सवाल हो तो: Please explain … ; नहीं तो: No, thank you."
+    },
+    {
+     "say": "Very good. See you tomorrow!",
+     "hi": "बहुत अच्छे। कल मिलते हैं!",
+     "accept": [
+      [
+       "thank",
+       "bye",
+       "see",
+       "tomorrow"
+      ]
+     ],
+     "sample": "Thank you, madam. See you tomorrow.",
+     "hint": "विदा लो: Thank you, see you tomorrow."
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "title": "At the shop",
+   "title_hi": "दुकान पर",
+   "emoji": "🛒",
+   "turns": [
+    {
+     "say": "Hello! What do you want?",
+     "hi": "नमस्ते! तुम्हें क्या चाहिए?",
+     "accept": [
+      [
+       "want",
+       "need",
+       "give",
+       "notebook",
+       "pen",
+       "book",
+       "please"
+      ]
+     ],
+     "sample": "I want a notebook, please.",
+     "hint": "चीज़ माँगो: I want a …, please."
+    },
+    {
+     "say": "Which one? Small or big?",
+     "hi": "कौन-सा? छोटा या बड़ा?",
+     "accept": [
+      [
+       "small",
+       "big",
+       "large"
+      ]
+     ],
+     "sample": "The big one, please.",
+     "hint": "चुनो: The big one / The small one, please."
+    },
+    {
+     "say": "It is forty rupees.",
+     "hi": "यह चालीस रुपये का है।",
+     "accept": [
+      [
+       "here",
+       "take",
+       "okay",
+       "ok",
+       "rupees",
+       "money",
+       "fine"
+      ]
+     ],
+     "sample": "Okay, here is the money.",
+     "hint": "पैसे दो: Here is the money."
+    },
+    {
+     "say": "Thank you! Come again.",
+     "hi": "धन्यवाद! फिर आना।",
+     "accept": [
+      [
+       "thank",
+       "bye",
+       "welcome"
+      ]
+     ],
+     "sample": "Thank you. Bye!",
+     "hint": "धन्यवाद कहो: Thank you!"
+    }
+   ]
+  },
+  {
+   "id": "way",
+   "title": "Asking the way",
+   "title_hi": "रास्ता पूछना",
+   "emoji": "🧭",
+   "turns": [
+    {
+     "say": "Can I help you?",
+     "hi": "क्या मैं तुम्हारी मदद करूँ?",
+     "accept": [
+      [
+       "where",
+       "way",
+       "station",
+       "hospital",
+       "school",
+       "bank"
+      ]
+     ],
+     "sample": "Where is the railway station?",
+     "hint": "जगह पूछो: Where is the …?"
+    },
+    {
+     "say": "Go straight and turn left.",
+     "hi": "सीधे जाओ और बाएँ मुड़ो।",
+     "accept": [
+      [
+       "straight",
+       "left",
+       "thank",
+       "okay",
+       "ok"
+      ]
+     ],
+     "sample": "Go straight and turn left. Thank you!",
+     "hint": "दोहराओ: Go straight and turn left."
+    },
+    {
+     "say": "It is near the big temple.",
+     "hi": "यह बड़े मंदिर के पास है।",
+     "accept": [
+      [
+       "near",
+       "temple",
+       "thank",
+       "okay",
+       "ok"
+      ]
+     ],
+     "sample": "Near the big temple. Thank you very much.",
+     "hint": "समझ गए तो: Thank you very much."
+    }
+   ]
+  },
+  {
+   "id": "family",
+   "title": "My family",
+   "title_hi": "मेरा परिवार",
+   "emoji": "👨‍👩‍👧",
+   "turns": [
+    {
+     "say": "How many people are in your family?",
+     "hi": "तुम्हारे परिवार में कितने लोग हैं?",
+     "accept": [
+      [
+       "two",
+       "three",
+       "four",
+       "five",
+       "six",
+       "seven",
+       "eight",
+       "people",
+       "members"
+      ]
+     ],
+     "sample": "There are five people in my family.",
+     "hint": "गिनती बताओ: There are … people in my family."
+    },
+    {
+     "say": "What does your father do?",
+     "hi": "तुम्हारे पिता क्या करते हैं?",
+     "accept": [
+      [
+       "father",
+       "he",
+       "is",
+       "works"
+      ]
+     ],
+     "sample": "My father is a farmer.",
+     "hint": "काम बताओ: My father is a …"
+    },
+    {
+     "say": "Do you have a brother or a sister?",
+     "hi": "क्या तुम्हारा कोई भाई या बहन है?",
+     "accept": [
+      [
+       "brother",
+       "sister",
+       "no",
+       "yes"
+      ]
+     ],
+     "sample": "Yes, I have one sister.",
+     "hint": "बताओ: I have a brother / I have a sister."
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "title": "My day",
+   "title_hi": "मेरा दिन",
+   "emoji": "⏰",
+   "turns": [
+    {
+     "say": "What time do you wake up?",
+     "hi": "तुम कितने बजे उठते हो?",
+     "accept": [
+      [
+       "wake",
+       "get up",
+       "o'clock",
+       "clock",
+       "six",
+       "five",
+       "seven",
+       "morning"
+      ]
+     ],
+     "sample": "I wake up at six o'clock.",
+     "hint": "समय बताओ: I wake up at … o'clock."
+    },
+    {
+     "say": "What do you eat for breakfast?",
+     "hi": "नाश्ते में क्या खाते हो?",
+     "accept": [
+      [
+       "eat",
+       "have",
+       "roti",
+       "bread",
+       "milk",
+       "paratha",
+       "rice",
+       "breakfast"
+      ]
+     ],
+     "sample": "I eat roti and drink milk.",
+     "hint": "खाना बताओ: I eat …"
+    },
+    {
+     "say": "How do you go to school?",
+     "hi": "स्कूल कैसे जाते हो?",
+     "accept": [
+      [
+       "walk",
+       "cycle",
+       "bicycle",
+       "bus",
+       "foot",
+       "go"
+      ]
+     ],
+     "sample": "I go to school by cycle.",
+     "hint": "बताओ: I go to school by … / on foot."
+    },
+    {
+     "say": "What do you do in the evening?",
+     "hi": "शाम को क्या करते हो?",
+     "accept": [
+      [
+       "play",
+       "study",
+       "read",
+       "watch",
+       "help"
+      ]
+     ],
+     "sample": "I play and then I study.",
+     "hint": "बताओ: In the evening I …"
+    }
+   ]
+  },
+  {
+   "id": "doctor",
+   "title": "At the doctor",
+   "title_hi": "डॉक्टर के पास",
+   "emoji": "🩺",
+   "turns": [
+    {
+     "say": "What is the problem?",
+     "hi": "क्या परेशानी है?",
+     "accept": [
+      [
+       "fever",
+       "pain",
+       "cold",
+       "cough",
+       "headache",
+       "stomach",
+       "sick"
+      ]
+     ],
+     "sample": "I have a fever.",
+     "hint": "तकलीफ़ बताओ: I have a fever / a headache."
+    },
+    {
+     "say": "Since when?",
+     "hi": "कब से?",
+     "accept": [
+      [
+       "since",
+       "day",
+       "days",
+       "yesterday",
+       "week",
+       "morning"
+      ]
+     ],
+     "sample": "Since two days.",
+     "hint": "समय बताओ: For two days / Since yesterday."
+    },
+    {
+     "say": "Take this medicine and rest.",
+     "hi": "यह दवा लो और आराम करो।",
+     "accept": [
+      [
+       "okay",
+       "ok",
+       "thank",
+       "yes",
+       "will"
+      ]
+     ],
+     "sample": "Okay, thank you, doctor.",
+     "hint": "कहो: Okay, thank you, doctor."
+    }
+   ]
+  },
+  {
+   "id": "weekend",
+   "title": "Sunday plans",
+   "title_hi": "रविवार की योजना",
+   "emoji": "🎉",
+   "turns": [
+    {
+     "say": "What will you do on Sunday?",
+     "hi": "रविवार को क्या करोगे?",
+     "accept": [
+      [
+       "will",
+       "going",
+       "play",
+       "visit",
+       "watch",
+       "help",
+       "go"
+      ]
+     ],
+     "sample": "I will play cricket with my friends.",
+     "hint": "बताओ: I will … on Sunday."
+    },
+    {
+     "say": "Who will come with you?",
+     "hi": "तुम्हारे साथ कौन आएगा?",
+     "accept": [
+      [
+       "friend",
+       "friends",
+       "brother",
+       "sister",
+       "father",
+       "mother",
+       "cousin",
+       "alone"
+      ]
+     ],
+     "sample": "My friends will come with me.",
+     "hint": "बताओ: My … will come with me."
+    },
+    {
+     "say": "That sounds fun! Have a nice day.",
+     "hi": "मज़ेदार है! तुम्हारा दिन अच्छा हो।",
+     "accept": [
+      [
+       "thank",
+       "you too",
+       "bye"
+      ]
+     ],
+     "sample": "Thank you! You too.",
+     "hint": "कहो: Thank you! You too."
+    }
+   ]
+  }
+ ]
+}

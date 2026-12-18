@@ -410,6 +410,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val q = raw.trim()
         val a = assistant ?: return
         if (q.isEmpty() || busy) return
+        speakTarget = null; talk = null   // a typed question ends spoken-English practice
         busy = true
         stopFlag.set(false)
         speaker.stop()
@@ -742,7 +743,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             // Hindi goes to the Hindi ear when it is ready (on the OPPO, 18 Dec: WER 23.9% against the model's ear
             // 43.1% on the 25 Hindi clips): a Learn answer in Hindi, and a question spoken while the app is in Hindi
             // (as hands-free voice does). Reading practice keeps the model's ear.
-            val hindiTurn = if (forLearn) learnLang == "hi" else readTarget == null && lang == "hi"
+            val hindiTurn = if (forLearn) learnLang == "hi" else readTarget == null && speakTarget == null && talk == null && lang == "hi"
             val hiText = if (hindiTurn) try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
             val h = if (hiText != null) Assistant.Heard(hiText, audio.size / 16000f, 0, 0, 0, 0) else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
@@ -750,6 +751,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             if (h == null || HeardCheck.junk(h.text)) { learnVoice = false; voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again" }
             else if (forLearn) learnHeardText(h.text.trim())
             else if (target != null) readResult(target, h.text, audio)
+            else if (speakTarget != null) speakResult(speakTarget!!, h.text)
+            else if (talk != null) talkResult(h.text)
             else { heard = (nextId++ to h.text); voiceTurn = true }
         }
     }
@@ -827,6 +830,117 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val hi = lang == "hi"
         val t = (if (hi) "इसे ज़ोर से पढ़िए (माइक दबाकर):\n\n" else "Read this aloud (tap the mic):\n\n") + p
         messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t)))
+    }
+
+    // ---------------------------------------------------------------- spoken English (बोलकर English)
+    private val speakItems: List<SpeakEnglish.Item> by lazy {
+        SpeakEnglish.parse(getApplication<Application>().assets.open("speak_en_v1.json").bufferedReader().readText())
+    }
+    private val speakPrefs get() = getApplication<Application>().getSharedPreferences("speak_en", 0)
+    /** The sentence the next recording is checked against (set by [speakPractice]). */
+    var speakTarget by mutableStateOf<SpeakEnglish.Item?>(null); private set
+
+    /** "repeat": the English is shown and said, the child says it after; "translate": only the Hindi is shown, the
+     *  child says it in English (the English is shown and said after a try). */
+    var speakMode by mutableStateOf("repeat"); private set
+    /** Sentences said right (80% or more) in this practice, for the English section's header. */
+    val speakDone: Int get() = speakPrefs.getInt("done", 0)
+
+    /** Shows the next sentence and, in repeat mode, says the English; then the microphone opens by itself. */
+    fun speakPractice(mode: String = speakMode) {
+        talk = null
+        speakMode = mode
+        val items = speakItems
+        val i = speakPrefs.getInt("next", 0).mod(items.size)
+        val it = items[i]
+        speakTarget = it
+        speakPrefs.edit().putInt("next", (i + 1) % items.size).apply()
+        val head = "🗣️ ${if (mode == "translate") "हिंदी से English" else "सुनो और बोलो"} · ${it.topicHi} (${i + 1}/${items.size})\n\n«${it.hi}»"
+        val t = if (mode == "translate") "$head\n\n🎤 इसे English में बोलो।" else "$head\n\nEnglish में: ${it.en[0]}\n\n🔊 सुनो, फिर बोलो।"
+        val id = nextId++
+        messages.add(Msg(id, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
+        if (mode == "translate") listenSoon() else { speaker.speak(id, it.en[0], "en"); listenAfterSpeech() }
+    }
+
+    private fun speakResult(item: SpeakEnglish.Item, heardText: String) {
+        val r = SpeakEnglish.check(item, heardText)
+        val ok = r.percent >= 80
+        if (ok) speakPrefs.edit().putInt("done", speakDone + 1).apply()
+        val t = SpeakEnglish.report(r, heardText) + if (ok) "\n\nअगला वाक्य 👇" else "\n\n🔊 सुनो और फिर से बोलो: ${r.target}"
+        messages.add(Msg(nextId++, user = true, text = heardText))
+        val id = nextId++
+        messages.add(Msg(id, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
+        persist()
+        if (ok) speakPractice() else { speakTarget = item; speaker.speak(id, r.target, "en"); listenAfterSpeech() }
+    }
+
+    // ---------------------------------------------------------------- बातचीत: voice role-plays
+    private val scenes: List<SpeakEnglish.Scene> by lazy {
+        SpeakEnglish.parseTalk(getApplication<Application>().assets.open("talk_en_v1.json").bufferedReader().readText())
+    }
+    val talkScenes: List<SpeakEnglish.Scene> get() = scenes
+    /** The role-play going on: scene, turn and tries on this turn; null when none. */
+    class Talk(val scene: SpeakEnglish.Scene, val turn: Int, val tries: Int = 0)
+    var talk by mutableStateOf<Talk?>(null); private set
+
+    /** Starts a role-play ([sceneId], or the next one not yet done): the app says its first line. */
+    fun startTalk(sceneId: String? = null) {
+        speakTarget = null
+        val sc = scenes.firstOrNull { it.id == sceneId } ?: scenes[speakPrefs.getInt("talk_next", 0).mod(scenes.size)]
+        speakPrefs.edit().putInt("talk_next", (scenes.indexOf(sc) + 1) % scenes.size).apply()
+        val t = "${sc.emoji} बातचीत: ${sc.titleHi} (${sc.title})\nजवाब English में, अपने शब्दों में बोलो। माइक अपने-आप खुलेगा।"
+        messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
+        talkSay(Talk(sc, 0))
+    }
+
+    private fun talkSay(t: Talk) {
+        talk = t
+        val turn = t.scene.turns[t.turn]
+        val text = "🧑‍🏫 ${turn.say}\n(${turn.hi})\n💡 ${turn.hint}"
+        val id = nextId++
+        messages.add(Msg(id, user = false, text = text, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", text)))
+        speaker.speak(id, turn.say, "en")
+        listenAfterSpeech()
+    }
+
+    private fun talkResult(heardText: String) {
+        val t = talk ?: return
+        val turn = t.scene.turns[t.turn]
+        messages.add(Msg(nextId++, user = true, text = heardText))
+        val ok = SpeakEnglish.answers(turn, heardText)
+        val last = t.turn + 1 >= t.scene.turns.size
+        val reply = when {
+            ok -> "✅ बढ़िया! " + if (last) "बातचीत पूरी! 🎉 ⭐ \"बातचीत\" से अगली शुरू करो।" else ""
+            t.tries == 0 -> "🙂 ऐसे बोल सकते हो: ${turn.sample}\n🎤 फिर से बोलो।"
+            else -> "👍 कोई बात नहीं। ऐसे कहते हैं: ${turn.sample}\nआगे चलते हैं।"
+        }.trim()
+        if (reply.isNotEmpty()) {
+            val id = nextId++
+            messages.add(Msg(id, user = false, text = reply, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", reply)))
+            if (!ok && t.tries == 0) speaker.speak(id, turn.sample, "en")
+        }
+        if (ok) speakPrefs.edit().putInt("done", speakDone + 1).apply()
+        persist()
+        when {
+            !ok && t.tries == 0 -> { talk = Talk(t.scene, t.turn, 1); listenAfterSpeech() }
+            last -> talk = null
+            else -> viewModelScope.launch { kotlinx.coroutines.delay(if (ok) 400 else 2500); talkSay(Talk(t.scene, t.turn + 1)) }
+        }
+    }
+
+    /** Opens the microphone once the phone has finished speaking (hands-free practice). */
+    private fun listenAfterSpeech() {
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(400)
+            val t0 = System.currentTimeMillis()
+            while (speaker.speaking != null && System.currentTimeMillis() - t0 < 20_000) kotlinx.coroutines.delay(100)
+            kotlinx.coroutines.delay(250)
+            if ((speakTarget != null || talk != null) && !listening && !busy) startListening()
+        }
+    }
+
+    private fun listenSoon() {
+        viewModelScope.launch { kotlinx.coroutines.delay(1200); if (speakTarget != null && !listening && !busy) startListening() }
     }
 
     private fun readResult(passage: String, heardText: String, audio: FloatArray) {
@@ -957,7 +1071,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** New chat: the open one is already saved; start an empty one. */
-    fun clear() { if (!busy) { speaker.stop(); messages.clear(); chatId = System.currentTimeMillis() } }
+    fun clear() { if (!busy) { speaker.stop(); messages.clear(); speakTarget = null; talk = null; chatId = System.currentTimeMillis() } }
 
     fun runSelfTest() {
         val a = assistant ?: return

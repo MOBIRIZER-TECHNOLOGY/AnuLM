@@ -132,6 +132,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     ContinueCard(s, ch, lang, Modifier.enter(2)) { act.chapter(s.packId, ch.no) }
                 }
             }
+            item { SpeakEnglishCard(lang, Modifier.enter(3).padding(top = 16.dp)) { kid.go(Route.English) } }
             item {
                 SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
                 when {
@@ -151,6 +152,26 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         }
         StatusScrim()
         CelebrationHost(party)
+    }
+}
+
+/** "बोलकर English": spoken English practice (SpeakEnglish.kt) — a wide card in its own colour, with the day's idea. */
+@Composable
+private fun SpeakEnglishCard(lang: String, modifier: Modifier, onClick: () -> Unit) {
+    val t = tr(lang, "Learn English by speaking", "बोलकर English सीखो")
+    val sub = tr(lang, "Listen and say · Hindi to English · talk with the phone", "सुनो और बोलो · हिंदी से English · फ़ोन से बातचीत")
+    TapCard(onClick, modifier.fillMaxWidth(), color = soft(0xFF1E88E5), shape = RoundedCornerShape(24.dp), label = t) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF1E88E5)), contentAlignment = Alignment.Center) {
+                Text("🗣️", fontSize = 28.sp)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, color = onSoft(0xFF1E88E5))
+                Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF1E88E5), modifier = Modifier.size(30.dp))
+        }
     }
 }
 

@@ -139,12 +139,20 @@ object CalcSteps {
     /** An order step checked against its question (twin of calc_steps.snap_order): when the facts make one line
      *  (orderChain) the step's chain is that line; else misspelt names are put back to the nearest name in the
      *  question. The end is set by orderEnd. Other steps come back unchanged. */
+    /** The order step a question's facts fix on their own, when they make one line and say which end is asked
+     *  for (twin of calc_steps.order_step); else null. */
+    fun orderStep(question: String): String? {
+        val chain = orderChain(question) ?: return null
+        val end = orderEnd(question) ?: return null
+        return "$end(${chain.joinToString(" > ")})"
+    }
+
     fun snapOrder(expr: String, question: String): String {
+        // the facts make one line: the calculator's chain is that line, also when the model's own is garbled
+        if (Regex("""^\s*(first|last)\s*\(""").containsMatchIn(expr)) orderStep(question)?.let { return it }
         val m = ORDER.matchEntire(expr.trim()) ?: return expr
         val names = orderNames(question)
         if (names.isEmpty()) return expr
-        val chain = orderChain(question); val end = orderEnd(question)
-        if (chain != null && end != null) return "$end(${chain.joinToString(" > ")})"
         val fixed = m.groupValues[2].split('>').map { it.trim() }.map { n -> if (n in names) n else names.minBy { dist(n, it) } }
         return "${orderEnd(question) ?: m.groupValues[1]}(${fixed.joinToString(" > ")})"
     }
@@ -291,7 +299,17 @@ object CalcSteps {
         var out = ""
         repeat(maxSteps + 1) {
             val piece = cont(prompt + out)
-            val m = STEP_END.find(piece) ?: return (out + piece).substringBefore('\n').trim()
+            val m = STEP_END.find(piece)
+            if (m == null) {
+                // A first step opened and never closed: an order question whose facts fix the step gets that
+                // step, and the model goes on from its result (twin of calc_steps.generate).
+                val k = piece.indexOf("<<")
+                val forced = (if (question.isNotEmpty() && k >= 0 && !out.contains(">>")) orderStep(question) else null)
+                    ?: return (out + piece).substringBefore('\n').trim()
+                val res = try { evaluate(forced) } catch (e: Exception) { "?" }
+                out += piece.substring(0, k) + "<<" + forced + "=" + res + ">>"
+                return@repeat
+            }
             out += piece.substring(0, m.range.last + 1)
             val i = out.lastIndexOf("<<")
             var step = out.substring(i + 2, out.length - 1)

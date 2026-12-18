@@ -177,4 +177,13 @@ class CalcStepsTest {
         assertEquals("5163 > 6325", CalcSteps.snapCompare("5163 > 6325", "5163 and 6325: is 5163 the bigger one?"))
         assertEquals("710 - 40", CalcSteps.snapCompare("710 - 40", "Is 710 more than 40?"))
     }
+
+    @Test fun generateWritesAGarbledOrderStepFromTheFacts() {
+        val q = "किरण, सलमा से भारी है। सलमा, दीपक से भारी है। सबसे हल्का कौन है?"
+        val pieces = ArrayDeque(listOf("<<last(किरण > सलमा > \"मैं\" और \"राम\" सबसे हल्के हैं।", " सबसे हल्का दीपक है।"))
+        val out = CalcSteps.generate("Q: $q\nA:", question = q) { pieces.removeFirst() }
+        assertTrue(out, out.startsWith("<<last(किरण > सलमा > दीपक)=दीपक>>"))
+        assertEquals("<<12 +", CalcSteps.generate("Q", question = "Ravi has 12 mangoes.") { "<<12 + " })
+        assertEquals("last(किरण > सलमा > दीपक)", CalcSteps.snapOrder("first(निसंदेह) > nिसंदेह", q))
+    }
 }

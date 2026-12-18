@@ -177,3 +177,14 @@ def test_fill_left_takes_away_every_amount():
     assert C.check_step("330 - 75", q) == "330 - 75"                       # a later step is the model's own
     assert C.check_step("450 - 120", "Asha has 450 rupees. She earns 75 and spends 120. How many are left?", first=True) == "450 - 120"
     assert C.check_step("120 - 75", "A bag costs 120 and a book 75. How much more is the bag?", first=True) == "120 - 75"
+
+
+def test_generate_writes_a_garbled_order_step_from_the_facts():
+    q = "किरण, सलमा से भारी है। सलमा, दीपक से भारी है। सबसे हल्का कौन है?"
+    pieces = iter(['<<last(किरण > सलमा > "मैं" और "राम" सबसे हल्के हैं।', " सबसे हल्का दीपक है।"])
+    out = C.generate(lambda t: next(pieces), "Q: " + q + "\nA:", question=q)
+    assert out.startswith("<<last(किरण > सलमा > दीपक)=दीपक>>"), out
+    # not an order question: a step that never closes is left as the model wrote it
+    assert C.generate(lambda t: "<<12 + ", "Q", question="Ravi has 12 mangoes.") == "<<12 + "
+    # a malformed order step that does reach "=" is replaced too
+    assert C.snap_order("first(निसंदेह) > nिसंदेह", q) == "last(किरण > सलमा > दीपक)"

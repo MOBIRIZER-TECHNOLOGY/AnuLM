@@ -175,17 +175,25 @@ def order_chain(question: str) -> list[str] | None:
     return chain if len(chain) == len(pairs) + 1 and len(set(chain)) == len(chain) else None
 
 
+def order_step(question: str) -> str | None:
+    """The order step a question's facts fix on their own ("last(अजय > स्वाति > गीता)"), when they make one line
+    and say which end is asked for; else None."""
+    chain = order_chain(question)
+    end = order_end(question) if chain else None
+    return f"{end}({' > '.join(chain)})" if chain and end else None
+
+
 def snap_order(expr: str, question: str) -> str:
     """An order step checked against its question: each name it misspelt put back to the nearest name in the
     question ("last(भावना > सुरेश > दीपूर्वा)" -> "last(भावना > सुरेश > दीपक)"), and the end it picks set by the
     question's words (order_end). The model's chain is kept as written. Other steps are returned unchanged."""
+    forced = order_step(question) if re.match(r"\s*(first|last)\s*\(", expr) else None
+    if forced:                                  # the facts make one line: the calculator's chain is that line
+        return forced                           # (also when the model's own chain is garbled past reading)
     m = re.fullmatch(r"\s*(first|last)\((.+)\)\s*", expr)
     names = order_names(question) if m else []
     if not names:
         return expr
-    chain = order_chain(question)
-    if chain and order_end(question):           # the facts make one line: the calculator's chain is that line
-        return f"{order_end(question)}({' > '.join(chain)})"
     fixed = [n if n in names else min(names, key=lambda k: _dist(n, k)) for n in (x.strip() for x in m.group(2).split(">"))]
     return f"{order_end(question) or m.group(1)}({' > '.join(fixed)})"
 
@@ -362,7 +370,14 @@ def generate(cont, prompt: str, max_steps: int = 4, question: str = "") -> str:
         # Keep only up to the first step's "=": the model's own result for it is never used.
         m = re.search(r"<<(?:(?!<<|>>)[^=\n])*=", piece)
         if not m:
-            return out + piece
+            # A first step opened and never closed ("<<last(अजय > स्वाती > "मैं" और ..."): an order question whose
+            # facts fix the step gets that step, and the model goes on from its result.
+            k = piece.find("<<")
+            forced = order_step(question) if question and k >= 0 and CLOSE not in out else None
+            if not forced:
+                return out + piece
+            out += piece[:k] + "<<" + forced + "=" + evaluate(forced) + CLOSE
+            continue
         out += piece[: m.end()]
         step = open_step(out) or ""
         if question:

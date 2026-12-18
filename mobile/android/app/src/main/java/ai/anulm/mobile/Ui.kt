@@ -1355,6 +1355,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
             "scan" -> { scanNext = true; takePhoto() }
             "copy" -> { copyNext = true; takePhoto() }
             "live" -> goLive()
+            "speak" -> vm.speakPractice()
         }
         vm.studyRequest = null
     }
