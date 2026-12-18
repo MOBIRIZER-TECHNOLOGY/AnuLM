@@ -66,12 +66,12 @@ sentence on the OPPO, and a second model to keep up to date. Step 1 gets most of
 
 - **New task in the existing task-mix trainer** (`omni_train.py`): `phones=asr:<manifest>` with the target text
   in phonemes (ARPAbet) instead of words, so AnuLM can say which sound was said. The child's phonemes are aligned
-  with the expected ones (CMUdict, public domain): "th → d", "v → w", "z → j" become specific Hindi tips.
+  with the expected ones (CMUdict, BSD 2-clause): "th → d", "v → w", "z → j" become specific Hindi tips.
 - **Data (openly licensed only; every source goes into `edtech/licences.json` with train / eval flags):**
   - Svarah (AI4Bharat): Indian-accented English, CC BY 4.0: the accents our children have.
   - LibriSpeech clean subset: CC BY 4.0, standard English.
   - speechocean762: kept for validation only.
-  - CMUdict: phonemes for the transcripts (public domain).
+  - CMUdict: phonemes for the transcripts (BSD 2-clause, CMU; downloaded 18 Dec, data/lexicon/cmudict).
   - Avoid: L2-ARCTIC and other non-commercial sets (CC BY-NC); nothing the app could not redistribute.
 - **GPU:** a LoRA run like v16 (2,800 steps, about 4-5 h) plus data prep and scoring: about 6-10 h on the
   RTX 5070, run overnight so it does not block the tool-calling runs.
