@@ -110,12 +110,15 @@ class ContinuousSpeech(nn.Module):
         the audio representation and in nothing else:
 
             <|speech|> [projected audio] <|text|> transcript ... EOS
+
+        [text_ids], when given, go right after <|text|> and are prompt, not target (pronunciation step 2 puts
+        " phonemes:" there, so the same audio can be asked for words or for sounds). Empty: the layout above.
         """
         dev = states.device
         emb = self.model.embed_tokens
         audio = self.proj(states[None])[0]                       # (Ta, D)
         pre = emb(torch.tensor([self.vocab.speech_bos], device=dev))
-        mid = emb(torch.tensor([self.vocab.text_bos], device=dev))
+        mid = emb(torch.tensor([self.vocab.text_bos] + list(text_ids), device=dev))
         ans = emb(torch.tensor(answer_ids, device=dev))
         embeds = torch.cat([pre, audio, mid, ans], dim=0)
         limit = self.model.cfg.block_size
@@ -200,7 +203,8 @@ def batches(rows, enc: WhisperEncoder, tok, sm: ContinuousSpeech, device: str,
             if states.shape[0] // sm.proj.stack > MAX_AUDIO_FRAMES:
                 continue
             answer = tok.encode(" " + r["text"].strip()) + [tok.eos_id]
-            built.append(sm.build(states, [], answer, example=r["audio"], task=task))
+            prompt = tok.encode(r["prompt"]) if r.get("prompt") else []
+            built.append(sm.build(states, prompt, answer, example=r["audio"], task=task))
         if not built:
             continue
         S = max(e.shape[0] for e, _ in built)

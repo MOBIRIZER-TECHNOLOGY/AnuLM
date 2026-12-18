@@ -408,7 +408,7 @@ class Omni:
             media = self.sm.proj(states[None])[0].shape[0]
 
             def text(r):
-                return len(self.tok.encode(" " + r["text"].strip())) + 1
+                return len(self.tok.encode(" " + r["text"].strip())) + 1 + len(self.tok.encode(r.get("prompt") or ""))
         else:
             from .vision_encoder import qa_ids
             media = self.vl.proj(self.tower.encode(rows[0]["image"]).to(self.dev)).shape[0]

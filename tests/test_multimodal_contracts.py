@@ -93,6 +93,18 @@ class Contracts(unittest.TestCase):
         self.assertEqual(targets[start - 1:start - 1 + len(answer)].tolist(), answer)
         self.assertEqual(targets[-1].item(), -1)
 
+    def test_audio_text_prompt_sits_after_text_marker_and_is_ungraded(self):
+        model, vocab = tiny()
+        speech = A.ContinuousSpeech(model, vocab, in_dim=4, stack=4)
+        states, prompt, answer = torch.randn(12, 4), [5, 6], [7, 8, 63]
+        plain, _ = speech.build(states, [], answer)
+        embeds, targets = speech.build(states, prompt, answer)
+        start = 1 + 3 + 1 + len(prompt)
+        self.assertEqual(tuple(embeds.shape), (start + len(answer), 16))
+        self.assertTrue(torch.equal(embeds[:5], plain[:5]))                  # speech, audio, <|text|> unchanged
+        self.assertTrue(torch.all(targets[:start - 1] == -1))               # the prompt is never a target
+        self.assertEqual(targets[start - 1:start - 1 + len(answer)].tolist(), answer)
+
     def test_image_question_and_prompt_are_not_target_tokens(self):
         model, vocab = tiny()
         vision = V.VisionLanguage(model, vocab, in_dim=4, pool=2)
