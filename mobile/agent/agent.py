@@ -25,6 +25,9 @@ each part planned; "it"/"that"/"इसे" in a later part refers to the earlier
 from __future__ import annotations
 
 import json
+import ast
+import math
+import operator
 import re
 from pathlib import Path
 
@@ -555,10 +558,37 @@ def calc(q: str) -> str | None:
         n = re.sub(r"(?<=[\d)])\s*[x×]\s*(?=[\d(])", "*", e).replace("÷", "/")
         if re.search(r"\d\s*[+*/^]\s*[\d(]|\d\s+-\s+\d", n):
             try:
-                return str(eval(n.replace("^", "**"), {"__builtins__": {}}))
+                return str(safe_eval(n.replace("^", "**")))
             except Exception:
                 continue
     return None
+
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+        ast.Pow: operator.pow, ast.USub: operator.neg, ast.UAdd: operator.pos}
+
+
+def safe_eval(expr: str):
+    """+ - * / ** and brackets on numbers, as eval gives them, but no name, call or attribute, and no power
+    that would run for minutes ("9**9**9" on unbounded ints): an exponent over 1000, or a result past
+    10**300, is refused (ValueError), like a phone double would overflow."""
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            return n.value
+        if isinstance(n, ast.UnaryOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](ev(n.operand))
+        if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
+            a, b = ev(n.left), ev(n.right)
+            if isinstance(n.op, ast.Pow) and (abs(b) > 1000 or (abs(a) > 1 and abs(b) * math.log10(abs(a)) > 300)):
+                raise ValueError("power too large")
+            r = _OPS[type(n.op)](a, b)
+            if isinstance(r, int) and abs(r) > 10 ** 300:
+                raise ValueError("number too large")
+            return r
+        raise ValueError("not arithmetic")
+    return ev(ast.parse(expr, mode="eval"))
 
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")

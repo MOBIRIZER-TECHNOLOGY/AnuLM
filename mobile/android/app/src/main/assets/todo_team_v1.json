@@ -38,12 +38,12 @@
     {
      "id": "m2",
      "text": "Step 1: word pronunciation score from AnuLM itself (pron_score.py), test on clear speech",
-     "done": false
+     "done": true
     },
     {
      "id": "m3",
      "text": "Step 1 on the OPPO: 'say it again' marks and pauses in the English section",
-     "done": false
+     "done": true
     },
     {
      "id": "m4",
@@ -98,7 +98,7 @@
     {
      "id": "e3",
      "text": "Pronunciation marks from AnuLM (multimodal step 1)",
-     "done": false
+     "done": true
     }
    ]
   },

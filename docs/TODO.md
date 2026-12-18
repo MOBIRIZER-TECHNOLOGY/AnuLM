@@ -12,8 +12,8 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 ## Multimodal: AnuLM hears pronunciation
 
 - [x] Plan written: docs/PLAN_AUDIO_PRONUNCIATION.md
-- [ ] Step 1: word pronunciation score from AnuLM itself (pron_score.py), test on clear speech
-- [ ] Step 1 on the OPPO: 'say it again' marks and pauses in the English section
+- [x] Step 1: word pronunciation score from AnuLM itself (pron_score.py), test on clear speech
+- [x] Step 1 on the OPPO: 'say it again' marks and pauses in the English section
 - [x] speechocean762 downloaded (CC BY 4.0, eval only, data/speech_eval/); Svarah left for now (gated on Hugging Face)
 - [ ] Step 2: phoneme task LoRA (AnuLM writes the sounds it heard), overnight GPU run
 
@@ -28,7 +28,7 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 
 - [x] Section on the OPPO: listen and say, Hindi to English, 8 role-plays
 - [ ] Words with pictures and sound; more sentences (Class 9-10 level)
-- [ ] Pronunciation marks from AnuLM (multimodal step 1)
+- [x] Pronunciation marks from AnuLM (multimodal step 1)
 
 ## App and UI
 
