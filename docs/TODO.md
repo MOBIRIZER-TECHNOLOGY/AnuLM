@@ -32,7 +32,8 @@ Waiting for the owner's yes: Common Voice Hindi and CMUdict downloads; any push 
 ## Reasoning and tool calling (target 90%)
 
 - [x] v16 on the OPPO: reasoning 98.9% (val), tool choice 87.0% (val), phone check all pass
-- [ ] v17: more Hinglish tool-choice rows (timer vs reminder, answer vs unsupported); pick on validation
+- [x] v17 picked over v16 (18 Dec, validation): tool choice 87.0 -> 93.6% (Hinglish 71.6 -> 88.8%), reasoning 98.9 -> 99.1%
+- [ ] v17 on the OPPO (waits for the phone); v17 still misses held-out Hinglish timers (v17 val 66.5%)
 - [ ] Tool calls on the phone: timer, date/time and study questions that still go wrong
 - [ ] Calculator checks: the last 7 validation misses (diff, total, compare, weekday, clock)
 

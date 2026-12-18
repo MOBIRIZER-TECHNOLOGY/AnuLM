@@ -2962,3 +2962,19 @@ ASR ~0.11 x real time, chat ~30 tokens/s.
 
 Nothing from v4 was shipped. The second download batch (`data/extra_hi/`,
 283k rows) waits for the smaller-share chat run.
+
+
+## v17 vs v16 (18 Dec 2026, validation sets only)
+
+| measure | v16 | v17 |
+|---|---|---|
+| tool choice, v16 validation (346) | 87.0% | **93.6%** |
+| - English / Hindi / Hinglish | 93.1 / 100 / 71.6% | 93.1 / 100 / **88.8%** |
+| - timers | 83.3% | 99.2% |
+| - answer (study questions) | 73.8% | 77.5% |
+| tool choice, v17 validation (221, new held-out wordings) | 51.6% | **66.5%** |
+| reasoning with calculator steps (calc_v12 val_all) | 98.9% | **99.1%** |
+
+v17 kept. Still wrong: study questions sent to `unsupported` (13 of 80) and held-out Hinglish timer wordings
+("... minute ka countdown") taken as reminders or alarms. Logs: logs/agent_multistep/v17_val.log,
+logs/toolchoice/v17*.log, logs/dpo/val_v17_checks.log.
