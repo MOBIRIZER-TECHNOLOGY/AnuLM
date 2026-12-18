@@ -218,6 +218,8 @@ OWN_FACTS_VIA_JUDGE = False     # own-written non-maths rows without a numeric c
                                 # may be f(topic) -> bool
 REQUIRE_CHECK = None            # f(topic) -> bool: own rows on these topics need a passing sympy check
 PROMPT_HOOK = None              # f(job, topic, avoid) -> prompt or None, for own jobs
+SCHEMA_HOOK = None              # f(job, topic) -> JSON schema or None, for own jobs
+JUDGE_VERIFIED = None           # f(topic) -> bool: also judge (and require) sympy-verified own rows on these topics
 CHUNK_FILTER = None             # f(chunk) -> bool, passages to leave out (teacher-facing DIKSHA items)
 JUDGE_MEDIUM = "Hindi medium"
 JUDGE_LANGUAGE = "Hindi"
@@ -381,7 +383,7 @@ def gen(a):
                     prompt = PROMPT_OWN[j["lang"]].format(cls=t["class"], subject=SUBJ_EN[t["subject"]],
                                                           subject_hi=SUBJ_HI[t["subject"]], topic=t["en"], topic_hi=t["hi"],
                                                           focus=j["focus"], avoid=av)
-                schema, temp, ctx = SCHEMA_OWN, 0.7, 8192
+                schema, temp, ctx = (SCHEMA_HOOK(j, t) if SCHEMA_HOOK else None) or SCHEMA_OWN, 0.7, 8192
             elif j["type"] == "xchunk":
                 c = chunks[j["chunk"]][0]
                 prompt = PROMPT_XCHUNK.format(cls=t["class"], subject_hi=SUBJ_HI[t["subject"]], topic_hi=t["hi"], topic=t["en"],
@@ -488,19 +490,26 @@ def judge(a):
     tops = topics()
     chunks = mapped_chunks(tops)
     out = OUT / a.out
-    done = {json.loads(l)["job"] for l in open(out, encoding="utf-8")} if out.exists() else set()
+    asked = collections.defaultdict(set)     # (job, items hash) -> item numbers already judged (a regenerated job
+    if out.exists():                          # has other items, so it is judged again)
+        for l in open(out, encoding="utf-8"):
+            r = json.loads(l)
+            asked[(r["job"], r.get("items_hash"))] |= set(r.get("asked", []))
+    done = {k[0] for k in asked}
     todo = []
     for name in a.raw:
         for l in open(OUT / name, encoding="utf-8"):
             g = json.loads(l)
-            if g["job"] in done or not g["items"]:
+            if not g["items"]:
                 continue
+            jall = g["type"] == "own" and JUDGE_VERIFIED and JUDGE_VERIFIED(tops[g["topic"]])
             idx = [n for n, it in enumerate(g["items"])
-                   if g["type"] != "own" or it.get("check_kind", "none") == "none" or restated(it)]
+                   if jall or g["type"] != "own" or it.get("check_kind", "none") == "none" or restated(it)]
+            idx = [n for n in idx if n not in asked[(g["job"], items_hash(g["items"]))]]
             if idx:
                 todo.append((g, idx))
     todo = todo[:a.limit] if a.limit else todo
-    print(f"judge jobs: {len(todo):,} (done before: {len(done):,})", flush=True)
+    print(f"judge jobs: {len(todo):,} (jobs judged before: {len(done):,})", flush=True)
     t0 = time.time()
     with open(out, "a", encoding="utf-8", newline="\n") as f:
         for i, (g, idx) in enumerate(todo, 1):
@@ -621,8 +630,9 @@ LITERAL_WORDS = re.compile(r"Matrix|Rational|sqrt|S\b|pi|E\b")
 def restates(check_expr: str) -> bool:
     """check_expr only writes a number (or a matrix of numbers) down: it recomputes nothing."""
     t = LITERAL_WORDS.sub(" ", check_expr or "")
-    toks = re.sub(r"[\[\](),]", " ", t).split()
-    return all(re.fullmatch(r"[-/]?\d+(\.\d+)?(/-?\d+(\.\d+)?)?", k) or k in ("-", "/") for k in toks)
+    # each comma / bracket-separated element is one signed number or fraction ("30 - 10" computes: not a restatement)
+    toks = [re.sub(r"\s+", "", k) for k in re.split(r"[\[\](),]", t)]
+    return all(re.fullmatch(r"[-/]?\d+(\.\d+)?(/-?\d+(\.\d+)?)?", k) for k in toks if k)
 
 
 def restated(it: dict) -> bool:
@@ -963,6 +973,12 @@ def finish(a):
                         nver["final not in answer"] += 1
                         drop(g, it, "final not in answer"); continue
                     nver["passed"] += 1
+                    if JUDGE_VERIFIED and JUDGE_VERIFIED(t):
+                        v = jv.get((g["job"], items_hash(g["items"]), n))
+                        if v is None:
+                            drop(g, it, "judge: no verdict"); continue
+                        if not (v["correct"] and v["clear"]):
+                            drop(g, it, "judge: wrong or unclear (verified row)"); continue
                 fixed_steps += nf
                 row.update({"answer": fixed, "kind": kind, "src": "anulm_written", "verified": ok,
                             "check": {k: it.get(k) for k in ("check_kind", "check_expr", "check_lower", "check_upper", "final")}

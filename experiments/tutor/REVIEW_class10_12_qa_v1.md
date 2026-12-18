@@ -2,7 +2,7 @@
 
 Builder: `experiments/tutor/gen_class10_12_qa_v1.py` (seed 1012; local `qwen3:30b-a3b` through Ollama, nothing else;
 `gen` -> `judge` -> `finish`). Tests: `tests/test_class10_12_qa_verify.py` (the sympy checks and step fixes).
-Output (git-ignored): `data/edtech/class10_12_qa_v1/{train,validation,dropped}.jsonl`: **763 train, 32 validation**
+Output (git-ignored): `data/edtech/class10_12_qa_v1/{train,validation,dropped}.jsonl`: **764 train, 32 validation**
 (validation = 1 id-hash bucket in 25, for `--held` only). Raw model output: `raw.jsonl` (485 jobs), `judge.jsonl`.
 Rebuild: `$P -X utf8 experiments/tutor/gen_class10_12_qa_v1.py gen --classes 10,12 && ... judge && ... finish`
 (the model is sampled with fixed seeds, but Ollama on a shared GPU is not bit-exact; `finish` on the same raw files is).
@@ -14,10 +14,10 @@ topic) and in Hindi-medium Class 10 / 12 maths and science. This set fills part 
 answers are recomputed by sympy, and Hindi Q&A grounded in open (CC BY / CC BY-SA) passages.
 
 **Scope change (18 Dec, 20:27, owner):** Classes 1-10 first, Class 11-12 can wait. The Class 12 jobs that had already
-run were kept (Class 12 maths en/hi: 348 rows, physics 3); the remaining Class 12 physics, chemistry and biology jobs
+run were kept (Class 12 maths en/hi: 349 rows, physics 3); the remaining Class 12 physics, chemistry and biology jobs
 (own numericals, passages) were not run (`gen --classes 10` from then on). So Class 12 science is **not** covered here.
 
-## What is in it (795 rows)
+## What is in it (796 rows)
 
 | class | subject | lang | source | rows |
 |---|---|---|---|---|
@@ -33,16 +33,16 @@ run were kept (Class 12 maths en/hi: 348 rows, physics 3); the remaining Class 1
 | 10 | science | hi | simple_english_wikipedia (passage -> Hindi) | 3 |
 | 10 | science | hi | anulm_written | 1 |
 | 12 | maths | en | anulm_written | 186 |
-| 12 | maths | hi | anulm_written | 162 |
+| 12 | maths | hi | anulm_written | 163 |
 | 12 | physics | hi | anulm_written | 3 |
 
-- Class 10: 444 (maths 193, science 251), all Hindi. Class 12: 351 (maths 348, en 186 / hi 162).
-- Languages: Hindi 609, English 186. Kinds: worked 338, short 50, concept 31, chunk_qa 278 (Hindi passage -> Hindi
+- Class 10: 444 (maths 193, science 251), all Hindi. Class 12: 352 (maths 349, en 186 / hi 163).
+- Languages: Hindi 610, English 186. Kinds: worked 338, short 51, concept 31, chunk_qa 278 (Hindi passage -> Hindi
   Q&A), chunk_qa_xlang 98 (English passage -> Hindi Q&A, with the English sentence it rests on in `evidence_en`).
-- **Licence split:** own work (`anulm_written`) 419; CC BY-SA 4.0 325 (Hindi / English / Simple English Wikipedia);
+- **Licence split:** own work (`anulm_written`) 420; CC BY-SA 4.0 325 (Hindi / English / Simple English Wikipedia);
   CC BY 4.0 51 (DIKSHA 31, OpenStax CC BY editions 20). Every passage row carries `src`, `licence`, `attribution`,
   `url`, `share_alike` and the `chunk` id copied from `chunks_by_class.jsonl`. `python -m anulm.data.licences check`:
-  train 763 rows / validation 32 rows, **0 problems** (manifest and private-eval hashes).
+  train 764 rows / validation 32 rows, **0 problems** (manifest and private-eval hashes).
 - Row fields: question, answer, lang, class, class_id (`cbse-N`), class_ids (`cbse-N`, `bseb-N`), topic_id, subject,
   kind, src, generator (`qwen3:30b-a3b`), verified (True = sympy recomputed the final answer; None = judged only),
   check (the sympy check, when verified), id (`c1012_` + hash).
@@ -66,12 +66,12 @@ run were kept (Class 12 maths en/hi: 348 rows, physics 3); the remaining Class 1
 
 ## Verification of numerical answers
 
-Own-written rows with a machine check: 473 checked by sympy -> **304 passed (64.3 %)**, 143 failed, 26 passed but the
-final value was not in the answer text (dropped). 149 more had a check that only restated the answer (e.g.
-`check_expr = "175"`); those were treated as unchecked and went to the judge. Kept own rows: 271 sympy-verified,
-148 judge-only (proofs, definitions, short concept answers, and maths whose check was a restatement).
+Own-written rows with a machine check: 481 checked by sympy -> **312 passed (64.9 %)**, 143 failed, 26 passed but the
+final value was not in the answer text (dropped). 141 more had a check that only restated the answer (e.g.
+`check_expr = "175"`); those were treated as unchecked and went to the judge. Kept own rows: 279 sympy-verified,
+141 judge-only (proofs, definitions, short concept answers, and maths whose check was a restatement).
 
-The 64 % pass rate is a floor on the model's accuracy, not its accuracy: some failures are our checker being strict
+The 65 % pass rate is a floor on the model's accuracy, not its accuracy: some failures are our checker being strict
 (an implicit ODE solution given under `ode` instead of `ode_implicit`, e.g. `(y-1)^2 - (x+1)^2 - 3` for
 dy/dx = (x+1)/(y-1), y(0) = 3, which is right; "equal matrices, find x, y" with the unknowns left in `check_expr`).
 Those rows are dropped too: we keep only what we can show is right.
@@ -88,8 +88,9 @@ Wrong answers caught by the checks (examples, all dropped):
 
 - LaTeX everywhere -> "plain text, no LaTeX" in the prompt and a LaTeX -> plain converter; difficulty labels
   ("Easy:") -> prompt rule and a strip; tuple / matrix answers unparseable -> tuple and Matrix comparison.
-- Checks that copy the answer (`check_expr` = the final) -> detected and routed to the judge instead of counted as
-  verified.
+- Checks that copy the answer (`check_expr` = the final, or one bare number) -> detected and routed to the judge
+  instead of counted as verified. (A check like `30 - 10` does compute and counts; an earlier rule treated it as a
+  restatement — fixed during the Class 1-9 run: 8 rows here moved from judge-only to sympy-verified, net +1 row kept.)
 - **Own-written Hindi science "concept" answers were often wrong** (a wrong statement of Gauss's law, an invented
   organism name "बीकॉप्टेरियम", a wrong definition of a mirror's pole, wrong d-block hybridisation). So own-written
   science is kept only as numericals with a passing check; science facts come only from passages.
@@ -123,9 +124,9 @@ Wrong answers caught by the checks (examples, all dropped):
   and 2 shared 8-word runs dropped**; 0 exact. Private-eval hash check: 0.
 - Copy guard: 25 rows shared a 12-word run with a non-CC source text or (own rows) with any source text — dropped.
 
-## Drops (1,412 items -> 795 rows)
+## Drops (1,412 items -> 796 rows)
 
-verify failed 143, judge 179 (off the mapped topic 83, not supported by the passage 72, wrong or unclear 22, no
+verify failed 143, judge 178 (off the mapped topic 83, not supported by the passage 72, wrong or unclear 21, no
 verdict 2), length 43, same numbers 35, wrong script 26, final not in answer 26, copy guard 25, not grounded 23,
 own science without a numeric check 18, number not in the passage 16, calculator step malformed 14, evidence not in
 the passage 14, calculator step wrong 13, near duplicate 12, passage / book talk 9, arithmetic chain 7, self-correction
@@ -134,7 +135,7 @@ the passage 14, calculator step wrong 13, near duplicate 12, passage / book talk
 ## Limits
 
 - The judge is the same model that wrote the rows; it lets some odd questions through (see the Class 1-9 pilot in
-  `REVIEW_class1_9_qa_v1.md`). Judge-only rows (148 own, all passage rows) are not machine-verified.
+  `REVIEW_class1_9_qa_v1.md`). Judge-only rows (141 own, all passage rows) are not machine-verified.
 - Topic mapping comes from the class mapper; a passage on the right chapter can still be above level.
 - Class 12 physics / chemistry / biology not done (scope change). Class 10 science has almost no own-written rows
   (numericals for light and electricity were few after the checks).
