@@ -1155,7 +1155,7 @@ def main() -> int:
         ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
         print("classes.json up to date" if ok else "classes.json differs from the builder: rerun it")
         return 0 if ok else 1
-    OUT.write_text(text, encoding="utf-8")
+    OUT.write_text(text, encoding="utf-8", newline="\n")
     n = sum(s["n_topics"] for c in d["classes"] if c["board"] == "cbse" for s in c["subjects"])
     print(f"wrote {OUT.relative_to(ROOT)}: {len(d['classes'])} class entries, {n} CBSE topics "
           f"({OUT.stat().st_size // 1024} KB)")
