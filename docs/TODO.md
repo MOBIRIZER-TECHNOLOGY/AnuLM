@@ -4,8 +4,13 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 
 ## GPU PC: next 15-20 hours (from 18 Dec, 17:30)
 
+**Overnight order (owner, 18 Dec 19:36: plan the whole night and keep going without stopping):** 4+5 (running) ->
+6 language learning data, Classes 6-12 English/Hindi + Classes 1-5 readers (Mac builds the language feature) -> 9 ->
+11 v18 data -> v18 training overnight -> morning: v18 vs v17, export, HF `v18/`. Beside it on CPU: 13, 8, 7.
+Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to HF in their own `v<N>/` folder (owner's yes, 18 Dec).
+
 This PC does the model and SDK work only; the app is built on the Mac (docs/PC_MAC_SYNC.md).
-Local commits only: no push, no upload, no paid run, no new dataset download without a yes.
+Local commits here; docs and SDK go to AnuLMMobile `pc/sdk-model`; no paid run, no new dataset download without a yes.
 
 | # | task | GPU | hours | done when |
 |---|---|---|---|---|
