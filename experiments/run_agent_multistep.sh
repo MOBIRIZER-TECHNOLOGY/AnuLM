@@ -147,6 +147,15 @@ elif [ "$MODE" = v17 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v17_train.jsonl:0.05:8 --held toolchoice=data/omni/toolchoice_v16_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_v17.pt; STEPS=2900; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v18 ]; then
+  # v17 + countdown wordings and alarm / reminder contrasts (experiments/toolkit/build_toolchoice_v18.py,
+  # REVIEW_toolchoice_v18.md): v17 was 93.6% on v16's tool-choice validation but 66.5% on its own (held-out
+  # countdown wordings taken as set_reminder / set_alarm / answer). 538 new rows on top of v17's 1,879.
+  # Training-time held set: v17's validation; the pick scores v16, v17 and v18 validation sets.
+  # Weight 0.06 (v17: 0.05) for 2,417 rows; 3000 steps so the other tasks keep their batches.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v18_train.jsonl:0.06:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v18.pt; STEPS=3000; EXTRA="--eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
