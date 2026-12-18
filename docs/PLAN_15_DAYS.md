@@ -133,3 +133,13 @@ Rules for the whole plan:
   after, 0 lost); after the fix words 8/8, demo 35 items all answered, chats memory right.
   Left open: with no book open, "What is a magnet?" goes to the model's free answer (made up); with the book open it
   is answered from the book. Next: send study questions to book search when no book is open.
+- **18 Dec, routing and app**: free chat searches every pack (demo packs too) unless the child asks for writing
+  (deb38b1); Hindi ear (indic-lekhan) for the mic and in check_all: Hindi WER 23.9% vs the model's ear 43.1%
+  (3bd6678). UI: read-aloud setting, "आज का पाठ" card, copy-check hint and rewrite prompt; then a redesign pass
+  (80f8347, faa5125): bright look by default (the OPPO is set to dark), Today's lesson as a gradient hero card,
+  lettered answer cards in practice, coloured Ask suggestions. Screenshots in docs/ui_shots/v14_before, v14_after.
+- **18 Dec, v16 (v14 recipe + tool-choice rows, 2800 steps)**, validation only: reasoning val_all **98.3%**
+  (634/645; v14 99.1%: 6 lost — 2 garbled Hindi order chains, a weekday, a clock, a diff, a compare — 1 won);
+  tool choice (toolchoice_v16_validation, 346, model alone) **87.0%** (v14 58.7%, v15 61.0%).
+  Picked **v16**: both targets over 90% only with v16; +28 points on tool choice for -0.8 on reasoning.
+  v14 is kept on the phone as `anulm.v14.pte/json`.
