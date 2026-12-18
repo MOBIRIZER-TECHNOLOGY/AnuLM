@@ -29,6 +29,14 @@ class ProfileStoreTest {
         assertFalse(ProfileStore(kv).load().readAloud)
     }
 
+    @Test fun theLookIsBrightByDefaultAndAnUnknownOneFallsBack() {
+        assertEquals(Profile.LOOK_BRIGHT, ProfileStore(MapKeyValue()).load().look)
+        val kv = MapKeyValue()
+        ProfileStore(kv).save(Profile(look = Profile.LOOK_DARK))
+        assertEquals(Profile.LOOK_DARK, ProfileStore(kv).load().look)
+        assertEquals(Profile.LOOK_BRIGHT, ProfileStore(MapKeyValue(mutableMapOf("look" to "neon"))).load().look)
+    }
+
     @Test fun badStoredValuesFallBackSafely() {
         val kv = MapKeyValue(mutableMapOf("board" to "icse", "class" to "42", "avatar" to "-3", "onboarded" to "yes", "name" to "a\u0000b"))
         val p = ProfileStore(kv).load()

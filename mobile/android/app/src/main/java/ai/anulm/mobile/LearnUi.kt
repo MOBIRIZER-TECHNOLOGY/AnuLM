@@ -1,5 +1,8 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
@@ -448,17 +451,27 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
             Spacer(Modifier.height(8.dp))
             Text(q.q, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
+            // Each option a big card with a letter (A B C / क ख ग): easy to hit, easy to see which is chosen; once
+            // marked, the right one turns green and a wrong choice red.
             if (q.kind == "mcq") q.options.forEachIndexed { k, o ->
                 val sel = value == o
                 val right = m != null && o == q.answer
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
-                    .background(when { right -> Good.copy(alpha = 0.12f); sel -> c.secondaryContainer; else -> Color.Transparent })
-                    .clickable(enabled = enabled) { onAnswer(o) }.padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = sel, onClick = if (enabled) ({ onAnswer(o) }) else null)
-                    // a marked set's radio has no touch room around it: keep the text off it
-                    if (!enabled) Spacer(Modifier.width(10.dp))
-                    Text(o, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                val wrong = m != null && sel && !right
+                val tint = when { right -> Good; wrong -> Bad; sel -> c.primary; else -> c.outlineVariant }
+                val letter = (if (lang == "hi") listOf("क", "ख", "ग", "घ", "ङ") else listOf("A", "B", "C", "D", "E")).getOrElse(k) { "${k + 1}" }
+                Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
+                    .background(when { right -> Good.copy(alpha = 0.14f); wrong -> Bad.copy(alpha = 0.10f); sel -> c.primaryContainer; else -> c.surfaceContainerLow })
+                    .border(if (sel || right) 2.dp else 1.dp, tint, RoundedCornerShape(16.dp))
+                    .selectable(sel, enabled = enabled, role = Role.RadioButton) { onAnswer(o) }
+                    .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(34.dp).clip(CircleShape).background(if (sel || right || wrong) tint else c.surfaceContainerHigh),
+                        contentAlignment = Alignment.Center) {
+                        Text(letter, fontWeight = FontWeight.Bold, color = if (sel || right || wrong) Color.White else c.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(o, style = MaterialTheme.typography.bodyLarge, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
                     if (right) Icon(Icons.Rounded.CheckCircle, null, tint = Good)
+                    if (wrong) Icon(Icons.Rounded.Cancel, null, tint = Bad)
                 }
             } else OutlinedTextField(value = value, onValueChange = onAnswer, enabled = enabled, modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text(LS.yourAnswer.of(lang)) }, singleLine = q.kind != "short", shape = RoundedCornerShape(14.dp))

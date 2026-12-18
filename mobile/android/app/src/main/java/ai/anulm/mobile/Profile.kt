@@ -16,10 +16,15 @@ data class Profile(
     val onboarded: Boolean = false,
     /** Every answer is read aloud, not only those to a spoken question (for a child who reads slowly). */
     val readAloud: Boolean = true,
+    /** The app's look: [LOOK_BRIGHT] (default: a children's study app reads best bright and warm, also on a
+     *  phone set to dark), [LOOK_DARK], or [LOOK_PHONE] (follows the phone's setting). */
+    val look: String = LOOK_BRIGHT,
 ) {
     companion object {
         const val BOARD_CBSE = "cbse"
         const val BOARD_BIHAR = "bihar"
+        const val LOOK_BRIGHT = "bright"; const val LOOK_DARK = "dark"; const val LOOK_PHONE = "phone"
+        val LOOKS = listOf(LOOK_BRIGHT, LOOK_DARK, LOOK_PHONE)
         val BOARDS = listOf(BOARD_CBSE, BOARD_BIHAR)
         val CLASSES = 6..10
         const val NAME_MAX = 20
@@ -81,6 +86,7 @@ class ProfileStore(val kv: KeyValue) {
         avatar = kv.getInt(AVATAR, 0).mod(Avatars.ALL.size),
         onboarded = kv.getBool(DONE, false),
         readAloud = kv.getBool(READ_ALOUD, true),
+        look = kv.getString(LOOK)?.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT,
     )
 
     fun save(p: Profile) {
@@ -90,6 +96,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putInt(AVATAR, p.avatar.mod(Avatars.ALL.size))
         kv.putBool(DONE, p.onboarded)
         kv.putBool(READ_ALOUD, p.readAloud)
+        kv.putString(LOOK, p.look.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT)
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -123,7 +130,7 @@ class ProfileStore(val kv: KeyValue) {
     companion object {
         private const val BOARD = "board"; private const val CLASS = "class"; private const val NAME = "name"
         private const val AVATAR = "avatar"; private const val DONE = "onboarded"; private const val DAYS = "days"
-        private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"
+        private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
         const val KEEP_DAYS = 60
     }
 }

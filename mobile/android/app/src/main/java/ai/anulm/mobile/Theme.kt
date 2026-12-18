@@ -97,9 +97,19 @@ private val TypeHi = Type.run {
 /** True inside text that is in Hindi (the UI language, or an answer in Hindi). */
 val LocalHindi = staticCompositionLocalOf { false }
 
+/** [look]: Profile.LOOK_BRIGHT, LOOK_DARK or LOOK_PHONE (the phone's own setting). */
 @Composable
-fun AnuTheme(lang: String = "en", content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun AnuTheme(lang: String = "en", look: String = Profile.LOOK_PHONE, content: @Composable () -> Unit) {
+    val dark = when (look) { Profile.LOOK_BRIGHT -> false; Profile.LOOK_DARK -> true; else -> isSystemInDarkTheme() }
+    // Status and navigation bar icons dark on the bright look, light on the dark one.
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+        (view.context as? android.app.Activity)?.window?.let { w ->
+            androidx.core.view.WindowCompat.getInsetsController(w, view).apply {
+                isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
     val extra = if (dark) Extra(Color(0xFF3D3000), Color(0xFFFFE08A), Color(0xFFFFB877))
                 else Extra(Color(0xFFFFF3D6), Color(0xFF6B4A00), Brand.Saffron)
     androidx.compose.runtime.CompositionLocalProvider(LocalExtra provides extra, LocalHindi provides (lang == "hi")) {

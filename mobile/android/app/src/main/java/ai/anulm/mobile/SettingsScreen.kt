@@ -68,6 +68,10 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             SectionTitle(tr(lang, "Language", "भाषा"))
             Choice(listOf("hi" to "हिंदी", "en" to "English"), lang) { vm.lang = it }
 
+            SectionTitle(tr(lang, "Look", "रंग-रूप"))
+            Choice(listOf(Profile.LOOK_BRIGHT to tr(lang, "☀️ Bright", "☀️ उजला"), Profile.LOOK_DARK to tr(lang, "🌙 Dark", "🌙 गहरा"),
+                Profile.LOOK_PHONE to tr(lang, "📱 Phone", "📱 फ़ोन जैसा")), p.look) { save(kid.profile.copy(look = it, name = name)) }
+
             SectionTitle(tr(lang, "Read answers aloud", "जवाब बोलकर सुनाओ"))
             Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
                 if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
