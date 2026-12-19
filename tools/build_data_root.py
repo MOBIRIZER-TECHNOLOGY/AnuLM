@@ -401,6 +401,7 @@ def main():
         print(f"{d['stage']:10} {name:34} rows {item.get('rows', ''):>8} tokens {item.get('tokens', 0):>14,} dropped {item.get('dropped', '')}", flush=True)
 
     if a.only:
+        json.dump(items, open(out / "ONLY.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)       # for tools/update_release.py
         return
     if not a.no_media:
         dirs = {(out / k).parent for k in media}

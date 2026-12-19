@@ -36,6 +36,7 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the
   question in language_v1, hindi_reading_v1 and hindi_grammar_v1; before, training would have lost them. The public copies of the two Hindi sets still have the old layout.
 - [x] `english_own_v1`: 181 own rows for 53 topics; with language_v1 every English topic of Classes 1-10 has a row (REVIEW_english_own_v1.md).
+- [x] Public dataset toonist/AnuLM-data updated with Pawan's yes (19 Dec, commit 913e450): Class 1-9 and Hindi sets corrected; word problems v3, tool choice v20, language_v1 and english_own_v1 added. All 28 files downloaded without signing in and identical. Its `code/` folder is still commit 083aae6.
 - [x] One clean data folder in **one row format**: `C:/workspace/AnuLM-data` (`tools/build_data_root.py`, `anulm/data/standard.py`).
   11.43 billion training tokens; every row has source, licence, language, class, subject and split. Checked: 831,600 rows, 0 without
   a field; 132,658 corpus documents encode back to the same tokens; 429,758 recordings and photos, 0 missing.
