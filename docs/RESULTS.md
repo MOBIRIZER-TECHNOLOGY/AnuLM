@@ -2996,3 +2996,26 @@ v19 = v18's mix + `wordproblems_v2` (13,034 rows), 3,600 steps, 7.3 hours.
 v19 by story type: some left 93%, more came 67%, times 93%, shared equally 87%, how many at first 93%, groups then some lost 67%,
 **some left then more came 13%** (2 of 15). The pass mark is 90%, so the gate test was not run and v19 was not uploaded.
 Next run: v20 (`REVIEW_wordproblems_v3.md`, `REVIEW_toolchoice_v20.md`). Logs: logs/overnight/v19_scores.log.
+
+
+## v20 vs v19 (19 Dec 2026): dev passes, the gate test fails
+
+v20 = v19's mix + `wordproblems_v3` (18,000 stories built from events) + `toolchoice_v20`, 4,000 steps, 3.5 hours.
+
+| measure | v19 | v20 |
+|---|---|---|
+| word problems, wordgate_v1/dev (135) | 77.8% | **91.1%** |
+| - English / Hindi / Hinglish | 67 / 87 / 80% | 76 / 100 / 98% |
+| word problems, wordgate_v1/gate_test (288) | not run | **81.9%: fails** (77 / 93 / 76%) |
+| word problems with verbs never trained on, wordproblems_v3/validation (300) | - | 79.0% (70 / 82 / 84%) |
+| reasoning with calculator steps (645) | 98.9% | 98.9% |
+| tool choice, v16 set (346) | 93.6% | **90.5%** |
+| tool choice, v17 set (221) | 81.4% | 88.7% |
+| tool choice, v18 set (192) | 76.6% | 93.2% |
+| tool choice, v20 set (240) | - | 99.2% |
+
+The pass mark is 90%, so v20 was not uploaded and v17 stays the phone model. `wordproblems_v3` was written after reading dev's mistakes, so dev
+flatters v20. On new verbs most misses have the wrong sign (won 213 -> minus): it learnt the list of verbs, not the idea. On dev, 9 of the
+12 misses are English stories with two actions under one subject ("had 34 rupees and spent 21"), a form v3 does not have. On the v16 tool
+set, "X samajh nahi aaya, help karo" now often goes to `unsupported` (20 of 33 misses). The gate stories were not read; only the scores by
+kind and language were seen. Logs: logs/overnight/v20_scores.log, logs/reasoning/v20_v3val.jsonl.
