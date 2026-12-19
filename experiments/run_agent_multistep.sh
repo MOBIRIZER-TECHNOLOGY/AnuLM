@@ -156,6 +156,12 @@ elif [ "$MODE" = v18 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v18_train.jsonl:0.06:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_v18.pt; STEPS=3000; EXTRA="--eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = wp_check ]; then
+  # Short check (not a release) of wordproblems_v1: v18's mix plus school word problems, 1,200 steps from the phone base.
+  # Scored on wordgate_v1/dev and v18's validation sets; the data goes into the one combined run if dev rises.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:data/reasoning/wordproblems_v1/train.jsonl:0.20:8 --held words=data/reasoning/wordproblems_v1/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v18_train.jsonl:0.06:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_wp_check.pt; STEPS=1200; EXTRA="--eval-every 200 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
