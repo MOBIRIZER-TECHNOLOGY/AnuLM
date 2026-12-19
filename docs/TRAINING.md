@@ -51,7 +51,17 @@ The starter data is a slice of every dataset in the same layout as the full fold
 check, data slices, tokenizer, pretrain, chat, speech and photos, tools, adapter, scoring. **The scores mean nothing**; it
 shows that your setup, the code and the data work together. Add `--device cpu` if you have no NVIDIA card.
 
-<!-- STARTER -->
+Measured on 19 December 2026 with `--device cpu` (6 threads, while another training used the card): **26 minutes, every step passed.**
+
+| Step | Time on the CPU |
+|---|---|
+| check, slices, tokenizer | 4 s |
+| pretrain (300 steps; 1,500 on a card) | 9.5 min |
+| chat | 2 min |
+| speech, photos, reading, intents | 7 min |
+| phone tools | 5 min |
+| adapter | 3 min |
+| scoring | 14 s |
 
 If a step fails, the message names its log. Fix the cause and run the same command again: finished steps are skipped.
 To make the starter data from a full data folder: `python -X utf8 tools/build_starter.py`.

@@ -35,7 +35,7 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
   a field; 132,658 corpus documents encode back to the same tokens; 429,758 recordings and photos, 0 missing.
 - [x] Clean-up: `book/` is now `archive/book/`, ten finished scripts are in `experiments/archive/`; nothing deleted.
 - [x] MiniMind reviewed: `docs/MINIMIND_COMPARISON.md`. No plan change until Pawan decides.
-- [ ] One-command rebuild (`tools/reproduce.py`): the first small run stopped at stage 8 (a validation set in the wrong format, now repointed in the registry). Run again when the GPU is free.
+- [x] One-command rebuild (`tools/reproduce.py --size small`): all nine steps pass on the starter data, 26 min on the CPU (19 Dec). Stage 8 had failed on a validation set in the wrong format; fixed in the registry.
 - [x] New README (English and Hindi), one training guide (`docs/TRAINING.md`), starter data (`tools/build_starter.py`, 675 MB, local only).
 - After maths: Gurukul (CC BY-SA, for the KB and held-out test) and Vidya-4b (comparison only), both agreed by Pawan on 19 Dec.
 - Later, agreed 19 Dec: Classes 11-12 after 1-10; LKG/UKG last (parent and child mode); Hindi and English together; rows tagged by language.
