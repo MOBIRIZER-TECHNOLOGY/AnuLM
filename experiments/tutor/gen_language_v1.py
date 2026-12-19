@@ -368,6 +368,11 @@ def finish(a):
     rows = keep
     for r in rows:
         r["id"] = "lang1_" + hashlib.sha256((r["job"] + r["question"]).encode()).hexdigest()[:12]
+    rejected = json.load(open(Path(__file__).with_name("reviewed_drops_language_v1.json"), encoding="utf-8"))   # hand read
+    for r in rows:
+        if r["id"] in rejected:
+            why["hand review"] += 1; dropped.append({"job": r["job"], "reason": "hand review: " + rejected[r["id"]], "question": r["question"]})
+    rows = [r for r in rows if r["id"] not in rejected]
 
     # eval / test sets: exact, near, shared 8-word run (questions, answers and passages); private hash
     ev, files = cq.eval_strings()
