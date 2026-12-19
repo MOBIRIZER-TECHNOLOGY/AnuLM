@@ -28,13 +28,15 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 ## Update, 19 Dec, after the plan doc
 
 - [x] Word-problem check: v18 40.0% (dev) and 37.8% (gate test), v17 44.4% (dev). Pass mark 90%. **Phase 1 gate not passed; v18 is not uploaded.**
-- [ ] `wordproblems_v1` (10,590 own rows): short check run `wp_check`, scored on dev. If dev rises, the data goes into the one combined run.
+- [x] `wordproblems_v1` (10,590 own rows): short check run `wp_check` raised dev from 40.0% to 71.1%; still weak: "more came" 27%, "how many at first" 40%.
+- [ ] v19 = v18's mix + `wordproblems_v2` (13,034 rows, more wordings for the weak types): training since 19 Dec 10:50. The gate test runs only if dev reaches 90%.
 - [x] One clean data folder in **one row format**: `C:/workspace/AnuLM-data` (`tools/build_data_root.py`, `anulm/data/standard.py`).
   11.43 billion training tokens; every row has source, licence, language, class, subject and split. Checked: 831,600 rows, 0 without
   a field; 132,658 corpus documents encode back to the same tokens; 429,758 recordings and photos, 0 missing.
 - [x] Clean-up: `book/` is now `archive/book/`, ten finished scripts are in `experiments/archive/`; nothing deleted.
 - [x] MiniMind reviewed: `docs/MINIMIND_COMPARISON.md`. No plan change until Pawan decides.
-- [ ] One-command rebuild (`tools/reproduce.py`): small run queued after the maths check; then the Class 1-5 and English judges.
+- [ ] One-command rebuild (`tools/reproduce.py`): the first small run stopped at stage 8 (a validation set in the wrong format, now repointed in the registry). Run again when the GPU is free.
+- [x] New README (English and Hindi), one training guide (`docs/TRAINING.md`), starter data (`tools/build_starter.py`, 675 MB, local only).
 - After maths: Gurukul (CC BY-SA, for the KB and held-out test) and Vidya-4b (comparison only), both agreed by Pawan on 19 Dec.
 - Later, agreed 19 Dec: Classes 11-12 after 1-10; LKG/UKG last (parent and child mode); Hindi and English together; rows tagged by language.
 

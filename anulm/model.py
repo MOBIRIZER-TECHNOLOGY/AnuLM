@@ -1302,7 +1302,7 @@ def load_checkpoint(path, map_location="cpu", base: bool = True) -> dict:
         # network error about a repository that does not exist.
         print(f"{path}: not found locally, trying the Hugging Face Hub")
         from huggingface_hub import snapshot_download
-        p = _P(snapshot_download(str(path).replace("\\", "/")))
+        p = _P(snapshot_download(str(path).replace("\\", "/"), ignore_patterns=["*.pte", "v[0-9]*/*"]))      # not the phone files
     if not p.is_dir():
         return safe_load(p, map_location)
     from safetensors.torch import load_file

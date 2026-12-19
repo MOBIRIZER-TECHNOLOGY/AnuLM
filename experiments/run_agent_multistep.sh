@@ -162,6 +162,12 @@ elif [ "$MODE" = wp_check ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:data/reasoning/wordproblems_v1/train.jsonl:0.20:8 --held words=data/reasoning/wordproblems_v1/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v18_train.jsonl:0.06:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_wp_check.pt; STEPS=1200; EXTRA="--eval-every 200 --log-every 25 --resume"
+elif [ "$MODE" = v19 ]; then
+  # v18 + school word problems v2 (wp_check raised wordgate_v1/dev from 40.0% to 71.1%; v2 adds "more came" / "how many at first").
+  # The words task adds 0.20 to v18's total weight, so 3,600 steps (v18: 3,000) give every other task the same number of batches.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:data/reasoning/wordproblems_v2/train.jsonl:0.20:8 --held words=data/reasoning/wordproblems_v2/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v18_train.jsonl:0.06:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v19.pt; STEPS=3600; EXTRA="--eval-every 200 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat

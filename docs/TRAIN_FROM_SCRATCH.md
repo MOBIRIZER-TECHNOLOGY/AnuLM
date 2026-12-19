@@ -1,5 +1,7 @@
 # Train AnuLM-Omni-400M yourself, from nothing
 
+> New here? Start with [TRAINING.md](TRAINING.md): every stage with its command, time, disk and expected score. This page is the detail behind it.
+
 This guide is for you if you have cloned the repository and want to train
 the model yourself, not just download it. AnuLM-Omni-400M is one decoder
 that chats, answers from a passage, routes a message to an intent,

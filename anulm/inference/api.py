@@ -559,7 +559,7 @@ def save_image(url: str) -> str:
 
 def safety_card(text: str) -> dict | None:
     """The child-safety card for a message (mobile/knowledge/child_safety.py): fixed text with helplines, no model."""
-    folder = str(HERE / "mobile" / "knowledge")
+    folder = str(Path(__file__).resolve().parents[2] / "mobile" / "knowledge")      # beside this code, wherever the data is
     if folder not in sys.path:
         sys.path.insert(0, folder)
     import child_safety

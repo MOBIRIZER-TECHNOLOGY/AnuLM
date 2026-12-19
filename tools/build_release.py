@@ -25,7 +25,7 @@ import build_data_root as B          # noqa: E402
 import data_registry as R            # noqa: E402
 
 CREDITS = ("omni/ATTRIBUTION_open_images.csv", "next/ATTRIBUTION_open_images_extra.csv", "omni/ATTRIBUTION_textvqa.csv")
-KATHBATH = """## Getting Kathbath yourself
+NO_KATHBATH = """## Getting Kathbath yourself
 
 The Hindi recordings of [ai4bharat/Kathbath](https://huggingface.co/datasets/ai4bharat/Kathbath) (CC BY 4.0) are not here: every user accepts its terms on Hugging Face.
 
@@ -33,6 +33,20 @@ The Hindi recordings of [ai4bharat/Kathbath](https://huggingface.co/datasets/ai4
 2. Run `hf auth login`, then `python -m anulm.multimodal.omni_data --help` in `code/`: its Kathbath step downloads the files and cuts the clips.
 """
 NOT_CODE = ("archive/", "docs/screens/", "docs/ui_shots/", "docs/ui_batch1/")
+
+
+def release_filter():
+    """allowed(row): not gated, and any Open Images photo has an author credit."""
+    credited = set()
+    for c in CREDITS:
+        with open(B.MAIN / "data" / c, encoding="utf-8", newline="") as f:
+            credited.update(row[0] for row in csv.reader(f))
+
+    def allowed(r: dict) -> bool:
+        if "(gated)" in r["source"]:
+            return False
+        return "Open Images" not in r["source"] or Path(r["media"]).stem in credited
+    return allowed
 
 
 def main():
@@ -48,17 +62,9 @@ def main():
         shutil.rmtree(out / k, ignore_errors=True)         # links and copies only: the data folder keeps its files
     dst = out / "data"
     s = json.load(open(src / "DATASETS.json", encoding="utf-8"))
-    credited = set()
+    allowed = release_filter()
     for c in CREDITS:
-        with open(B.MAIN / "data" / c, encoding="utf-8", newline="") as f:
-            for row in csv.reader(f):
-                credited.add(row[0])
         B.link(B.MAIN / "data" / c, dst / "credits" / Path(c).name)
-
-    def allowed(r: dict) -> bool:
-        if "(gated)" in r["source"]:
-            return False
-        return "Open Images" not in r["source"] or Path(r["media"]).stem in credited
 
     licences, media, removed = collections.defaultdict(collections.Counter), set(), {}
     for d in s["datasets"]:
@@ -113,13 +119,20 @@ def main():
     L += [f"| {k.replace('|', '/')} | {n} | {c:,} |" for k in sorted(licences) for n, c in licences[k].most_common()]
     (out / "LICENSES.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     words = (dst / "README.md").read_text(encoding="utf-8")
-    head = ["# AnuLM: data, code and tokenizer", "", f"`data/` is the clean data, `code/` is AnuLM at git commit `{commit[:7]}`, `LICENSES.md` lists every licence.", "",
-            "To train it again:", "", "```", "cd code", "python -X utf8 tools/reproduce.py --data ../data --out runs/small --size small", "```", ""]
+    head = ["# AnuLM: everything needed to train it again", "",
+            "**AnuLM is a small AI model for Hindi and English, trained from scratch on one home graphics card, and the free study tutor built on it that runs on an Android phone without internet.** "
+            "This package has its data, code and tokenizer.", "",
+            "[हिन्दी में पढ़ें](code/README.hi.md) · [About the model](code/README.md) · [Training guide: time, disk and score of every stage](code/docs/TRAINING.md) · [Licences](LICENSES.md)", "",
+            "## Three commands", "", "```", "cd code", "pip install -r requirements.txt huggingface_hub tokenizers faster-whisper timm pillow",
+            "python -X utf8 tools/reproduce.py --data ../data --out runs/small --size small", "```", "",
+            "The last one runs every stage on a small part of the data and takes minutes on an NVIDIA card. Its scores mean nothing: it proves that your setup works. "
+            "Use `--size full` for the real training: about 8 days on an RTX 5070 Ti.", "",
+            "## What is here", "", f"- `data/`: the clean data. `code/`: AnuLM at git commit `{commit[:7]}`. `CHECKSUMS.json`: sha256 of the data files."]
     if not a.media:
         head += [f"The {s['media_files']:,} recordings and photos ({s['media_bytes'] / 1e9:.0f} GB) are not in this copy; the speech and image lists name their sources. Without them only the text stages can run.", ""]
     if removed:
-        head += ["Left out: " + "; ".join(f"{n:,} rows of {k} ({why})" for k, v in removed.items() for why, n in v.items()) + ".", ""]
-    head += ["Open Images photos are CC BY 2.0: the author and address of each one is in `data/credits/`.", "", KATHBATH]
+        head += ["- Left out: " + "; ".join(f"{n:,} rows of {k} ({why})" for k, v in removed.items() for why, n in v.items()) + ".", ""]
+    head += ["- Open Images photos are CC BY 2.0: the author and address of each one is in `data/credits/`.", "", NO_KATHBATH]
     (out / "README.md").write_text("\n".join(head) + "\n" + words.split("\n", 2)[2], encoding="utf-8")
     sums = {f.relative_to(out).as_posix(): dict(zip(("sha256", "partial"), R.sha(f)), bytes=f.stat().st_size)
             for f in sorted(out.rglob("*")) if f.is_file() and "media" not in f.relative_to(out).parts[:2] and "code" != f.relative_to(out).parts[0] and f.name != "CHECKSUMS.json"}

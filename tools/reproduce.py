@@ -6,7 +6,7 @@
 
 The data folder is made by tools/build_data_root.py. Every command runs inside it, so all paths in the data are relative.
 A finished stage leaves <out>/<stage>.done and is skipped on a rerun; logs are <out>/<stage>.log; times and scores go to <out>/card.json.
-`small` trains a 17M model on a slice of every dataset: it shows the code and data work, its scores mean nothing.
+`small` trains a 42M model on a slice of every dataset: it shows the code and data work, its scores mean nothing.
 `full` uses the settings of the released line (experiments/v2_train.sh, omni_one.py, run_omni_tools.sh, run_agent_multistep.sh v18),
 but on corpus_v3 (clean code licences) and with fresh speech and photo projectors, so it is a new model, not a bit-identical v18.
 """
@@ -118,8 +118,8 @@ def main():
     stage("2_slices", fn=slices)
     stage("3_tokenizer", ["-m", "anulm.bpe", "train", "--data", out / "tokenizer_sample.txt", "--vocab", steps(32768, 1000), "--out", out / "tokenizer_rebuilt.json"])
     arch = [] if small else ["--cfg", "num_experts=24", "moe_intermediate_size=192", "num_experts_per_tok=4", "num_shared_experts=0", "sliding_window=256", "max_window_layers=10", "bias_update_rate=3e-3"]
-    n = steps(1_900_000, 1500)
-    stage("4_pretrain", ["-m", "anulm", "train", "--preset", steps("350m", "tiny-gqa"), *dev, "--moe-impl", "grouped", "--data", corpus / "meta.json", "--out", out / "base.pt",
+    n = steps(1_900_000, 1500 if a.device.startswith("cuda") else 300)
+    stage("4_pretrain", ["-m", "anulm", "train", "--preset", steps("350m", "tiny-gqa"), *dev, "--moe-impl", "grouped" if a.device.startswith("cuda") else "sparse", "--data", corpus / "meta.json", "--out", out / "base.pt",
                          "--block-size", 1024, "--batch-size", 4, "--steps", n, "--lr", "6e-4", "--min-lr", "6e-5", "--warmup", steps(2000, 100), "--schedule", "wsd", "--decay-frac", "0.1631579",
                          "--eval-every", steps(10000, 500), "--eval-windows", steps(400, 50), "--log-every", steps(1000, 100), "--seed", 2026, "--seq-balance-alpha", "1e-4", "--router-z-alpha", "1e-3",
                          *(["--resume"] if (out / "base.pt.last").exists() else []), *arch])

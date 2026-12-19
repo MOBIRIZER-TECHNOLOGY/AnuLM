@@ -227,7 +227,7 @@ class AnuLMForCausalLM(AnuLMPreTrainedModel, GenerationMixin):
             raise ValueError(
                 f"positions up to {start + S} exceed block_size "
                 f"{self.cfg.block_size}; this model has no long-context mode "
-                f"(see README.md 'Long-context extension')")
+                f"(see docs/RESEARCH_NOTES.md 'Long-context extension')")
 
         x = self.embed_tokens(input_ids)
         cos, sin = self.rotary(S, x.device, x.dtype, start=start)

@@ -9,8 +9,8 @@ whether their install is right. It needs nothing but the standard library to
 *report*; torch and the rest are only needed for what it offers to run. Every
 failure it finds prints the exact command that fixes it.
 
-Nothing here is required to use the project -- docs/TUTORIAL.md is the guided
-path and README.md is the reference. This is the shortcut.
+Nothing here is required to use the project -- docs/TRAINING.md is the guided
+path and docs/RESEARCH_NOTES.md is the reference. This is the shortcut.
 """
 
 from __future__ import annotations
@@ -179,8 +179,8 @@ def train(state: dict) -> int:
     print("Training tiny-gqa (17.4M parameters, 6.6M active per token) for 200")
     print("steps on tinyshakespeare, which train.py downloads if it is not there.")
     print("Expect val loss around 1.85, and expert imbalance that RISES to 4-8x")
-    print("before falling under 2x -- that rise is correct, and README.md")
-    print('"Status: trained and verified" explains why.')
+    print("before falling under 2x -- that rise is correct, and")
+    print('docs/RESEARCH_NOTES.md "Status: trained and verified" explains why.')
     print("=" * 70)
     rc = run([sys.executable, "-u", "-m", "anulm", "train", "--preset", "tiny-gqa", "--steps", "200",
               "--eval-every", "50", "--out", "ckpt_quickstart.pt"])

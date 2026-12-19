@@ -1,5 +1,7 @@
 # How long a retrain takes on this PC (RTX 5070 Ti, 16 GB)
 
+> New here? Start with [TRAINING.md](TRAINING.md): every stage with its command, time, disk and expected score. This page is the detail behind it.
+
 Written 2026-12-18 from measured runs on this GPU (logs named below), not from guesses. The
 datasets each stage reads are listed in `docs/DATA_REGISTRY.md`
 (`python -X utf8 experiments/chain_datasets.py`).

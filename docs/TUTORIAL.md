@@ -1,5 +1,7 @@
 # Tutorial: from a fresh machine to your own AnuLM
 
+> New here? Start with [TRAINING.md](TRAINING.md): every stage with its command, time, disk and expected score. This page is the detail behind it.
+
 This walks through the whole pipeline on a computer that has nothing
 installed: set up, a first model in twenty minutes on a CPU, then each of
 the real runs in the order they were done here, with the time, disk and

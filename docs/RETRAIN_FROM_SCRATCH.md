@@ -1,5 +1,7 @@
 # Rebuild AnuLM from scratch
 
+> New here? Start with [TRAINING.md](TRAINING.md): every stage with its command, time, disk and expected score. This page is the detail behind it.
+
 For anyone who wants to make the model again without our checkpoints. One data folder, one command.
 
 ```
@@ -22,6 +24,12 @@ copied to another disk. A new dataset is registered first, then this command is 
 Not in the folder, on purpose: NCERT books (`data/edtech/private_ncert`, private reference, fetched by
 `experiments/tutor/fetch_ncert_private.py`), the private tutor tests, and older versions that a newer set contains (listed in
 `DATASETS.json` under `left_out`).
+
+## The starter folder
+
+`tools/build_starter.py` makes `AnuLM-starter` from the data folder: 675 MB, a slice of all 31 datasets that `tools/reproduce.py` or a
+trainer reads, with 20 million pretraining tokens, 2,000 recordings and photos, and the eight test sets the scoring needs. Same layout, same row
+format, without the gated Kathbath rows and without photos that have no author credit. It is built locally and not uploaded.
 
 ## The stages (`tools/reproduce.py`)
 
