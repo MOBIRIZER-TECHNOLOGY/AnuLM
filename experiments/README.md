@@ -5,14 +5,14 @@ command(s), then `eval_bench.py` on the shared benchmarks and a few samples.
 They `cd` to the repository root themselves, so run them from anywhere:
 
 ```bash
-bash experiments/run_ab.sh        # §9   old recipe vs v4 recipe, matched compute
-bash experiments/run_ablate.sh    # §10  shared expert / fine-grained / top-k / window
-bash experiments/run_full.sh      # §11  the whole dump at fixed compute
+bash experiments/archive/run_ab.sh        # §9   old recipe vs v4 recipe, matched compute
+bash experiments/archive/run_ablate.sh    # §10  shared expert / fine-grained / top-k / window
+bash experiments/archive/run_full.sh      # §11  the whole dump at fixed compute
 bash experiments/run_combo.sh     # §12  the ablation winners together
-bash experiments/run_prose.sh     # §13-15  prose filter, Wikisource bench, window context
-bash experiments/run_bias.sh      # §16  bias_update_rate for 24 experts
+bash experiments/archive/run_prose.sh     # §13-15  prose filter, Wikisource bench, window context
+bash experiments/archive/run_bias.sh      # §16  bias_update_rate for 24 experts
 bash experiments/build_mixed.sh   # §17  Wikipedia + Wikisource corpus, tokenizer, .bin
-bash experiments/run_mixed.sh     # §17  the mixed run, 6k steps
+bash experiments/archive/run_mixed.sh     # §17  the mixed run, 6k steps
 bash experiments/run_long.sh      # §18  the mixed run, 18k steps
 ```
 

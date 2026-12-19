@@ -32,7 +32,7 @@
 #                                                   # never released (test accuracy per unit of chat drift)
 #   bash experiments/run_reasoning_lora.sh          # the run
 export PATH="/usr/bin:/bin:$PATH"   # before dirname: a detached Git Bash has no MSYS tools on PATH
-cd "$(dirname "$0")/.." || exit 1
+cd "$(dirname "$0")/../.." || exit 1
 P=${ANULM_PY:-/c/Users/mobirizer/AppData/Local/Python/pythoncore-3.14-64/python.exe}   # has ctranslate2; Smart App Control sometimes blocks its torch DLLs: rerun
 MODE=${1:-full}
 BASE=ckpt_agent_multistep_v3.pt

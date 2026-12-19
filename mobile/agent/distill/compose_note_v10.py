@@ -33,7 +33,6 @@ sys.path.insert(0, str(HERE))
 import compose_extra_v6 as X     # noqa: E402  (sets up sys.path for agent, toolcall_data, merge_train)
 import compose_traces as C       # noqa: E402
 import merge_train as MT         # noqa: E402
-import toolcall_data as TD       # noqa: E402
 
 SEED = 101
 BASE = "multistep_train_v9"

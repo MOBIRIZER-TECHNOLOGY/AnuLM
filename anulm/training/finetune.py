@@ -62,7 +62,8 @@ def _pair_ids(tok: BPE, it: dict) -> tuple[list[int], list[int]]:
 
 def read_jsonl(path: str) -> list[dict]:
     """The rows of a jsonl file, split on newline only (see load_packed)."""
-    return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").split("\n") if l.strip()]
+    from anulm.data.standard import from_standard
+    return [from_standard(json.loads(l)) for l in Path(path).read_text(encoding="utf-8").split("\n") if l.strip()]
 
 
 def encode_pairs(tok: BPE, items: list[dict]) -> list[tuple[list[int], list[int]]]:
@@ -149,7 +150,8 @@ def load_packed(path: str, tokenizer_path: str, block_size: int, eos: int, worke
     # inside strings. One U+2028 in 1.38M code pairs split a valid JSON line in
     # two and failed the entire load with "Unterminated string".
     source = Path(path).read_bytes()
-    items = [json.loads(l) for l in source.decode("utf-8").split("\n") if l.strip()]
+    from anulm.data.standard import from_standard
+    items = [from_standard(json.loads(l)) for l in source.decode("utf-8").split("\n") if l.strip()]
     key = _packed_cache_key(source, Path(tokenizer_path).read_bytes(), block_size, eos)
     cache = Path(f"{path}.{Path(tokenizer_path).stem}.b{block_size}.pt")
     if cache.exists():

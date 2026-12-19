@@ -14,6 +14,9 @@ tools to rerun. Each still resolves the repository root from its own path
 - `prep_indic_extra.py` (2026-10-18): turned the second batch of Indian-language data (Hinglish, indic-instruct, indic-align) into `data/extra_hi/*.jsonl`.
 - `chat_v5.py` (2026-10-18): chat v5, the human-written chat data with a small share of clean Indian data, then recipe-F Decide adapters on it.
 - `overnight_text.py` (2026-11-03): launched the text-only overnight from-scratch pipeline (`train_from_scratch`, 350m preset) with bounded checkpoint resume.
+- `run_ab.sh`, `run_ablate.sh`, `run_bias.sh`, `run_full.sh`, `run_mixed.sh`, `run_prose.sh` (2026-09): the architecture and data comparisons of RESULTS.md §9-§17.
+- `run_reasoning_lora.sh` (2026-12-14): the first reasoning adapter; replaced by `experiments/run_agent_multistep.sh`.
+- `run_v15_night.sh`, `run_v16.sh`, `val_v17.sh` (2026-12-17 and 18): train-and-score launchers of adapters v15 to v17.
 
 Still in `experiments/` although they are one-offs too, because package code
 cites them by path: `omni_v3.py` and `run_omni_v3.cmd` (cited in

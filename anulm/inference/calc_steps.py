@@ -36,7 +36,7 @@ def _arith(e: str) -> float:
     e = e.translate(DEV).replace("×", "*").replace("x", "*").replace("X", "*").replace("÷", "/").replace(",", "")
     if not re.fullmatch(r"[\d\s.+\-*/()]+", e) or not e.strip():
         raise ValueError(f"not a sum: {e!r}")
-    return float(eval(e, {"__builtins__": {}}, {}))      # only digits, spaces and + - * / ( ) . reach here
+    return float(eval(e, {"__builtins__": {}}, {}))      # noqa: S307  only digits, spaces and + - * / ( ) . reach here
 
 
 def evaluate(expr: str) -> str:
@@ -298,7 +298,7 @@ def snap_sum(expr: str, question: str) -> str:
         return expr
     dup = len(used) == len(q) and len(left) == 1                  # "6 * 6" for 6 rows of 8: a number copied twice
     spots = list(re.finditer(r"[\d०-९]+", expr))
-    out, shift = expr, 0
+    out = expr
     for sp in reversed(spots):                                   # later copies first, as in snap_numbers
         n = sp.group().translate(DEV)
         if extra[n] <= 0:

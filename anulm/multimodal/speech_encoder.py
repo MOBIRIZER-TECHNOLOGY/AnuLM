@@ -138,18 +138,17 @@ class ContinuousSpeech(nn.Module):
 
 
 def load_manifest(prefix: str) -> list[dict]:
+    from anulm.data.standard import find_media, from_standard
     manifest = Path(prefix).with_suffix(".jsonl")
-    rows = [json.loads(l) for l in
+    rows = [from_standard(json.loads(l)) for l in
             manifest.read_text(encoding="utf-8").splitlines()
             if l.strip()]
     for row in rows:
         audio = Path(row["audio"]) if row.get("audio") else None
         if audio is not None and not audio.is_absolute():
-            # New portable manifests resolve beside the manifest. Preserve
-            # older repo-relative paths when no manifest-relative file exists.
-            beside = manifest.parent / audio
-            if beside.is_file():
-                row["audio"] = str(beside.resolve())
+            # Beside the manifest or in a folder above it; older repo-relative
+            # paths stay as they are.
+            row["audio"] = find_media(row["audio"], manifest)
     missing = [r for r in rows if not r.get("audio") or not Path(r["audio"]).exists()]
     if missing:
         raise SystemExit(

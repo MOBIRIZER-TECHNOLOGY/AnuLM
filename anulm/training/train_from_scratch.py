@@ -373,7 +373,6 @@ def resume_identity(path: Path, identity: dict) -> None:
 
 
 def expected_config(args, tokenizer: Path, vocab_size: int):
-    from anulm.model import AnuLMConfig
 
     from anulm.training.train import PRESETS
     builder = PRESETS[args.preset]

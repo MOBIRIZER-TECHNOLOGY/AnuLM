@@ -53,7 +53,6 @@ import time
 import warnings
 
 warnings.filterwarnings("ignore", category=SyntaxWarning)    # sympy parse_expr on model text warns a lot
-from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

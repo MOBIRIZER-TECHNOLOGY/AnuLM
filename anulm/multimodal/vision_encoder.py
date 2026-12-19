@@ -363,14 +363,14 @@ def build_cache(rows, tower, path: str | Path, dtype="float16"):
 
 def load_manifest(path: str) -> list[dict]:
     """jsonl of {"image": ..., "text": ...}; relative paths resolve beside it."""
+    from anulm.data.standard import find_media, from_standard
     p = Path(path)
     rows = []
     for line in p.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
-        r = json.loads(line)
-        img = Path(r.get("image") or r.get("path"))
-        row = {"image": str(img if img.is_absolute() else p.parent / img), "text": r["text"]}
+        r = from_standard(json.loads(line))
+        row = {"image": find_media(r.get("image") or r.get("path"), p), "text": r["text"]}
         for k in ("question", "choices", "answer_idx"):
             if k in r:
                 row[k] = r[k]

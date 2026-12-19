@@ -69,7 +69,7 @@ checkpoints/
 /*_curve.csv
 /*.jsonl
 
-# The book's HTML/PDF preview is build output (book/tools/build_preview.py).
-book/preview/
+# The book's HTML/PDF preview is build output (archive/book/tools/build_preview.py).
+archive/book/preview/
 course/preview/
 _site/

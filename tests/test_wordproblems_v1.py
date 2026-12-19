@@ -21,7 +21,7 @@ def test_every_frame_fills_and_names_all_numbers():
     for kind, frames in W.FR.items():
         for fi, frame in enumerate(frames):
             d, x = W.numbers(kind, r, fi)
-            assert x > 0 and eval(W.E[kind].format(**d)) == x
+            assert x > 0 and eval(W.E[kind].format(**d)) == x   # noqa: S307
             for lang, text in zip(("en", "hi", "hl"), frame):
                 q = W.fill(text, d, lang, r.choice(W.THINGS), W.NAMES[0], W.NAMES[1], r)
                 assert not re.search(r"[\[\]{}]", q), q

@@ -1,0 +1,44 @@
+"""anulm/data/standard.py: every kind of row goes to the one format and back unchanged."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+from anulm.data.standard import META, find_media, from_standard, to_standard   # noqa: E402
+
+ROWS = [
+    {"question": "2 + 2?", "answer": "4", "lang": "en", "class": 1, "subject": "maths", "id": "x"},
+    {"audio": "media/a.wav", "text": "hello", "offset": 0, "seconds": 1.5},
+    {"audio": "media/a.wav", "text": "HH AH", "prompt": " phonemes:", "words": "ha"},
+    {"image": "media/a.jpg", "text": "a cat", "source": "docci"},
+    {"image": "media/a.jpg", "question": "what?", "text": "cat", "answers": ["cat", "a cat"]},
+    {"id": "v1", "q": "kal alarm laga do", "lang": "hl", "tool": "set_alarm", "args": {"h": 6}},
+    {"prefix": "जर्मन", "answer": "भाषा", "choices": ["भाषा", "पूरे"]},
+]
+
+
+@pytest.mark.parametrize("row", ROWS)
+def test_there_and_back(row):
+    x = to_standard(row, dataset="d", source="s", license="MIT", split="train", language="en")
+    assert all(k in x for k in META) and x["messages"][0]["role"] == "user"
+    assert from_standard(json.loads(json.dumps(x, ensure_ascii=False))) == row
+
+
+def test_old_rows_pass_through():
+    assert from_standard(ROWS[0]) is ROWS[0]
+
+
+def test_media_is_found_above_the_list(tmp_path):
+    (tmp_path / "media").mkdir(); (tmp_path / "lists").mkdir()
+    (tmp_path / "media" / "a.wav").write_bytes(b"x")
+    assert find_media("media/a.wav", tmp_path / "lists" / "l.jsonl") == str((tmp_path / "media" / "a.wav").resolve())
+    assert find_media("media/none.wav", tmp_path / "lists" / "l.jsonl") == str(Path("media/none.wav"))
+
+
+def test_line_separators_cannot_split_a_row():
+    import build_data_root as B
+    line = B.dump({"text": "a\u2028b\u2029c\x85d"})
+    assert len(line.splitlines()) == 1 and json.loads(line)["text"] == "a\u2028b\u2029c\x85d"

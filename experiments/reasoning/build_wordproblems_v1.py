@@ -139,7 +139,7 @@ def numbers(kind, r, fi=-1):
             if len(re.findall(r"{", E[kind])) == 3:
                 v.append(r.randint(2, big // 2))
         d = dict(zip("abc", v))
-        x = eval(E[kind].format(**d))
+        x = eval(E[kind].format(**d))      # noqa: S307  our own templates
         if x > 0 and x == int(x) and len(set(v)) == len(v):
             return d, int(x)
 

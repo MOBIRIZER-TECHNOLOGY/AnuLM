@@ -20,7 +20,6 @@ from __future__ import annotations
 import difflib
 import json
 import random
-import re
 import sys
 from pathlib import Path
 

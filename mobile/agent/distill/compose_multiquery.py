@@ -50,7 +50,6 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
-import agent as A               # noqa: E402
 import compose_traces as C      # noqa: E402
 import merge_train as MT        # noqa: E402
 import multistep as M           # noqa: E402

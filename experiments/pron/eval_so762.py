@@ -42,7 +42,6 @@ def rows(split):
 
 
 def run(a):
-    import torch
     from anulm.multimodal.audio_codec import read_wav
     from anulm.multimodal.speech_encoder import load_trained, transcribe
     from anulm.inference.pron_score import score, words_of

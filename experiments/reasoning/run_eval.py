@@ -91,7 +91,10 @@ def ollama_chat(name: str, prompt: str, cpu: bool, max_tokens: int) -> str:
 
 # ------------------------------------------------------------------ steps
 def load(path: Path) -> list[dict]:
-    return [json.loads(l) for l in open(path, encoding="utf-8")] if path.exists() else []
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from anulm.data.standard import from_standard
+    return [from_standard(json.loads(l)) for l in open(path, encoding="utf-8")] if path.exists() else []
 
 
 def answer(a):

@@ -92,12 +92,13 @@ class Task:
 
 def load_rows(task: Task, tok, max_len: int) -> list[dict]:
     if task.kind == "text":
+        from anulm.data.standard import from_standard
         from anulm.training.finetune import _pair_ids
         rows = []
         for line in Path(task.path).read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
-            r = json.loads(line)
+            r = from_standard(json.loads(line))
             p, a = _pair_ids(tok, r)
             if len(p) + len(a) <= max_len:
                 rows.append({"p": p, "a": a})

@@ -107,7 +107,7 @@ Rules for the whole plan:
   diff 98, money 98, multiply 100, order 79, share 100, total 98, weekday 91; en 97, hi 89, hl 92.
 - **17 Dec, UI** (a8c6769): the four tools on the first home screen; a repeated question shown once on the memory screen.
 - **Night 17–18 Dec**: v15 = v14 + calc_v15 data (REVIEW_calc_v15.md), trained and scored by
-  `experiments/reasoning/run_v15_night.sh`. Tool-choice misses of v14 (model alone, 13 of 65) for Days 4–6:
+  `experiments/archive/run_v15_night.sh`. Tool-choice misses of v14 (model alone, 13 of 65) for Days 4–6:
   set_timer taken as calculator (3) or reminder (2), datetime and answer taken as unsupported (2 each).
 - **18 Dec, export** (3c20d5e): ExecuTorch export venv `C:/Users/mobirizer/.venvs/et151` (Python 3.14, torch 2.14 CPU,
   executorch 1.5.1, tokenizers 0.22.2). Smart App Control blocks a Python 3.11 torch, tokenizers 1.0, the ExecuTorch

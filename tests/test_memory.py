@@ -1,5 +1,4 @@
 """Memory of contacts, facts and past chats (mobile/agent/memory.py); MemoryTest.kt checks the same cases."""
-import re
 import sys
 import unittest
 from pathlib import Path
