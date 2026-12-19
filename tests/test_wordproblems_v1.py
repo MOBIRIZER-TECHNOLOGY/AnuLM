@@ -18,7 +18,7 @@ def test_gender_forms():
 
 def test_every_frame_fills_and_names_all_numbers():
     r = random.Random(1)
-    for kind, frames in W.FR.items():
+    for kind, frames in [*W.FR.items(), *W.FR2.items()]:
         for fi, frame in enumerate(frames):
             d, x = W.numbers(kind, r, fi)
             assert x > 0 and eval(W.E[kind].format(**d)) == x   # noqa: S307

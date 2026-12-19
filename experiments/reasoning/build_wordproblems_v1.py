@@ -1,6 +1,6 @@
 """School word problems that teach choosing the operation, in English, Hindi and Hinglish (19 Dec 2026).
 
-    python -X utf8 experiments/reasoning/build_wordproblems_v1.py [--per 300]   -> data/reasoning/wordproblems_v1/{train,validation}.jsonl
+    python -X utf8 experiments/reasoning/build_wordproblems_v1.py [--per 300] [--v2]   -> data/reasoning/wordproblems_v1 (or _v2)/{train,validation}.jsonl
 
 v18 gets 40% on wordgate_v1/dev: it multiplies or divides on stories whose wording calc_v12 never had. Here every frame is written
 by hand in three languages and filled with things, names and numbers; the model writes the sum, the app's calculator works it out.
@@ -114,6 +114,29 @@ FR = {
  ("{n} had {a} {o}. {b} went to {k} and {c} were lost. How many {o} remain with {n}?", "{n} के पास {a} {o} [थे/थीं]। {b} {k} ने ले [लिए/लीं] और {c} खो [गए/गईं]। {n} के पास कितन[े/ी] {o} [रहे/रहीं]?", "{n} ke paas {a} {o} [the/thi]. {b} {k} ne le [liye/li] aur {c} kho [gaye/gayi]. {n} ke paas kitn[e/i] {o} rah[e/i]?"),
  ("A drum had {a} litres of oil. {b} litres were sold and {c} litres leaked. How many litres are in the drum?", "ड्रम में {a} लीटर तेल था। {b} लीटर बिका और {c} लीटर रिस गया। ड्रम में कितने लीटर तेल है?", "Drum mein {a} litre tel tha. {b} litre bika aur {c} litre ris gaya. Drum mein kitne litre tel hai?")],
 }
+# v2: more wordings for "more came" and "how many at first", with the opposite story beside them. Added after wp_check still
+# answered "15 more got on" with a minus (wordgate_v1/dev: more 27%, start 40%). New frames go at the end, so HELD keeps its numbers.
+FR2 = {
+"more": [
+ ("{a} people were sitting in a boat. {b} more got in at the next ghat. How many people are in the boat now?", "नाव में {a} लोग बैठे थे। अगले घाट पर {b} लोग और चढ़े। अब नाव में कितने लोग हैं?", "Naav mein {a} log baithe the. Agle ghaat par {b} log aur chadhe. Ab naav mein kitne log hain?"),
+ ("A class had {a} students. This week {b} new students joined. How many students does the class have now?", "एक कक्षा में {a} छात्र थे। इस हफ़्ते {b} नए छात्र आ गए। अब कक्षा में कितने छात्र हैं?", "Ek class mein {a} chhatra the. Is hafte {b} naye chhatra aa gaye. Ab class mein kitne chhatra hain?"),
+ ("{a} birds were on a tree. {b} more came and sat there. How many birds are on the tree now?", "पेड़ पर {a} चिड़ियाँ थीं। {b} चिड़ियाँ और आकर बैठ गईं। अब पेड़ पर कितनी चिड़ियाँ हैं?", "Ped par {a} chidiya thi. {b} chidiya aur aakar baith gayi. Ab ped par kitni chidiya hain?"),
+ ("A truck was carrying {a} {o}. {b} more were loaded on it. How many {o} is the truck carrying now?", "ट्रक में {a} {o} [थे/थीं]। उसमें {b} और [लादे गए/लादी गईं]। अब ट्रक में कितन[े/ी] {o} हैं?", "Truck mein {a} {o} [the/thi]. Usmein {b} aur [laade gaye/laadi gayi]. Ab truck mein kitn[e/i] {o} hain?"),
+ ("{a} people were in a metro coach. The doors opened and {b} more stepped on. How many people are in the coach?", "मेट्रो के डिब्बे में {a} लोग थे। दरवाज़ा खुला और {b} लोग और चढ़ गए। डिब्बे में अब कितने लोग हुए?", "Metro ke dibbe mein {a} log the. Darwaza khula aur {b} log aur chadh gaye. Dibbe mein ab kitne log hue?"),
+ ("{n} had {a} rupees in a piggy bank and put in {b} rupees more. How much money is in the piggy bank?", "{n} की गुल्लक में {a} रुपये थे। {n} ने उसमें {b} रुपये और डाले। गुल्लक में कितने रुपये हो गए?", "{n} ki gullak mein {a} rupaye the. {n} ne usmein {b} rupaye aur daale. Gullak mein kitne rupaye ho gaye?"),
+ ("{a} children were playing in the park. {b} friends joined the game. How many children are playing now?", "पार्क में {a} बच्चे खेल रहे थे। {b} दोस्त भी खेल में शामिल हो गए। अब कितने बच्चे खेल रहे हैं?", "Park mein {a} bachche khel rahe the. {b} dost bhi khel mein shaamil ho gaye. Ab kitne bachche khel rahe hain?")],
+"left": [
+ ("{a} people were in a metro coach. The doors opened and {b} of them got down. How many people are in the coach?", "मेट्रो के डिब्बे में {a} लोग थे। दरवाज़ा खुला और {b} लोग उतर गए। डिब्बे में अब कितने लोग बचे?", "Metro ke dibbe mein {a} log the. Darwaza khula aur {b} log utar gaye. Dibbe mein ab kitne log bache?"),
+ ("{a} birds were on a tree. {b} flew away. How many birds are on the tree now?", "पेड़ पर {a} चिड़ियाँ थीं। {b} चिड़ियाँ उड़ गईं। अब पेड़ पर कितनी चिड़ियाँ हैं?", "Ped par {a} chidiya thi. {b} chidiya ud gayi. Ab ped par kitni chidiya hain?"),
+ ("A truck was carrying {a} {o}. {b} were taken off it. How many {o} is the truck carrying now?", "ट्रक में {a} {o} [थे/थीं]। उसमें से {b} [उतारे गए/उतारी गईं]। अब ट्रक में कितन[े/ी] {o} हैं?", "Truck mein {a} {o} [the/thi]. Usmein se {b} [utaare gaye/utaari gayi]. Ab truck mein kitn[e/i] {o} hain?")],
+"start": [
+ ("{a} birds flew off a tree and {b} are still sitting on it. How many birds were on the tree at first?", "पेड़ से {a} चिड़ियाँ उड़ गईं और {b} अब भी बैठी हैं। पहले पेड़ पर कितनी चिड़ियाँ थीं?", "Ped se {a} chidiya ud gayi aur {b} ab bhi baithi hain. Pehle ped par kitni chidiya thi?"),
+ ("A farmer sold {a} {o} and still has {b}. How many {o} did the farmer have before selling any?", "किसान ने {a} {o} बेच [दिए/दीं] और उसके पास {b} [रह गए/रह गईं]। बेचने से पहले किसान के पास कितन[े/ी] {o} [थे/थीं]?", "Kisaan ne {a} {o} bech [diye/di] aur uske paas {b} reh [gaye/gayi]. Bechne se pehle kisaan ke paas kitn[e/i] {o} [the/thi]?"),
+ ("{a} students have gone home and {b} are still in the class. How many students came to class today?", "कक्षा से {a} छात्र घर जा चुके हैं और {b} अभी बैठे हैं। आज कक्षा में कुल कितने छात्र आए थे?", "Class se {a} chhatra ghar ja chuke hain aur {b} abhi baithe hain. Aaj class mein kul kitne chhatra aaye the?"),
+ ("{n} has read {a} pages of a book and {b} pages are still to be read. How many pages does the book have?", "{n} ने किताब के {a} पन्ने पढ़ लिए हैं और {b} पन्ने पढ़ने बाकी हैं। किताब में कुल कितने पन्ने हैं?", "{n} ne kitaab ke {a} panne padh liye hain aur {b} panne padhne baaki hain. Kitaab mein kul kitne panne hain?"),
+ ("{k} took {a} {o} from {n}, and {n} was left with {b}. How many {o} did {n} have before that?", "{k} ने {n} से {a} {o} ले [लिए/लीं], तो {n} के पास {b} [बचे/बचीं]। उससे पहले {n} के पास कितन[े/ी] {o} [थे/थीं]?", "{k} ne {n} se {a} {o} le [liye/li], to {n} ke paas {b} bach[e/i]. Usse pehle {n} ke paas kitn[e/i] {o} [the/thi]?"),
+ ("{a} litres of water were used from a tank and {b} litres remain. How much water was in the tank to begin with?", "टंकी से {a} लीटर पानी खर्च हुआ और {b} लीटर बचा है। शुरू में टंकी में कितना पानी था?", "Tanki se {a} litre paani kharch hua aur {b} litre bacha hai. Shuru mein tanki mein kitna paani tha?")],
+}
 HELD = {("left", 5), ("more", 3), ("times", 5), ("share", 2), ("start", 3), ("diff", 3), ("left_then_more", 1), ("groups_then_left", 2), ("groups_then_more", 2), ("more_then_left", 2)}
 SAY = {"en": ["The answer is {x}.", "So it is {x}."], "hi": ["उत्तर {x} है।", "यानी {x}।"], "hl": ["Jawab {x} hai.", "Yaani {x}."]}
 WEIGHT = {"left": 1.5, "more": 1.5, "start": 1.4, "left_then_more": 1.3, "groups_then_left": 1.3, "diff": .8, "need": .7, "change": .7, "three": .5, "left_twice": .6, "more_then_left": .9, "groups_then_more": .9}
@@ -155,7 +178,10 @@ def fill(t, d, lang, thing, n, k, r):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--per", type=int, default=300, help="rows of one kind, all languages, before the weight")
+    ap.add_argument("--v2", action="store_true", help="add the FR2 frames and write wordproblems_v2")
     a = ap.parse_args()
+    out_dir = OUT.with_name("wordproblems_v2") if a.v2 else OUT
+    all_frames = {k: v + FR2.get(k, []) if a.v2 else v for k, v in FR.items()}
     from anulm.inference import calc_steps  # noqa: F401  (same expression syntax as the app)
     mask = lambda q: re.sub(r"[^\w\u0900-\u097f ]+", " ", re.sub(r"\d+", "0", q.lower())).split()
     runs = lambda q, n=7: {tuple(mask(q)[i:i + n]) for i in range(len(mask(q)) - n + 1)}
@@ -164,9 +190,9 @@ def main():
         for l in open(ROOT / f"data/reasoning/wordgate_v1/{f}.jsonl", encoding="utf-8"):
             tests |= runs(json.loads(l)["q"])
     r, out, seen, hit = random.Random(1219), {"train": [], "validation": []}, set(), collections.Counter()
-    for kind, frames in FR.items():
+    for kind, frames in all_frames.items():
         for li, lang in enumerate(("en", "hi", "hl")):
-            want = int(a.per * WEIGHT.get(kind, 1.0))
+            want = int(a.per * WEIGHT.get(kind, 1.0) * len(frames) / len(FR[kind]))      # as many rows a frame in v2 as in v1
             for j in range(want):
                 fi = j % len(frames)
                 if (kind, fi) in HELD and j >= 6 * len(frames):       # held-out frames: a few rows each
@@ -183,14 +209,14 @@ def main():
                     continue
                 ans = f"<<{E[kind].format(**d)}={x}>> " + r.choice(SAY[lang]).format(x=x)
                 out["validation" if (kind, fi) in HELD else "train"].append(
-                    {"question": q, "answer": ans, "lang": "hi" if lang == "hi" else "en", "language": lang, "kind": kind, "key": str(x), "frame": fi, "src": "anulm_written", "gen": "build_wordproblems_v1"})
-    OUT.mkdir(parents=True, exist_ok=True)
+                    {"question": q, "answer": ans, "lang": "hi" if lang == "hi" else "en", "language": lang, "kind": kind, "key": str(x), "frame": fi, "src": "anulm_written", "gen": "build_wordproblems_" + ("v2" if a.v2 else "v1")})
+    out_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in out.items():
         r.shuffle(rows)
-        with open(OUT / f"{name}.jsonl", "w", encoding="utf-8", newline="\n") as f:
+        with open(out_dir / f"{name}.jsonl", "w", encoding="utf-8", newline="\n") as f:
             f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
         print(name, len(rows), dict(collections.Counter(x["kind"] for x in rows)), dict(collections.Counter(x["language"] for x in rows)))
-    print("frames", sum(map(len, FR.values())), "held", len(HELD), "| rows dropped for a shared 7-word run with the tests:", dict(hit))
+    print("frames", sum(map(len, all_frames.values())), "held", len(HELD), "| rows dropped for a shared 7-word run with the tests:", dict(hit))
 
 
 if __name__ == "__main__":
