@@ -9,6 +9,14 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 11 v18 data -> v18 training overnight -> morning: v18 vs v17, export, HF `v18/`. Beside it on CPU: 13, 8, 7.
 Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to HF in their own `v<N>/` folder (owner's yes, 18 Dec).
 
+## Where it stands (19 Dec, 07:30)
+
+- [ ] v18 training: stopped at step 2,600 when the app closed (04:41), resumed from step 2,500; then v18 vs v17 (automatic).
+- [x] Study questions, Classes 7-10: all 1,127 rows read, 191 dropped, 936 left (`reviewed_drops_v1.json`).
+- [ ] Classes 1-5 questions, then language_v1: the qwen3 judge starts by itself after the v18 check; then read every row.
+- [ ] Class 12 questions (352 rows): not fully read; do it before any training on them (Class 11-12 is paused).
+- [x] `mac/full-app-study` merged into `pc/sdk-model` and pushed (288d2a5). Its learning-agents jobs stay on hold.
+
 ## Needs Pawan (left undone; work moves on to the next task)
 
 Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed here and skipped.
