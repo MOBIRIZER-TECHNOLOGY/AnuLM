@@ -58,4 +58,29 @@ class RagGraphTest {
         assertEquals(Filter(classNo = 10, subject = "maths"), seen)
         assertTrue(r.state.search!!.fellBack)
     }
+
+    private fun paged(page: String?) = Hit("c2", "गोले का आयतन (4/3) π r³ होता है, r त्रिज्या है।", 12, "आयतन", "गोले का आयतन", "hi",
+        "own_book", page, 1.0, 1, 1, 0.6, 2, true)
+
+    @Test fun bookWithoutAMatchSaysSoAndDoesNotAskTheModel() = runBlocking {
+        val g = RagGraph.book(retriever(hit("unrelated", accepted = false)), { _, _ -> error("the model must not be asked") })
+        val hi = g.run(RagState("भारत की राजधानी क्या है")).state
+        assertTrue(hi.notFound)
+        assertEquals(RagGraph.NOT_FOUND_HI, hi.final)
+        assertEquals(RagGraph.NOT_FOUND_EN, g.run(RagState("what is the capital of India")).state.final)
+    }
+
+    @Test fun bookAnswerShowsThePageOfTheBestHit() = runBlocking {
+        val g = RagGraph.book(retriever(paged("112"), paged("113"), paged("112")), { _, _ -> "गोले का आयतन (4/3) π r³ होता है, r त्रिज्या है।" })
+        val s = g.run(RagState("गोले का आयतन")).state
+        assertEquals(listOf("112", "113"), s.pages)
+        assertTrue(s.final!!.endsWith("\n(पेज 112)"))
+    }
+
+    @Test fun bookNeverInventsAPageOrCitesAnUnsupportedAnswer() = runBlocking {
+        val noPage = RagGraph.book(retriever(paged(null)), { _, _ -> "गोले का आयतन (4/3) π r³ होता है, r त्रिज्या है।" }).run(RagState("गोले का आयतन")).state
+        assertEquals("गोले का आयतन (4/3) π r³ होता है, r त्रिज्या है।", noPage.final)
+        val wrong = RagGraph.book(retriever(paged("112")), { _, _ -> "प्रकाश संश्लेषण में पौधे सूर्य के प्रकाश से भोजन बनाते हैं" }).run(RagState("गोले का आयतन")).state
+        assertTrue(wrong.final!!.startsWith("पक्का नहीं: ") && "112" !in wrong.final!!)
+    }
 }

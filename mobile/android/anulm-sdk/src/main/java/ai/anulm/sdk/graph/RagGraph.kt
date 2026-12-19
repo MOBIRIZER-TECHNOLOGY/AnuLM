@@ -23,6 +23,10 @@ data class RagState(
     /** The accepted hits (empty before retrieve). */
     val hits: List<Hit> get() = search?.accepted.orEmpty()
     val notSure: Boolean get() = supported == false
+    /** The search ran and nothing in the book was close enough to the question. */
+    val notFound: Boolean get() = search != null && hits.isEmpty()
+    /** The pages of the accepted hits, best first, each once (empty when the pack has no page numbers). */
+    val pages: List<String> get() = hits.mapNotNull { it.page?.trim()?.ifEmpty { null } }.distinct()
 }
 
 /** Finds book text for a question. [PackStore] is one: see [RagGraph.storeRetriever]. */
@@ -58,10 +62,15 @@ class WordSupport(private val minOverlap: Double = 0.5, private val minWords: In
  *  - answer: the [Answerer] with the accepted hits.
  *  - check: [SupportCheck]; an unsupported answer (or one with no accepted book text) is marked
  *    "पक्का नहीं" (question in Devanagari) or "Not sure" (otherwise).
+ *
+ * [book] is the stricter graph for a child's own book: with no accepted hit it says "not in this book" and the model is
+ * not asked at all, and a supported answer ends with the page it came from.
  */
 object RagGraph {
     const val NOT_SURE_HI = "पक्का नहीं"
     const val NOT_SURE_EN = "Not sure"
+    const val NOT_FOUND_HI = "यह किताब में नहीं मिला।"
+    const val NOT_FOUND_EN = "I could not find this in the book."
 
     fun build(retriever: Retriever, answerer: Answerer, check: SupportCheck = WordSupport(), maxSteps: Int = 8): Graph<RagState> =
         StateGraph<RagState>()
@@ -78,9 +87,36 @@ object RagGraph {
             .addEdge("check", END)
             .compile(maxSteps)
 
+    /** Answers from the book only: retrieve -> (nothing accepted: "not in the book", END) | answer -> check -> END. */
+    fun book(retriever: Retriever, answerer: Answerer, check: SupportCheck = WordSupport(), maxSteps: Int = 8): Graph<RagState> =
+        StateGraph<RagState>()
+            .addNode("retrieve") { s ->
+                val r = s.copy(search = retriever.retrieve(s.question, s.filter))
+                if (r.notFound) r.copy(supported = false, final = if (hindi(s.question)) NOT_FOUND_HI else NOT_FOUND_EN) else r
+            }
+            .addNode("answer") { s -> s.copy(answer = answerer.answer(s.question, s.hits)) }
+            .addNode("check") { s ->
+                val a = s.answer.orEmpty()
+                val ok = a.isNotBlank() && check.supported(s.question, a, s.hits)
+                s.copy(supported = ok, final = if (ok) cite(s.question, a, s.pages) else mark(s.question, a))
+            }
+            .addEdge(START, "retrieve")
+            .addConditionalEdges("retrieve", setOf("answer", END)) { s -> if (s.notFound) END else "answer" }
+            .addEdge("answer", "check")
+            .addEdge("check", END)
+            .compile(maxSteps)
+
+    private fun hindi(text: String) = text.any { it in 'ऀ'..'ॿ' }
+
+    /** The answer with "(पेज 12)" / "(page 12)" under it: the best hit's page, or nothing when the pack has none. */
+    fun cite(question: String, answer: String, pages: List<String>): String {
+        val p = pages.firstOrNull() ?: return answer
+        return answer + if (hindi(question)) "\n(पेज $p)" else "\n(page $p)"
+    }
+
     /** "पक्का नहीं: <answer>" or "Not sure: <answer>" by the question's script. */
     fun mark(question: String, answer: String): String {
-        val tag = if (question.any { it in 'ऀ'..'ॿ' }) NOT_SURE_HI else NOT_SURE_EN
+        val tag = if (hindi(question)) NOT_SURE_HI else NOT_SURE_EN
         return if (answer.isBlank()) tag else "$tag: $answer"
     }
 
