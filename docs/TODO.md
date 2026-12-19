@@ -31,10 +31,9 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] `wordproblems_v1` (10,590 own rows): short check run `wp_check` raised dev from 40.0% to 71.1%; still weak: "more came" 27%, "how many at first" 40%.
 - [x] v19 = v18's mix + `wordproblems_v2`: word problems 77.8% on dev (v18 40.0%), reasoning 98.9%, tool choice 93.6 / 81.4 / 76.6% on the v16 / v17 / v18 sets. Below 90%: gate test not run, not uploaded (docs/RESULTS.md).
 - [ ] v20 = v19's mix + `wordproblems_v3` (18,000 stories built from events) + tool choice v20 (timer, alarm, reminder from parts). The gate test runs only if dev reaches 90%.
-- [x] Classes 1-5 read by hand: 253 rows, all sums right, 19 dropped; class1_9_qa_v1 is now 800 rows (REVIEW_class1_9_qa_v1.md). The public copy on Hugging Face and
-  `C:/workspace/AnuLM-data` still have the older 819 rows, and not yet `wordproblems_v3` and `toolchoice_v20`.
+- [x] Classes 1-5 read by hand: 253 rows, all sums right, 19 dropped; class1_9_qa_v1 is now 800 rows (REVIEW_class1_9_qa_v1.md).
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the
-  question in language_v1, hindi_reading_v1 and hindi_grammar_v1; before, training would have lost them. The public copies of the two Hindi sets still have the old layout.
+  question in language_v1, hindi_reading_v1 and hindi_grammar_v1; before, training would have lost them.
 - [x] `english_own_v1`: 181 own rows for 53 topics; with language_v1 every English topic of Classes 1-10 has a row (REVIEW_english_own_v1.md).
 - [x] Public dataset toonist/AnuLM-data updated with Pawan's yes (19 Dec, commit 913e450): Class 1-9 and Hindi sets corrected; word problems v3, tool choice v20, language_v1 and english_own_v1 added. All 28 files downloaded without signing in and identical. Its `code/` folder is still commit 083aae6.
 - [x] One clean data folder in **one row format**: `C:/workspace/AnuLM-data` (`tools/build_data_root.py`, `anulm/data/standard.py`).
