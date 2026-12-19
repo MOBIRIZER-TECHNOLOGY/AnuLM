@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(ROOT / "edtech" / "qa"))
-from gen_chunk_qa_v18 import ask                      # noqa: E402
+from anulm.data.ask import as_asked                   # noqa: E402
 from anulm.data.licences import check_rows            # noqa: E402
 import check_qa as cq                                 # noqa: E402
 
@@ -406,12 +406,12 @@ def finish(a):
         keep.append(r)
     rows = keep
 
-    val = [r for r in rows if int(hashlib.sha256(r["id"].encode()).hexdigest(), 16) % 25 == 0]
+    val = [r for r in rows if int(hashlib.sha256((r.get("passage_id") or r["id"]).encode()).hexdigest(), 16) % 25 == 0]   # a passage stays on one side
     train = [r for r in rows if r not in val]
     for name, part in (("train", train), ("validation", val), ("dropped", dropped)):
         with open(OUT / f"{name}.jsonl", "w", encoding="utf-8", newline="\n") as f:
             for r in part:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+                f.write(json.dumps(r if name == "dropped" else as_asked(r), ensure_ascii=False) + "\n")
     stats = {"eval_files": len(files), "train": len(train), "validation": len(val), "dropped": dict(why),
              "by_class_subject": dict(collections.Counter(f"{r['class']} {r['subject']}" for r in rows)),
              "by_kind": dict(collections.Counter(r["kind"] for r in rows)),

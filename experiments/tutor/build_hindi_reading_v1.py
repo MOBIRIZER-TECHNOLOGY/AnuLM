@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "edtech" / "qa"), str(Path(__file__).resolve().parent)]
 import check_qa as cq                                    # noqa: E402
+from anulm.data.ask import as_asked                 # noqa: E402
 from anulm.data.licences import check_rows               # noqa: E402
 from build_primary_maths_v1 import eval_filter           # noqa: E402
 
@@ -194,7 +195,7 @@ def main():
     held = {r["id"] for r in rows if int(hashlib.sha256((r.get("passage_id") or r["id"]).encode()).hexdigest(), 16) % 12 == 0}
     for name, part in (("train", [r for r in rows if r["id"] not in held]), ("validation", [r for r in rows if r["id"] in held])):
         with open(OUT / f"{name}.jsonl", "w", encoding="utf-8", newline="\n") as f:
-            f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in part)
+            f.writelines(json.dumps(as_asked(x), ensure_ascii=False) + "\n" for x in part)
     print(f"rows {len(rows)} (train {len(rows) - len(held)}, validation {len(held)}); passages {len({r['passage_id'] for r in rows if 'passage_id' in r})}; "
           f"kinds {dict(collections.Counter(r['kind'] for r in rows))}; by class {dict(sorted(collections.Counter(r['class'] for r in rows).items()))}")
 

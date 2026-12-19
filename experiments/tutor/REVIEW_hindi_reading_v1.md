@@ -12,3 +12,6 @@ outside text). Data: `data/edtech/hindi_reading_v1/` (not in git). Written and c
   passage, and no passage is on both the train and validation side.
 - **Limits:** very small. The literature topics (Class 9-10 prose and poetry lessons) are not covered, because those books are
   all rights reserved. Names and places in the letters are invented.
+
+**Fixed 19 Dec 2026, before any training:** the passage was only in a field of its own, which the trainer does not read. It is now part of
+the question (`anulm/data/ask.py`).
