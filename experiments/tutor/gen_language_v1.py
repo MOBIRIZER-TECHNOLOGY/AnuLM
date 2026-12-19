@@ -215,12 +215,12 @@ def gen(a):
                 print(f"{i}/{len(todo)}  {(time.time() - t0) / i:.1f} s/job", flush=True)
 
 
-def ask_full(model, p, seed, temperature, schema=SCHEMA, num_ctx=8192):
+def ask_full(model, p, seed, temperature, schema=SCHEMA, num_ctx=8192, num_predict=-1):
     """ask() returns only `items`; reading jobs also need `passage`, so this keeps the whole reply."""
     import urllib.request
     from gen_chunk_qa_v18 import URL
     body = {"model": model, "stream": False, "think": False, "format": schema,
-            "options": {"temperature": temperature, "num_ctx": num_ctx, "seed": seed},
+            "options": {"temperature": temperature, "num_ctx": num_ctx, "seed": seed, "num_predict": num_predict},
             "messages": [{"role": "user", "content": p}]}
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as f:
@@ -251,7 +251,8 @@ def judge_prompt(g: dict) -> str:
 
 def judge(a):
     raw, jf = OUT / "raw.jsonl", OUT / "judge.jsonl"
-    done = {json.loads(l)["job"] for l in open(jf, encoding="utf-8")} if jf.exists() else set()
+    old = [json.loads(l) for l in open(jf, encoding="utf-8")] if jf.exists() else []
+    done = {r["job"] for r in old if not r.get("error")}          # a job that failed is judged again; finish() takes its last line
     todo = [json.loads(l) for l in open(raw, encoding="utf-8")]
     todo = [g for g in todo if g["items"] and g["job"] not in done and g["subject"] not in SKIP_SUBJECTS]
     print(f"to judge: {len(todo)}", flush=True)
@@ -259,11 +260,12 @@ def judge(a):
     with open(jf, "a", encoding="utf-8", newline="\n") as f:
         for i, g in enumerate(todo, 1):
             wait_free()
-            try:
-                v = ask_full(a.model, judge_prompt(g), seed=0, temperature=0.0, schema=JSCHEMA)
-                err = None
-            except Exception as e:
-                v, err = {"items": [], "copied": None}, str(e)[:200]
+            for seed in (0, 1):             # the model sometimes never ends a reply: a length limit, then one more try
+                try:
+                    v, err = ask_full(a.model, judge_prompt(g), seed=seed, temperature=0.3 * seed, schema=JSCHEMA, num_predict=2500), None
+                    break
+                except Exception as e:
+                    v, err = {"items": [], "copied": None}, str(e)[:200]
             f.write(json.dumps({"job": g["job"], "items_hash": hashlib.sha256(json.dumps(g["items"], ensure_ascii=False).encode()).hexdigest()[:16],
                                 "copied": v.get("copied"), "verdicts": v.get("items", []), **({"error": err} if err else {})},
                                ensure_ascii=False) + "\n")

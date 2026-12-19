@@ -114,7 +114,20 @@ What the pilots and the first run showed (why these rules):
   boys"; "Raju has 8 balls ... to give 16 balls"; a symmetry topic answered with a division; 5000 cows on one farm.
   Many questions are plain add / subtract sums whatever the topic. -> the judge now reads every primary maths row.
 
-Counts for Classes 1-5 and the final totals: to be added after the judge pass.
+**Classes 1-5, after the judge pass (19 Dec 2026).** The judge kept 253 rows that also passed the checks; all 253 were read by hand. Every sum is
+right. 19 were dropped (`reviewed_drops_v1.json`): 5 with wrong Hindi grammar ("पानी का बोतल था"), 4 whose answer names the wrong unit
+("21 सिक्के" for 21 pictures), 9 whose story makes no sense (cycling at 3 km/h, a 3/4-rupee purchase), 1 wrong fact (houses of sand).
+
+| Class | maths en | maths hi | EVS en |
+|---|---|---|---|
+| 1 | 17 | 10 | - |
+| 2 | 21 | 3 | - |
+| 3 | 24 | 13 | 30 |
+| 4 | 20 | 9 | 30 |
+| 5 | 12 | 9 | 36 |
+
+Total: 800 rows (763 train, 37 validation): 234 in Classes 1-5 and 566 in Classes 7-9. There is no Hindi EVS, Class 2 Hindi maths is only 3 rows,
+and Class 6 is not in this set. Many sums are plain add or take-away stories; `primary_maths_v1` covers the other topics.
 
 ## Eval sets and duplicates
 
