@@ -125,7 +125,7 @@ def main():
     (out / "LICENSES.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     words = (dst / "README.md").read_text(encoding="utf-8")
     gb, left = s["bytes"] / 1e9, "; ".join(f"{n:,} rows of {k} ({why})" for k, v in removed.items() for why, n in v.items())
-    head = ["---", "pretty_name: AnuLM clean data", "license: other", "license_name: per-row-licences", "license_link: LICENSES.md", "language: [hi, en]",
+    head = ["---", "pretty_name: AnuLM clean data", "license: other", "license_name: per-row-licences", "license_link: https://huggingface.co/datasets/toonist/AnuLM-data/blob/main/LICENSES.md", "language: [hi, en]",
             "task_categories: [text-generation, question-answering, automatic-speech-recognition, visual-question-answering]",
             "tags: [hindi, hinglish, education, code]", "size_categories: [10M<n<100M]", "viewer: false", "---", "",
             "# AnuLM: everything needed to train it again", "",
