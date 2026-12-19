@@ -29,4 +29,4 @@ Classes 1-10: 35, 38, 43, 33, 21, 48, 56, 66, 45, 65. Own work (`anulm_written`,
 
 - Where school books differ, the common school answer is given (8 karak, 6 samas, 8 sentence types by meaning; nouns 3 or 5).
 - No reading passages, poems, letters or essays. Those Hindi topics still have no usable rows.
-- Small set: 4-14 rows per topic.
+- Small set: 4-15 rows per topic.
