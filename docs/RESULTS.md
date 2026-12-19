@@ -3019,3 +3019,20 @@ flatters v20. On new verbs most misses have the wrong sign (won 213 -> minus): i
 12 misses are English stories with two actions under one subject ("had 34 rupees and spent 21"), a form v3 does not have. On the v16 tool
 set, "X samajh nahi aaya, help karo" now often goes to `unsupported` (20 of 33 misses). The gate stories were not read; only the scores by
 kind and language were seen. Logs: logs/overnight/v20_scores.log, logs/reasoning/v20_v3val.jsonl.
+
+
+## Two answer styles for word problems (20 Dec 2026, short checks)
+
+Same 51,034 rows (v2 + v3 + v4), 1,200 steps each from the phone base. `wp4_all` gives the sum; `wp4_why` first says what changed
+("17 less, 32 more."). Validation sets only; the gate test was not run. Neither is a release: v20 had 4,000 steps.
+
+| measure | wp4_all | wp4_why | right only in all / only in why | v20 |
+|---|---|---|---|---|
+| dev (135) | 77.0% | 77.0% | 20 / 20 | 91.1% |
+| v3 validation, verbs never trained on (300) | 57.3% | 62.7% | 38 / 54 (p 0.12) | 79.0% |
+| v4 validation, new verbs and sentences (300) | 49.0% | 54.0% | 35 / 50 (p 0.13) | - |
+| reasoning with calculator steps (645) | 89.8% | 93.2% | 23 / 45 (p 0.01) | 98.9% |
+
+A small lead for saying the changes first, not certain on any one word-problem set. v21 uses it, starts from v20's adapter
+(`omni_train.py --lora-from`, same phone base, so it still exports) and takes tool choice v21. The gate test runs only if v21 reaches 90% on
+dev and 85% on new verbs. Logs: logs/overnight/wp4_scores.log, logs/overnight/v21_scores.log.

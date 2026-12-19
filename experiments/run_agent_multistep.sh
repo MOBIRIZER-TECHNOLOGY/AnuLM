@@ -182,6 +182,13 @@ elif [ "$MODE" = wp4_all ] || [ "$MODE" = wp4_why ]; then
   W4=data/reasoning/wordproblems_v4_${MODE#wp4_}
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:$W4/train.jsonl:0.50:8 --held words=$W4/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v20_train.jsonl:0.08:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_$MODE.pt; STEPS=1200; EXTRA="--eval-every 200 --log-every 25 --resume"
+elif [ "$MODE" = v21 ]; then
+  # Starts from v20's adapter on the same phone base (--lora-from), so it still exports as base + one adapter. Word problems v2 + v3 + v4
+  # with what went and what came said first (wp4_why beat wp4_all on new verbs and reasoning, level on dev) + tool choice v21 (study questions).
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  W4=data/reasoning/wordproblems_v4_why
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:$W4/train.jsonl:0.50:8 --held words=$W4/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v21_train.jsonl:0.10:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v21.pt; STEPS=4000; EXTRA="--lora-from ckpt_agent_multistep_v20.pt --eval-every 200 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat

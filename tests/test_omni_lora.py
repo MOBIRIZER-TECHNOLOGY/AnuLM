@@ -115,6 +115,30 @@ def test_a_resume_restores_the_trained_adapters():
     assert (want - got).abs().max().item() < 1e-5
 
 
+def test_lora_from_starts_at_the_earlier_run_and_refuses_another_base():
+    import pytest
+
+    from anulm.lora import merged_state_dict
+    from anulm.multimodal.omni_train import start_adapters_from, weights_to_save
+    cfg, sd = _base()
+    old = _adapted(cfg, sd)
+    x = _one_step(old, cfg)
+    st = weights_to_save(old)
+    st["model"] = merged_state_dict(old)
+    st["model"].update({k: v for k, v in sd.items() if k.endswith("expert_bias")})      # as balance_router keeps it
+    new = _adapted(cfg, sd)
+    start_adapters_from(new, st)
+    plain = AnuLM(cfg).eval()
+    plain.load_state_dict(st["model"])
+    with torch.no_grad():
+        assert torch.allclose(new.eval()(x)[0], plain(x)[0], atol=1e-4)
+    other = {k: v + 0.1 if k.endswith("query_key_value.weight") else v for k, v in sd.items()}
+    with pytest.raises(SystemExit):
+        start_adapters_from(_adapted(cfg, other), st)
+    with pytest.raises(SystemExit):
+        start_adapters_from(_adapted(cfg, sd), {"model": sd})
+
+
 def test_a_full_run_resumes_as_before():
     from anulm.multimodal.omni_train import restore_weights, weights_to_save
     cfg, sd = _base()

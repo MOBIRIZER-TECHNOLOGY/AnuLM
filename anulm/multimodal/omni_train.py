@@ -498,7 +498,24 @@ def setup_lora(model, args) -> int:
         else DEFAULT_TARGETS
     n = apply_lora(model, r=args.lora_r, alpha=args.lora_alpha, targets=targets)
     print(f"{n} adapters on {', '.join(targets)} | {summarise(model)}", flush=True)
+    if getattr(args, "lora_from", None):
+        from anulm.model import load_checkpoint
+        start_adapters_from(model, load_checkpoint(args.lora_from, "cpu"), args.lora_from)
     return n
+
+
+@torch.no_grad()
+def start_adapters_from(model, ck: dict, name: str = "checkpoint") -> None:
+    """Start from the adapters of an earlier run on the same base, --lora-r and --lora-alpha. The base stays the phone's, so the
+    result still exports as base + one adapter. Base + adapters must give the earlier checkpoint's merged weights."""
+    from anulm.lora import load_lora, lora_state_dict, merged_state_dict
+    if set(ck.get("lora") or ()) != set(lora_state_dict(model)):
+        raise SystemExit(f"--lora-from {name}: its adapters are not on the same layers")
+    load_lora(model, ck["lora"])
+    off = [k for k, v in merged_state_dict(model).items() if not torch.allclose(v.float().cpu(), ck["model"][k].float().cpu(), atol=1e-4)]
+    if off:
+        raise SystemExit(f"--lora-from {name}: not trained on this base or with another alpha ({len(off)} weights differ, {off[:2]})")
+    print(f"adapters start from {name}", flush=True)
 
 
 def optimizer_groups(model, projectors, args) -> list[dict]:
@@ -559,7 +576,8 @@ def recipe_of(args, tasks) -> dict:
             **({"distill": sorted(args.distill), "distill_alpha": args.distill_alpha}
                if getattr(args, "distill", None) else {}),
             **({"max_ratio": sorted(args.max_ratio)} if getattr(args, "max_ratio", None) else {}),
-            **({"lora": [args.lora_r, args.lora_alpha, args.lora_targets]} if getattr(args, "lora_r", 0) else {})}
+            **({"lora": [args.lora_r, args.lora_alpha, args.lora_targets]} if getattr(args, "lora_r", 0) else {}),
+            **({"lora_from": args.lora_from} if getattr(args, "lora_from", None) else {})}
 
 
 def train(args) -> None:
@@ -726,6 +744,7 @@ def main() -> None:
                    help="train rank-r adapters on attention only (base and projectors frozen); 0: full training")
     p.add_argument("--lora-alpha", type=float, default=32.0)
     p.add_argument("--lora-targets", help="comma-separated Linear name suffixes (default: anulm.lora.DEFAULT_TARGETS)")
+    p.add_argument("--lora-from", help="start the adapters from this earlier run on the same --ckpt (fresh optimizer)")
     p.add_argument("--stop-after", type=int, default=0,
                    help="stop at this step (keeping --steps' LR schedule), for short A/B probes")
     p.add_argument("--distill", action="append",
