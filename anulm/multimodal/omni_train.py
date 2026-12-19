@@ -511,6 +511,7 @@ def start_adapters_from(model, ck: dict, name: str = "checkpoint") -> None:
     from anulm.lora import load_lora, lora_state_dict, merged_state_dict
     if set(ck.get("lora") or ()) != set(lora_state_dict(model)):
         raise SystemExit(f"--lora-from {name}: its adapters are not on the same layers")
+    model.to(next(model.parameters()).device)           # apply_lora makes the adapters on the CPU, the model may be on the GPU
     load_lora(model, ck["lora"])
     off = [k for k, v in merged_state_dict(model).items() if not torch.allclose(v.float().cpu(), ck["model"][k].float().cpu(), atol=1e-4)]
     if off:
