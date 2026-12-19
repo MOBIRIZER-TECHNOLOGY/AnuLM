@@ -21,7 +21,8 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 
 - primary_maths_v1: 664 own rows, Classes 1-5, 34 topics the local model ignored.
 - hindi_grammar_v1: 450 own rows, Classes 1-10. The local model's Hindi (410 items) is dropped from language_v1.
-- Still no usable Hindi rows for reading, poems, letters and essays.
+- hindi_reading_v1: 76 own rows, Classes 3-10 (16 passages and poems, 18 letters and paragraphs).
+- language_v1 English: 160 items dropped by hand before the judge.
 - Running: v18 training to step 3,000, then validation, then the Class 1-5 and English judges.
 
 ## Needs Pawan (left undone; work moves on to the next task)
@@ -33,7 +34,8 @@ Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed he
 - **Common Voice Hindi, Svarah, LibriSpeech clean-100:** downloads for pronunciation step 2 need a yes.
 - **Bihar Class 6-8 books:** someone with the current books checks the contents page and year against
   docs/BIHAR_6_8_SYLLABUS.md (Class 6 first; it differs most).
-- **Hindi teacher check:** hindi_grammar_v1 (450 rows, Classes 1-10) is our own writing and needs a Hindi teacher's read.
+- **Hindi teacher check:** hindi_grammar_v1 (450 rows) and hindi_reading_v1 (76 rows) are our own writing
+  and need a Hindi teacher's read.
 - **v18 upload to HF `v18/`:** only if v18 beats v17 in the morning check; the coordinator asked to hold it for Pawan's yes.
 
 This PC does the model and SDK work only; the app is built on the Mac (docs/PC_MAC_SYNC.md).
