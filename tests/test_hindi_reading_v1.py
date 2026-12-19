@@ -17,7 +17,7 @@ def test_reading_rows_have_their_passage():
     for r in ROWS:
         assert (r["kind"] == "reading") == bool(r.get("passage"))
         if r["kind"] == "reading":
-            assert len(r["passage"].split()) >= 25 and r["title"]
+            assert len(r["passage"].split()) >= 20 and r["title"]   # the shortest is a six-line poem for Class 3
 
 
 def test_text_is_hindi():
