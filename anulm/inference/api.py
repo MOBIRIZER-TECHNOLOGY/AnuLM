@@ -37,6 +37,7 @@ import io
 import json
 import os
 import queue
+import sys
 import tempfile
 import threading
 import time
@@ -556,6 +557,15 @@ def save_image(url: str) -> str:
     return f.name
 
 
+def safety_card(text: str) -> dict | None:
+    """The child-safety card for a message (mobile/knowledge/child_safety.py): fixed text with helplines, no model."""
+    folder = str(HERE / "mobile" / "knowledge")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    import child_safety
+    return child_safety.check(text)
+
+
 def one_shot_reply(req: ChatRequest, content: str, extra: dict | None = None):
     """A reply that is computed whole (vision, lookup), as a response or a stream."""
     rid, now = f"chatcmpl-{uuid.uuid4().hex[:24]}", int(time.time())
@@ -645,6 +655,10 @@ def chat_completions(req: ChatRequest):
     with `anulm-vision` (an image part in the last user message also selects it)."""
     if req.n != 1:
         raise APIError(400, "Only n=1 is supported.", param="n")
+    if req.messages and req.messages[-1].role == "user":         # before the tools, the lookup and the model
+        card = safety_card(text_of(req.messages[-1].content))
+        if card:
+            return one_shot_reply(req, f"{card['title']}\n\n{card['text']}", {"anulm": {"safety": card["id"]}})
     if req.tools and req.tool_choice != "none":
         reply = tool_reply(req)
         if reply is not None:
@@ -803,6 +817,10 @@ def answer_question(req: AnswerRequest):
     if not req.question.strip():
         raise APIError(400, "question is empty.", param="question")
     t0 = time.time()
+    card = safety_card(req.question)
+    if card:
+        return {"object": "answer", "question": req.question, "answer": f"{card['title']}\n\n{card['text']}", "found": False,
+                "sources": [], "from": "child safety card", "safety": card["id"], "seconds": round(time.time() - t0, 3)}
     with GPU:
         qa = models.reader()
         out = qa.ask(req.question.strip()) if qa else {"answer": "", "sources": []}

@@ -144,6 +144,7 @@ presents a research model and does not mention the free offline study tutor.
 
 1. **Not from MiniMind, but first: child-safety rules** for suicide, abuse, bullying, violence and adult content, in Hindi, English and
    Hinglish, checked before anything else, with fixed replies and helplines (1098, 112). Wording and helplines need a person's check.
+   **Built 19 Dec** (`mobile/knowledge/REVIEW_child_safety.md`): 83% of unseen unsafe messages caught, no normal message blocked.
 2. **A new README opening**: one sentence, one picture of the app, three commands, and a Hindi version. Move the long experiment notes to `docs/`.
 3. **One training table**: stage, command, time, disk, output, expected score; linked to one guide instead of four.
 4. **A starter data set** with its size, so a student can try the whole chain before downloading 139.8 GB.

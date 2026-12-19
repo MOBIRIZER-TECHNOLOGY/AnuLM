@@ -248,7 +248,7 @@ private val CATS = listOf(
 val SAMPLE_QUESTIONS: List<String> get() = CATS.filter { it.icon != Icons.Rounded.TouchApp }
     .flatMap { c -> c.qs.flatMap { listOf(it.en, it.hi) } }
 
-private val HELPLINES = listOf("1800-180-1551", "14555", "1930", "1947", "1098", "112", "108", "181", "101", "100")
+private val HELPLINES = listOf("112", "14416", "1098", "1800-180-1551", "14555", "1930", "1947", "108", "181", "101", "100")
 /** Said when the microphone is refused: what to do instead, kindly. */
 /** The button word for a note's fix (ChatViewModel.noteFix). */
 internal fun fixLabel(fix: String?, lang: String): String? = when (fix) {

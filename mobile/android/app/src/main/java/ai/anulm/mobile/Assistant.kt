@@ -4,18 +4,19 @@ import ai.anulm.sdk.Mel
 import ai.anulm.sdk.Vision
 import ai.anulm.sdk.AnuLMEngine
 import ai.anulm.sdk.AdapterGate
+import ai.anulm.sdk.ChildSafety
 
 /**
  * One question -> one answer, the way the app answers it. The UI and the on-device test runner
  * (DevTools.runScript) both call this, so what is tested is exactly what is shown.
  *
- * Order: no words at all -> a note; the date or time -> the clock; today's news, scores, weather -> "I can't know
+ * Order: a child-safety card (ChildSafety: fixed text with helplines, the model never sees the message); no words at all -> a note; the date or time -> the clock; today's news, scores, weather -> "I can't know
  * that offline" (LiveGuard); arithmetic -> computed exactly; a scanned page; the study packs (a demo's own
  * question, our answer bank, then the reader or the best sentences: AnswerBank); then the knowledge pack's
  * plan: card (checked text), read (the model reads the passages; its short answer is kept only
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
-class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>,
+class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val childSafety: ChildSafety, private val templates: Map<String, String>,
                 val toolCalls: Boolean = false, val multiStep: Boolean = false) {
     enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK, ACT }
 
@@ -34,6 +35,14 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     )
 
     fun langOf(q: String) = kb.langOf(q)
+
+    /** The fixed card for a message about suicide, abuse, violence, bullying, weapons or sexual content, else null. A Hinglish
+     *  message shows the card in Roman letters and reads it aloud in Hindi. */
+    fun safetyCard(q: String): Answer? = childSafety.check(q)?.let { c ->
+        val lang = if (c.lang == "en") "en" else "hi"
+        Answer(Kind.CARD, lang, if (lang == "hi") c.textHi else c.text, roman = c.lang == "hinglish",
+            cards = listOf(Knowledge.Passage(SAFETY_ID + c.id, lang, true, c.title, c.text, emptySet(), emptySet(), emptySet())))
+    }
 
     // ---------------------------------------------------------------- the agent (Agent.kt)
     private val labelSeqs by lazy { Agent.LABELS.map { engine.tok.encode(" $it") + engine.tok.eosId } }
@@ -87,6 +96,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     }
 
     companion object {
+        const val SAFETY_ID = "child_"
         private val LABELS = setOf("unsupported", "answer", "tool")
         private val SNAKE = Regex("""[a-z]+(?:_[a-z]+)+""")
 
@@ -169,6 +179,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** The chat screen's routing: a command becomes actions (the steps); a question, or one sum
      *  alone, goes to [answer] (null). The script mode uses this too, so tests see what users see. */
     fun actionPlan(q: String): List<Agent.Step>? {
+        if (childSafety.check(q) != null) return null        // answer() shows the card
         val steps = try { agent.plan(q) } catch (e: Throwable) { return null }
         val plain = steps.size == 1 && (steps[0].kind == "answer" || steps[0].tool == "calculator")
         return if (plain) null else steps
@@ -182,6 +193,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     @Volatile var page: List<String>? = null
 
     fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }): Answer {
+        safetyCard(raw)?.let { return it }
         val q = sentenceCase(raw.trim())
         val lang = kb.langOf(q)
         if (q.none { it.isLetterOrDigit() }) {
@@ -340,6 +352,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
      *  the question best, shown as the source (no model text). Null when no sentence on the page shares at
      *  least two words with the question, so the normal answer (and the action planner) runs. */
     fun fromPage(raw: String): Answer? {
+        if (childSafety.check(raw) != null) return null      // answer() shows the card
         val p = page ?: return null
         val q = sentenceCase(raw.trim())
         val sentences = p.flatMap { Regex("""(?<=[।.!?])\s+""").split(it) }.filter { it.isNotBlank() }

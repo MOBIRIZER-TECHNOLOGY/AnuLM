@@ -369,7 +369,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 adapter = meta.optBoolean("adapter", false)
             }
             val t0 = System.currentTimeMillis()
-            val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
+            val safety = ai.anulm.sdk.ChildSafety(ctx.assets.open(ai.anulm.sdk.ChildSafety.ASSET).bufferedReader().readText())
+            val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, safety, templates, toolCalls, multiStep)
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
             a.packs = runCatching { StudyPack.loadAll(getApplication()) }.getOrDefault(emptyList())
@@ -472,7 +473,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             val ms = System.currentTimeMillis() - t0
-            val anim = runCatching { Anim.forQuestion(q, res.lang) }.getOrNull()
+            val anim = if (res.cards.any { it.id.startsWith(Assistant.SAFETY_ID) }) null
+                else runCatching { Anim.forQuestion(q, res.lang) }.getOrNull()
             update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms, anim = anim) }
             busy = false
             persist()
@@ -1102,9 +1104,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
             try {
-                val s = withContext(worker) { a.look(bitmap, q) }
-                val lang = a.langOf(q.ifEmpty { "x" })
-                val ans = Assistant.Answer(Assistant.Kind.LOOK, lang, s.text.ifBlank { "…" })
+                val ans = a.safetyCard(q) ?: Assistant.Answer(Assistant.Kind.LOOK, a.langOf(q.ifEmpty { "x" }),
+                    withContext(worker) { a.look(bitmap, q) }.text.ifBlank { "…" })
                 update(id) { it.copy(text = ans.text, answer = ans, pending = false, ms = System.currentTimeMillis() - t0) }
                 persist()
             } catch (e: Throwable) {

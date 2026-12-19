@@ -42,6 +42,8 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 
 Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed here and skipped.
 
+- **Child-safety cards:** a trusted person who knows child protection checks the wording and calls each helpline once
+  (mobile/knowledge/REVIEW_child_safety.md). Draft until then.
 - **StoryWeaver books:** story text and per-book licence need a signed-in account (401 without). Pawan downloads with his
   own account, or asks Pratham Books for a bulk CC BY copy. Nothing downloaded (docs/OPEN_BOOK_GAPS.md).
 - **Common Voice Hindi, Svarah, LibriSpeech clean-100:** downloads for pronunciation step 2 need a yes.
