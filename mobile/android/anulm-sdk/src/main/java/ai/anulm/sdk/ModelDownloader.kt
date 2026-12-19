@@ -102,7 +102,12 @@ class ModelDownloader(
         var base = 0L
         for (f in m.files) {
             val dest = File(dir, f.name)
-            if (!done(f, dir)) fetch(f, dest, { progress(base + it, m.totalBytes) }, cancelled)
+            if (!done(f, dir)) {
+                AnuLog.i(AnuLog.DOWNLOAD, "${f.name}: ${if (File(dir, f.name + ".part").isFile) "resuming" else "starting"}, ${f.size shr 20} MB")
+                try { fetch(f, dest, { progress(base + it, m.totalBytes) }, cancelled) }
+                catch (e: DownloadException) { AnuLog.w(AnuLog.DOWNLOAD, "${f.name}: ${e.kind}: ${e.message}"); throw e }
+                AnuLog.i(AnuLog.DOWNLOAD, "${f.name}: done, checksum ok")
+            }
             base += f.size
             progress(base, m.totalBytes)
         }
@@ -122,6 +127,7 @@ class ModelDownloader(
                     throw DownloadException(DownloadException.Kind.NETWORK, "${f.name}: the server sent nothing")
             } catch (e: DownloadException) {
                 if (e.kind != DownloadException.Kind.NETWORK || ++attempt > retries) throw e
+                AnuLog.i(AnuLog.DOWNLOAD, "${f.name}: network error, retry $attempt of $retries")
                 sleep(1000L shl (attempt - 1))
             }
         }

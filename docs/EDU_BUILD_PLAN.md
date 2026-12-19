@@ -12,7 +12,7 @@ gate before it passes. This page tracks the PC's part only.
 | RAG: chapter filter, score threshold | already in the SDK (`Filter`, `min_cosine`) |
 | RAG: "not in the book", page number | added: `RagGraph.book()`. With no match the model is not asked; the page is shown only for a supported answer |
 | Tool calls decoded by a grammar | already in the SDK (`ToolCallGrammar`): only declared tools, keys and value types can be written |
-| SDK in step with the Mac | to do: the Mac changed 6 SDK files and added `AnuLog.kt` |
+| SDK in step with the Mac | done: the Mac's logging changes merged; 110 SDK and 321 app tests pass |
 
 **Gate:** v18 passes the word-problem set; reasoning 90%+ and tool choice 90%+, with Hindi and Hinglish shown separately.
 The plan gives no pass mark for the word problems; 90% is assumed here.

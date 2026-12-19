@@ -20,6 +20,7 @@ import kotlin.random.Random
 class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
                   private val maxLen: Int = 1024, private val maxChunk: Int = 128,
                   adapter: Boolean = false) {
+    private val loadT0 = System.nanoTime()
     private val module: Module = Module.load(ptePath, Module.LOAD_MODE_MMAP)
 
     /** The speech build (mobile/speech/export_omni.py) has three methods instead of forward:
@@ -37,6 +38,8 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
     init {
         if (multimodal) { module.loadMethod("token_embedding"); module.loadMethod("text_decoder") }
         else module.loadMethod("forward")
+        AnuLog.i(AnuLog.ENGINE, "model loaded in ${(System.nanoTime() - loadT0) / 1_000_000} ms: " +
+            "${java.io.File(ptePath).length() shr 20} MB, multimodal=$multimodal, adapter=${gate.present}")
     }
 
     private fun posT(pos: Int) = EValue.from(Tensor.fromBlob(longArrayOf(pos.toLong()), longArrayOf(1)))
@@ -175,7 +178,14 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
             logits = step(intArrayOf(next), 0, 1, pos)
             pos++
         }
-        return gen to Stats(prompt.size, prefillMs, gen.size, (System.nanoTime() - t1) / 1_000_000, guard.tripped)
+        val stats = Stats(prompt.size, prefillMs, gen.size, (System.nanoTime() - t1) / 1_000_000, guard.tripped)
+        AnuLog.at(AnuLog.Level.DEBUG, AnuLog.ENGINE) {
+            "generate: prompt ${stats.promptTokens} tok in ${stats.prefillMs} ms, ${stats.genTokens} tok at " +
+            "%.1f tok/s".format(stats.tokPerSec) + (stats.stoppedByGuard?.let { ", stopped by guard ($it)" } ?: "") +
+            (if (promptIds.size > budget) ", prompt cut from ${promptIds.size}" else "")
+        }
+        if (stats.stoppedByGuard != null) AnuLog.i(AnuLog.ENGINE, "reply stopped by the repeat guard (${stats.stoppedByGuard})")
+        return gen to stats
     }
 
     private fun pick(raw: FloatArray, seen: Set<Int>, temp: Float, topK: Int, rep: Float, rnd: Random): Int {

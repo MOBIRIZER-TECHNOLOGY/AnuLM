@@ -1,5 +1,6 @@
 package ai.anulm.sdk.rag
 
+import ai.anulm.sdk.AnuLog
 import android.content.Context
 import java.io.File
 
@@ -62,6 +63,7 @@ object PackStores {
                     val s = PackStore(db)
                     if (s.info.schema == PackStore.SCHEMA_VERSION && s.info.packSha256 == sha && s.info.textNorm == TextNorm.VERSION)
                         return Opened(s, false, 0.0, f, Source.EXISTING, note(s.info, null, embedderSha256))
+                            .also { AnuLog.i(AnuLog.RAG, "pack ${sha.take(12)} opened (existing)" + (it.note?.let { n -> "; $n" } ?: "")) }
                 } catch (e: Exception) { db.close(); throw e }
                 db.close()
             }
@@ -90,6 +92,7 @@ object PackStores {
         val ms = (System.nanoTime() - t0) / 1e6
         val s = PackStore(opener(f))
         return Opened(s, true, ms, f, source, note(s.info, pack.vectorNote, embedderSha256))
+            .also { AnuLog.i(AnuLog.RAG, "pack ${sha.take(12)} ${source.name.lowercase()} in ${ms.toLong()} ms" + (it.note?.let { n -> "; $n" } ?: "")) }
     }
 
     /**

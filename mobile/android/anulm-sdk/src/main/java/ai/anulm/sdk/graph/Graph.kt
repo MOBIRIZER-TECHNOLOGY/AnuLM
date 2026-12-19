@@ -1,5 +1,6 @@
 package ai.anulm.sdk.graph
 
+import ai.anulm.sdk.AnuLog
 import ai.anulm.sdk.Call
 import ai.anulm.sdk.Outcome
 import ai.anulm.sdk.Policy
@@ -119,9 +120,21 @@ class Graph<S> internal constructor(
 
     suspend fun run(initial: S): RunResult<S> {
         val next = try { next(START, initial) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            return RunResult.Failed(initial, emptyList(), START, e)
+            return RunResult.Failed(initial, emptyList(), START, e).also(::logEnd)
         }
-        return loop(next, initial, 0, emptyList())
+        return loop(next, initial, 0, emptyList()).also(::logEnd)
+    }
+
+    /** One line per run: how it ended, the node path and the time. No state (it can hold the child's words). */
+    private fun logEnd(r: RunResult<S>) {
+        val path = r.trace.joinToString(">") { it.node }
+        val ms = r.trace.sumOf { it.ms }.toLong()
+        when (r) {
+            is RunResult.Done -> AnuLog.d(AnuLog.GRAPH, "done in $ms ms: $path")
+            is RunResult.Interrupted -> AnuLog.d(AnuLog.GRAPH, "waiting at ${r.node} to ask about ${r.call.tool}: $path")
+            is RunResult.StepLimit -> AnuLog.w(AnuLog.GRAPH, "stopped at the ${r.maxSteps}-step limit: $path")
+            is RunResult.Failed -> AnuLog.w(AnuLog.GRAPH, "failed at ${r.node}: $path", r.error)
+        }
     }
 
     /**
@@ -144,7 +157,7 @@ class Graph<S> internal constructor(
         val next = try { next(at.node, state) } catch (e: CancellationException) { throw e } catch (e: Exception) {
             return RunResult.Failed(state, trace, at.node, e)
         }
-        return loop(next, state, at.steps, trace)
+        return loop(next, state, at.steps, trace).also(::logEnd)
     }
 
     private suspend fun loop(first: String, initial: S, stepsSoFar: Int, traceSoFar: List<Step>): RunResult<S> {

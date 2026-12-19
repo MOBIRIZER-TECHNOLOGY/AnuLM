@@ -9,7 +9,7 @@ package ai.anulm.sdk.rag
  * them, once; search never does.
  *
  *     val d = EmbedDrift.check(store, embedder)            // after the embedder has loaded, off the main thread
- *     if (!d.ok) Log.w("RAG", d.summary)
+ *     if (!d.ok) AnuLog.w(AnuLog.RAG, d.summary)
  */
 object EmbedDrift {
     const val MIN_COSINE = 0.98

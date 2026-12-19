@@ -116,7 +116,19 @@ class ToolRegistry(private val store: PolicyStore = MemoryPolicyStore()) {
      * Runs [call] if its gate lets it. [confirm] is asked only for an ASK tool, with the checked call;
      * it returns true only when the person said yes. A handler that throws gives HANDLER_FAILED.
      */
-    suspend fun invoke(call: Call, confirm: suspend (Call) -> Boolean): Outcome {
+    suspend fun invoke(call: Call, confirm: suspend (Call) -> Boolean): Outcome =
+        run(call, confirm).also { o ->
+            // The tool name and how it ended; never the arguments (they can hold what the child said).
+            val how = when (o) {
+                is Outcome.Ran -> if (o.result.ok) "ran" else "ran, tool said no"
+                is Outcome.Declined -> "declined by the person"
+                is Outcome.Refused -> "refused: ${o.reason}"
+            }
+            val lvl = if (o is Outcome.Refused && o.reason == Outcome.Reason.HANDLER_FAILED) AnuLog.Level.WARN else AnuLog.Level.INFO
+            AnuLog.log(lvl, AnuLog.TOOLS, "${call.tool} (${policy(call.tool)}): $how", null)
+        }
+
+    private suspend fun run(call: Call, confirm: suspend (Call) -> Boolean): Outcome {
         check(call)?.let { return it }
         val handler = tools.getValue(call.tool).second
         when (policy(call.tool)) {
