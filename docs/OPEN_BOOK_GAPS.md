@@ -30,6 +30,7 @@ class packs (edtech/packs/REVIEW_class_packs_v1.md).
 
 ## Bihar Board
 
+- 19 Dec: Class 6-8 maths and science chapter titles compared, from third-party pages: docs/BIHAR_6_8_SYLLABUS.md. Not confirmed yet.
 - Classes 9-10: Bihar uses the NCERT syllabus (maths and science "same"), so the packs are `both_9_*` and `both_10_*`.
 - **Classes 1-8: the Bihar syllabus is marked "unsure"** in edtech/syllabus/classes.json, so the packs are CBSE only.
   Someone needs to check the SCERT Bihar book contents (only the topic lists; the text stays unused) to say

@@ -24,6 +24,8 @@ Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed he
 - **StoryWeaver books:** story text and per-book licence need a signed-in account (401 without). Pawan downloads with his
   own account, or asks Pratham Books for a bulk CC BY copy. Nothing downloaded (docs/OPEN_BOOK_GAPS.md).
 - **Common Voice Hindi, Svarah, LibriSpeech clean-100:** downloads for pronunciation step 2 need a yes.
+- **Bihar Class 6-8 books:** someone with the current books checks the contents page and year against
+  docs/BIHAR_6_8_SYLLABUS.md (Class 6 first; it differs most).
 - **v18 upload to HF `v18/`:** only if v18 beats v17 in the morning check; the coordinator asked to hold it for Pawan's yes.
 
 This PC does the model and SDK work only; the app is built on the Mac (docs/PC_MAC_SYNC.md).
