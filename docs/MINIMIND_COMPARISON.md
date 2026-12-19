@@ -117,7 +117,7 @@ What the model then says was not tested. The Mac's version of the app was not ch
 
 | | MiniMind | AnuLM |
 |---|---|---|
-| Tracked files | 27 without images | about 1,700 |
+| Tracked files | 31 without images | 1,851 |
 | Top level | model, dataset, trainer, scripts | 19 folders, among them archive, course, site, space, web |
 | Finding a training stage | one file per stage, named `train_<stage>.py` | spread over `anulm/training`, `anulm/multimodal` and `experiments` |
 | Tests, automatic checks, licence notes | none | all present |
