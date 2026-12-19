@@ -36,21 +36,30 @@ def main():
         assert b["url"].startswith("https://ncert.nic.in/")
         out, part = D / "zips" / f"{b['code']}.zip", D / "zips" / f"{b['code']}.part"
         err = None
-        for attempt in range(3):
+        for attempt in range(12):           # the server cuts long downloads off: go on from the bytes already here
             if out.exists():
                 break
             try:
-                req = urllib.request.Request(b["url"], headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=90) as r, open(part, "wb") as f:
-                    while chunk := r.read(1 << 20):
-                        f.write(chunk)
+                have = part.stat().st_size if part.exists() else 0
+                if have > b["bytes"]:
+                    part.unlink()
+                    have = 0
+                if have < b["bytes"]:
+                    req = urllib.request.Request(b["url"], headers={"User-Agent": "Mozilla/5.0", **({"Range": f"bytes={have}-"} if have else {})})
+                    with urllib.request.urlopen(req, timeout=90) as r, open(part, "ab" if r.status == 206 else "wb") as f:
+                        while chunk := r.read(1 << 18):
+                            f.write(chunk)
+                if part.stat().st_size < b["bytes"]:
+                    raise OSError(f"cut off at {part.stat().st_size} of {b['bytes']}")
                 with zipfile.ZipFile(part) as z:
                     if z.testzip() or not any(n.lower().endswith(".pdf") for n in z.namelist()):
+                        z.close()
+                        part.unlink()           # whole but damaged: start again
                         raise ValueError("bad zip")
                 os.replace(part, out)
             except Exception as e:      # noqa: BLE001  (recorded, retried, then reported)
                 err = repr(e)
-                time.sleep(5 * (attempt + 1))
+                time.sleep(min(30, 3 * (attempt + 1)))
         ok = out.exists()
         status[b["code"]] = {**{k: b[k] for k in ("class", "subject", "title", "url")}, "ok": ok, "error": None if ok else err}
         if ok:
