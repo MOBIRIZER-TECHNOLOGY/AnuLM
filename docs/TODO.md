@@ -29,7 +29,11 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 
 - [x] Word-problem check: v18 40.0% (dev) and 37.8% (gate test), v17 44.4% (dev). Pass mark 90%. **Phase 1 gate not passed; v18 is not uploaded.**
 - [ ] `wordproblems_v1` (10,590 own rows): short check run `wp_check`, scored on dev. If dev rises, the data goes into the one combined run.
-- [x] One clean data folder: `C:/workspace/AnuLM-data` (`tools/build_data_root.py`), tokens and checksums in `datasets/registry.json`.
+- [x] One clean data folder in **one row format**: `C:/workspace/AnuLM-data` (`tools/build_data_root.py`, `anulm/data/standard.py`).
+  11.43 billion training tokens; every row has source, licence, language, class, subject and split. Checked: 831,600 rows, 0 without
+  a field; 132,658 corpus documents encode back to the same tokens; 429,758 recordings and photos, 0 missing.
+- [x] Clean-up: `book/` is now `archive/book/`, ten finished scripts are in `experiments/archive/`; nothing deleted.
+- [x] MiniMind reviewed: `docs/MINIMIND_COMPARISON.md`. No plan change until Pawan decides.
 - [ ] One-command rebuild (`tools/reproduce.py`): small run queued after the maths check; then the Class 1-5 and English judges.
 - After maths: Gurukul (CC BY-SA, for the KB and held-out test) and Vidya-4b (comparison only), both agreed by Pawan on 19 Dec.
 - Later, agreed 19 Dec: Classes 11-12 after 1-10; LKG/UKG last (parent and child mode); Hindi and English together; rows tagged by language.
@@ -45,6 +49,9 @@ Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed he
   docs/BIHAR_6_8_SYLLABUS.md (Class 6 first; it differs most).
 - **Hindi teacher check:** hindi_grammar_v1 (450 rows) and hindi_reading_v1 (76 rows) are our own writing
   and need a Hindi teacher's read.
+- **Public upload of the clean data:** not done. 91,751 Kathbath rows cannot go in a public copy (its terms must be accepted on
+  Hugging Face). Pawan decides whether the 113 GB of third-party recordings and photos go in, or only links to them.
+- **Is `course/` part of the book?** It was left in place; only `book/` was moved.
 - v18 is not uploaded: it failed the word-problem check (above).
 
 This PC does the model and SDK work only; the app is built on the Mac (docs/PC_MAC_SYNC.md).

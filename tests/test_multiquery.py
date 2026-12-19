@@ -63,6 +63,7 @@ def test_phone_plan_of_a_two_action_command():
 
 
 def test_training_traces_stay_off_every_eval_message():
+    from build_data_root import NEAR_TEST
     out = DATA / "multiquery_train_s71.jsonl"
     evals = sorted(DATA.glob("multiquery_eval_*.jsonl"))
     if not out.exists() or not evals:
@@ -75,8 +76,9 @@ def test_training_traces_stay_off_every_eval_message():
     for r in rows:
         assert not C.check(r)
     near = CQ.Near([r["message"] for r in ev])
-    for m in list(msgs)[:300]:
-        assert near.hit(m) is None, m
+    # every message, not a sample. The one known near-duplicate is dropped when the clean data folder is built.
+    hits = {m for m in msgs if near.hit(m) is not None}
+    assert hits <= set(NEAR_TEST), hits
     assert keys        # eval carries template keys for the combination check
 
 

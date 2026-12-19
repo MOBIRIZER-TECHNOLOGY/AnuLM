@@ -1,6 +1,6 @@
 """One command from the clean data folder to a trained, scored AnuLM: check -> tokenizer -> pretrain -> chat -> omni -> tools -> adapter -> eval.
 
-    python -X utf8 tools/reproduce.py --data C:/workspace/AnuLM-data --out runs/small --size small   # minutes: proves every stage runs
+    python -X utf8 tools/reproduce.py --data ../AnuLM-data --out runs/small --size small   # minutes: proves every stage runs
     python -X utf8 tools/reproduce.py --data ... --out runs/full --size full --dry-run               # prints the real commands
     python -X utf8 tools/reproduce.py --data ... --out runs/full --size full                         # days on one GPU; rerun to resume
 
@@ -78,7 +78,7 @@ def main():
 
         from anulm.hf_tok import load_tokenizer
         corpus.mkdir(exist_ok=True)
-        src = data / "2_pretrain/corpus_v3"
+        src = data / "2_pretrain/corpus_v3/tokens"
         meta = json.load(open(src / "meta.json", encoding="utf-8"))
         meta["tokenizer"] = TOK
         for split, n in (("train", 20_000_000), ("val", 1_000_000)):

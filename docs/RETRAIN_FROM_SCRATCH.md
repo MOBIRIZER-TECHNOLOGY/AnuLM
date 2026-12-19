@@ -12,6 +12,9 @@ python -X utf8 tools/reproduce.py --data <data folder> --out runs/full  --size f
 
 `tools/build_data_root.py` reads `datasets/registry.json` and writes cleaned copies (no duplicates, no rows that are also
 in a test) to `1_tokenizer`, `2_pretrain`, `3_finetune`, `4_posttrain`, `5_speech_image`, `6_tests` and `media`.
+Every set is JSON lines in one row format (`anulm/data/standard.py`), with source, licence, language, class, subject and split on each
+row. Pretraining text is in `2_pretrain/<set>/text/*.jsonl.zst`, decoded exactly from the tokens; `corpus_v3/tokens/` is the same text
+ready for training. The trainers read this format directly, so nothing is converted again.
 `DATASETS.json` holds each set's source, licence, rows, tokens, sha256 and builder script; `README.md` is the same as a table.
 Large token files and media are hard links, so the folder takes little extra space on this PC and becomes a full copy when
 copied to another disk. A new dataset is registered first, then this command is run again.
@@ -40,9 +43,8 @@ and the data version. GPU arithmetic is not bit-exact, so a rebuild gives a clos
 ## What is not the same as the released model
 
 - Pretraining uses `corpus_v3` (permissively licensed code). The released line was trained on `corpus_v2`.
-- The corpora ship as tokens made with `tok_multi32k`. Training uses that tokenizer; the rebuilt one only proves the code. Using
-  a new tokenizer means downloading the raw text again (`anulm/data/fetch_hf.py`, revisions in `datasets/PROVENANCE.md`),
-  then `experiments/build_v2.py`, `build_code_clean.py` and `build_v3.py`.
+- Training uses the tokens made with `tok_multi32k`; the rebuilt tokenizer only proves the code. For a new tokenizer, encode the
+  text shards again: no download is needed.
 - The speech projector starts fresh; the released one was warmed up by a separate speech run (PROVENANCE, run 2).
 
 ## Time

@@ -42,3 +42,13 @@ def test_line_separators_cannot_split_a_row():
     import build_data_root as B
     line = B.dump({"text": "a\u2028b\u2029c\x85d"})
     assert len(line.splitlines()) == 1 and json.loads(line)["text"] == "a\u2028b\u2029c\x85d"
+
+
+def test_a_row_made_from_an_open_book_is_not_called_our_own():
+    import build_data_root as B
+    lic = {"hindi_wikipedia": "CC BY-SA 4.0", "anulm_written": "Own work"}
+    assert B.origin("class1_9_qa_v1", {"src": "hindi_wikipedia", "licence": "CC BY-SA 4.0"}, set(), lic) == ("hindi_wikipedia", "CC-BY-SA-4.0")
+    assert B.origin("multistep_v10", {"src": "onestep|massive-hi-IN-train-9"}, set(), lic)[1] == "CC-BY-4.0"
+    assert B.origin("tutor_v14", {"src": "anulm_written"}, set(), lic) == ("anulm_written", "own (AnuLM)")
+    with pytest.raises(ValueError):
+        B.origin("x", {"src": "some_new_book", "licence": "CC BY 4.0"}, set(), lic)
