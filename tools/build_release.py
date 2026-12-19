@@ -1,14 +1,16 @@
 """The public copy of the clean data folder, with the code and tokenizer that go with it. Made on this disk only; uploads nothing.
 
-    python -X utf8 tools/build_release.py [--data ../AnuLM-data] [--out ../AnuLM-release] [--media]
+    python -X utf8 tools/build_release.py [--data ../AnuLM-data] [--out ../AnuLM-release] [--no-media]
 
-- data/   the clean data folder without gated rows (their terms must be accepted on Hugging Face) and, unless --media, without the
-          recordings and photos: the lists stay, and each row names its source. Unchanged files are hard links.
+- data/   the clean data folder without gated rows (their terms must be accepted on Hugging Face) and without Open Images photos
+          that have no author credit; the credit lists go to data/credits/. Unchanged files are hard links. --no-media leaves the
+          recordings and photos out.
 - code/   the files of the current git commit, without archive/ and the screenshots.
 - README.md, LICENSES.md and CHECKSUMS.json
 """
 import argparse
 import collections
+import csv
 import io
 import json
 import shutil
@@ -22,14 +24,23 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import build_data_root as B          # noqa: E402
 import data_registry as R            # noqa: E402
 
+CREDITS = ("omni/ATTRIBUTION_open_images.csv", "next/ATTRIBUTION_open_images_extra.csv", "omni/ATTRIBUTION_textvqa.csv")
+KATHBATH = """## Getting Kathbath yourself
+
+The Hindi recordings of [ai4bharat/Kathbath](https://huggingface.co/datasets/ai4bharat/Kathbath) (CC BY 4.0) are not here: every user accepts its terms on Hugging Face.
+
+1. Sign in on Hugging Face, open the dataset page and accept the terms.
+2. Run `hf auth login`, then `python -m anulm.multimodal.omni_data --help` in `code/`: its Kathbath step downloads the files and cuts the clips.
+"""
 NOT_CODE = ("archive/", "docs/screens/", "docs/ui_shots/", "docs/ui_batch1/")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=str(ROOT.parent / "AnuLM-data")); ap.add_argument("--out", default=str(ROOT.parent / "AnuLM-release"))
-    ap.add_argument("--media", action="store_true")
+    ap.add_argument("--no-media", action="store_true")
     a = ap.parse_args()
+    a.media = not a.no_media
     src, out = Path(a.data).resolve(), Path(a.out).resolve()
     if (out / "data").exists() and not (out / "CHECKSUMS.json").exists():
         sys.exit(f"{out} was not made by this tool")
@@ -37,6 +48,18 @@ def main():
         shutil.rmtree(out / k, ignore_errors=True)         # links and copies only: the data folder keeps its files
     dst = out / "data"
     s = json.load(open(src / "DATASETS.json", encoding="utf-8"))
+    credited = set()
+    for c in CREDITS:
+        with open(B.MAIN / "data" / c, encoding="utf-8", newline="") as f:
+            for row in csv.reader(f):
+                credited.add(row[0])
+        B.link(B.MAIN / "data" / c, dst / "credits" / Path(c).name)
+
+    def allowed(r: dict) -> bool:
+        if "(gated)" in r["source"]:
+            return False
+        return "Open Images" not in r["source"] or Path(r["media"]).stem in credited
+
     licences, media, removed = collections.defaultdict(collections.Counter), set(), {}
     for d in s["datasets"]:
         if d.get("missing"):
@@ -50,7 +73,7 @@ def main():
             licences[str(d["licence"])][d["name"]] += d.get("rows") or 0
         elif p.suffix == ".jsonl":
             rows = [(l, json.loads(l)) for l in open(p, encoding="utf-8", newline="\n")]
-            keep = [(l, r) for l, r in rows if "(gated)" not in r["source"]]
+            keep = [(l, r) for l, r in rows if allowed(r)]
             for _, r in keep:
                 licences[r["license"]][r["source"]] += 1
                 if r.get("media"):
@@ -61,7 +84,7 @@ def main():
                 (dst / d["path"]).parent.mkdir(parents=True, exist_ok=True)
                 with open(dst / d["path"], "w", encoding="utf-8", newline="\n") as f:
                     f.writelines(l for l, _ in keep)
-                removed[d["name"]] = len(rows) - len(keep)
+                removed[d["name"]] = dict(collections.Counter("gated" if "(gated)" in r["source"] else "photo without credit" for _, r in rows if not allowed(r)))
                 d.update(rows=len(keep), gated_rows=0, tokens=None, bytes=(dst / d["path"]).stat().st_size,
                          row_licences=dict(collections.Counter(r["license"] for _, r in keep)), languages=dict(collections.Counter(r["language"] for _, r in keep)))
                 d["sha256"], d["partial_hash"] = R.sha(dst / d["path"])
@@ -75,7 +98,7 @@ def main():
     if a.media:
         for m in sorted(media):
             B.link(src / m, dst / m)
-    s.update(gated_rows_removed=removed, media_included=a.media, media_files=len(media), media_bytes=sum((src / m).stat().st_size for m in media))
+    s.update(rows_removed=removed, media_included=a.media, media_files=len(media), media_bytes=sum((src / m).stat().st_size for m in media))
     s["bytes"] = sum(d.get("bytes", 0) for d in s["datasets"]) + (s["media_bytes"] if a.media else 0)
     json.dump(s, open(dst / "DATASETS.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     B.readme(dst)
@@ -95,12 +118,13 @@ def main():
     if not a.media:
         head += [f"The {s['media_files']:,} recordings and photos ({s['media_bytes'] / 1e9:.0f} GB) are not in this copy; the speech and image lists name their sources. Without them only the text stages can run.", ""]
     if removed:
-        head += ["Left out because their terms must be accepted first: " + ", ".join(f"{v:,} rows of {k}" for k, v in removed.items()) + " (ai4bharat/Kathbath).", ""]
+        head += ["Left out: " + "; ".join(f"{n:,} rows of {k} ({why})" for k, v in removed.items() for why, n in v.items()) + ".", ""]
+    head += ["Open Images photos are CC BY 2.0: the author and address of each one is in `data/credits/`.", "", KATHBATH]
     (out / "README.md").write_text("\n".join(head) + "\n" + words.split("\n", 2)[2], encoding="utf-8")
     sums = {f.relative_to(out).as_posix(): dict(zip(("sha256", "partial"), R.sha(f)), bytes=f.stat().st_size)
             for f in sorted(out.rglob("*")) if f.is_file() and "media" not in f.relative_to(out).parts[:2] and "code" != f.relative_to(out).parts[0] and f.name != "CHECKSUMS.json"}
     json.dump({"commit": commit, "files": sums}, open(out / "CHECKSUMS.json", "w", encoding="utf-8"), indent=1)
-    print(f"{out}: {len(sums)} data files, {sum(x['bytes'] for x in sums.values()) / 1e9:.1f} GB; gated rows removed {removed}; media {'in' if a.media else 'left out'}: {len(media)} files")
+    print(f"{out}: {len(sums)} data files, {sum(x['bytes'] for x in sums.values()) / 1e9:.1f} GB; rows removed {removed}; media {'in' if a.media else 'left out'}: {len(media)} files, {s['media_bytes'] / 1e9:.1f} GB")
 
 
 if __name__ == "__main__":

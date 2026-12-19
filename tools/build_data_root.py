@@ -193,6 +193,8 @@ def pretrain_text(name: str, src: Path, dst: Path, workers: int) -> dict:
     m = json.load(open(src / "meta.json", encoding="utf-8"))
     sources = [(k, *CORPUS[k], v["train_tokens"], v["val_tokens"]) for k, v in m["sources"].items()] if name == "corpus_v3" else [("all", *MATHS[name], m["train_tokens"], m["val_tokens"])]
     (dst / "text").mkdir(parents=True, exist_ok=True)
+    if (src / "LICENSES.md").exists():
+        link(src / "LICENSES.md", dst / "LICENSES.md")
     jobs, eos = [], m["eos_id"]
     for split, col in (("train", 4), ("val", 5)):
         ids, lo = np.memmap(src / f"{split}.u16", dtype=np.uint16, mode="r"), 0

@@ -49,8 +49,9 @@ Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed he
   docs/BIHAR_6_8_SYLLABUS.md (Class 6 first; it differs most).
 - **Hindi teacher check:** hindi_grammar_v1 (450 rows) and hindi_reading_v1 (76 rows) are our own writing
   and need a Hindi teacher's read.
-- **Public upload of the clean data:** not done. 91,751 Kathbath rows cannot go in a public copy (its terms must be accepted on
-  Hugging Face). Pawan decides whether the 113 GB of third-party recordings and photos go in, or only links to them.
+- **Public upload of the clean data:** not done. Pawan decided on 19 Dec that the recordings and photos go in. The local package is
+  `C:/workspace/AnuLM-release` (`tools/build_release.py`): 139.8 GB, without 91,751 Kathbath rows (its terms must be accepted on
+  Hugging Face), with the author of every Open Images photo in `data/credits/`. Upload waits for the small rebuild and his yes.
 - **Is `course/` part of the book?** It was left in place; only `book/` was moved.
 - v18 is not uploaded: it failed the word-problem check (above).
 
