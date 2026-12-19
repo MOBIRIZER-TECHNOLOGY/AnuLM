@@ -376,7 +376,7 @@ def main():
                 kept = pq.read_table(src).to_pylist()
             else:
                 kept = speechocean(src)
-            split = "validation" if "validation" in name or name in ("wordgate_v1_dev", "reading_heldout", "chat_heldout") else "test" if d["stage"] == "test" else "train"
+            split = "validation" if "validation" in name or name in ("wordgate_v1_dev", "reading_heldout", "chat_heldout", "calc_v12_scoring") else "test" if d["stage"] == "test" else "train"
             rows = []
             for r in kept:
                 r = relative(r, src if src.is_dir() else src.parent)

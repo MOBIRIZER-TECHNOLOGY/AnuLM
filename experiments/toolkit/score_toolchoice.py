@@ -48,10 +48,11 @@ def main():
     import torch
     torch.set_num_threads(4)              # leave cores for a training run's data loader
     from anulm.data.make_qa import PROMPT, PROMPTS
+    from anulm.data.standard import from_standard
     from anulm.inference.toolcall_decode import constrained_call
     from anulm.multimodal.omni_eval import load
     m, tok, tv = load(str(ROOT / a.ckpt), a.device)
-    rows = [json.loads(l) for l in open(ROOT / a.set, encoding="utf-8")]
+    rows = [from_standard(json.loads(l)) for l in open(ROOT / a.set, encoding="utf-8")]      # our own files or the clean data folder
     if a.limit:
         rows = rows[: a.limit]
     by = defaultdict(Counter)

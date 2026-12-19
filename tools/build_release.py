@@ -6,6 +6,7 @@
           that have no author credit; the credit lists go to data/credits/. Unchanged files are hard links. --no-media leaves the
           recordings and photos out.
 - code/   the files of the current git commit, without archive/ and the screenshots.
+- starter/ the small slice made by tools/build_starter.py, to try everything first.
 - README.md, LICENSES.md and CHECKSUMS.json
 """
 import argparse
@@ -32,7 +33,7 @@ The Hindi recordings of [ai4bharat/Kathbath](https://huggingface.co/datasets/ai4
 1. Sign in on Hugging Face, open the dataset page and accept the terms.
 2. Run `hf auth login`, then `python -m anulm.multimodal.omni_data --help` in `code/`: its Kathbath step downloads the files and cuts the clips.
 """
-NOT_CODE = ("archive/", "docs/screens/", "docs/ui_shots/", "docs/ui_batch1/")
+NOT_CODE = (".claude/", "CLAUDE.md", "archive/", "docs/screens/", "docs/ui_shots/", "docs/ui_batch1/")
 
 
 def release_filter():
@@ -52,7 +53,7 @@ def release_filter():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=str(ROOT.parent / "AnuLM-data")); ap.add_argument("--out", default=str(ROOT.parent / "AnuLM-release"))
-    ap.add_argument("--no-media", action="store_true")
+    ap.add_argument("--no-media", action="store_true"); ap.add_argument("--starter", default=str(ROOT.parent / "AnuLM-starter"), help="made by tools/build_starter.py")
     a = ap.parse_args()
     a.media = not a.no_media
     src, out = Path(a.data).resolve(), Path(a.out).resolve()
@@ -114,28 +115,51 @@ def main():
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         t.extractall(out / "code", members=[m for m in t.getmembers() if not m.name.startswith(NOT_CODE)], filter="data")
 
+    shutil.rmtree(out / "starter", ignore_errors=True)
+    for f in (p for p in Path(a.starter).resolve().rglob("*") if p.is_file()):
+        B.link(f, out / "starter" / f.relative_to(Path(a.starter).resolve()))
+
     L = ["# Licences of the data", "", "Each row names its own source and licence; this is the summary. Share-alike (CC BY-SA) sets stay share-alike in any copy.", "",
          "| licence | source | rows |", "|---|---|---|"]
     L += [f"| {k.replace('|', '/')} | {n} | {c:,} |" for k in sorted(licences) for n, c in licences[k].most_common()]
     (out / "LICENSES.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     words = (dst / "README.md").read_text(encoding="utf-8")
-    head = ["# AnuLM: everything needed to train it again", "",
+    gb, left = s["bytes"] / 1e9, "; ".join(f"{n:,} rows of {k} ({why})" for k, v in removed.items() for why, n in v.items())
+    head = ["---", "pretty_name: AnuLM clean data", "license: other", "license_name: per-row-licences", "license_link: LICENSES.md", "language: [hi, en]",
+            "task_categories: [text-generation, question-answering, automatic-speech-recognition, visual-question-answering]",
+            "tags: [hindi, hinglish, education, code]", "size_categories: [10M<n<100M]", "viewer: false", "---", "",
+            "# AnuLM: everything needed to train it again", "",
             "**AnuLM is a small AI model for Hindi and English, trained from scratch on one home graphics card, and the free study tutor built on it that runs on an Android phone without internet.** "
-            "This package has its data, code and tokenizer.", "",
-            "[हिन्दी में पढ़ें](code/README.hi.md) · [About the model](code/README.md) · [Training guide: time, disk and score of every stage](code/docs/TRAINING.md) · [Licences](LICENSES.md)", "",
-            "## Three commands", "", "```", "cd code", "pip install -r requirements.txt huggingface_hub tokenizers faster-whisper timm pillow",
-            "python -X utf8 tools/reproduce.py --data ../data --out runs/small --size small", "```", "",
-            "The last one runs every stage on a small part of the data and takes minutes on an NVIDIA card. Its scores mean nothing: it proves that your setup works. "
-            "Use `--size full` for the real training: about 8 days on an RTX 5070 Ti.", "",
-            "## What is here", "", f"- `data/`: the clean data. `code/`: AnuLM at git commit `{commit[:7]}`. `CHECKSUMS.json`: sha256 of the data files."]
+            f"This package has its data ({gb:.1f} GB), code, tokenizer and tests.", "",
+            "[About the model](code/README.md) · [हिन्दी में पढ़ें](code/README.hi.md) · [Training guide: time, disk and score of every stage](code/docs/TRAINING.md) · [Licences](LICENSES.md)", "",
+            "| Folder | What | Size |", "|---|---|---|",
+            f"| `starter/` | a small slice of every set, to try everything first | {sum(f.stat().st_size for f in (out / 'starter').rglob('*') if f.is_file()) / 1e9:.1f} GB |",
+            f"| `data/` | all the clean data; recordings and photos are in `data/media_tar/` | {gb:.1f} GB |",
+            f"| `code/` | AnuLM at git commit `{commit[:7]}` | {sum(f.stat().st_size for f in (out / 'code').rglob('*') if f.is_file()) / 1e6:.0f} MB |", "",
+            "## 1. Try it small", "", "```", 'hf download toonist/AnuLM-data --repo-type dataset --include "code/*" "starter/*" --local-dir AnuLM', "cd AnuLM/code",
+            "pip install -r requirements.txt huggingface_hub tokenizers faster-whisper timm pillow",
+            "python -X utf8 tools/reproduce.py --data ../starter --out runs/starter --size small", "```", "",
+            "This trains a small model through every stage and scores it. It took 26 minutes on a CPU (`--device cpu`) and is faster on an NVIDIA card. The scores mean nothing; it proves that your setup works.", "",
+            "## 2. Check the data and score a model", "", "```",
+            "python -X utf8 tools/test_data.py check --data ../starter", "python -X utf8 tools/test_data.py score --data ../starter --ckpt runs/starter/adapter.pt --sets dev",
+            "python -X utf8 tools/test_data.py score --data ../starter --ckpt runs/starter/adapter.pt --sets gate", "```", "",
+            "- `check`: file sizes, a source and licence on every row, every recording and photo present, and no training row in a test set.",
+            "- `dev`: word problems, calculator reasoning and three tool-choice sets. Use them to compare models.",
+            "- `gate`: word problems and reasoning. Run them once, on the model you have already chosen; never choose or train on them.",
+            "- The pass mark is 90%. Our phone model v17 passes calculator reasoning (99.1%) and the v16 tool-choice set (93.6%), and fails word problems (44.4% on dev).",
+            "- `starter/` holds these sets complete, so the scores are the same as with `data/`. Add `--limit 20` for a quick look.", "",
+            "## 3. The full training", "", "```", "cd ..", "hf download toonist/AnuLM-data --repo-type dataset --local-dir .", "cd code",
+            "python -X utf8 tools/pack_media.py unpack --data ../data --delete", "python -X utf8 tools/test_data.py check --data ../data",
+            "python -X utf8 tools/reproduce.py --data ../data --out runs/full --size full", "```", "",
+            "About 8 days on an RTX 5070 Ti. `--delete` removes each tar once it is unpacked.", "",
+            "## What is not here", "", f"- {left}: every user accepts the Kathbath terms on Hugging Face (below)." if left else "- Nothing was left out.",
+            "- The text of NCERT and state board books: all rights reserved, never used as training data.", "- Any set whose licence forbids sharing or commercial use.", "",
+            "Open Images photos are CC BY 2.0: the author and address of each one is in `data/credits/`. CC BY-SA rows stay CC BY-SA in any copy.", "", NO_KATHBATH]
     if not a.media:
-        head += [f"The {s['media_files']:,} recordings and photos ({s['media_bytes'] / 1e9:.0f} GB) are not in this copy; the speech and image lists name their sources. Without them only the text stages can run.", ""]
-    if removed:
-        head += ["- Left out: " + "; ".join(f"{n:,} rows of {k} ({why})" for k, v in removed.items() for why, n in v.items()) + ".", ""]
-    head += ["- Open Images photos are CC BY 2.0: the author and address of each one is in `data/credits/`.", "", NO_KATHBATH]
+        head.insert(-2, f"The {s['media_files']:,} recordings and photos are not in this copy; without them only the text stages can run.")
     (out / "README.md").write_text("\n".join(head) + "\n" + words.split("\n", 2)[2], encoding="utf-8")
     sums = {f.relative_to(out).as_posix(): dict(zip(("sha256", "partial"), R.sha(f)), bytes=f.stat().st_size)
-            for f in sorted(out.rglob("*")) if f.is_file() and "media" not in f.relative_to(out).parts[:2] and "code" != f.relative_to(out).parts[0] and f.name != "CHECKSUMS.json"}
+            for f in sorted(out.rglob("*")) if f.is_file() and "media" not in f.relative_to(out).parts[:2] and f.name != "media_index.json" and "code" != f.relative_to(out).parts[0] and f.name != "CHECKSUMS.json"}
     json.dump({"commit": commit, "files": sums}, open(out / "CHECKSUMS.json", "w", encoding="utf-8"), indent=1)
     print(f"{out}: {len(sums)} data files, {sum(x['bytes'] for x in sums.values()) / 1e9:.1f} GB; rows removed {removed}; media {'in' if a.media else 'left out'}: {len(media)} files, {s['media_bytes'] / 1e9:.1f} GB")
 

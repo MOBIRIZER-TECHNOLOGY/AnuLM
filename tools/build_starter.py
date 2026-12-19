@@ -7,7 +7,7 @@ Same layout and row format as the full folder (tools/build_data_root.py), made o
 - 2_pretrain: 20M training and 1M validation tokens in the full corpus's language shares, as readable text and as token ids.
   Every document keeps its source and licence (Python: the repository and file).
 - text sets: up to --rows random rows each; speech and image sets: up to --media rows with their recordings and photos.
-- 6_tests: the held-out and test sets that tools/reproduce.py reads, complete. Never train on them.
+- 6_tests: the held-out, dev and gate sets that tools/reproduce.py and tools/test_data.py read, complete. Never train on them.
 - Left out, as in the public package: gated recordings (Kathbath) and photos without an author credit.
 """
 import argparse
@@ -29,7 +29,8 @@ import build_data_root as B          # noqa: E402
 import data_registry as R            # noqa: E402
 from build_release import CREDITS, NO_KATHBATH, release_filter   # noqa: E402
 
-TESTS = ("chat_heldout", "reading_heldout", "toolcall_validation", "calc_v12_validation", "toolchoice_v17_validation", "tutor_v14_validation", "reasoning_test", "wordgate_v1_gate_test")
+TESTS = ("chat_heldout", "reading_heldout", "toolcall_validation", "calc_v12_validation", "toolchoice_v17_validation", "tutor_v14_validation", "reasoning_test", "wordgate_v1_gate_test",
+         "wordgate_v1_dev", "calc_v12_scoring", "toolchoice_v16_validation", "toolchoice_v18_validation")
 TRAIN, VAL = 20_000_000, 1_000_000
 
 

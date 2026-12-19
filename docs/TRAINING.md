@@ -63,6 +63,14 @@ Measured on 19 December 2026 with `--device cpu` (6 threads, while another train
 | adapter | 3 min |
 | scoring | 14 s |
 
+To check the data and score the model you made (add `--device cpu` without a card):
+
+```bash
+python -X utf8 tools/test_data.py check --data ../AnuLM-starter
+python -X utf8 tools/test_data.py score --data ../AnuLM-starter --ckpt runs/starter/adapter.pt --sets dev     # compare models with these
+python -X utf8 tools/test_data.py score --data ../AnuLM-starter --ckpt runs/starter/adapter.pt --sets gate    # once, on the chosen model
+```
+
 If a step fails, the message names its log. Fix the cause and run the same command again: finished steps are skipped.
 To make the starter data from a full data folder: `python -X utf8 tools/build_starter.py`.
 
