@@ -49,6 +49,9 @@ SYL = ROOT / "edtech" / "syllabus" / "classes.json"
 LOCK = ROOT / "logs" / "agent_multistep" / "TRAINING.lock"
 MODEL = "qwen3:30b-a3b"
 SEED = 1218
+# 19 Dec hand read: the model's Hindi is not usable (invented idioms and sandhi, questions on poems it never wrote),
+# and the same model as judge does not catch that. Hindi topics are written by hand instead.
+SKIP_SUBJECTS = {"hindi"}
 CLASSES_ORDER = [6, 7, 8, 9, 10, 5, 4, 3, 2, 1, 11, 12]   # owner, 18 Dec: Classes 1-10 first, 11-12 last
 
 # passage length (words) and writing length by class
@@ -250,7 +253,7 @@ def judge(a):
     raw, jf = OUT / "raw.jsonl", OUT / "judge.jsonl"
     done = {json.loads(l)["job"] for l in open(jf, encoding="utf-8")} if jf.exists() else set()
     todo = [json.loads(l) for l in open(raw, encoding="utf-8")]
-    todo = [g for g in todo if g["items"] and g["job"] not in done]
+    todo = [g for g in todo if g["items"] and g["job"] not in done and g["subject"] not in SKIP_SUBJECTS]
     print(f"to judge: {len(todo)}", flush=True)
     t0 = time.time()
     with open(jf, "a", encoding="utf-8", newline="\n") as f:
@@ -288,6 +291,9 @@ def finish(a):
         dropped.append({"job": g["job"], "reason": reason, "question": it.get("question"), "answer": it.get("answer")})
 
     for g in raw:
+        if g["subject"] in SKIP_SUBJECTS:
+            for it in g["items"]: drop(g, it, "hand review: Hindi from this model")
+            continue
         v = jv.get(g["job"])
         if g.get("error") or not g["items"]:
             why["no reply"] += 1; continue
