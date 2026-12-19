@@ -29,7 +29,7 @@ Not in the folder, on purpose: NCERT books (`data/edtech/private_ncert`, private
 
 `tools/build_starter.py` makes `AnuLM-starter` from the data folder: about 680 MB, a slice of every dataset that `tools/reproduce.py` or a
 trainer reads, with 20 million pretraining tokens, 2,000 recordings and photos, and the test sets the training and scoring need, complete. Same layout, same row
-format, without the gated Kathbath rows and without photos that have no author credit. It is built locally and not uploaded.
+format, without the gated Kathbath rows and without photos that have no author credit. It is public, as `starter/` in [toonist/AnuLM-data](https://huggingface.co/datasets/toonist/AnuLM-data).
 
 ## The stages (`tools/reproduce.py`)
 

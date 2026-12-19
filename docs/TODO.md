@@ -36,8 +36,8 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] Clean-up: `book/` is now `archive/book/`, ten finished scripts are in `experiments/archive/`; nothing deleted.
 - [x] MiniMind reviewed: `docs/MINIMIND_COMPARISON.md`. No plan change until Pawan decides.
 - [x] One-command rebuild (`tools/reproduce.py --size small`): all nine steps pass on the starter data, 26 min on the CPU (19 Dec). Stage 8 had failed on a validation set in the wrong format; fixed in the registry.
-- [ ] Public upload of the clean data to Hugging Face `toonist/AnuLM-data`: Pawan said yes on 19 Dec. With `starter/`, the code, `tools/test_data.py` (data check, dev and gate scores); without Kathbath, NCERT and anything that may not be shared.
-- [x] New README (English and Hindi), one training guide (`docs/TRAINING.md`), starter data (`tools/build_starter.py`, 675 MB, local only).
+- [x] Public data: https://huggingface.co/datasets/toonist/AnuLM-data (19 Dec, Pawan's yes): data 139.7 GB, starter, code, `tools/test_data.py`. Every file checked by sha256. Without Kathbath and NCERT.
+- [x] New README (English and Hindi), one training guide (`docs/TRAINING.md`), starter data (`tools/build_starter.py`, 676 MB).
 - After maths: Gurukul (CC BY-SA, for the KB and held-out test) and Vidya-4b (comparison only), both agreed by Pawan on 19 Dec.
 - Later, agreed 19 Dec: Classes 11-12 after 1-10; LKG/UKG last (parent and child mode); Hindi and English together; rows tagged by language.
 

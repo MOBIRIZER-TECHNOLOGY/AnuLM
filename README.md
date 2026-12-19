@@ -2,7 +2,7 @@
 
 **AnuLM (अणु, "atom") is a small AI model for Hindi and English, trained from scratch on one home graphics card, and the free study tutor built on it that runs on an Android phone without internet.**
 
-[हिन्दी में पढ़ें](README.hi.md) · [Train it yourself](docs/TRAINING.md) · [The app](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile) · [Models](https://huggingface.co/toonist) · [![tests](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLM/actions/workflows/tests.yml/badge.svg)](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLM/actions/workflows/tests.yml)
+[हिन्दी में पढ़ें](README.hi.md) · [Train it yourself](docs/TRAINING.md) · [The app](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile) · [Models](https://huggingface.co/toonist) · [Data](https://huggingface.co/datasets/toonist/AnuLM-data) · [![tests](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLM/actions/workflows/tests.yml/badge.svg)](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLM/actions/workflows/tests.yml)
 
 | Home | Learn in small steps | Check a written page | Watch how it works |
 |---|---|---|---|

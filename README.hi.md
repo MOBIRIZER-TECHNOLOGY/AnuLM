@@ -2,7 +2,7 @@
 
 **AnuLM हिंदी और अंग्रेज़ी का एक छोटा AI मॉडल है, जिसे घर के एक ही ग्राफ़िक्स कार्ड पर शुरू से सिखाया गया है। इसी पर बना मुफ़्त पढ़ाई वाला ऐप Android फ़ोन पर बिना इंटरनेट के चलता है।**
 
-[Read in English](README.md) · [ख़ुद ट्रेन करें (अंग्रेज़ी में)](docs/TRAINING.md) · [ऐप](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile) · [मॉडल](https://huggingface.co/toonist)
+[Read in English](README.md) · [ख़ुद ट्रेन करें (अंग्रेज़ी में)](docs/TRAINING.md) · [ऐप](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile) · [मॉडल](https://huggingface.co/toonist) · [डेटा](https://huggingface.co/datasets/toonist/AnuLM-data)
 
 | होम | छोटे-छोटे चरणों में सीखो | लिखा हुआ पन्ना जाँचो | चलते चित्र से समझो |
 |---|---|---|---|

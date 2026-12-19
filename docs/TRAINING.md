@@ -12,10 +12,9 @@ Every time and score was measured on one RTX 5070 Ti (16 GB), Windows 11, Python
 | make your own version of our model | [4. The real stages](#4-the-real-stages), from stage 2 | NVIDIA card with 16 GB, 150 GB of disk, about 16 hours |
 | train everything from nothing | [4. The real stages](#4-the-real-stages), from stage 1 | the same card, 235 GB of disk, about 8 days |
 
-**What is public today:** the code, the finished models and the fetch scripts. The cleaned data folder (139.8 GB) and the starter data are
-built but not uploaded yet. Until they are, fetch the sources yourself with [TRAIN_FROM_SCRATCH.md](TRAIN_FROM_SCRATCH.md):
-it covers stages 1 to 3. The data for stages 4 and 5 comes from the builder scripts named in
-[datasets/registry.json](../datasets/registry.json).
+**The data is public:** [toonist/AnuLM-data](https://huggingface.co/datasets/toonist/AnuLM-data) on Hugging Face has the cleaned data (139.7 GB), the
+starter data (0.7 GB) and this code. Only the gated Kathbath recordings are missing; its page says how to get them. To fetch every source
+yourself instead, follow [TRAIN_FROM_SCRATCH.md](TRAIN_FROM_SCRATCH.md).
 
 ## 1. Set up
 
@@ -44,7 +43,8 @@ Expect a validation loss around 1.85. The expert imbalance first rises to 4-8x a
 ## 3. The whole chain, small
 
 ```bash
-python -X utf8 tools/reproduce.py --data ../AnuLM-starter --out runs/starter --size small
+hf download toonist/AnuLM-data --repo-type dataset --include "starter/*" --local-dir ..
+python -X utf8 tools/reproduce.py --data ../starter --out runs/starter --size small
 ```
 
 The starter data is a slice of every dataset in the same layout as the full folder. This runs all nine steps with a 42M model:
@@ -66,9 +66,9 @@ Measured on 19 December 2026 with `--device cpu` (6 threads, while another train
 To check the data and score the model you made (add `--device cpu` without a card):
 
 ```bash
-python -X utf8 tools/test_data.py check --data ../AnuLM-starter
-python -X utf8 tools/test_data.py score --data ../AnuLM-starter --ckpt runs/starter/adapter.pt --sets dev     # compare models with these
-python -X utf8 tools/test_data.py score --data ../AnuLM-starter --ckpt runs/starter/adapter.pt --sets gate    # once, on the chosen model
+python -X utf8 tools/test_data.py check --data ../starter
+python -X utf8 tools/test_data.py score --data ../starter --ckpt runs/starter/adapter.pt --sets dev     # compare models with these
+python -X utf8 tools/test_data.py score --data ../starter --ckpt runs/starter/adapter.pt --sets gate    # once, on the chosen model
 ```
 
 If a step fails, the message names its log. Fix the cause and run the same command again: finished steps are skipped.
@@ -94,8 +94,10 @@ To make the starter data from a full data folder: `python -X utf8 tools/build_st
 With the full data folder, one command does stages 1 to 5 and the scoring:
 
 ```bash
-python -X utf8 tools/reproduce.py --data ../AnuLM-data --out runs/full --size full --dry-run    # prints every command first
-python -X utf8 tools/reproduce.py --data ../AnuLM-data --out runs/full --size full
+hf download toonist/AnuLM-data --repo-type dataset --include "data/*" --local-dir ..
+python -X utf8 tools/pack_media.py unpack --data ../data --delete
+python -X utf8 tools/reproduce.py --data ../data --out runs/full --size full --dry-run    # prints every command first
+python -X utf8 tools/reproduce.py --data ../data --out runs/full --size full
 ```
 
 It gives a close model, not the same file. It uses cleaner code data than the released base, and the speech part starts fresh.
