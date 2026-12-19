@@ -29,7 +29,8 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 
 - [x] Word-problem check: v18 40.0% (dev) and 37.8% (gate test), v17 44.4% (dev). Pass mark 90%. **Phase 1 gate not passed; v18 is not uploaded.**
 - [x] `wordproblems_v1` (10,590 own rows): short check run `wp_check` raised dev from 40.0% to 71.1%; still weak: "more came" 27%, "how many at first" 40%.
-- [ ] v19 = v18's mix + `wordproblems_v2` (13,034 rows, more wordings for the weak types): training since 19 Dec 10:50. The gate test runs only if dev reaches 90%.
+- [x] v19 = v18's mix + `wordproblems_v2`: word problems 77.8% on dev (v18 40.0%), reasoning 98.9%, tool choice 93.6 / 81.4 / 76.6% on the v16 / v17 / v18 sets. Below 90%: gate test not run, not uploaded (docs/RESULTS.md).
+- [ ] v20 = v19's mix + `wordproblems_v3` (18,000 stories built from events) + tool choice v20 (timer, alarm, reminder from parts). The gate test runs only if dev reaches 90%.
 - [x] One clean data folder in **one row format**: `C:/workspace/AnuLM-data` (`tools/build_data_root.py`, `anulm/data/standard.py`).
   11.43 billion training tokens; every row has source, licence, language, class, subject and split. Checked: 831,600 rows, 0 without
   a field; 132,658 corpus documents encode back to the same tokens; 429,758 recordings and photos, 0 missing.

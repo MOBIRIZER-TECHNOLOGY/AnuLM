@@ -168,6 +168,13 @@ elif [ "$MODE" = v19 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:data/reasoning/wordproblems_v2/train.jsonl:0.20:8 --held words=data/reasoning/wordproblems_v2/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v18_train.jsonl:0.06:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_v19.pt; STEPS=3600; EXTRA="--eval-every 200 --log-every 25 --resume"
+elif [ "$MODE" = v20 ]; then
+  # v19 + stories built from events (wordproblems_v3: v19 is 77.8% on wordgate_v1/dev, 2 of 15 on "sold some, then bought some")
+  # + tool choice v20 (ring in 20 minutes / at 5 / at 5 for the medicine). v19 tool choice: 93.6 / 81.4 / 76.6% on the v16 / v17 / v18 sets.
+  # words3 adds 0.15 and tool choice 0.02 to v19's total weight of 1.42, so 4,000 steps keep the other tasks' batches.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:data/reasoning/wordproblems_v2/train.jsonl:0.20:8 --held words=data/reasoning/wordproblems_v2/validation.jsonl --task words3=text:data/reasoning/wordproblems_v3/train.jsonl:0.15:8 --held words3=data/reasoning/wordproblems_v3/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v20_train.jsonl:0.08:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v20.pt; STEPS=4000; EXTRA="--eval-every 200 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat

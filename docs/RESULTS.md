@@ -2978,3 +2978,21 @@ Nothing from v4 was shipped. The second download batch (`data/extra_hi/`,
 v17 kept. Still wrong: study questions sent to `unsupported` (13 of 80) and held-out Hinglish timer wordings
 ("... minute ka countdown") taken as reminders or alarms. Logs: logs/agent_multistep/v17_val.log,
 logs/toolchoice/v17*.log, logs/dpo/val_v17_checks.log.
+
+
+## v19 vs v18 (19 Dec 2026, validation sets only)
+
+v19 = v18's mix + `wordproblems_v2` (13,034 rows), 3,600 steps, 7.3 hours.
+
+| measure | v17 | v18 | v19 |
+|---|---|---|---|
+| word problems, wordgate_v1/dev (135) | 44.4% | 40.0% | **77.8%** |
+| - English / Hindi / Hinglish | | | 67 / 87 / 80% |
+| reasoning with calculator steps (645) | 99.1% | 98.9% | 98.9% |
+| tool choice, v16 set (346) | 93.6% | 94.2% | 93.6% |
+| tool choice, v17 set (221) | 66.5% | 77.8% | 81.4% |
+| tool choice, v18 set (192) | - | 75.0% | 76.6% |
+
+v19 by story type: some left 93%, more came 67%, times 93%, shared equally 87%, how many at first 93%, groups then some lost 67%,
+**some left then more came 13%** (2 of 15). The pass mark is 90%, so the gate test was not run and v19 was not uploaded.
+Next run: v20 (`REVIEW_wordproblems_v3.md`, `REVIEW_toolchoice_v20.md`). Logs: logs/overnight/v19_scores.log.
