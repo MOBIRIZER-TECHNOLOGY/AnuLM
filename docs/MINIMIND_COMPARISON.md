@@ -1,7 +1,7 @@
 # MiniMind compared with AnuLM
 
 19 Dec 2026. Review only: nothing in our plan or code was changed because of it. Read: MiniMind commit `6c774d8` (Apache-2.0),
-its model file, dataset classes, pretraining script and English README. Not run: none of its models or training.
+its model, dataset and training code and the English README. Not run: none of its models or training.
 
 ## Side by side
 
@@ -41,14 +41,52 @@ its model file, dataset classes, pretraining script and English README. Not run:
 
 Their small-model scores are not comparable with ours: the benchmarks, languages and sizes differ.
 
-## What I suggest, for Pawan to decide
+## Line by line
 
-| | Why | Work |
-|---|---|---|
-| Put our chat template in the released tokenizer | others can use the model without our code | small |
-| Let the trainers read multi-turn `messages` | the tutor needs follow-up questions; the new data format already allows it | medium, before the combined training run |
-| Reserve spare special tokens | only possible at the next pretraining from scratch | small, then |
-| Add several-GPU training | needed only if we rent a machine with more than one GPU | medium, only then |
-| Not now: PPO and GRPO | our present maths fault is missing wordings in the data, which is cheaper to fix with data | large |
+Read in full: the model, LoRA, dataset, pretraining, DPO and distillation code, the tokenizer and chat template. Read without the
+logging parts: GRPO and tool-use training. Not read: PPO, the server and demo scripts. Nothing was run, so every gain marked "guess"
+still needs a test here.
+
+**Encoder and decoder.** Both language models are decoder-only: neither has a text encoder. Ours also listens and sees, through two
+frozen encoders (Whisper-small for speech, SigLIP for photos). MiniMind's text repository has none.
+
+| Part | MiniMind | AnuLM | Better for our phone model |
+|---|---|---|---|
+| Attention | 8 query heads, 4 key/value heads, PyTorch's fast attention | 16 and 4, same fast attention; latent attention as an option | ours: a smaller cache per layer for the same width |
+| Long text | full attention in every layer | last 256 tokens only in the first 10 of 20 layers | ours: RESULTS.md section 15 found no loss |
+| Positions | RoPE, base 1,000,000; YaRN optional, off | the same; YaRN also has its temperature correction | equal |
+| Normalisation | RMSNorm, on queries and keys too | the same | equal |
+| Feed-forward | SwiGLU, 3.14 x width | SwiGLU, 2.75 x in the dense layer | equal |
+| Experts | 4 experts, 1 per token, softmax, balance loss | 24 small experts, 4 per token, sigmoid, bias balancing | ours: measured in RESULTS.md sections 10 and 16 |
+| Input and output tables | **one shared table** | two separate tables | **theirs**, for size: 33.6M fewer parameters (8.4%) |
+| KV cache | grows by joining tensors | the same, and starts again when the context is full | ours |
+| Batched answers | different prompt lengths together (padding mask), top-p | equal lengths only, top-k | **theirs**, for faster scoring on the PC |
+| Vocabulary | 6,400, Chinese first, 36 special tokens, 9 of them spare | 32,768, Hindi and English, no spare text id | ours for Hindi; **theirs** for the special tokens |
+| Tool and thinking marks | one token each | ordinary text | theirs is cleaner; long "thinking" is too slow at about 19.5 tokens a second on the phone |
+| Pretraining rows | one document per row, cut at 340 tokens, padded | packed end to end, 1,024 tokens | ours: no lost text, no wasted padding |
+| Tokens per update | up to 87,040 (32 x 340, 8 batches summed) | 4,096 (4 x 1,024) | unknown: worth one test |
+| Optimiser and learning rate | AdamW defaults, decay on every weight, cosine, no warm-up by default | AdamW with norms left out, warm-up, flat, then decay | ours |
+| Precision | bf16, weights saved in half precision | bf16, the router kept in full precision | ours |
+| Chat training | **many turns, loss on every reply** | one question and one answer | **theirs** |
+| LoRA | square layers only | all attention layers | ours |
+| DPO | whole answers, learning rate 4e-8 | tried twice: reasoning 66.0 to 54.9%, then no gain | neither: DPO did not help us |
+| Distillation | matches a teacher's scores; teacher needs the same vocabulary | the same idea, to keep old skills during new training | equal |
+| Reward training | **GRPO and tool-use training: several tries per question, reward for the checked answer** | none | **theirs**, for maths and tools |
+
+## What to adopt, ranked (for Pawan to decide)
+
+| | What | Expected gain | Cost |
+|---|---|---|---|
+| 1 | **Train on conversations with several turns**, loss on every reply | the tutor can handle "why?" and "explain again"; our chat rows have one turn | no new pretraining: trainer change, follow-up data, the combined run |
+| 2 | **Reward training on answers we can check**: maths results and tool choices | could fix a wrong choice of operation; size unknown | new training code and several tries per question on the GPU. Only if the new word-problem data is not enough; DPO hurt us once, so it must pass every old test |
+| 3 | **One shared input/output table**, plus spare special tokens | about 34 MB off the 508 MB phone file; not faster. Quality effect unknown | only at the next training from scratch, after a small test |
+| 4 | Batched answers of different lengths | faster scoring; needed for number 2 | small, PC only |
+| 5 | Test 4 to 8 times more tokens per update | guess: steadier training | one small comparison before the next full training |
+
+Correction to an earlier version of this page: tool tokens do not have to wait for a new pretraining. New rows can be added to the
+vocabulary, as was done for speech, but the phone export keeps only the first 32,768 ids and would have to change too.
+
+Not worth copying: their expert design, tokenizer, data cutting, DPO settings and long thinking text. Their published scores are for a
+64M, mostly Chinese model, and they say themselves that small differences mean nothing, so the scores do not show which design is better.
 
 No MiniMind code or data has been copied. If any is used later, its Apache-2.0 notice goes into `NOTICE`.
