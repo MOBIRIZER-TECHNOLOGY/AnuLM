@@ -139,7 +139,7 @@ def main():
             "## 1. Try it small", "", "```", 'hf download toonist/AnuLM-data --repo-type dataset --include "code/*" "starter/*" --local-dir AnuLM', "cd AnuLM/code",
             "pip install -r requirements.txt huggingface_hub tokenizers faster-whisper timm pillow",
             "python -X utf8 tools/reproduce.py --data ../starter --out runs/starter --size small", "```", "",
-            "This trains a small model through every stage and scores it. It took 26 minutes on a CPU (`--device cpu`) and is faster on an NVIDIA card. The scores mean nothing; it proves that your setup works.", "",
+            "This trains a small model through every stage and scores it. It took 26 to 34 minutes on a CPU (`--device cpu`) and is faster on an NVIDIA card. The scores mean nothing; it proves that your setup works.", "",
             "## 2. Check the data and score a model", "", "```",
             "python -X utf8 tools/test_data.py check --data ../starter", "python -X utf8 tools/test_data.py score --data ../starter --ckpt runs/starter/adapter.pt --sets dev",
             "python -X utf8 tools/test_data.py score --data ../starter --ckpt runs/starter/adapter.pt --sets gate", "```", "",
