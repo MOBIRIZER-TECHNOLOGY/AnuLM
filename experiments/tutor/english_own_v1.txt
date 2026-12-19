@@ -1,0 +1,246 @@
+# Own English questions for the topics language_v1 left empty. "@ topic", then "Q => A" (\n is a new line). "P title | passage" sets the passage until the next "@".
+@ eng.01.01.01
+You meet your teacher in the morning. What do you say? => Good morning!
+Someone asks, "What is your name?" Your name is Meera. What do you say? => My name is Meera.
+A friend gives you a pencil. What do you say? => Thank you!
+You are going home from school. What do you say to your friends? => Goodbye!
+@ eng.01.01.02
+P Little Drum | Tap, tap, tap, goes my little drum,\nClap your hands and call your chum.\nJump up high and touch your toe,\nTurn around and home we go.
+What sound does the drum make? => Tap, tap, tap.
+Which word in the rhyme sounds like "toe"? => go
+What do we do with our hands in the rhyme? => We clap our hands.
+@ eng.01.02.01
+Write the capital letter for "g". => G
+Write the small letter for "R". => r
+Which letter comes just after D? => E
+Which letter comes just before K? => J
+How many letters are there in the English alphabet? => 26
+@ eng.01.02.02
+Which letter does the word "ball" begin with? => b
+Which letter does the word "sun" end with? => n
+Fill in the missing letter: c _ t (an animal that says meow). => a. The word is cat.
+Which word begins with the same sound as "milk": man, dog or pen? => man
+Which word rhymes with "hen": pen, cup or bag? => pen
+@ eng.01.02.03
+Which word is the name of an animal: cow, run or big? => cow
+Which word is the name of a place: school, jump or red? => school
+Find the naming word: The bird sings. => bird
+Which word names a person: teacher, table or tall? => teacher
+@ eng.02.01.01
+P The Rain | Pitter patter on the roof,\nUnder it the calf stands still.\nLittle streams run past the gate,\nRushing down the grassy hill.
+What makes the sound "pitter patter"? => The rain falling on the roof.
+Which word rhymes with "still"? => hill
+Who stands under the roof? => The calf.
+@ eng.02.01.02
+Your friend asks, "How old are you?" You are seven. What do you say? => I am seven years old.
+Make a question for this answer: "I live in Gaya." => Where do you live?
+Make a question for this answer: "My name is Aman." => What is your name?
+Someone asks, "Do you like mangoes?" You like them. What do you say? => Yes, I do.
+@ eng.02.02.01
+Write the word for more than one: cup => cups
+Write the word for more than one: box => boxes
+Write the word for more than one: baby => babies
+Write the word for only one: men => man
+Write the word for more than one: foot => feet
+@ eng.02.02.02
+Find the action word: The boy kicks the ball. => kicks
+Which word is an action word: swim, pond or blue? => swim
+What do we do with a book? Choose one: read, drink or wear. => read
+Find the action word: Birds fly in the sky. => fly
+@ eng.02.02.04
+What is the opposite of "up"? => down
+What is the opposite of "day"? => night
+What is the opposite of "open"? => closed
+What is the opposite of "full"? => empty
+What is the opposite of "wet"? => dry
+@ eng.02.03.01
+P The Lost Shoe | Ravi could not find his left shoe. He looked under the bed and behind the door. Then his puppy Moti ran in with the shoe in its mouth. Ravi laughed and hugged Moti.
+What did Ravi lose? => His left shoe.
+Where did Ravi look for it? => Under the bed and behind the door.
+Who had the shoe? => His puppy, Moti.
+@ eng.02.03.02
+Put the words in order: is / cat / The / black => The cat is black.
+Put the words in order: milk / drink / I => I drink milk.
+Write one sentence with the word "tree". => A bird sits on the tree.
+Complete the sentence with "am", "is" or "are": I ___ happy. => I am happy.
+@ eng.03.01.01
+P The Ant and the Leaf | An ant fell into a stream and could not swim. A dove sitting on a branch dropped a leaf near it. The ant climbed on the leaf and floated to the bank. Some days later a hunter aimed at the dove. The ant bit his foot, he cried out, and the dove flew away.
+How did the dove help the ant? => It dropped a leaf near the ant, and the ant climbed on it.
+How did the ant help the dove? => It bit the hunter's foot, so he cried out and the dove flew away.
+What does the story teach us? => If we help others, they may help us too.
+Why was the ant in danger in the stream? => It could not swim.
+@ eng.03.02.03
+Find the verb: Seema waters the plants. => waters
+Choose the right verb: The dog (bark / barks) at night. => barks
+Choose the right verb: The boys (play / plays) kabaddi. => play
+Find the verb: My father drives a bus. => drives
+@ eng.03.03.01
+Write correctly: my aunt lives in delhi => My aunt lives in Delhi.
+Write correctly: today is monday => Today is Monday.
+Which mark do we put at the end of a telling sentence? => A full stop (.).
+Write correctly: i have two sisters => I have two sisters.
+@ eng.03.03.02
+A picture shows a boy flying a red kite on a roof. Write three lines about it. => A boy is standing on a roof. He is flying a red kite. The kite is high in the sky.
+A picture shows a woman selling bananas from a cart. Write three lines about it. => A woman is standing near her cart. The cart is full of yellow bananas. She is selling them to people.
+A picture shows two girls planting a small tree. Write three lines about it. => Two girls are in a garden. They are planting a small tree. One girl is holding a can of water.
+@ eng.04.01.01
+P The Clever Potter | A rich man bought a pot from Bhola the potter and came back angry. "This pot leaks! Give me a new one and my money too," he said. Bhola filled the pot with water and waited. Not a drop came out. Then he saw that the lid of the rich man's own oil can was open and oil was dripping on the cart. "Sir," he said, "my pot is sound. It is your can that needs a lid." The rich man said sorry and bought two more pots.
+Why was the rich man angry? => He thought that the pot leaked.
+How did Bhola test the pot? => He filled it with water and waited, and no drop came out.
+What was really leaking? => The rich man's oil can, because its lid was open.
+What kind of person was Bhola? Give a reason. => He was calm and clever, because he tested the pot and found the real cause instead of getting angry.
+@ eng.04.01.02
+P Night Train | Far away the night train calls,\nIts yellow windows run in line.\nPast the fields and sleeping walls,\nA chain of little lamps that shine.\nWho is going, who will stay?\nBy morning it is far away.
+What colour are the windows of the train? => Yellow.
+What are the windows compared to in the poem? => A chain of little lamps that shine.
+Which word rhymes with "calls"? => walls
+When does the train pass by? => At night.
+@ eng.04.02.05
+Choose the right word: The clock is (on / in) the wall. => on
+Choose the right word: We have a holiday (on / at) Sunday. => on
+Choose the right word: The fish lives (in / on) water. => in
+Choose the right word: The school starts (at / on) nine o'clock. => at
+@ eng.04.03.01
+Put in the right mark: Where is my bag => Where is my bag?
+Put in the commas: I bought rice dal salt and oil. => I bought rice, dal, salt and oil.
+Put in the right mark: What a big elephant => What a big elephant!
+Write the short form of "do not". => don't
+Put in the apostrophe: This is Rahuls cycle. => This is Rahul's cycle.
+@ eng.04.03.02
+Write a short paragraph on "My Best Friend" (50 to 80 words). => My best friend is Salim. He lives near my house and we walk to school together. Salim is good at drawing, and he made a picture of our village for me. He shares his lunch with me and helps me with sums. When I was ill, he brought me my homework every day. We play football in the evening. I am lucky to have such a kind friend.
+Write a short paragraph on "A Rainy Day" (50 to 80 words). => Last Tuesday it rained from the early morning. The sky was dark and the lane outside our house filled with water. My sister and I made paper boats and watched them float away. Mother cooked hot pakoras for all of us. In the evening the rain stopped, the air smelt fresh, and we saw a rainbow over the fields. I enjoyed that day very much.
+@ eng.05.03.01
+Write a letter to your cousin asking him or her to spend the holidays with you (60 to 90 words). => Station Road, Ara\n2 May\n\nDear Pinky,\nI hope you are well. Our summer holidays start on 20 May, and I want you to come and stay with us for a week. The mangoes will be ripe by then. We can swim in the canal with Uncle, play badminton and visit the book fair. Mother will speak to your parents on the phone. Please write soon and tell me your plan.\nYour loving cousin,\nAmit
+Write a letter to your grandfather thanking him for a birthday gift (60 to 90 words). => Gandhi Nagar, Gaya\n15 August\n\nDear Dadaji,\nThank you very much for the bicycle bell and the story book. They reached me on my birthday. The bell is so loud that everyone moves out of my way! I have already read four stories, and I liked the one about the honest woodcutter best. We all miss you. Please come and stay with us at Diwali.\nYour loving grandson,\nRohan
+@ eng.05.03.02
+Write a short story from these hints: thirsty crow - little water in a pot - stones - water rises - drinks. => One hot day a thirsty crow looked everywhere for water. At last it found a pot, but there was only a little water at the bottom, and its beak could not reach it. The crow thought for a while. Then it picked up small stones and dropped them into the pot one by one. Slowly the water rose to the top. The crow drank and flew away happily.
+Write a short story from these hints: girl finds a purse - looks inside - name and phone number - calls the owner - reward is a smile. => On her way to school Rani found a brown purse on the road. She looked inside and saw some money and a card with a name and a phone number. She asked her teacher to call the number. Soon an old man came running. The money was for his wife's medicine. He thanked Rani again and again. His smile was the best reward she could get.
+@ eng.06.01.03
+P The Bicycle | The bicycle is one of the cheapest ways to travel. It needs no petrol, makes no smoke and takes little space on the road. Riding it also keeps the heart and the legs strong. But a rider must be careful. The brakes should be checked often, a bell is needed in crowded lanes, and a light or a reflector helps other drivers to see the cycle in the dark. A helmet protects the head in a fall.
+Give two reasons why the bicycle does not harm the air. => It needs no petrol and it makes no smoke.
+How does cycling help our body? => It keeps the heart and the legs strong.
+Why does a cycle need a light or a reflector? => It helps other drivers to see the cycle in the dark.
+Find a word in the passage that means "full of people". => crowded
+@ eng.06.02.01
+Find the abstract noun: Her honesty won everyone's heart. => honesty
+Find the collective noun: A herd of elephants crossed the road. => herd
+Choose the right pronoun: Mother gave the sweets to Rina and (I / me). => me
+Is "Patna" a common noun or a proper noun? => A proper noun.
+@ eng.06.02.04
+Fill in with a, an or the: ___ sun rises in the east. => The
+Fill in with a, an or the: He is ___ honest man. => an, because "honest" begins with a vowel sound.
+Fill in with a or an: My uncle works at ___ university. => a, because "university" begins with a "yoo" sound.
+Choose the right word: There isn't (much / many) water in the well. => much
+Choose the right word: How (much / many) pens do you have? => many
+@ eng.06.03.01
+Write a notice telling students about a school kite competition (40 to 70 words). => Middle School, Hajipur\nNOTICE\n5 January\n\nKITE COMPETITION\n\nA kite competition will be held on 14 January on the school ground from 10 a.m. to 1 p.m. Students of Classes 6 to 8 can take part. Bring your own kite and cotton thread. Give your name to the undersigned by 10 January.\n\nNeha Kumari\nSports Captain
+Write a paragraph on "Why Trees Matter" (60 to 90 words). => Trees do a great deal for us without asking for anything. They give us fruit, wood and shade, and they give out the oxygen that we breathe. Their roots hold the soil, so that it is not washed away by rain. Birds and squirrels make their homes in them. When too many trees are cut, the land becomes hotter and drier. Each of us should plant one tree and look after it.
+@ eng.06.03.02
+Write a letter to your friend telling him or her about a visit to a zoo (80 to 110 words). => Boring Road, Patna\n10 December\n\nDear Faizan,\nI hope you are fine. Last Sunday I went to the zoo with my parents. We saw a tiger resting under a tree and a family of deer. The monkeys made us laugh, because one of them pulled a cap off a man's head! I liked the birds best, as I had never seen so many colours together. I wish you had been with us. Come to Patna in the winter holidays and we will go again.\nYour friend,\nKunal
+@ eng.07.02.04
+Fill in with a, an or the: She waited for ___ hour. => an, because the "h" in "hour" is silent.
+Fill in with a, an or the: The Ganga is ___ longest river in India. => the
+Choose the right word: (This / These) shoes are too small for me. => These
+Choose the right word: He has (few / little) friends in the new town. => few
+@ eng.07.03.01
+Write a notice about a lost water bottle (30 to 60 words). => Govt. High School, Siwan\nNOTICE\n8 July\n\nLOST: WATER BOTTLE\n\nI lost a blue steel water bottle near the library on 7 July during the lunch break. My name is written on the lid. If you find it, please return it to me in Class 7 B.\n\nArif Khan
+Write a paragraph on "The Importance of Reading" (80 to 110 words). => Reading opens a door to places we may never visit. A good book teaches us new words and new ideas, and it helps us to understand how other people feel. A child who reads a little every day writes better and speaks with more confidence. Reading also rests the mind, because it keeps us away from noise and screens for a while. Books need not be costly, as we can borrow them from a library or share them with friends. Even ten minutes a day makes a difference.
+@ eng.07.03.02
+Write a diary entry about your first day in a new school (80 to 110 words). => Monday, 4 April, 8 p.m.\n\nDear Diary,\nToday was my first day at the new school. In the morning my hands were cold with fear, for I did not know a single face. Our class teacher asked me to sit next to Tanu, who shared her map with me in the geography class. At lunch she showed me the library and the neem tree where everyone meets. By the last bell I had three new friends. I think I am going to like this place.\n\nPreeti
+@ eng.07.03.03
+Change into indirect speech: Ravi said, "I am tired." => Ravi said that he was tired.
+Change into indirect speech: Meena said, "I like tea." => Meena said that she liked tea.
+Change into direct speech: Arun said that he was hungry. => Arun said, "I am hungry."
+Change into indirect speech: They said, "We are playing." => They said that they were playing.
+@ eng.08.02.01
+Choose the right pronoun: The girls decorated the hall by (themselves / herself). => themselves
+Choose the right pronoun: This is the boy (who / which) won the race. => who
+Make an abstract noun from "brave". => bravery
+Write the plural: leaf => leaves
+@ eng.08.02.03
+Choose the right word: She sings (beautiful / beautifully). => beautifully
+Choose the right form: This is the (more difficult / most difficult) question in the whole paper. => most difficult
+Choose the right form: Iron is (heavier / heaviest) than wood. => heavier
+Find the adverb: The old man walked slowly to the gate. => slowly
+@ eng.08.02.04
+Fill in with a or an: I saw ___ one-eyed cat near the shop. => a, because "one" begins with a "w" sound.
+Choose the right word: (Each / All) of the players has a number. => Each
+Choose the right word: There is only (a little / a few) milk left in the jug. => a little
+Fill in with a, an or the: He bought a pen and a book. ___ pen was blue. => The, because we already know which pen.
+@ eng.08.03.01
+Write a notice asking students to join a cleanliness drive (50 to 80 words). => High School, Purnia\nNOTICE\n25 September\n\nCLEANLINESS DRIVE\n\nThe Eco Club will clean the school ground and the lane outside the gate on 2 October from 8 a.m. to 10 a.m. Gloves and bags will be provided. Students of Classes 8 to 10 who wish to help should give their names to the undersigned by 30 September.\n\nSanjana Roy\nSecretary, Eco Club
+@ eng.08.03.02
+Write a letter to the head teacher asking for three days' leave for your sister's wedding (60 to 90 words). => The Head Teacher\nHigh School, Katihar\n\n20 November\n\nSubject: Request for three days' leave\n\nRespected Madam,\nI am a student of Class 8 A. My elder sister's wedding is on 24 November, and I have to help my parents at home. Kindly grant me leave from 23 to 25 November. I will complete the work that I miss with the help of my classmates.\nYours obediently,\nVikash Kumar\nRoll No. 17
+@ eng.08.03.03
+Change into indirect speech: The teacher said, "The earth moves round the sun." => The teacher said that the earth moves round the sun. (The tense does not change, because it is always true.)
+Change into indirect speech: Sita said to me, "I will help you." => Sita told me that she would help me.
+Change into indirect speech: Mohan said, "I have finished my work." => Mohan said that he had finished his work.
+Change into indirect speech: Mother said to me, "Close the door." => Mother told me to close the door.
+@ eng.09.01.02
+P The Night School | Kamla Devi had never held a pencil until she was forty-two. When her youngest son began to bring home books, she asked him to teach her one letter each night. Neighbours smiled at the sight of a mother copying her child's homework. She did not stop. In two years she could read the newspaper aloud at the tea stall. Then other women came, first three and then eleven, carrying slates under their shawls. Kamla Devi hung a lantern in her courtyard and became a teacher. "I was not late," she used to say. "I was only waiting for my turn."
+Who taught Kamla Devi to read? => Her youngest son taught her, one letter each night.
+How did the neighbours first react? => They smiled at the sight of a mother copying her child's homework.
+What shows that other women were inspired by her? => First three and then eleven women came to learn, carrying slates under their shawls.
+What do her last words tell us about her? => She did not regret her age. She felt that her chance to learn had simply come later.
+@ eng.09.01.03
+P The Old Well | The old well listens to the lane,\nIts mouth is round, its voice is low.\nIt drinks the silver thread of rain\nAnd keeps the secrets long ago.\n\nThe buckets that came down to sing\nAre rusting now beside the wall.\nOne patient frog, its only king,\nStill answers when the raindrops fall.
+Which poetic device is used in "The old well listens to the lane"? => Personification, because the well is given the human act of listening.
+What is the "silver thread of rain"? => It is a metaphor for a thin, shining line of falling rain.
+What is the rhyme scheme of the first stanza? => abab: "lane" rhymes with "rain", and "low" rhymes with "ago".
+What is the theme of the poem? => The loneliness of an old thing that people once needed and have now forgotten.
+How do we know that the well is no longer used? => The buckets are rusting beside the wall.
+@ eng.09.02.01
+Fill in the right form of the verb: She ___ (know) me since 2015. => has known
+Fill in the right form of the verb: When I reached the station, the train had already ___ (leave). => left
+Fill in the right form of the verb: Look! The baby ___ (walk) towards us. => is walking
+Fill in the right form of the verb: Water ___ (boil) at 100 °C at sea level. => boils
+@ eng.09.02.04
+Change into indirect speech: He said to me, "Where do you live?" => He asked me where I lived.
+Change into indirect speech: Asha said, "Are you coming, Ravi?" => Asha asked Ravi if he was coming.
+Change into indirect speech: The doctor said to him, "Do not smoke." => The doctor told him not to smoke.
+Change into indirect speech: Anil said, "I bought a pen yesterday." => Anil said that he had bought a pen the day before.
+@ eng.09.02.05
+Choose the right word: (Neither / None) of the two answers is right. => Neither
+Choose the right word: He drank (less / fewer) water than I did. => less
+Choose the right word: (Every / All) child was given a book. => Every
+@ eng.09.03.01
+Describe a person you admire (90 to 130 words). => The person I admire most is Shanti Didi, the health worker of our village. She is a thin woman of about fifty with grey hair tied in a tight knot, and she is never seen without her blue cloth bag. She walks from house to house in the heat and in the rain, and she remembers the name of every child who needs a vaccine. She speaks softly, yet nobody argues with her. During the flood she slept in the school for nine nights to look after the sick. From her I have learnt that service is not a big word but a daily habit.
+@ eng.09.03.02
+Write a story that begins: "The bus was about to leave when I saw the old woman." (110 to 160 words) => The bus was about to leave when I saw the old woman. She was running across the road with a cloth bundle, waving one hand. The driver had already started the engine. "Wait!" I shouted, and I banged on the side of the bus. People turned to look at me. The driver grumbled, but he stopped. The old woman climbed in, out of breath, and sat down next to me. Inside the bundle was a school uniform. "My grandson has his first day tomorrow," she said. "The tailor finished it only now." At the next town a small boy was standing under the lamp, looking at each window of the bus. When he saw her, he began to jump. I have never been so glad to be a little late.
+@ eng.09.03.03
+Write a diary entry after losing a match (80 to 120 words). => Saturday, 12 November, 9 p.m.\n\nDear Diary,\nWe lost the final today by one goal. When the whistle blew I could not look at anyone. I kept thinking of the pass that I had missed. Then our coach sat down beside me and said, "You ran till the last minute. That is what I will remember." The other team's captain came and shook my hand. It still hurts, but not as much as it did in the afternoon. On Monday I will start practising that pass with my left foot. There is always another match.\n\nImran
+@ eng.10.01.02
+P The Repair Shop | Every evening Mr Das unlocked his radio shop, though nobody had brought him a radio for months. "People throw things away now," his daughter told him. "Close it, Baba." He only wiped the counter. One evening a boy put a broken torch before him. "My mother says it is finished." Mr Das opened it, scraped a little rust from the spring and pressed the switch. Light jumped across the ceiling. The boy stared. "Can you teach me?" he asked. The next day he came with two friends and a silent fan. Mr Das's daughter stood at the door, looked at the four heads bent over the table, and quietly went to buy a longer bench.
+Why did the daughter want the shop to be closed? => Nobody had brought a radio for months, because people now threw things away.
+What was wrong with the torch? => There was rust on its spring.
+What does the boy's question show about him? => He was curious and wanted to learn to repair things himself.
+What does the "longer bench" suggest? => The daughter had changed her mind. She accepted that the shop had a new purpose as a place where children could learn.
+Suggest another title for the story. => "The Longer Bench", because it stands for the shop's new life.
+@ eng.10.01.03
+P Footbridge | Between the two banks, thin and long,\nThe footbridge hums a wooden song.\nIt does not ask who comes, who goes,\nWhich god they thank, which tongue they chose.\nIt bends like grass, but does not break,\nAnd bears us all for no one's sake.
+Which poetic device is used in "It bends like grass"? => A simile, because the bridge is compared to grass with the word "like".
+Which poetic device is used in "The footbridge hums a wooden song"? => Personification, because the bridge hums like a person.
+What message does the poem give? => We should serve and accept everyone alike, whatever their religion or language.
+What is the rhyme scheme of the poem? => aabbcc.
+What is the tone of the poem? => Calm and full of respect for the bridge.
+@ eng.10.02.03
+Choose the right verb: Neither the teacher nor the students (was / were) in the hall. => were, because the verb agrees with the nearer subject, "students".
+Choose the right verb: The box of mangoes (is / are) heavy. => is, because the subject is "box".
+Choose the right verb: Ten kilometres (is / are) a long way to walk. => is, because the distance is taken as one amount.
+Choose the right verb: One of my friends (live / lives) in Ranchi. => lives, because the subject is "one".
+@ eng.10.02.04
+Change into indirect speech: The guard said to us, "Show me your tickets." => The guard told us to show him our tickets.
+Change into indirect speech: Rina said to her mother, "Can I go out?" => Rina asked her mother if she could go out.
+Change into indirect speech: He said, "I shall return tomorrow." => He said that he would return the next day.
+Change into indirect speech: The traveller said to me, "Which road leads to the fort?" => The traveller asked me which road led to the fort.
+@ eng.10.02.05
+Correct the error: He is one of the best player in the team. => He is one of the best players in the team. ("One of" is followed by a plural noun.)
+Correct the error: She has less books than her brother. => She has fewer books than her brother.
+Correct the error: I am living here since 2018. => I have been living here since 2018.
+Correct the error: Each of the boys have a ticket. => Each of the boys has a ticket.
+@ eng.10.03.01
+Write a letter to the electricity office about frequent power cuts in your area (90 to 130 words). => Ward 6, Dak Bungalow Road\nBegusarai\n\n3 March\n\nThe Assistant Engineer\nElectricity Office, Begusarai\n\nSubject: Frequent power cuts in Ward 6\n\nSir,\nI wish to draw your attention to the frequent power cuts in our ward. For the last two weeks the supply has failed every evening between 6 p.m. and 10 p.m. No notice has been given to us.\n\nThe Class 10 board examinations are near, and students are forced to study by candlelight. Shopkeepers and patients are also suffering.\n\nI request you to have the line checked soon and to publish a timetable if cuts cannot be avoided.\n\nYours faithfully,\nAditi Singh
+Write a letter to a bookshop ordering three kinds of books for the school library (80 to 120 words). => High School Library\nSaharsa\n\n12 June\n\nThe Manager\nGyan Book House, Patna\n\nSubject: Order for library books\n\nSir,\nPlease send the following books for our school library:\n1. English-Hindi dictionary: 5 copies\n2. World atlas: 3 copies\n3. Stories from Bihar: 10 copies\n\nKindly pack the books well and send them by 30 June to the address above. Please enclose the bill with the usual discount for schools. Payment will be made by bank transfer within a week of delivery. Damaged copies will be returned.\n\nYours faithfully,\nMohan Jha\nLibrarian
+@ eng.10.03.02
+A survey of 100 students shows how they come to school: walking 45, bicycle 30, bus 20, car 5. Write an analytical paragraph (80 to 120 words). => The data shows how 100 students travel to school. Walking is the most common way: 45 students come on foot. Bicycles are second, with 30 students. Together these two account for 75 of the 100 students, so three out of four use no fuel at all. The bus brings 20 students, while only 5 come by car, which is one ninth of the number who walk. The figures suggest that most students live near the school. A safe footpath and a covered cycle stand would therefore help far more students than a larger car park.
+A shop sold these numbers of umbrellas: April 10, May 20, June 80, July 110. Write an analytical paragraph (70 to 100 words). => The figures show the sale of umbrellas in a shop from April to July. Sales were low in April, when only 10 umbrellas were sold, and they doubled to 20 in May. The sharpest rise came in June, when 80 were sold, four times as many as in May. The highest sale, 110, was in July. In all, 220 umbrellas were sold, and 190 of them in June and July. This suggests that people buy umbrellas mainly when the rains begin.

@@ -35,7 +35,7 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
   `C:/workspace/AnuLM-data` still have the older 819 rows, and not yet `wordproblems_v3` and `toolchoice_v20`.
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the
   question in language_v1, hindi_reading_v1 and hindi_grammar_v1; before, training would have lost them. The public copies of the two Hindi sets still have the old layout.
-- [ ] More English: Classes 1, 2, 9, 10 and writing tasks are thin.
+- [x] `english_own_v1`: 181 own rows for 53 topics; with language_v1 every English topic of Classes 1-10 has a row (REVIEW_english_own_v1.md).
 - [x] One clean data folder in **one row format**: `C:/workspace/AnuLM-data` (`tools/build_data_root.py`, `anulm/data/standard.py`).
   11.43 billion training tokens; every row has source, licence, language, class, subject and split. Checked: 831,600 rows, 0 without
   a field; 132,658 corpus documents encode back to the same tokens; 429,758 recordings and photos, 0 missing.
@@ -58,6 +58,7 @@ Owner, 19 Dec 00:08: a step that needs his yes is not waited on; it is listed he
 - **Common Voice Hindi, Svarah, LibriSpeech clean-100:** downloads for pronunciation step 2 need a yes.
 - **Bihar Class 6-8 books:** someone with the current books checks the contents page and year against
   docs/BIHAR_6_8_SYLLABUS.md (Class 6 first; it differs most).
+- **English teacher check:** language_v1 (158 rows) and english_own_v1 (181 rows).
 - **Hindi teacher check:** hindi_grammar_v1 (450 rows) and hindi_reading_v1 (76 rows) are our own writing
   and need a Hindi teacher's read.
 - **Is `course/` part of the book?** It was left in place; only `book/` was moved.

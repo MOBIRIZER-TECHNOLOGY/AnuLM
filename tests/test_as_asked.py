@@ -15,7 +15,7 @@ def test_passage_and_options_go_into_the_question():
     assert sorted(r["options"]) == ["Asha", "Ravi"] and as_asked(r) == r
 
 
-@pytest.mark.parametrize("name", ["language_v1", "hindi_reading_v1", "hindi_grammar_v1", "class1_9_qa_v1", "class10_12_qa_v1", "primary_maths_v1"])
+@pytest.mark.parametrize("name", ["language_v1", "english_own_v1", "hindi_reading_v1", "hindi_grammar_v1", "class1_9_qa_v1", "class10_12_qa_v1", "primary_maths_v1"])
 def test_built_sets_hide_nothing(name):
     for part in ("train", "validation"):
         p = ROOT / "data" / "edtech" / name / f"{part}.jsonl"
