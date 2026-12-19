@@ -10,10 +10,35 @@ Rebuild: `gen --classes 7,8,9`, `gen --classes 1,2,3,4,5 --raw raw_primary2.json
 **Class 6 is not in this set**: it already has reviewed Q&A (`edtech/qa/class6/*.jsonl`, `REVIEW_class6_*.md` for
 maths, science, social, Hindi, English, Cambridge extra).
 
-**Status:** Classes 7-9 are final (683 rows). Classes 1-5 are generated; their judge pass is waiting for the GPU
+**Status:** Classes 7-9 are final (**566 rows** after the full hand read of 19 Dec, below; 683 before it). Classes 1-5 are generated; their judge pass is waiting for the GPU
 (v18 training holds `TRAINING.lock`), so they are not in train.jsonl yet — see "Classes 1-5" below.
 
-## Classes 7-9 (final: 683 rows, 650 train / 33 validation)
+## Full hand read, 19 Dec (683 -> 566 rows, 538 train / 28 validation)
+
+Every one of the 683 rows was read (by Claude, not by a teacher). **117 (17 %) were rejected**, so the judge alone is
+not enough for this data. They are listed with a reason in `reviewed_drops_v1.json`, which `finish` applies on every rebuild.
+
+| reason | rows |
+|---|---|
+| wrong, or the question makes no sense | 42 |
+| far above the class level or off the syllabus | 28 |
+| dated figure, legend given as fact, or demeaning / unsuitable for children | 15 |
+| does not answer the question | 14 |
+| garbled wording or wrong term | 10 |
+| depends on a passage the student cannot see | 8 |
+
+- `verified: true` means only that sympy agrees with the arithmetic. It does not check the setup: a parallelogram area
+  with half the right formula, a circle with two impossible chords, and "ate more mango than he bought" all had it.
+- Rejected own-written rows: 17 of 248 (7 %). Rejected passage rows: 100 of 435 (23 %).
+- Near misses may remain: facts were checked against general knowledge, not looked up one by one.
+
+| class | maths en | maths hi | science en | science hi | social en | social hi | total |
+|---|---|---|---|---|---|---|---|
+| 7 | 48 | 46 | 23 | 25 | 21 | 32 | 195 |
+| 8 | 44 | 37 | 22 | 25 | 21 | 32 | 181 |
+| 9 | 45 | 41 | 27 | 31 | 19 | 27 | 190 |
+
+## Classes 7-9 before the hand read (683 rows, 650 train / 33 validation)
 
 | class | maths en | maths hi | science en | science hi | social en | social hi | total |
 |---|---|---|---|---|---|---|---|

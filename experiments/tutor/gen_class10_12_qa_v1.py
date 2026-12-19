@@ -868,6 +868,9 @@ LEAD_IN = re.compile(r"^(?:कक्षा\s*\d+\s*(?:के\s*)?(?:गणित
 PROMPT_TALK = re.compile(r"प्रश्न लिख|प्रश्न:\s*$|write (a|one|three) question|^(easy|medium|hard|सरल|आसान|मध्यम|कठिन)( प्रश्न)?\s*[:：-]", re.I)
 
 # ------------------------------------------------------------------ finish
+REVIEWED_DROPS = Path(__file__).with_name("reviewed_drops_v1.json")
+
+
 def content(t: str) -> list[str]:
     return [w for w in cq.words(t) if w not in STOP and len(w) > 2]
 
@@ -1016,6 +1019,14 @@ def finish(a):
 
     for r in rows:
         r["id"] = ID_PREFIX + hashlib.sha256((r["job"] + r["question"]).encode()).hexdigest()[:12]
+
+    # rows rejected when the set was read by hand: id -> reason (wrong, garbled, off level, ...)
+    rejected = json.loads(REVIEWED_DROPS.read_text(encoding="utf-8")) if REVIEWED_DROPS.exists() else {}
+    for r in rows:
+        if r["id"] in rejected:
+            why["hand review"] += 1
+            dropped.append({"job": r["job"], "reason": f"hand review: {rejected[r['id']]}", "question": r["question"]})
+    rows = [r for r in rows if r["id"] not in rejected]
 
     # eval / test sets: exact, near (>= 0.85 on candidates sharing a 4-word run), shared 8-word run; private hash
     ev, files = cq.eval_strings()

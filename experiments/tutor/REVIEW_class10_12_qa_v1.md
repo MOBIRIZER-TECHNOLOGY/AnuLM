@@ -17,7 +17,45 @@ answers are recomputed by sympy, and Hindi Q&A grounded in open (CC BY / CC BY-S
 run were kept (Class 12 maths en/hi: 349 rows, physics 3); the remaining Class 12 physics, chemistry and biology jobs
 (own numericals, passages) were not run (`gen --classes 10` from then on). So Class 12 science is **not** covered here.
 
-## What is in it (796 rows)
+## Full hand read of Class 10, 19 Dec (796 -> 722 rows, 692 train / 30 validation)
+
+All **444 Class 10 rows** were read (by Claude, not by a teacher) and **74 (17 %) were rejected**: 9 of 68 own-written and
+65 of 376 passage rows. They are listed in `reviewed_drops_v1.json`; `finish` applies it on every rebuild.
+**The 352 Class 12 rows have not been read in full** (Class 11-12 is paused); read them before training on them.
+
+| reason | rows |
+|---|---|
+| wrong answer or fact | 30 |
+| garbled wording, mistranslated term or leftover markup | 19 |
+| question setup does not make sense or is ambiguous | 9 |
+| needs the source passage to make sense | 8 |
+| does not answer the question, circular or too vague | 8 |
+
+- The earlier sample review below was too kind. It missed, for example, a tower height given as 60 m (right: 22.5 m) that
+  sympy had "verified", x² + 6x "written as" (x + 3)², and four thyroid / parathyroid and adrenal mix-ups.
+- `verified` covers the arithmetic only, never the setup of the question.
+
+Current rows (kinds: worked 331, chunk_qa 228, chunk_qa_xlang 83, short 51, concept 29; licences: own 411, CC BY-SA 4.0 268, CC BY 4.0 43;
+licence check 692 + 30 rows, 0 problems):
+
+| class | subject | lang | source | rows |
+|---|---|---|---|---|
+| 10 | maths | hi | anulm_written | 58 |
+| 10 | maths | hi | diksha_cc_by | 18 |
+| 10 | maths | hi | english_wikipedia | 28 |
+| 10 | maths | hi | hindi_wikipedia | 43 |
+| 10 | maths | hi | openstax_cc_by | 13 |
+| 10 | maths | hi | simple_english_wikipedia | 7 |
+| 10 | science | hi | anulm_written | 1 |
+| 10 | science | hi | diksha_cc_by | 12 |
+| 10 | science | hi | english_wikipedia | 28 |
+| 10 | science | hi | hindi_wikipedia | 159 |
+| 10 | science | hi | simple_english_wikipedia | 3 |
+| 12 | maths | en | anulm_written | 186 |
+| 12 | maths | hi | anulm_written | 163 |
+| 12 | physics | hi | anulm_written | 3 |
+
+## What was in it before the hand read (796 rows)
 
 | class | subject | lang | source | rows |
 |---|---|---|---|---|
