@@ -175,6 +175,13 @@ elif [ "$MODE" = v20 ]; then
   MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:data/reasoning/wordproblems_v2/train.jsonl:0.20:8 --held words=data/reasoning/wordproblems_v2/validation.jsonl --task words3=text:data/reasoning/wordproblems_v3/train.jsonl:0.15:8 --held words3=data/reasoning/wordproblems_v3/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v20_train.jsonl:0.08:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_v20.pt; STEPS=4000; EXTRA="--eval-every 200 --log-every 25 --resume"
+elif [ "$MODE" = wp4_all ] || [ "$MODE" = wp4_why ]; then
+  # Two short checks (not releases) on the same word-problem rows (v2 + v3 + v4), 1,200 steps from the phone base each:
+  # wp4_all answers with the sum, wp4_why first says what went and what came. Scored on validation sets only; the better one goes into v21.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  W4=data/reasoning/wordproblems_v4_${MODE#wp4_}
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:$W4/train.jsonl:0.50:8 --held words=$W4/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v20_train.jsonl:0.08:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_$MODE.pt; STEPS=1200; EXTRA="--eval-every 200 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat
