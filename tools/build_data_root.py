@@ -51,7 +51,7 @@ OWN_SRC = {"anulm_written"}
 NEAR_TEST = ("Set an alarm for 1 am today, then mute the phone, then can you call the ambulance please",)
 BYSA, BY, OWN = "CC-BY-SA-4.0", "CC-BY-4.0", "own (AnuLM)"
 CORPUS = {"english": ("HuggingFaceFW/fineweb-edu", "ODC-BY-1.0", "en"), "hindi_web": ("HuggingFaceFW/fineweb-2 hin_Deva", "ODC-BY-1.0", "hi"),
-          "hindi_wiki": ("wikimedia/wikipedia 20231101.hi", BYSA, "hi"), "python": ("codeparrot/github-code-clean (permissive licences only)", "MIT/Apache-2.0/BSD/ISC/CC0/Unlicense", "python")}
+          "hindi_wiki": ("wikimedia/wikipedia 20231101.hi", BYSA, "hi"), "python": ("codeparrot/github-code-clean (permissive licences only; repository and licence on every row)", "MIT/Apache-2.0/BSD/ISC/CC0/Unlicense", "python")}
 MATHS = {"math_worked_v2_clean": ("openai/gsm8k", "MIT", "en"), "math_orca_en_clean": ("microsoft/orca-math-word-problems-200k", "MIT", "en"),
          "math_hindi_clean": ("gsm8k-indic, gsm8k-hindi, Aryabhatta-Orca-Maths-Hindi", "MIT", "hi")}
 
@@ -153,6 +153,41 @@ def text_shard(job) -> dict:
     return out
 
 
+def code_credits(folder: Path) -> dict:
+    """md5 of a file's text -> (repository and path, licence), from the filtered GitHub shards corpus_v3 was built from."""
+    import hashlib
+
+    import pyarrow.parquet as pq
+    out = {}
+    for f in sorted(folder.glob("part-*.parquet")):
+        for b in pq.ParquetFile(f).iter_batches(4000):
+            for r in b.to_pylist():
+                for piece in r["text"].split("<|endoftext|>"):      # 8 files hold the end marker itself and became several documents
+                    out[hashlib.md5(piece.encode("utf-8")).digest()] = (f"github.com/{r['repo_name']}/{r['path']}", r["license"])
+    return out
+
+
+def credit_shard(job) -> dict:
+    """Give every Python row its own repository and licence in place of the collection's."""
+    import compression.zstd as zstd
+    import hashlib
+    path, credits = job
+    note = json.load(open(str(path) + ".json", encoding="utf-8"))
+    missing = 0
+    with zstd.open(path, "rt", encoding="utf-8") as src, zstd.open(str(path) + ".tmp", "wt", encoding="utf-8", newline="\n", level=6) as dst:
+        for line in src:
+            r = json.loads(line)
+            c = credits.get(hashlib.md5(r["text"].encode("utf-8")).digest())
+            missing += c is None
+            if c:
+                r["source"], r["license"] = c
+            dst.write(dump(r))
+    os.replace(str(path) + ".tmp", path)
+    note.update(credited=note["docs"] - missing, no_credit=missing)
+    json.dump(note, open(str(path) + ".json", "w", encoding="utf-8"))
+    return note
+
+
 def pretrain_text(name: str, src: Path, dst: Path, workers: int) -> dict:
     import numpy as np
     m = json.load(open(src / "meta.json", encoding="utf-8"))
@@ -179,6 +214,15 @@ def pretrain_text(name: str, src: Path, dst: Path, workers: int) -> dict:
             print("   ", Path(job[5]).name, r, flush=True)
     assert not sum(r["not_same_ids"] for r in done), f"{name}: some text does not encode back to its tokens"
     if name == "corpus_v3":
+        code = [(i, j[5]) for i, j in enumerate(jobs) if "-python-" in j[5] and done[i].get("no_credit", 1)]
+        if code:
+            credits = code_credits(MAIN / "data" / "code_clean")
+            with ProcessPoolExecutor(min(4, workers)) as ex:
+                for (i, p), r in zip(code, ex.map(credit_shard, [(p, credits) for _, p in code])):
+                    done[i] = r
+                    print("   ", Path(p).name, r, flush=True)
+        left = sum(r.get("no_credit", 0) for r in done)
+        assert not left, f"{left} Python files without a repository and licence"
         for f in ("train.u16", "val.u16", "meta.json"):
             link(src / f, dst / "tokens" / f)
     return {"rows": sum(r["docs"] for r in done), "tokens": m["train_tokens"], "val_tokens": m["val_tokens"], "text_bytes": sum(r["text_bytes"] for r in done),

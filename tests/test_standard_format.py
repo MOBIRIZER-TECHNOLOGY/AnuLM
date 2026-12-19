@@ -52,3 +52,15 @@ def test_a_row_made_from_an_open_book_is_not_called_our_own():
     assert B.origin("tutor_v14", {"src": "anulm_written"}, set(), lic) == ("anulm_written", "own (AnuLM)")
     with pytest.raises(ValueError):
         B.origin("x", {"src": "some_new_book", "licence": "CC BY 4.0"}, set(), lic)
+
+
+def test_a_code_file_split_by_the_end_marker_keeps_its_credit(tmp_path):
+    pa = pytest.importorskip("pyarrow")
+    import hashlib
+
+    import pyarrow.parquet as pq
+
+    import build_data_root as B
+    pq.write_table(pa.Table.from_pylist([{"text": "a = 1\n<|endoftext|>b = 2\n", "repo_name": "o/r", "path": "x.py", "license": "mit"}]), tmp_path / "part-0000.parquet")
+    c = B.code_credits(tmp_path)
+    assert all(c[hashlib.md5(t.encode()).digest()] == ("github.com/o/r/x.py", "mit") for t in ("a = 1\n", "b = 2\n"))
