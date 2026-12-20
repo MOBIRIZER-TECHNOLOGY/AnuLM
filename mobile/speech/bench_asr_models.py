@@ -86,12 +86,18 @@ def bench(name: str, threads: int) -> None:
 
 
 def report() -> None:
-    table = collections.defaultdict(dict)
+    table, speed = collections.defaultdict(dict), []
     for n in NAMES:
+        if not (OUT / f"{n}.jsonl").exists():
+            print(n, "has no results")
+            continue
         g = collections.defaultdict(list)
         for x in open(OUT / f"{n}.jsonl", encoding="utf-8"):
             r = json.loads(x)
             g[r["group"], r["lang"]].append(r)
+        a = [r for rows in g.values() for r in rows]
+        sec = sorted(r["compute_s"] for r in a)
+        speed.append(f"{n}: {len(a)} clips, {sum(r['audio_s'] for r in a):.0f} s of audio in {sum(sec):.0f} s = {sum(r['audio_s'] for r in a) / sum(sec):.1f}x real time; middle clip {sec[len(sec) // 2]:.2f} s")
         for k, rows in g.items():
             if k[0] == "silence/noise":
                 table[k][n] = f"{sum(bool(r['hyp'].strip()) for r in rows)} of {len(rows)} wrote words"
@@ -104,6 +110,7 @@ def report() -> None:
     print("word errors / character errors\n| clips | " + " | ".join(NAMES) + " |\n|" + "---|" * (len(NAMES) + 1))
     for k, v in table.items():
         print(f"| {k[0]}, {k[1]} | " + " | ".join(v.get(n, "-") for n in NAMES) + " |")
+    print("\n".join(speed))
 
 
 if __name__ == "__main__":

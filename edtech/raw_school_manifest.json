@@ -1,0 +1,993 @@
+{
+ "fetched": "2026-12-20",
+ "status": "raw, not cleaned, not reviewed, not used in training",
+ "total_bytes": 572377307,
+ "sets": [
+  {
+   "id": "taleemsquare/k12-math-practice-questions",
+   "url": "https://huggingface.co/datasets/taleemsquare/k12-math-practice-questions",
+   "revision": "a8ad84828d053ea4c6595eb4c5aa35682f1a854c",
+   "licence_tag": "cc-by-4.0",
+   "language": "en",
+   "subject": "maths KG-12",
+   "use": "candidate",
+   "note": "made by a program, with worked answers",
+   "bytes": 32625048,
+   "rows_all_files": 54188,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 2558,
+     "sha256": "ea884d05f81c62919919968e9e7c3005f8d38fb254a47d078f93793e742f7ee9",
+     "rows": null
+    },
+    {
+     "file": ".zenodo.json",
+     "bytes": 1198,
+     "sha256": "283848521ceb1ae6581b8999416c52a57a1a2c58b273fa33b8181c2e20bd02e1",
+     "rows": null
+    },
+    {
+     "file": "CITATION.cff",
+     "bytes": 871,
+     "sha256": "4583b5941ab057108a2f189c6e2e79d2953ac9327b37917f572b9b1075f7a737",
+     "rows": null
+    },
+    {
+     "file": "LICENSE",
+     "bytes": 1030,
+     "sha256": "039179e3d4cfdd0bb8d10f2a4cb76ed721f59e077203dfd19e6e9835329f70c0",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 19084,
+     "sha256": "42d886e687abbf2168fc1a998227642cffda852a4ecefcdfcc820a23b6ccd14f",
+     "rows": null
+    },
+    {
+     "file": "code/LICENSE-CODE",
+     "bytes": 1069,
+     "sha256": "c1193690b4ff09b5342a1b1c4cedbf3c1ce45e089981bbf0e6bdca07aa123735",
+     "rows": null
+    },
+    {
+     "file": "code/build_datasets.py",
+     "bytes": 23691,
+     "sha256": "35d671ef9d54034747cd189464a53641f252e6e9b422acc536b3ede7ee52f855",
+     "rows": null
+    },
+    {
+     "file": "code/export-raw.mjs",
+     "bytes": 4383,
+     "sha256": "79c15d1a57cf6cd3b063ff2c1d65401de32f4b3fad8368110a61b95f88bb0e6b",
+     "rows": null
+    },
+    {
+     "file": "code/independent_evaluator.py",
+     "bytes": 30911,
+     "sha256": "dcb23ab178949af426d143b7ca35257520d9dbe421fd4593739c8a1a6a70ee30",
+     "rows": null
+    },
+    {
+     "file": "code/make_cards.py",
+     "bytes": 46838,
+     "sha256": "f31b141225c7251e39ee45e14faf4df52a840d9a9d8b60bfb05c05f6efeee864",
+     "rows": null
+    },
+    {
+     "file": "data/test.parquet",
+     "bytes": 264925,
+     "sha256": "5fb99b3cd464fd08eda768acb2dd28648b26e96d13dc931890ab4f125ff8fb34",
+     "rows": 5508
+    },
+    {
+     "file": "data/train.parquet",
+     "bytes": 835414,
+     "sha256": "7905ec56201ccf7d70f33135037dff6d3e005c4468ef3a4bca0dd5c36ad58327",
+     "rows": 21586
+    },
+    {
+     "file": "jsonl/test.jsonl",
+     "bytes": 6218913,
+     "sha256": "55e0375a866fb915fbdbe227c664578202c26fdb9d6d0d82158493632fc3527a",
+     "rows": 5508
+    },
+    {
+     "file": "jsonl/train.jsonl",
+     "bytes": 24429488,
+     "sha256": "8de434c7dcf04118404da54947ee70daa6122d5dd9a50abb4527f3ddc38e3b13",
+     "rows": 21586
+    },
+    {
+     "file": "validate.py",
+     "bytes": 3920,
+     "sha256": "658b7cdcb81f424d3ac3fbe5058db27971a2c84e1bea33977eeb013d0fed5ab5",
+     "rows": null
+    },
+    {
+     "file": "verification/duplicates_removed.csv",
+     "bytes": 734275,
+     "sha256": "0da1007ea090a8c60bb79dc20ad0c0961ed174f1bf8553019a06e8cc9716a4f4",
+     "rows": null
+    },
+    {
+     "file": "verification/failed_verification.jsonl",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "rows": 0
+    },
+    {
+     "file": "verification/verification_report.json",
+     "bytes": 6480,
+     "sha256": "f0f30dcad61a297907a18342fc1bfb46a48c980caf6c999b8cb6ca5dae6bf905",
+     "rows": null
+    }
+   ]
+  },
+  {
+   "id": "taleemsquare/k12-reading-comprehension-passages",
+   "url": "https://huggingface.co/datasets/taleemsquare/k12-reading-comprehension-passages",
+   "revision": "6ed1615f11755e7595febc285ea4ebacc9e7493d",
+   "licence_tag": "cc-by-4.0",
+   "language": "en",
+   "subject": "reading",
+   "use": "candidate",
+   "note": "",
+   "bytes": 251313,
+   "rows_all_files": 120,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 2504,
+     "sha256": "9e75dd981de037ec3769f24f790e126bc5a160b6871f510214e68dc70649aeeb",
+     "rows": null
+    },
+    {
+     "file": ".zenodo.json",
+     "bytes": 1168,
+     "sha256": "e2ee71591213af7d313dc79d510c71f1f5fee5f43a8ee0e417fbb9efa308031c",
+     "rows": null
+    },
+    {
+     "file": "CITATION.cff",
+     "bytes": 841,
+     "sha256": "f2a31b88253c389aedb1765a1d197ee4dc919f9445e346733d155c1fdfff289c",
+     "rows": null
+    },
+    {
+     "file": "LICENSE",
+     "bytes": 1030,
+     "sha256": "039179e3d4cfdd0bb8d10f2a4cb76ed721f59e077203dfd19e6e9835329f70c0",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 8860,
+     "sha256": "bc1823b369bd061278d2c7f005c497b59da5bb1b0abfb817810663281220de2b",
+     "rows": null
+    },
+    {
+     "file": "data/passages.parquet",
+     "bytes": 20691,
+     "sha256": "ad6b978f54d24007f0bddd50521ce3a08cd5c37f9b041ade0b17d07bd828469b",
+     "rows": 12
+    },
+    {
+     "file": "data/questions.parquet",
+     "bytes": 44114,
+     "sha256": "aefbff9f028c281dcbe71c2dbe6decbb756644b51c5cdb2321bdf255607518ef",
+     "rows": 48
+    },
+    {
+     "file": "jsonl/passages.jsonl",
+     "bytes": 25439,
+     "sha256": "dffa94c8f9c38d743e789c7a39c8d0b3c470f632406121ddf51d23e8133b8032",
+     "rows": 12
+    },
+    {
+     "file": "jsonl/questions.jsonl",
+     "bytes": 143634,
+     "sha256": "e9b2848ea038ef2d18b9e5cc1333cc27ee9eb0b5935616f257ab567e84eace40",
+     "rows": 48
+    },
+    {
+     "file": "validate.py",
+     "bytes": 2149,
+     "sha256": "5f5720bf51a24aaa6af888cdaa252eae268f4a46288b38770dfbd75fffae8aef",
+     "rows": null
+    },
+    {
+     "file": "verification/verification_report.json",
+     "bytes": 883,
+     "sha256": "b3c4239de16935d72722047ade577399fa9a93ac45a50003af765a0977538ade",
+     "rows": null
+    }
+   ]
+  },
+  {
+   "id": "taleemsquare/k12-math-curriculum-map",
+   "url": "https://huggingface.co/datasets/taleemsquare/k12-math-curriculum-map",
+   "revision": "a442fd846d7445f06a2b268ea29e9e84a2e036f8",
+   "licence_tag": "cc-by-4.0",
+   "language": "en",
+   "subject": "maths topics",
+   "use": "candidate",
+   "note": "",
+   "bytes": 297071,
+   "rows_all_files": 558,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 2504,
+     "sha256": "9e75dd981de037ec3769f24f790e126bc5a160b6871f510214e68dc70649aeeb",
+     "rows": null
+    },
+    {
+     "file": ".zenodo.json",
+     "bytes": 1217,
+     "sha256": "a83c59cdaaa8ebc757195660bad95f75cf0c1d1ac15b45e72ae8ba690d15de9f",
+     "rows": null
+    },
+    {
+     "file": "CITATION.cff",
+     "bytes": 890,
+     "sha256": "5f9d0f46e9b9db6968cc63d5fbbabb69db1269feab16dc7a631a66580f18e860",
+     "rows": null
+    },
+    {
+     "file": "LICENSE",
+     "bytes": 1030,
+     "sha256": "039179e3d4cfdd0bb8d10f2a4cb76ed721f59e077203dfd19e6e9835329f70c0",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 10293,
+     "sha256": "2ec6a707ef7bf11c75782914964ad451362ac813b803f4a69ccd06aab552f90f",
+     "rows": null
+    },
+    {
+     "file": "data/edges.parquet",
+     "bytes": 6675,
+     "sha256": "abf652b425a8b64c9d3c680e9119ea87666a8d3e1422c68617825f2bdbc477b7",
+     "rows": 119
+    },
+    {
+     "file": "data/grade_levels.parquet",
+     "bytes": 6091,
+     "sha256": "da8e17cd5f1e23cf2a3a2b436d13e3403470ffae65b1cc323c79d56bdb663483",
+     "rows": 66
+    },
+    {
+     "file": "data/sources.parquet",
+     "bytes": 3609,
+     "sha256": "6b4d336f14ed189b8f72d58c68fa2cab07819ccd7bb5607271449c185adea0e2",
+     "rows": 12
+    },
+    {
+     "file": "data/topics.parquet",
+     "bytes": 27128,
+     "sha256": "c1eafe9d227effd88429778f08fc6cea18b4e7768d1553282f51071b0adecd14",
+     "rows": 82
+    },
+    {
+     "file": "jsonl/edges.jsonl",
+     "bytes": 33525,
+     "sha256": "fd04b0250a08096099cbb506c023652e6f208ba41b03e1907486971fa0fcdf20",
+     "rows": 119
+    },
+    {
+     "file": "jsonl/grade_levels.jsonl",
+     "bytes": 34892,
+     "sha256": "c15648c4ee0df4ec75a1906efa52ddbb561647c64c5ca824661a0718a00bf7b2",
+     "rows": 66
+    },
+    {
+     "file": "jsonl/sources.jsonl",
+     "bytes": 3691,
+     "sha256": "93cb4086bcc7f2942411286b625d4236d7dcbea249d7bb390839bd0441fbf5d9",
+     "rows": 12
+    },
+    {
+     "file": "jsonl/topics.jsonl",
+     "bytes": 162107,
+     "sha256": "ed366b3b0ea9160f928d21c88211b2e810a9bac3990277eb1ab767a3aa039329",
+     "rows": 82
+    },
+    {
+     "file": "validate.py",
+     "bytes": 3262,
+     "sha256": "386e7769ea90a89f53254ce967f3d2f0d0fd68d566df90ed573068e0415143f6",
+     "rows": null
+    },
+    {
+     "file": "verification_summary.json",
+     "bytes": 157,
+     "sha256": "2e1ee05939cdb75153179c9b3d8156b142e7016f1261260e8d657b836c1807b3",
+     "rows": null
+    }
+   ]
+  },
+  {
+   "id": "ChilleD/SVAMP",
+   "url": "https://huggingface.co/datasets/ChilleD/SVAMP",
+   "revision": "5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef",
+   "licence_tag": "mit",
+   "language": "en",
+   "subject": "maths word problems",
+   "use": "candidate",
+   "note": "test split: scoring only",
+   "bytes": 509138,
+   "rows_all_files": 2000,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 2265,
+     "sha256": "79deb409a995d414d9b2e89b5e16a5f46fcaa7596c63242dd0bd72311a422458",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 675,
+     "sha256": "c4a3321bb215ae6302291a35d2f684a974be0a8006c4cbd9b261a8a6bb1c24b8",
+     "rows": null
+    },
+    {
+     "file": "data/test-00000-of-00001.parquet",
+     "bytes": 54769,
+     "sha256": "9e77ea83fd48aa4a7840fd5f15efaf1cb6eacffda414dd87d5a952012b5ac1fe",
+     "rows": 300
+    },
+    {
+     "file": "data/train-00000-of-00001.parquet",
+     "bytes": 111457,
+     "sha256": "c910f362fb2e863642414e9957d7712c82261f266ebe8d5681f5519a4a28248a",
+     "rows": 700
+    },
+    {
+     "file": "test.json",
+     "bytes": 102125,
+     "sha256": "9b5590fce66ea78ecfc7d0fc4a91fb801ffe289340269f8d9d28b21acad04ae6",
+     "rows": 300
+    },
+    {
+     "file": "train.json",
+     "bytes": 237847,
+     "sha256": "bb3b4cd2957f07643bbf9f8f8f5faba3bfb47fcb1d9034655b03060a76675e2b",
+     "rows": 700
+    }
+   ]
+  },
+  {
+   "id": "MU-NLPC/Calc-mawps",
+   "url": "https://huggingface.co/datasets/MU-NLPC/Calc-mawps",
+   "revision": "38c10053efeafd20ab6ff4e08c3ec17de26c19b7",
+   "licence_tag": "mit",
+   "language": "en",
+   "subject": "maths word problems",
+   "use": "candidate",
+   "note": "test split: scoring only",
+   "bytes": 1096878,
+   "rows_all_files": 8885,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 2307,
+     "sha256": "f4e703ea6e44bbebe53aceed2a89c11e40b88b7ae130c480c89860ab805ffc8f",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 5885,
+     "sha256": "dc66dcea61b7cc9fa7380b31277ffef4d719f764a78f0a31b7b80dc825353c13",
+     "rows": null
+    },
+    {
+     "file": "data/test-00000-of-00001-5a59f3fc4b0d9c98.parquet",
+     "bytes": 65507,
+     "sha256": "2ef6313cb811d5c5ebef422a909015f7db4750020f835fd95c2ac2ccbf343d82",
+     "rows": 520
+    },
+    {
+     "file": "data/train-00000-of-00001-4bb1451333aad61c.parquet",
+     "bytes": 135163,
+     "sha256": "7a8dd8f7680b5e5ddb908cdfa33867c298d9225d1d7595a17d4771c09e482140",
+     "rows": 1089
+    },
+    {
+     "file": "data/validation-00000-of-00001-2ce28573971ca59f.parquet",
+     "bytes": 128730,
+     "sha256": "9d2ca9e33d8efdbc2527a84f1685d6dd5ec7defb201a290a836660c071f5b607",
+     "rows": 1040
+    },
+    {
+     "file": "original-splits/test-00000-of-00001-4f420cd8985debf1.parquet",
+     "bytes": 65507,
+     "sha256": "2ef6313cb811d5c5ebef422a909015f7db4750020f835fd95c2ac2ccbf343d82",
+     "rows": 520
+    },
+    {
+     "file": "original-splits/train-00000-of-00001-17c94e510c7854ad.parquet",
+     "bytes": 436352,
+     "sha256": "379233ef8365d207b0128f506cd4636e7b9cc64f2bbcf32c3c171aa07061cbb6",
+     "rows": 3636
+    },
+    {
+     "file": "original-splits/val-00000-of-00001-975313b7170ce834.parquet",
+     "bytes": 128697,
+     "sha256": "83ed41eb2fbd76235efba6635569bff59ededc171befb98b62862e826209a0fe",
+     "rows": 1040
+    },
+    {
+     "file": "original-splits/validation-00000-of-00001-922998653ce13371.parquet",
+     "bytes": 128730,
+     "sha256": "9d2ca9e33d8efdbc2527a84f1685d6dd5ec7defb201a290a836660c071f5b607",
+     "rows": 1040
+    }
+   ]
+  },
+  {
+   "id": "deepmind/aqua_rat",
+   "url": "https://huggingface.co/datasets/deepmind/aqua_rat",
+   "revision": "33301c6a050c96af81f63cad5562cb5363e88971",
+   "licence_tag": [
+    "apache-2.0"
+   ],
+   "language": "en",
+   "subject": "maths, about Class 9 and up",
+   "use": "candidate",
+   "note": "test split: scoring only",
+   "bytes": 52005614,
+   "rows_all_files": 195950,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 5891,
+     "sha256": "4c942c196ece73603d17ddb4cdc4ef4f24f527c7e23c5d22668b9d5952545dc8",
+     "rows": null
+    },
+    {
+     "file": "raw/test-00000-of-00001.parquet",
+     "bytes": 74040,
+     "sha256": "3bb85756cac23fe0b0aba0b9fd0567a73f075d5aa5511b8bd7499d1cd8dbb4d1",
+     "rows": 254
+    },
+    {
+     "file": "raw/train-00000-of-00001.parquet",
+     "bytes": 25418552,
+     "sha256": "b9e0ee4d72661e3d00002553fb210938f50528b42cc72809fde18b8119c96778",
+     "rows": 97467
+    },
+    {
+     "file": "raw/validation-00000-of-00001.parquet",
+     "bytes": 76084,
+     "sha256": "99605f7d8e5b322445e6585cf6f1d0144f7e8e6f1e2f99672d40dc53fd3e61f5",
+     "rows": 254
+    },
+    {
+     "file": "tokenized/test-00000-of-00001.parquet",
+     "bytes": 76189,
+     "sha256": "0adbac1952564c060728f7e42c8512703401ddd9d9847a18410c3a7add6f7754",
+     "rows": 254
+    },
+    {
+     "file": "tokenized/train-00000-of-00001.parquet",
+     "bytes": 26275499,
+     "sha256": "556779f34f69f64af60eb64bf39166af86b96baecd244c7410e7623e38d1f0ed",
+     "rows": 97467
+    },
+    {
+     "file": "tokenized/validation-00000-of-00001.parquet",
+     "bytes": 78185,
+     "sha256": "350c309007449d5fd9a0e75bcef64068ae2dd6550f15747fbff1ce783a4009f5",
+     "rows": 254
+    }
+   ]
+  },
+  {
+   "id": "allenai/ai2_arc",
+   "url": "https://huggingface.co/datasets/allenai/ai2_arc",
+   "revision": "210d026faf9955653af8916fad021475a3f00453",
+   "licence_tag": [
+    "cc-by-sa-4.0"
+   ],
+   "language": "en",
+   "subject": "school science",
+   "use": "candidate",
+   "note": "share-alike; test split: scoring only",
+   "bytes": 1222570,
+   "rows_all_files": 7787,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "ARC-Challenge/test-00000-of-00001.parquet",
+     "bytes": 203808,
+     "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+     "rows": 1172
+    },
+    {
+     "file": "ARC-Challenge/train-00000-of-00001.parquet",
+     "bytes": 189909,
+     "sha256": "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb",
+     "rows": 1119
+    },
+    {
+     "file": "ARC-Challenge/validation-00000-of-00001.parquet",
+     "bytes": 55743,
+     "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05",
+     "rows": 299
+    },
+    {
+     "file": "ARC-Easy/test-00000-of-00001.parquet",
+     "bytes": 346257,
+     "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+     "rows": 2376
+    },
+    {
+     "file": "ARC-Easy/train-00000-of-00001.parquet",
+     "bytes": 330598,
+     "sha256": "b315db8a4be597dc7daa50a4e70d48dd7c990c32085629e6ccd8c926beaa80b5",
+     "rows": 2251
+    },
+    {
+     "file": "ARC-Easy/validation-00000-of-00001.parquet",
+     "bytes": 86080,
+     "sha256": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+     "rows": 570
+    },
+    {
+     "file": "README.md",
+     "bytes": 9001,
+     "sha256": "4a293e352253d771604725c978adcea71ee6504e89ed40e1cb0024ecafa9b37e",
+     "rows": null
+    }
+   ]
+  },
+  {
+   "id": "allenai/qasc",
+   "url": "https://huggingface.co/datasets/allenai/qasc",
+   "revision": "a34ba204eb9a33b919c10cc08f4f1c8dae5ec070",
+   "licence_tag": [
+    "cc-by-4.0"
+   ],
+   "language": "en",
+   "subject": "school science",
+   "use": "candidate",
+   "note": "test split: scoring only",
+   "bytes": 2358408,
+   "rows_all_files": 9980,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 7536,
+     "sha256": "c90ae4776b98cd6fc0a22558784c43b07e1f0b00a090dda99797d6b6efab4a3e",
+     "rows": null
+    },
+    {
+     "file": "data/test-00000-of-00001.parquet",
+     "bytes": 158241,
+     "sha256": "495cfbd17abc1720b54785cdce68825104aaf60d7b8bdb2acac62157a31eb517",
+     "rows": 920
+    },
+    {
+     "file": "data/train-00000-of-00001.parquet",
+     "bytes": 1967904,
+     "sha256": "b9a297b5ab55f1605c7682ffbb7042c26d7ecb9ff1e1aa5a820d4e791c8302d1",
+     "rows": 8134
+    },
+    {
+     "file": "data/validation-00000-of-00001.parquet",
+     "bytes": 223553,
+     "sha256": "d1ae34ae13c5fce2c55305372c203c6cdb789728d0d7e5ea2956d55bc33f40ae",
+     "rows": 926
+    }
+   ]
+  },
+  {
+   "id": "allenai/quartz",
+   "url": "https://huggingface.co/datasets/allenai/quartz",
+   "revision": "28c1dbb56caf81799296cb17892fa73402e23464",
+   "licence_tag": [
+    "cc-by-4.0"
+   ],
+   "language": "en",
+   "subject": "science reasoning",
+   "use": "candidate",
+   "note": "test split: scoring only",
+   "bytes": 579258,
+   "rows_all_files": 3864,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 8829,
+     "sha256": "0a7279210dc1c2310f5f0972d09058423c81a051a4fab8fbf8255e3be66ebb67",
+     "rows": null
+    },
+    {
+     "file": "data/test-00000-of-00001.parquet",
+     "bytes": 99764,
+     "sha256": "78c4c77cfc1ad0e65dbdfeec4ed788117e73484ad44f6a2aebf43e08c7fba2e8",
+     "rows": 784
+    },
+    {
+     "file": "data/train-00000-of-00001.parquet",
+     "bytes": 415195,
+     "sha256": "edeb1fa716d945ee198c9f5ce5ab6cad4d847e714ff7463834dee422c8450035",
+     "rows": 2696
+    },
+    {
+     "file": "data/validation-00000-of-00001.parquet",
+     "bytes": 54296,
+     "sha256": "91afc8bbdb1b6b67f35f05ea4b4dbc1ba718ec2469be665a386c46b4648a1fb4",
+     "rows": 384
+    }
+   ]
+  },
+  {
+   "id": "allenai/ropes",
+   "url": "https://huggingface.co/datasets/allenai/ropes",
+   "revision": "d59f1e2ee2b423d7c6ba71edd47fceb4158b07dd",
+   "licence_tag": [
+    "cc-by-4.0"
+   ],
+   "language": "en",
+   "subject": "science reading",
+   "use": "candidate",
+   "note": "passages come from textbooks: check their origin before use",
+   "bytes": 1382475,
+   "rows_all_files": 14322,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 8753,
+     "sha256": "1aecbb6621fdedcf3cf5d899f838012f32a8cdc588a7b2f4dcf5fcb476abc3b5",
+     "rows": null
+    },
+    {
+     "file": "plain_text/test-00000-of-00001.parquet",
+     "bytes": 199757,
+     "sha256": "95b2ae3c1403b56a8e6a9250ccf7b0667b4c1b82b68694050654b142f5e868a6",
+     "rows": 1710
+    },
+    {
+     "file": "plain_text/train-00000-of-00001.parquet",
+     "bytes": 1063606,
+     "sha256": "5dd4781f69556326f366989e1e5df6603b43269388d5c2e22e0a7229c08df687",
+     "rows": 10924
+    },
+    {
+     "file": "plain_text/validation-00000-of-00001.parquet",
+     "bytes": 109185,
+     "sha256": "5ad558e4089cbc1c0014fcd72f2bdfa3271d0a2ab04d19823ebba927323b6e26",
+     "rows": 1688
+    }
+   ]
+  },
+  {
+   "id": "tau/commonsense_qa",
+   "url": "https://huggingface.co/datasets/tau/commonsense_qa",
+   "revision": "94630fe30dad47192a8546eb75f094926d47e155",
+   "licence_tag": [
+    "mit"
+   ],
+   "language": "en",
+   "subject": "general knowledge",
+   "use": "candidate",
+   "note": "test split: scoring only",
+   "bytes": 1567139,
+   "rows_all_files": 12102,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 7395,
+     "sha256": "172917e887dcc013fe0f0bd6aa8c810aea1e2be67d3bc7ff63e9b9d92075cc34",
+     "rows": null
+    },
+    {
+     "file": "data/test-00000-of-00001.parquet",
+     "bytes": 151227,
+     "sha256": "19efe93223d1712397aaa44b3adc07f4fa50349206a611ca4f33afbec661fa5e",
+     "rows": 1140
+    },
+    {
+     "file": "data/train-00000-of-00001.parquet",
+     "bytes": 1247103,
+     "sha256": "b0449767ed986bfc2ca52b1244a46ef12f732756727f3cb0a4ab69ac8b3d282b",
+     "rows": 9741
+    },
+    {
+     "file": "data/validation-00000-of-00001.parquet",
+     "bytes": 160240,
+     "sha256": "bdbd9bf9cc4d2349b24901038b2ab2f58e10e4e507ad2fd425dca55cd3cb6660",
+     "rows": 1221
+    }
+   ]
+  },
+  {
+   "id": "google/boolq",
+   "url": "https://huggingface.co/datasets/google/boolq",
+   "revision": "35b264d03638db9f4ce671b711558bf7ff0f80d5",
+   "licence_tag": [
+    "cc-by-sa-3.0"
+   ],
+   "language": "en",
+   "subject": "reading, yes/no",
+   "use": "candidate",
+   "note": "share-alike",
+   "bytes": 4950520,
+   "rows_all_files": 12697,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 6570,
+     "sha256": "07447668f46c7c1e62e24b650ea2a73f1ab34f2b3759b1587c7b7a81b4bf1cf4",
+     "rows": null
+    },
+    {
+     "file": "data/train-00000-of-00001.parquet",
+     "bytes": 3685146,
+     "sha256": "4f028e992c0bd4df30b9f056f4946b64f5c23028034ff0ed5ea467d8538cc623",
+     "rows": 9427
+    },
+    {
+     "file": "data/validation-00000-of-00001.parquet",
+     "bytes": 1257630,
+     "sha256": "52355d11524b4b874a9b9dcc278feb10f672d52c4f4eff9872e695ede59820f8",
+     "rows": 3270
+    }
+   ]
+  },
+  {
+   "id": "rajpurkar/squad_v2",
+   "url": "https://huggingface.co/datasets/rajpurkar/squad_v2",
+   "revision": "3ffb306f725f7d2ce8394bc1873b24868140c412",
+   "licence_tag": [
+    "cc-by-sa-4.0"
+   ],
+   "language": "en",
+   "subject": "reading",
+   "use": "candidate",
+   "note": "share-alike",
+   "bytes": 17730583,
+   "rows_all_files": 142192,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 1174,
+     "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 8916,
+     "sha256": "7a6726352072e8517318959fe0438d4f45880affc041ced6da3bf2e4dec94c68",
+     "rows": null
+    },
+    {
+     "file": "squad_v2/train-00000-of-00001.parquet",
+     "bytes": 16369982,
+     "sha256": "f6da32ffb482ff463ad056477740d1bb284b96a45db3a08bee6a225ca6abf291",
+     "rows": 130319
+    },
+    {
+     "file": "squad_v2/validation-00000-of-00001.parquet",
+     "bytes": 1350511,
+     "sha256": "0560174ab095c5ac0a8c8dc8da05f1625453c45a77e4ce9cabc6947ddfdd24cb",
+     "rows": 11873
+    }
+   ]
+  },
+  {
+   "id": "l3cube-pune/indic-squad",
+   "url": "https://huggingface.co/datasets/l3cube-pune/indic-squad",
+   "revision": "f5973900b6c0e3caf6a1698b49a3309bad3ae849",
+   "licence_tag": "cc-by-4.0",
+   "language": "hi",
+   "subject": "reading",
+   "use": "candidate",
+   "note": "machine translation of SQuAD, so credit SQuAD and share alike",
+   "bytes": 343083537,
+   "rows_all_files": 142192,
+   "files": [
+    {
+     "file": "Hindi/test.json",
+     "bytes": 28495698,
+     "sha256": "1a2376f83e3eaf66131598084da660f1125839ad5750f3fe331b73eed62287c4",
+     "rows": 11803
+    },
+    {
+     "file": "Hindi/train.json",
+     "bytes": 284617996,
+     "sha256": "dc85cd00295132b2a173ac43a86386533c32b9e1b25fed4e6e668430bde3254e",
+     "rows": 118516
+    },
+    {
+     "file": "Hindi/val.json",
+     "bytes": 29965194,
+     "sha256": "bb4db2a857c90be1070229872d83850b8c06a8da6b056ae891e1bb0b1ecd14b4",
+     "rows": 11873
+    },
+    {
+     "file": "README.md",
+     "bytes": 4649,
+     "sha256": "fafdfa6edd28fba0c7e597b9db867b4c7fd346af49261088c22d521adf9266d5",
+     "rows": null
+    }
+   ]
+  },
+  {
+   "id": "sarvamai/boolq-indic",
+   "url": "https://huggingface.co/datasets/sarvamai/boolq-indic",
+   "revision": "5a5d5142df7787969a658041b11129c997d68e44",
+   "licence_tag": "cc-by-sa-3.0",
+   "language": "hi and 9 others",
+   "subject": "reading, yes/no",
+   "use": "candidate",
+   "note": "machine translation of BoolQ; share-alike",
+   "bytes": 105506401,
+   "rows_all_files": 139667,
+   "files": [
+    {
+     "file": ".gitattributes",
+     "bytes": 2419,
+     "sha256": "a2bdf429c1bc3858213bb4b7a748fa36a71536a5a1ff98861281853c3c2be1f2",
+     "rows": null
+    },
+    {
+     "file": "README.md",
+     "bytes": 1899,
+     "sha256": "980eeb5769178cb6ce64165535c0ff4f9b82d5c5dc375bc40a16af843df27db3",
+     "rows": null
+    },
+    {
+     "file": "data/train-00000-of-00001.parquet",
+     "bytes": 78618956,
+     "sha256": "bf284955a18984f12bae717ae3eebf72e599bec66a53b499034b5158a9981098",
+     "rows": 103697
+    },
+    {
+     "file": "data/validation-00000-of-00001.parquet",
+     "bytes": 26883127,
+     "sha256": "9ea9ba798e9c79c581c793dccc0bdde2ecbe326164d9a99eb9a881a7b8fb3e2d",
+     "rows": 35970
+    }
+   ]
+  },
+  {
+   "id": "ai4bharat/IndicQA",
+   "url": "https://huggingface.co/datasets/ai4bharat/IndicQA",
+   "revision": "d7e91454f5c8a85b82e2549453521a2b7a185c44",
+   "licence_tag": [
+    "cc-by-4.0"
+   ],
+   "language": "hi",
+   "subject": "reading",
+   "use": "eval_only",
+   "note": "a benchmark",
+   "bytes": 2674681,
+   "rows_all_files": 1547,
+   "files": [
+    {
+     "file": "README.md",
+     "bytes": 1163,
+     "sha256": "384a9d2d2ef7e2a17dc6ed5665a486c7544e6ad586a45d766aefc634fefa2f3f",
+     "rows": null
+    },
+    {
+     "file": "data/indicqa.hi.json",
+     "bytes": 2673518,
+     "sha256": "9c91d20e7c095956a097e8d2962c0e4bd7029006f2031e86fc4af16f7fef8cb5",
+     "rows": 1547
+    }
+   ]
+  },
+  {
+   "id": "google/xquad",
+   "url": "https://huggingface.co/datasets/google/xquad",
+   "revision": "51adfef1c1287aab1d2d91b5bead9bcfb9c68583",
+   "licence_tag": [
+    "cc-by-sa-4.0"
+   ],
+   "language": "hi, en",
+   "subject": "reading",
+   "use": "eval_only",
+   "note": "a benchmark",
+   "bytes": 550085,
+   "rows_all_files": 2380,
+   "files": [
+    {
+     "file": "README.md",
+     "bytes": 15630,
+     "sha256": "9bb7215530f157e3761585cfbfe11161cda1951546dbfa5b65fd797972c85946",
+     "rows": null
+    },
+    {
+     "file": "xquad.en/validation-00000-of-00001.parquet",
+     "bytes": 212372,
+     "sha256": "e769714c0b750622a2a70e3b5250f6040ef8578e859dff0b9faf4612287e0083",
+     "rows": 1190
+    },
+    {
+     "file": "xquad.hi/validation-00000-of-00001.parquet",
+     "bytes": 322083,
+     "sha256": "e6c7be8500401994d4812db12380239b4ca844c21b650ebdd393d4aba045177e",
+     "rows": 1190
+    }
+   ]
+  },
+  {
+   "id": "facebook/belebele",
+   "url": "https://huggingface.co/datasets/facebook/belebele",
+   "revision": "c8e56b6fb6e58e7000e648ffb8828375ac7c059b",
+   "licence_tag": "cc-by-sa-4.0",
+   "language": "hi, en",
+   "subject": "reading",
+   "use": "eval_only",
+   "note": "a benchmark",
+   "bytes": 3986588,
+   "rows_all_files": 1800,
+   "files": [
+    {
+     "file": "README.md",
+     "bytes": 25886,
+     "sha256": "0cefb6fc31d7ebb486258e2f10af03cb2acbb4bd613850bc4c3d573f7c79098e",
+     "rows": null
+    },
+    {
+     "file": "data/eng_Latn.jsonl",
+     "bytes": 836071,
+     "sha256": "15af884c2b5994fdc71199e79d553a1864b08ce1b31894aa87f6be925a064a31",
+     "rows": 900
+    },
+    {
+     "file": "data/hin_Deva.jsonl",
+     "bytes": 3124631,
+     "sha256": "41d34aab7f8fc4d57dc5d61fb36c3ce6ce230fe8e1c156c4d3cff0ba4710ed8f",
+     "rows": 900
+    }
+   ]
+  }
+ ]
+}

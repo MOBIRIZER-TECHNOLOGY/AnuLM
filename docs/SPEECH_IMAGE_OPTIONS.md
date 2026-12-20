@@ -58,3 +58,23 @@ All without a sign-in, 220 MB together, every file's hash checked against Huggin
 | Shruti Hindi | udgamlabs/Shruti-ONNX, a15d53d4, `hi/sherpa-onnx` | Apache 2.0 | 53 MB | sherpa-onnx, which the app already has |
 | AksharSTT v4 | byteknotlabs/AksharSTT-V4, dc56f031 | Apache 2.0 | 29.5 MB | Cactus's own engine: a new library in the app; it reports usage unless switched off |
 | IndicConformer Hindi int8 | daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8, a8ffc136 (a converted copy of AI4Bharat's model) | MIT | 138 MB | sherpa-onnx |
+
+## Result of the comparison (20 Dec 2026)
+
+`mobile/speech/bench_asr_models.py`, this PC's processor, 2 threads, with v24 training at the same time (speeds only compare the models with each other). Word errors, lower is better.
+
+| clips | indic-lekhan (ours today) | Shruti Hindi | IndicConformer Hindi int8 |
+|---|---|---|---|
+| FLEURS Hindi dev (239) | 21.4% | 21.3% | **13.3%** |
+| our demo, Hindi (25) | 23.9% | 23.1% | **14.6%** |
+| our stress, Hindi (52) | 46.0% | 48.7% | **30.5%** |
+| our demo, English (25) | 100% | **9.5%** | 100% |
+| our stress, English (52) | 100% | **26.7%** | 100% |
+| speed, times real time | **46.9x** | 14.0x | 21.7x |
+| middle clip | **0.17 s** | 0.54 s | 0.35 s |
+
+- indic-lekhan and IndicConformer write Devanagari only, so they cannot do English. Shruti writes English words in Latin letters (152 words in FLEURS, 126 in our stress clips), which counts as errors against Devanagari references, so its Hindi figures are somewhat too harsh.
+- IndicConformer and Shruti were run on finished recordings; indic-lekhan streams.
+- AksharSTT v4 was not scored: its runtime (cactus-needle 3.2.8) asks for an engine file, cactus_needle-3.3.3-py3-none-win_amd64.whl, that returns 404.
+- Windows Application Control refused sherpa_onnx's library on the first Shruti run and allowed it on every later one.
+- Not measured: speed and memory on the OPPO.
