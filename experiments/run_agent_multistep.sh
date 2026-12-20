@@ -196,6 +196,14 @@ elif [ "$MODE" = wp5 ]; then
   W4=data/reasoning/wordproblems_v4_why; W5=data/reasoning/wordproblems_v5
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:$W4/train.jsonl:0.25:8 --held words=$W4/validation.jsonl --task words5=text:$W5/train.jsonl:0.30:8 --held words5=$W5/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v21_train.jsonl:0.10:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_wp5.pt; STEPS=1200; EXTRA="--lora-from ckpt_agent_multistep_v21.pt --eval-every 200 --log-every 25 --resume"
+elif [ "$MODE" = v22 ]; then
+  # v21's adapter trained on with the stories that each have their own wording (wordproblems_v5 and v6). The short check wp5 raised v5's held-out
+  # stories from 52.3% to 67.3% although the kept checkpoint was only step 400: small noisy tasks chose it. So the checkpoint is now chosen on
+  # word problems and reasoning (--best-on) and the last step is kept as well (--save-final); both are scored.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=2e-4; LIMITS=""
+  W4=data/reasoning/wordproblems_v4_why; W5=data/reasoning/wordproblems_v5; W6=data/reasoning/wordproblems_v6
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:$W4/train.jsonl:0.20:8 --held words=$W4/validation.jsonl --task words5=text:$W5/train.jsonl:0.25:8 --held words5=$W5/validation.jsonl --task words6=text:$W6/train.jsonl:0.20:8 --held words6=$W6/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v21_train.jsonl:0.10:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v22.pt; STEPS=4000; EXTRA="--lora-from ckpt_agent_multistep_v21.pt --best-on words --best-on words5 --best-on words6 --best-on reasoning --save-final ckpt_agent_multistep_v22_final.pt --eval-every 200 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat

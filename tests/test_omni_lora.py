@@ -203,3 +203,11 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_best_on_ignores_the_noise_of_other_tasks():
+    from anulm.multimodal.omni_train import checkpoint_score
+    first = {"words": 0.6, "toolchoice": 0.03}
+    early, late = {"words": 0.6, "toolchoice": 0.03}, {"words": 0.3, "toolchoice": 0.06}
+    assert checkpoint_score(early, first) < checkpoint_score(late, first)                        # every task: noise near zero wins
+    assert checkpoint_score(late, first, ["words"]) == 0.5 < checkpoint_score(early, first, ["words"])

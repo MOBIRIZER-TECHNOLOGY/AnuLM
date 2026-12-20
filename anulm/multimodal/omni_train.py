@@ -245,6 +245,13 @@ def within_limits(losses: dict, first: dict, limits: dict) -> bool:
     return all(losses[k] / first[k] <= r for k, r in limits.items())
 
 
+def checkpoint_score(losses: dict, first: dict, tasks: list[str] | None = None) -> float:
+    """The mean of each task's held-out loss over its loss at step 0; lower is better. `tasks` (--best-on) limits it to those
+    tasks: when a run starts from a trained adapter, a task that already sits near zero moves by half from noise alone and
+    decides the mean (wp5, 20 Dec 2026: step 400 of 1,200 was kept for tool choice going 0.03 -> 0.05)."""
+    return float(np.mean([losses[k] / first[k] for k in (tasks or losses)]))
+
+
 def better_checkpoint(score: float, ok: bool, best: float, best_ok: bool) -> bool:
     """Which evaluation to keep. The combined score alone kept the November
     run's step 9,375, whose chat had got 8.7% worse than at the start and
@@ -577,6 +584,7 @@ def recipe_of(args, tasks) -> dict:
             **({"distill": sorted(args.distill), "distill_alpha": args.distill_alpha}
                if getattr(args, "distill", None) else {}),
             **({"max_ratio": sorted(args.max_ratio)} if getattr(args, "max_ratio", None) else {}),
+            **({"best_on": sorted(args.best_on)} if getattr(args, "best_on", None) else {}),
             **({"lora": [args.lora_r, args.lora_alpha, args.lora_targets]} if getattr(args, "lora_r", 0) else {}),
             **({"lora_from": args.lora_from} if getattr(args, "lora_from", None) else {})}
 
@@ -589,6 +597,9 @@ def train(args) -> None:
     # probe against it, starts from the same weights.
     torch.manual_seed(args.seed)
     om = Omni(args)
+    unknown = set(getattr(args, "best_on", None) or ()) - {t.name for t in om.tasks}
+    if unknown:
+        raise SystemExit(f"--best-on {', '.join(sorted(unknown))}: not a task of this run")
     recipe = recipe_of(args, om.tasks)
     model, dev = om.model, om.dev
     groups = optimizer_groups(model, [m.proj for m in (om.sm, om.vl) if m is not None], args)
@@ -691,7 +702,7 @@ def train(args) -> None:
         # so an A/B probe trains exactly the steps it asked for
         if step % args.eval_every == 0 or step == args.steps or step == args.stop_after:
             losses = evaluate()
-            score = float(np.mean([losses[k] / first[k] for k in losses]))
+            score = checkpoint_score(losses, first, getattr(args, "best_on", None))
             flag = ""
             ok = within_limits(losses, first, limits)
             if better_checkpoint(score, ok, best, best_ok):
@@ -705,6 +716,9 @@ def train(args) -> None:
             print(f"  eval @ {step:6d} | score {score:.4f}{flag} | "
                   + "  ".join(f"{k} {v:.4f}" for k, v in losses.items())
                   + f" | batches seen {seen}", flush=True)
+            if getattr(args, "save_final", None) and step == args.steps:
+                atomic_save(om.state(step, score, losses), args.save_final)
+                print(f"  final step saved too: {args.save_final}", flush=True)
             if args.stop_after and step >= args.stop_after:
                 break            # an A/B probe: the full run's schedule, cut short, no resume file
             if step < args.steps:
@@ -760,6 +774,9 @@ def main() -> None:
     p.add_argument("--tower", default=DEFAULT_TOWER)
     p.add_argument("--pool", type=int, default=POOL)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--best-on", action="append", metavar="TASK",
+                   help="choose the kept checkpoint by these tasks' held-out losses only (repeat; default: every task)")
+    p.add_argument("--save-final", metavar="CKPT", help="also save the last step here, whatever its score")
     p.add_argument("--resume", action="store_true", help="continue from <out>.last if it exists")
     p.add_argument("--grad-ckpt", action="store_true", help="recompute activations: less memory, ~30%% slower")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")

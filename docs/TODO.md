@@ -34,7 +34,9 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] `wordproblems_v4` (20,000 rows) and `toolchoice_v21` (+1,153 rows) built; two short checks: saying what changed before the sum is slightly better (docs/RESULTS.md).
 - [x] v21: reasoning 99.4%, tool choice 96.8 / 95.0 / 96.4 / 99.6% on the v16 / v17 / v18 / v20 sets; word problems dev 91.1%, new verbs 76.7%. Gate test not run, not uploaded (docs/RESULTS.md).
 - [x] `wordproblems_v5` built: 168 own stories, each with its own wording (REVIEW_wordproblems_v5.md).
-- [ ] Short check `wp5` (1,200 steps from v21's adapter), then v22 if new verbs rise.
+- [x] Short check `wp5`: held-out v5 stories 52.3% to 67.3%, new verbs 76.7% to 81.0% (docs/RESULTS.md).
+- [x] `wordproblems_v6`: 99 more own stories (REVIEW_wordproblems_v6.md). Trainer: `--best-on`, `--save-final`.
+- [ ] v22 = v21's adapter + v5 + v6, 4,000 steps; then its scores.
 - [x] Classes 1-5 read by hand: 253 rows, all sums right, 19 dropped; class1_9_qa_v1 is now 800 rows (REVIEW_class1_9_qa_v1.md).
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the
   question in language_v1, hindi_reading_v1 and hindi_grammar_v1; before, training would have lost them.

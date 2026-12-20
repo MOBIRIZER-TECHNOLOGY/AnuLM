@@ -3072,3 +3072,27 @@ The earlier check (0 of 22 off-topic questions accepted) used questions from oth
 changed: the stricter rule also refuses 6 more covered questions in each subject. "Accepted" means any of the three hits passed, not that it was the
 right passage. One author, small sets. Next: let the stricter rule decide only whether the answer is marked "Not sure", or have the model check
 that the passage answers the question, and compare on the same sets.
+
+
+## Short check wp5: stories with their own wording carry over (20 Dec 2026)
+
+1,200 steps from v21's adapter with `wordproblems_v5` added (mode `wp5`). Same questions for both; p from a paired sign test.
+
+| validation set | v21 | wp5 | fixed / broken | p |
+|---|---|---|---|---|
+| held-out v5 stories (333) | 52.3% | **67.3%** | 81 / 31 | < 0.001 |
+| verbs never trained on, v3 (300) | 76.7% | 81.0% | 26 / 13 | 0.05 |
+| v4 (300) | 70.3% | 71.3% | 23 / 20 | 0.76 |
+| wordgate_v1/dev (135) | 91.1% | 88.9% | 4 / 7 | 0.55 |
+| reasoning (645) | 99.4% | 98.6% | 2 / 7 | 0.18 |
+
+The stories come nine rows to a story, so the rows are not independent and the p values are too small.
+
+- **The scored checkpoint is step 400, not 1,200.** The trainer kept the lowest mean of all tasks' held-out losses relative to the start. Tool choice
+  starts near zero (0.03) when a run begins from a trained adapter, so its noise decided, while the word-problem losses went on falling. New options:
+  `--best-on TASK` chooses by named tasks, `--save-final` also keeps the last step. v21 may have been cut short the same way (step 2,600 of 4,000).
+- Worse: two losses in a row (40.0% to 14.3% on the v5 stories). `wordproblems_v6` adds 12 such stories among 99.
+- The run stopped once at about step 200 with the GPU out of memory, nine minutes after a game was opened on the PC, and was resumed from its last save.
+
+v22 is the full run with v5 and v6. The one of its two checkpoints with the better mean of dev and new verbs is taken; the gate test runs only at
+90% on dev and 85% on new verbs.

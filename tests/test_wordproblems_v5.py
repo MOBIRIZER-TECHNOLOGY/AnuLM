@@ -11,13 +11,15 @@ import build_wordproblems_v5 as W5   # noqa: E402
 def test_stories_parse_and_every_kind_holds_some_out():
     S = W5.stories()                 # its own asserts check the places, the question mark and that no digit is fixed
     assert len(S) > 150 and {s["kind"] for s in S} == set(W5.KINDS) == {s["kind"] for s in S if s["held"]}
-    texts = [t for s in S for t in s["texts"]]
+    more = W5.stories("v6")
+    assert len(more) > 80 and not {s["id"] for s in S} & {s["id"] for s in more}
+    texts = [t for s in S + more for t in s["texts"]]
     assert len(texts) == len(set(texts))
 
 
 def test_numbers():
     r = random.Random(1)
-    for s in W5.stories():
+    for s in W5.stories() + W5.stories("v6"):
         percent, done = "per cent" in s["texts"][0], 0
         for _ in range(300):
             got = W5.numbers(r, s["kind"], s["top"], percent)
