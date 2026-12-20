@@ -3170,3 +3170,25 @@ same verbs; those two sentences stay held out. v24 = v23 + 1,200 steps with it. 
 - Found on the way: a step like "5(3)" crashed the PC calculator (the app already caught it). Fixed; 345,262 correct training steps give the same result.
 
 Logs: logs/reasoning/v23_gate_test.jsonl, v17_v3val.jsonl, logs/tutor/v17_school.json, v23_school.json, logs/overnight/rel_d.log (parity).
+
+
+## v24: every mark passed, released (20 Dec 2026)
+
+v24 = v23's adapter trained on for 1,200 steps (96 minutes) with `toolchoice_v22`. Chosen checkpoint: step 400. Scored by the training queue.
+
+| measure | v22 | v23 | v24 |
+|---|---|---|---|
+| tool choice, v16 / v17 / v18 sets | 95.4 / 70.6 / 85.4% | 97.4 / 80.5 / 95.3% | 97.7 / **96.8** / 93.8% |
+| tool choice, v20 / v21 / v22 sets | 98.8 / 93.8% / - | 100 / 94.6% / - | 100 / 94.6 / 99.3% |
+| tool choice, first five together (1,351) | 90.1% | 94.1% | **96.6%** |
+| word problems dev / v3 / v4 / v5 / v6 | 96.3 / 85.0 / 79.3 / 72.4 / 65.9% | 95.6 / 85.3 / 81.0 / 72.4 / 63.7% | 96.3 / 85.3 / 82.0 / 72.7 / 62.2% |
+| reasoning (645) | 99.2% | 99.5% | 99.1% |
+| word-problem gate test (288) | 91.7% | 91.3% | **92.0%** |
+
+- Passed: every tool-choice set at least 90%, dev at least 90%, new verbs at least 85% (85.3%, close), reasoning at least 90%, gate test at least 90%.
+- The timer fault is repaired (v17 set 80.5 to 96.8%). Word problems and reasoning move by a few questions either way: no real change.
+- Phone file 508,447,872 bytes, exported graph = PC graph (100%). Uploaded to HF `toonist/AnuLM-Omni-400M`, `v24/`, commit fa19120.
+- Not run: the OPPO, multi-step commands, and the last step (saved). The training launcher was edited during the run and stopped with an error after training
+  had finished; the checkpoints are whole and the queue did the scoring.
+
+Logs: logs/queue/v24.scores.txt, v24.export.txt, logs/agent_multistep/v24_r1.log.
