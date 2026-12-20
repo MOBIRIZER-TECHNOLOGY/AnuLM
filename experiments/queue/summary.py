@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[2]
-VERSIONS = ["v17", "v23", "v24", "v25", "v26", "v27"]
+VERSIONS = ["v17", "v23", "v24", "v25", "v26", "v27", "v28"]
 PASS = {"dev": 90, "v3val": 85, "reasoning": 90, "gate test": 90} | {f"tool choice {v}": 90 for v in ("v16", "v17", "v18", "v20", "v21", "v22")}
 rows = {}
 for v in VERSIONS:

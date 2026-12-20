@@ -22,17 +22,19 @@ For a person or another AI assistant who continues this work on the training PC.
 | **v24** | **on Hugging Face, every mark reached; use this** | word problems 92.0%, tool choice 96.6%; not yet tried on the OPPO |
 | v25 | training | v24 + 13,812 reviewed school rows, 8,000 steps |
 | v26 | in the queue | v25 + 8,000 slower steps with more hard stories |
-| v27 | in the queue | one clean run from the base model on the same data, 16,000 steps |
+| v27 | in the queue | one clean run from the base model on the same data, 32,000 steps |
+| v28 | in the queue | v27 + 16,000 slower steps with more hard stories |
 
 ## What the GPU does until 22 December
 
-Estimates from v24's speed (4.8 seconds a step); a round with more test sets can be slower.
+Estimates from v25's first 50 steps (1.8 seconds a step) plus the checks in between. Using the PC for other heavy work can double them.
 
 | about | job |
 |---|---|
-| 20 Dec 5 pm to 21 Dec 5 am | v25: train 11 h, score and export 1 h, school tests |
-| 21 Dec 5 am to 5 pm | v26: the same |
-| 21 Dec 5 pm to 22 Dec 5 pm | v27: train 22 h, score and export 1 h, school tests |
+| 20 Dec 5 pm to midnight | v25: train 5 to 6 h, then score, export and school tests 1.5 h |
+| 21 Dec midnight to 8 am | v26: the same |
+| 21 Dec 8 am to 22 Dec 5 am | v27: train about 19 h, then 1.5 h of tests |
+| 22 Dec 5 am to 5 pm | v28: train about 10 h, then 1.5 h of tests |
 
 - **Start or resume:** double-click `RESUME_TRAINING.bat` (Desktop). **It does not start by itself after a Windows restart.**
 - **Check:** `python -X utf8 tools/train_queue.py status`. **All scores in one table:** `logs/queue/SUMMARY.md`, renewed after each round.
@@ -54,12 +56,12 @@ Estimates from v24's speed (4.8 seconds a step); a round with more test sets can
 
 ## Next, in this order
 
-1. Read `logs/queue/SUMMARY.md`. If v25 or v26 reaches every mark and beats v24 on the school tests, release it: check `logs/queue/<v>.export.txt` says EXPORT DONE, upload `anulm.pte`, `anulm.json` and a README to a new folder, add a row to `MODEL_VERSIONS.md`. If not, keep v24.
+1. Read `logs/queue/SUMMARY.md`. If one of v25 to v28 reaches every mark and beats v24 on the school tests, release it: check `logs/queue/<v>.export.txt` says EXPORT DONE, upload `anulm.pte`, `anulm.json` and a README to a new folder, add a row to `MODEL_VERSIONS.md`. If not, keep v24.
 2. App: take `NumWords.kt` and the change in `Assistant.kt` (sums with numbers as words), and the calculator fixes of commit e4c3fdd. Then try v24 on the OPPO.
 3. Speech: IndicConformer Hindi makes 13.3% word errors against 21.4% for today's model. Measure its speed and memory on the OPPO before switching (`docs/SPEECH_IMAGE_OPTIONS.md`).
 4. Clean and review the raw school sets. TaleemSquare (27,094 maths questions with worked answers, CC BY) comes first; check where the ROPES passages come from before using them. Steps: skill `.claude/skills/build-dataset`, then a `REVIEW_*.md`.
 5. Add Hinglish "ate / spent / gave away" sums to training: v24 reads "maine 5 kha liye" as 5 times 12.
-6. v28: the cleaned school sets on top of the best version. Add it as `docs/UNATTENDED_TRAINING.md` says.
+6. v29: the cleaned school sets on top of the best version. Add it as `docs/UNATTENDED_TRAINING.md` says.
 7. Test sets: Hindi half of the Class 6 to 10 maths test to be read through; then science, social science, English and Hindi.
 
 ## Known problems
