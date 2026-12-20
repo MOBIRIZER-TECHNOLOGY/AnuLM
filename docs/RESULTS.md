@@ -3053,6 +3053,6 @@ v21 = v20's adapter trained on for 4,000 steps (3.3 hours; step 2,600 kept) with
 | tool choice, v21 set (352) | - | 90.9% |
 
 The gate test was not run (new verbs below 85%) and v21 was not uploaded. It knows the stories it trained on and does not carry them over to
-new verbs; 43 more verbs changed nothing there. The rows are many, the sentences few: they come from a few dozen patterns. Next: stories in
-many different words from the local qwen3, with the sum fixed by code and each story solved again separately. Logs:
+new verbs; 43 more verbs changed nothing there. The rows are many, the sentences few: they come from a few dozen patterns. Next: `wordproblems_v5`,
+168 stories that each have their own wording (the local qwen3 was tried for this and its stories were not usable). Logs:
 logs/overnight/v21_scores.log, logs/reasoning/v21_v4train.jsonl.
