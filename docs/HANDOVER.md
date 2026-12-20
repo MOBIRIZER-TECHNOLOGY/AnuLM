@@ -64,7 +64,7 @@ Estimates from v24's speed (4.8 seconds a step); a round with more test sets can
 
 ## Known problems
 
-- Without the book packs the model does not know school subjects: v23 had 8.8% on Class 6 and 4.0% on Classes 9-10. In maths for kindergarten to Class 5, v17 had 14.2%, v23 24.0% and v24 32.7%.
+- Without the book packs the model does not know school subjects: v24 has 7.5% on Class 6 and 4.0% on Classes 9-10. In maths for kindergarten to Class 5, v17 has 14.2%, v23 24.0% and v24 23.8%.
 - The hardest word-problem stories are at 62 to 73%.
 - The school-test scorer does not use the number-word converter yet. If it is added, score all versions again.
 - AksharSTT cannot start on Windows: its engine file is missing on its maker's site.

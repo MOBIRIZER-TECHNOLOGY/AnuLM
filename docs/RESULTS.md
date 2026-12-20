@@ -3211,3 +3211,19 @@ Fix, without training: number words become digits before both (`anulm/inference/
 - v24 takes "maine 5 kha liye" (Hinglish) as 5 times 12, in both spellings; v23 does not. One question, but worth Hinglish "eaten / spent" rows in the next set.
 - The phone's "यह मुझे नहीं पता" for the digit version was not reproduced on the PC: v23 and v24 get it right here, v17 multiplies.
 - App unit tests: 325, none failed. Not tried on the OPPO. The school benchmark's scorer does not use the converter yet (it was in use).
+
+
+## School maths, kindergarten to Class 5: the baseline (20 Dec 2026)
+
+schoolbench_v1, development half, 450 questions, half English and half Hindi, without any book. Per cent right.
+
+| | v17 | v23 | v24 |
+|---|---|---|---|
+| all (450) | 14.2 | 24.0 | 23.8 |
+| questions that offer the answers to choose from (60) | 51.7 | 60.0 | 60.0 |
+| the other questions (390) | 8.5 | 18.5 | 18.2 |
+| kindergarten / Class 1 / Class 2 | 24.2 / 16.7 / 21.2 | 28.8 / 37.2 / 40.9 | 31.8 / 38.5 / 37.9 |
+| Class 3 / Class 4 / Class 5 | 12.8 / 8.3 / 5.1 | 25.6 / 7.1 / 9.0 | 24.4 / 7.1 / 7.7 |
+
+v23 and v24 are the same here: v24 had no new school material. v24 on the older tests: Class 6 (80) 7.5%, Classes 9-10 (50) 4.0%. v25 is the first version
+with the reviewed school sets, so this is the line it has to beat. Logs: logs/tutor/v17_schoolbench.json, v23_, v24_.

@@ -17,7 +17,8 @@ for v in VERSIONS:
         rows.setdefault(name, {})[v] = float(pct)
     for f in (R / f"logs/tutor/{v}_schoolbench.json", R / f"logs/tutor/{v}_schoolbench_6_10.json"):
         if f.exists():
-            for s, d in json.loads(f.read_text(encoding="utf-8"))["summary"]["by_set"].items():
+            res = json.loads(f.read_text(encoding="utf-8"))
+            for s, d in res["summary"]["by_set"].items() if "seconds" in res else ():      # "seconds" is written only at the end of a test
                 rows.setdefault("school: " + s, {})[v] = d["acc"]
 have = [v for v in VERSIONS if any(v in r for r in rows.values())]
 out = ["# Scores of the training queue (per cent right)", "", "| test | pass mark | " + " | ".join(have) + " |", "|" + "---|" * (len(have) + 2)]
