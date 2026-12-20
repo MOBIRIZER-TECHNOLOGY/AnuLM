@@ -3036,3 +3036,23 @@ Same 51,034 rows (v2 + v3 + v4), 1,200 steps each from the phone base. `wp4_all`
 A small lead for saying the changes first, not certain on any one word-problem set. v21 uses it, starts from v20's adapter
 (`omni_train.py --lora-from`, same phone base, so it still exports) and takes tool choice v21. The gate test runs only if v21 reaches 90% on
 dev and 85% on new verbs. Logs: logs/overnight/wp4_scores.log, logs/overnight/v21_scores.log.
+
+
+## v21 vs v20 (20 Dec 2026): reasoning and tools pass, new verbs do not
+
+v21 = v20's adapter trained on for 4,000 steps (3.3 hours; step 2,600 kept) with `wordproblems_v4_why` and `toolchoice_v21`.
+
+| measure | v20 | v21 |
+|---|---|---|
+| word problems, wordgate_v1/dev (135) | 91.1% | 91.1% (84 / 98 / 91% en / hi / Hinglish) |
+| verbs never trained on, wordproblems_v3/validation (300) | 79.0% | **76.7%** |
+| new verbs and sentences, wordproblems_v4/validation (300) | - | 70.3% |
+| its own training stories, 300 drawn from wordproblems_v4 | - | 97.0% |
+| reasoning with calculator steps (645) | 98.9% | **99.4%** |
+| tool choice, v16 / v17 / v18 / v20 sets | 90.5 / 88.7 / 93.2 / 99.2% | **96.8 / 95.0 / 96.4 / 99.6%** |
+| tool choice, v21 set (352) | - | 90.9% |
+
+The gate test was not run (new verbs below 85%) and v21 was not uploaded. It knows the stories it trained on and does not carry them over to
+new verbs; 43 more verbs changed nothing there. The rows are many, the sentences few: they come from a few dozen patterns. Next: stories in
+many different words from the local qwen3, with the sum fixed by code and each story solved again separately. Logs:
+logs/overnight/v21_scores.log, logs/reasoning/v21_v4train.jsonl.

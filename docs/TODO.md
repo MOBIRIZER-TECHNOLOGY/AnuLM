@@ -32,7 +32,8 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] v19 = v18's mix + `wordproblems_v2`: word problems 77.8% on dev (v18 40.0%), reasoning 98.9%, tool choice 93.6 / 81.4 / 76.6% on the v16 / v17 / v18 sets. Below 90%: gate test not run, not uploaded (docs/RESULTS.md).
 - [x] v20 = v19's mix + `wordproblems_v3` + tool choice v20: dev 91.1%, gate test **81.9% (fails)**, new verbs 79.0%, reasoning 98.9%, tool choice 90.5 / 88.7 / 93.2 / 99.2% on the v16 / v17 / v18 / v20 sets. Not uploaded (docs/RESULTS.md).
 - [x] `wordproblems_v4` (20,000 rows) and `toolchoice_v21` (+1,153 rows) built; two short checks: saying what changed before the sum is slightly better (docs/RESULTS.md).
-- [ ] v21 = v20's adapter trained on with both sets, 4,000 steps, started 20 Dec 01:45. Gate test only at 90% on dev and 85% on new verbs.
+- [x] v21: reasoning 99.4%, tool choice 96.8 / 95.0 / 96.4 / 99.6% on the v16 / v17 / v18 / v20 sets; word problems dev 91.1%, new verbs 76.7%. Gate test not run, not uploaded (docs/RESULTS.md).
+- [ ] `wordproblems_v5`: varied stories from the local qwen3 (sum fixed by code, solved again separately, read by hand), then v22.
 - [x] Classes 1-5 read by hand: 253 rows, all sums right, 19 dropped; class1_9_qa_v1 is now 800 rows (REVIEW_class1_9_qa_v1.md).
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the
   question in language_v1, hindi_reading_v1 and hindi_grammar_v1; before, training would have lost them.
