@@ -32,7 +32,11 @@ Scores are in `logs/queue/<job>.scores.txt`, phone files in `mobile/out/`, the h
 | v24 | countdown timers against reminders | 1,200 steps |
 | bench | school tests for v17, v23 and v24: kindergarten to Class 5 maths | scoring only |
 | v25 | v24 plus all reviewed school data that no model has been trained on (13,812 rows) | 8,000 steps |
-| bench25 | the same school tests for v25 | scoring only |
+| bench25 | the same school tests for v25, Class 6 to 10 maths for v24 and v25, and the score table | scoring only |
+| v26, bench26 | v25 trained on at half the learning rate, with more of the hard stories | 8,000 steps |
+| v27, bench27 | one clean run from the base model on all of v25's data | 16,000 steps |
+
+Together about two days. `logs/queue/SUMMARY.md` has all scores in one table and is renewed after each round. Background and next steps: [HANDOVER.md](HANDOVER.md).
 
 ## Add a job
 
