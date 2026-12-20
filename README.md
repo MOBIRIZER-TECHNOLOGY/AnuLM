@@ -1,5 +1,11 @@
 # AnuLM
 
+> **Resume training on the training PC (after a restart, or any time):**
+> 1. Double-click **`RESUME_TRAINING.bat`** (on the Desktop, also in this folder).
+> 2. Leave its window open. It shows what is done and goes on from the last saved point.
+>
+> No internet or AI assistant is needed and it uploads nothing. Status, stopping and adding a job: [docs/UNATTENDED_TRAINING.md](docs/UNATTENDED_TRAINING.md).
+
 **AnuLM (अणु, "atom") is a small AI model for Hindi and English, trained from scratch on one home graphics card, and the free study tutor built on it that runs on an Android phone without internet.**
 
 [हिन्दी में पढ़ें](README.hi.md) · [Train it yourself](docs/TRAINING.md) · [The app](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile) · [Models](https://huggingface.co/toonist) · [Data](https://huggingface.co/datasets/toonist/AnuLM-data) · [![tests](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLM/actions/workflows/tests.yml/badge.svg)](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLM/actions/workflows/tests.yml)

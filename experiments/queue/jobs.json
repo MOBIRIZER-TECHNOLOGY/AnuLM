@@ -1,0 +1,12 @@
+{"jobs": [
+ {"name": "v24", "what": "timers against reminders, 1,200 steps",
+  "steps": [
+   {"name": "train", "run": "bash experiments/run_agent_multistep.sh v24", "done": {"file": "ckpt_agent_multistep_v24_final.pt"}},
+   {"name": "score", "run": "bash experiments/queue/score.sh v24", "done": {"file": "logs/queue/v24.scores.txt", "has": "SCORES DONE"}},
+   {"name": "export", "run": "bash experiments/queue/export.sh v24", "done": {"file": "logs/queue/v24.export.txt", "has": "EXPORT DONE"}}]},
+ {"name": "v25", "what": "v24 plus all reviewed school data so far, 8,000 steps", "needs": ["v24"],
+  "steps": [
+   {"name": "train", "run": "bash experiments/run_agent_multistep.sh v25", "done": {"file": "ckpt_agent_multistep_v25_final.pt"}},
+   {"name": "score", "run": "bash experiments/queue/score.sh v25", "done": {"file": "logs/queue/v25.scores.txt", "has": "SCORES DONE"}},
+   {"name": "export", "run": "bash experiments/queue/export.sh v25", "done": {"file": "logs/queue/v25.export.txt", "has": "EXPORT DONE"}}]}
+]}

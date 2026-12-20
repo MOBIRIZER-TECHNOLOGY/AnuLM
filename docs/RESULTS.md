@@ -3162,7 +3162,8 @@ same verbs; those two sentences stay held out. v24 = v23 + 1,200 steps with it. 
 - **Neither model knows school subjects by itself:** 8.8% and 4.0% on the school tests, answers often repeat themselves. In the app, answers come from the
   book packs; the model alone must not be trusted for them. `docs/SCHOOL_DATA_PLAN.md` is the plan for tests and data from kindergarten to Class 10.
 - v23's phone file is built (`mobile/out/anulm_omni_onefile_v23.pte`, 508,447,872 bytes); the parity check passes (exported graph = PC graph, 100%). Not
-  uploaded. Not run for v23: the multi-step command sets and a test on the OPPO.
+  uploaded at first; released for testers on 20 Dec (HF `toonist/AnuLM-Omni-400M`, `v23/`, commit 6ec85e8). Not run for v23: the multi-step command sets and
+  a test on the OPPO.
 - v17's word-problem scores and all v22 scores are from before the calculator fixes. v23 and v17 were scored on the CPU where the GPU was training.
 - Found on the way: a step like "5(3)" crashed the PC calculator (the app already caught it). Fixed; 345,262 correct training steps give the same result.
 

@@ -41,7 +41,10 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] v23 = v22 + 1,200 steps with more tool choice: v17 set 80.5% (needs 90%), the other marks reached. Gate test not run, not uploaded (docs/RESULTS.md).
 - [x] `toolchoice_v22` (+834 own rows): countdowns, alarms and reminders with the same verbs (REVIEW_toolchoice_v22.md).
 - [x] v23 against v17 (docs/RESULTS.md): gate test 91.3% (v17 38.9%), tool choice 94.1% over all sets (v17 66.5%). Phone file built, parity passes.
-- [ ] **Needs Pawan:** release v23 to testers (HF `v23/`) although one timer set is at 80.5%, or wait for v24.
+- [x] v23 released to testers, 20 Dec (HF `v23/`, commit 6ec85e8; Pawan's yes). Next: try it on the OPPO.
+- [x] Unattended training queue (docs/UNATTENDED_TRAINING.md): v24, then v25 with all reviewed school data.
+- [ ] **Needs Pawan:** start the queue by itself at Windows logon?
+- [ ] **Needs Pawan:** upload wordproblems v4-v6 and tool choice v21-v22 to the public data repo.
 - [ ] **Needs Pawan:** about 250 MB of downloads to test Shruti, AksharSTT and IndicConformer for Hindi speech (docs/SPEECH_IMAGE_OPTIONS.md).
 - [x] Plan for kindergarten to Class 10 tests and 50x school data (docs/SCHOOL_DATA_PLAN.md); kindergarten topics in edtech/syllabus/kindergarten.json.
 - [ ] `schoolbench_v1`: about 6,900 test questions, 576 topics; maths with computed answers first.
