@@ -48,3 +48,13 @@ Indian English, then speed and memory on the OPPO with our language model loaded
 - Do not use: ARASAAC (non-commercial), unDraw (forbids packs). StoryWeaver stays parked.
 - A missing picture can be made on the PC, checked by a person and shipped as a normal file.
 - The pictures and screens belong to the app (Mac side); the PC can prepare the pack and its credits.
+
+## Downloaded for the comparison (20 Dec 2026, not run yet)
+
+All without a sign-in, 220 MB together, every file's hash checked against Hugging Face. They are in `C:/workspace/AnuLM/data/models/asr_compare`, outside git.
+
+| model | source and version | licence | size | runs in |
+|---|---|---|---|---|
+| Shruti Hindi | udgamlabs/Shruti-ONNX, a15d53d4, `hi/sherpa-onnx` | Apache 2.0 | 53 MB | sherpa-onnx, which the app already has |
+| AksharSTT v4 | byteknotlabs/AksharSTT-V4, dc56f031 | Apache 2.0 | 29.5 MB | Cactus's own engine: a new library in the app; it reports usage unless switched off |
+| IndicConformer Hindi int8 | daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8, a8ffc136 (a converted copy of AI4Bharat's model) | MIT | 138 MB | sherpa-onnx |

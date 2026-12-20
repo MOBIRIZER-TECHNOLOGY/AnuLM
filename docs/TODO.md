@@ -44,8 +44,9 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] v23 released to testers, 20 Dec (HF `v23/`, commit 6ec85e8; Pawan's yes). Next: try it on the OPPO.
 - [x] Unattended training queue (docs/UNATTENDED_TRAINING.md): v24, then v25 with all reviewed school data.
 - [ ] **Needs Pawan:** start the queue by itself at Windows logon?
-- [ ] **Needs Pawan:** upload wordproblems v4-v6 and tool choice v21-v22 to the public data repo.
-- [ ] **Needs Pawan:** about 250 MB of downloads to test Shruti, AksharSTT and IndicConformer for Hindi speech (docs/SPEECH_IMAGE_OPTIONS.md).
+- [x] Word problems v4-v6 and tool choice v21-v22 uploaded to toonist/AnuLM-data on 20 Dec (commit 45fb3a1, 24 files verified; Pawan's yes).
+- [x] Shruti, AksharSTT v4 and IndicConformer int8 downloaded (220 MB, hashes checked; Pawan's yes).
+- [ ] **Needs Pawan:** allow the comparison run: auto mode blocked it (mobile/speech/bench_asr_models.py, written, not run).
 - [x] Plan for kindergarten to Class 10 tests and 50x school data (docs/SCHOOL_DATA_PLAN.md); kindergarten topics in edtech/syllabus/kindergarten.json.
 - [x] `schoolbench_v1` part 1: 900 maths questions, kindergarten to Class 5 (docs/REVIEW_schoolbench_v1.md); baseline for v17, v23, v24 is in the training queue.
 - [ ] `schoolbench_v1` part 2: maths for Classes 6-10, then the other subjects (about 6,000 questions).
