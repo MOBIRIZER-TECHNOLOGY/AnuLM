@@ -2,6 +2,41 @@
 
 Kept in step with the phone's team to-do list (`mobile/android/app/src/main/assets/todo_team_v1.json`).
 
+## Approvals (20 Dec 2026): look here before asking Pawan
+
+**Approved. Do it, do not ask again.**
+
+| what | limits | given |
+|---|---|---|
+| New AnuLM phone models public on Hugging Face `toonist/AnuLM-Omni-400M` | own `v<N>/` folder, older folders untouched, only if the checks pass | 18 Dec, directly |
+| The training queue publishes v25 and later by itself | all pass marks, no lower tool-choice set; never data, never a checkpoint trained on NCERT text, no git push | 20 Dec, directly |
+| Kokoro v1 voice files in `voices/kokoro-v1/` | Apache 2.0 note | 20 Dec, directly. **Done** |
+| Push to `backup/*` (AnuLM) and `pc/sdk-model` (AnuLMMobile) | secret scan first; never main; no model file, AAR or secret | directly |
+| Raw open school data downloaded now, cleaned next week | open licences | 20 Dec. **Downloaded**, 18 sets, 572 MB |
+| The sets now in `toonist/AnuLM-data` | as uploaded | 19-20 Dec. **Done** |
+
+**Reported by another session, not seen by this one. Pawan confirms once, then it moves up.**
+
+- New open datasets to `toonist/AnuLM-data` without asking each time, once the end-to-end check passes; NCERT and anything not redistributable stays out.
+  Nothing is waiting for this today: the next sets are cleaned next week.
+
+**Not approved. Do not do it.**
+
+- Publishing a model trained on NCERT text; renting cloud GPUs; paid APIs or anything that costs money; deleting original downloads; merging or pushing to main.
+
+**Open: needs a decision or a person**
+
+- [ ] Start the training by itself at Windows login?
+- [ ] Multi-turn chat training data: on hold.
+- [ ] Downloads: Common Voice Hindi, Svarah, LibriSpeech clean-100.
+- [ ] People's checks (child safety, Hindi and English teachers, Bihar Class 6-8 books), StoryWeaver, `course/`: details under "Needs Pawan" below.
+
+**Next on this PC, no approval needed**
+
+- [ ] v25 to v28: train, test, publish if they pass (running by itself); then a row each in `MODEL_VERSIONS.md`.
+- [ ] Clean and review the raw school sets (next week), then v29.
+- [ ] Hinglish sums with eating and spending ("5 kha liye"), which v24 gets wrong.
+
 ## GPU PC: next 15-20 hours (from 18 Dec, 17:30)
 
 **Overnight order (owner, 18 Dec 19:36: plan the whole night and keep going without stopping):** 4+5 (running) ->
@@ -112,7 +147,7 @@ Local commits here; docs and SDK go to AnuLMMobile `pc/sdk-model`; no paid run, 
 Waiting for the OPPO (not done until it is connected): Class 6 accuracy run (`experiments/tutor/phone_class_eval.py`, 23f95ea),
 v17 install and phone checks, Class 10/12 runs on the phone, the Hindi highlight, permission explainer and camera-guide audio checks.
 
-Waiting for the owner's yes: Common Voice Hindi and CMUdict downloads; any push or upload.
+What is approved and what is not: "Approvals" at the top of this file.
 
 ## Reasoning and tool calling (target 90%)
 

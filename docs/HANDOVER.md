@@ -75,4 +75,6 @@ Estimates from v25's first 2,275 steps (3.5 seconds a step, checks included). Us
 
 ## Waiting for Pawan
 
+What is already approved, and what is not, is in the Approvals section at the top of `docs/TODO.md` (AnuLM repo). Look there before asking.
+
 Multi-turn chat training data; starting the training by itself at Windows login; teacher checks of the Hindi, English and school tests; the child-safety cards. The full list is in `docs/TODO.md`.
