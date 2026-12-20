@@ -37,8 +37,20 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 - [ ] Clean and review the raw school sets (next week), then v29.
 - [x] Book search and answers: right passage first 69% -> 95%, right answer shown 61% -> 93% (`docs/RESULTS.md`, last section).
 - [ ] Book answers, next: (1) v29 rows that teach the reader to answer from our own short passages, in Hindi and English, and to say "not found" only when it is so;
-  (2) the 15 of 73 uncovered questions still answered as if covered; (3) the same test on the Class 7-10 packs.
+  (2) the 15 of 73 uncovered questions still answered as if covered; (3) the same test on each new class pack as it is built (today only Class 6 and one Class 10 Hindi maths pack exist);
+  for (2) write new dev questions first: only 3 of the 15 are in the dev part, too few to choose a rule on.
 - [ ] Hinglish sums with eating and spending ("5 kha liye"), which v24 gets wrong.
+
+## Future scope (Pawan, 20 Dec 2026: do these on 21-22 Dec, not now)
+
+Three ideas from Koog, JetBrains' agent library. Koog itself is not added: it is heavy, and its on-device part is for LiteRT, not our ExecuTorch. It is said to be
+Apache 2.0: check that before copying any code, and keep its licence notice. File names and sizes below come from another session's reading; not checked here.
+
+- [ ] **Fewer tools per screen** (about half a day). Each screen offers the model only the tools that make sense there, built on our existing off-list.
+  Measure on the tool-choice bench, Hinglish included. (Koog: `AIAgentSubgraph.kt`, `ToolSelectionStrategy`)
+- [ ] **Check, then one retry** (about 1 day). A fixed rule, not the model, checks the result; if a needed detail is missing or the answer is not from the book page,
+  try the next-best option once. (Koog: `SubgraphWithRetry.kt`)
+- [ ] **Test kit from wrong phone answers** (about 1 day). Each wrong answer seen on a phone becomes a test with the model's output faked, so it cannot come back. (Koog: `agents-test`, `getMockExecutor`)
 
 ## GPU PC: next 15-20 hours (from 18 Dec, 17:30)
 
