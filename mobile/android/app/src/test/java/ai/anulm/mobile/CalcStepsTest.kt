@@ -160,6 +160,20 @@ class CalcStepsTest {
         assertEquals("6 * 8", CalcSteps.checkStep("6 * 8", rows, first = true))
     }
 
+    @Test fun snapSumPutsBackANumberFromNowhere() {
+        val q = "131 people sat in a van. 68 got off. Then 163 more sat in it. How many are in it now?"
+        assertEquals("131 - 68 + 163", CalcSteps.checkStep("131 - 77 + 163", q, first = true))
+        assertEquals("171 / 19", CalcSteps.checkStep("17 / 19", "19 stamps fit in one tray. How many trays do 171 stamps need?", first = true))
+        assertEquals("3 * 60", CalcSteps.checkStep("3 * 60", "Asha reads 3 hours a day for 5 days. How many minutes a day is that?", first = true))
+        assertEquals("131 - 77", CalcSteps.checkStep("131 - 77", q))
+    }
+
+    @Test fun copyFinalJoinsASplitResult() {
+        assertEquals("5 times 23. <<5 * 23=115>> The answer is 115.", CalcSteps.copyFinal("5 times 23. <<5 * 23=115>> The answer is 1 15."))
+        assertEquals("<<200 + 20=220>> Yaani 220.", CalcSteps.copyFinal("<<200 + 20=220>> Yaani 2 20."))
+        assertEquals("<<5 * 23=115>> It is 115 15.", CalcSteps.copyFinal("<<5 * 23=115>> It is 2 15."))
+    }
+
     @Test fun fillLeftTakesAwayEveryAmount() {
         val q = "Asha has 450 rupees. She spends 120 on a bag and 75 on a book. How many rupees are left?"
         assertEquals("450 - 120 - 75", CalcSteps.checkStep("450 - 120", q, first = true))

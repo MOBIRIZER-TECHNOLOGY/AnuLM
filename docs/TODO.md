@@ -36,7 +36,9 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] `wordproblems_v5` built: 168 own stories, each with its own wording (REVIEW_wordproblems_v5.md).
 - [x] Short check `wp5`: held-out v5 stories 52.3% to 67.3%, new verbs 76.7% to 81.0% (docs/RESULTS.md).
 - [x] `wordproblems_v6`: 99 more own stories (REVIEW_wordproblems_v6.md). Trainer: `--best-on`, `--save-final`.
-- [ ] v22 = v21's adapter + v5 + v6, 4,000 steps; then its scores.
+- [x] v22 = v21's adapter + v5 + v6: word problems dev 96.3%, **gate test 91.7% (passes)**, new verbs 85.0%, reasoning 99.2%; tool choice 70.6% and 85.4% on the v17 and v18 sets (timers) **fails**. Not uploaded (docs/RESULTS.md).
+- [x] Calculator: split answers ("1 15") joined, a number that is not in the question put back (Python and app).
+- [ ] v23 = v22 + 1,200 steps with more tool choice (timers); then its scores.
 - [x] Classes 1-5 read by hand: 253 rows, all sums right, 19 dropped; class1_9_qa_v1 is now 800 rows (REVIEW_class1_9_qa_v1.md).
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the
   question in language_v1, hindi_reading_v1 and hindi_grammar_v1; before, training would have lost them.

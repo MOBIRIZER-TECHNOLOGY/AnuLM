@@ -188,3 +188,19 @@ def test_generate_writes_a_garbled_order_step_from_the_facts():
     assert C.generate(lambda t: "<<12 + ", "Q", question="Ravi has 12 mangoes.") == "<<12 + "
     # a malformed order step that does reach "=" is replaced too
     assert C.snap_order("first(निसंदेह) > nिसंदेह", q) == "last(किरण > सलमा > दीपक)"
+
+
+def test_snap_sum_puts_back_a_number_from_nowhere():
+    q = "131 people sat in a van. 68 got off. Then 163 more sat in it. How many are in it now?"
+    assert C.check_step("131 - 77 + 163", q, first=True) == "131 - 68 + 163"
+    trays = "19 stamps fit in one tray. How many trays do 171 stamps need?"
+    assert C.check_step("17 / 19", trays, first=True) == "171 / 19"
+    hours = "Asha reads 3 hours a day for 5 days. How many minutes a day is that?"
+    assert C.check_step("3 * 60", hours, first=True) == "3 * 60"          # minutes in an hour: the model's own
+    assert C.check_step("131 - 77", q) == "131 - 77"                      # a later step is the model's own
+
+
+def test_copy_final_joins_a_split_result():
+    assert C.copy_final("5 times 23. <<5 * 23=115>> The answer is 1 15.") == "5 times 23. <<5 * 23=115>> The answer is 115."
+    assert C.copy_final("<<200 + 20=220>> Yaani 2 20.") == "<<200 + 20=220>> Yaani 220."
+    assert C.copy_final("<<5 * 23=115>> It is 2 15.") == "<<5 * 23=115>> It is 115 15."

@@ -3096,3 +3096,31 @@ The stories come nine rows to a story, so the rows are not independent and the p
 
 v22 is the full run with v5 and v6. The one of its two checkpoints with the better mean of dev and new verbs is taken; the gate test runs only at
 90% on dev and 85% on new verbs.
+
+
+## v22: word-problem gate passed, timers broken (20 Dec 2026)
+
+v22 = v21's adapter trained on for 4,000 steps (3.4 hours, no stop) with `wordproblems_v5` and `v6` added. The chosen checkpoint is the last step. Same
+questions for both; p from a paired sign test (the v3-v6 rows share stories, so their p values are too small).
+
+| measure | v21 | v22 | fixed / broken | p |
+|---|---|---|---|---|
+| word problems, wordgate_v1/dev (135) | 91.1% | **96.3%** (93 / 98 / 98% en / hi / Hinglish) | 12 / 5 | 0.14 |
+| verbs never trained on, v3 (300) | 76.7% | **85.0%** (87 / 81 / 87%) | 34 / 9 | < 0.001 |
+| new verbs and sentences, v4 (300) | 70.3% | **79.3%** | 38 / 11 | < 0.001 |
+| held-out v5 stories (333) | 52.3% | **72.4%** | 100 / 33 | < 0.001 |
+| held-out v6 stories (135) | 31.9% | **65.9%** | | |
+| reasoning (645) | 99.4% | 99.2% | 2 / 3 | 1 |
+| **gate test, wordgate_v1 (288)** | not run | **91.7%** (88 / 99 / 89%) | | |
+| tool choice, v16 / v18 / v20 / v21 sets | 96.8 / 96.4 / 99.6 / 90.9% | 95.4 / **85.4** / 98.8 / 93.8% | | |
+| tool choice, v17 set (221) | 95.0% | **70.6%** (44 / 48 / 95%) | 2 / 56 | < 0.001 |
+
+- The word-problem gate (90%) is passed for the first time; v20 had 81.9%. English (88%) and Hinglish (89%) are each still below 90%.
+- **Phase 1 is not passed and v22 is not uploaded:** tool choice is below 90% on two sets. All 56 lost v17 rows and all 21 lost v18 rows are timers:
+  "set a countdown 3 minutes" goes to a reminder or an alarm. Likely cause: word problems grew from 0.50 to 0.65 of the mix against 0.10 for tool choice, and
+  the checkpoint was chosen without looking at tool choice. v23 is a short repair run (1,200 steps, half the learning rate, tool choice 0.30).
+- Two faults were ours, not the model's, and are fixed in `calc_steps.py` and the app's `CalcSteps.kt`: an answer typed as "1 15" became "115 15", and a number
+  that is not in the question ("131 - 77 + 163" for 68) is now put back when exactly one question number is unused. No change on 84,077 correct training
+  steps. On v22's saved replies: dev 96.3 to 97.0%, v3 85.3%, v4 81.3%, v6 66.7%, nothing broken (estimate, not a new run). The table above is without the fix.
+
+Logs: logs/overnight/v22_scores.log, v22_rest_scores.log.

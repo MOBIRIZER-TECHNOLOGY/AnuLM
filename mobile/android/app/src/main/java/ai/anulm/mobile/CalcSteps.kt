@@ -196,6 +196,8 @@ object CalcSteps {
         return expr.substring(0, hit.range.first) + left[0] + expr.substring(hit.range.last + 1)
     }
 
+    private val KNOWN = setOf("2", "7", "10", "12", "24", "30", "60", "100", "365", "1000")      // right without being in the question
+
     /** The first step of a sum uses the question's own numbers (twin of calc_steps.snap_sum): a number copied
      *  wrong ("4920 - 1123" for 1255) is put back to the unused question number of the same length that differs
      *  from it in the fewest places, if at least one digit agrees in place; a number with no such partner (60
@@ -212,7 +214,7 @@ object CalcSteps {
             val n = digits(sp.value)
             if ((extra[n] ?: 0) <= 0) continue
             fun diff(c: String) = c.indices.count { c[it] != n[it] }
-            val twice = dup && n in q && left.isNotEmpty()                   // the repeat takes the one number left unused
+            val twice = dup && left.isNotEmpty() && (n in q || n !in KNOWN)  // the repeat, or a number from nowhere, takes the one left unused
             val best = (if (twice) left[0] else left.filter { it.length == n.length }
                 .minWithOrNull(compareBy<String>({ diff(it) }, { Math.abs(it.toLong() - n.toLong()) }))) ?: continue
             if (!twice && diff(best) >= n.length) continue
@@ -323,6 +325,7 @@ object CalcSteps {
         return out.substringBefore('\n').trim()
     }
 
+    private val SPLIT_REST = Regex("""^\s+([\d०-९]+)""")
     private val NUM = Regex("""-?[\d०-९][\d०-९,]*(?:\.\d+)?""")
     private val STEP = Regex("""<<(.*?)=([^>]*)>>""")
 
@@ -340,8 +343,11 @@ object CalcSteps {
         var tail = firstSentence(text.substring(last.range.last + 1))
         if (Regex("""-?\d+(?:\.\d+)?""").matches(res)) {
             val n = NUM.find(tail)
-            if (n != null && digits(n.value).replace(",", "") != res)
-                tail = tail.substring(0, n.range.first) + res + tail.substring(n.range.last + 1)
+            if (n != null && digits(n.value).replace(",", "") != res) {
+                val rest = SPLIT_REST.find(tail.substring(n.range.last + 1))             // "1 15" for 115: both halves go
+                val split = rest != null && digits(n.value + rest.groupValues[1]) == res
+                tail = tail.substring(0, n.range.first) + res + tail.substring(n.range.last + 1 + if (split) rest!!.value.length else 0)
+            }
         } else {
             val all = DAYS.values.flatten()
             val o = ORDER.matchEntire(expr.trim())

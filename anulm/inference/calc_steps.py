@@ -282,13 +282,18 @@ def snap_numbers(expr: str, question: str) -> str:
     return expr[:k] + left[0] + expr[k + len(re.match(r"[\d०-९]+", expr[k:]).group()):]
 
 
+# Numbers that are right in a step without being in the question: double, days in a week, minutes, percent ...
+KNOWN = {"2", "7", "10", "12", "24", "30", "60", "100", "365", "1000"}
+
+
 def snap_sum(expr: str, question: str) -> str:
     """The first step of a sum uses the question's own numbers; a number the model copied wrong ("4920 - 1123"
     for 1255, "6 * 120" for 140) is put back to the unused question number of the same length that differs from
     it in the fewest places (and at least one digit agrees, in place). A number with no such partner (60 for
     minutes in an hour, a 2 for "double") is kept: it is the model's own. A question number copied twice, when
     the step has as many numbers as the question and one question number is left unused ("6 * 6" for 6 rows
-    of 8), becomes that unused number."""
+    of 8), becomes that unused number; so does a number from nowhere ("131 - 77 + 163" for 68), unless it is one
+    of KNOWN."""
     if not re.fullmatch(r"[\d०-९\s.+\-*/x×÷()<>,]+", expr) or not re.search(r"[\d०-९]", expr):
         return expr
     q, used = _nums(question), _nums(expr)
@@ -306,9 +311,10 @@ def snap_sum(expr: str, question: str) -> str:
         same = [c for c in left if len(c) == len(n)]
         diff = lambda c: sum(a != b for a, b in zip(c, n))
         best = min(same, key=lambda c: (diff(c), abs(int(c) - int(n))), default=None)
-        if dup and n in q and left:
-            best = left[0]                                       # the repeat takes the one number left unused
-        if best is None or (diff(best) >= len(n) and not (dup and n in q)):
+        twice = dup and bool(left) and (n in q or n not in KNOWN)
+        if twice:
+            best = left[0]                # the repeat, or a number from nowhere, takes the one number left unused
+        if best is None or (not twice and diff(best) >= len(n)):
             continue
         extra[n] -= 1
         left.remove(best)
@@ -416,7 +422,9 @@ def copy_final(text: str) -> str:
     if re.fullmatch(r"-?\d+(?:\.\d+)?", res):
         n = _NUM.search(tail)
         if n and n.group().translate(DEV).replace(",", "") != res:
-            tail = tail[:n.start()] + res + tail[n.end():]
+            rest = re.match(r"\s+([\d०-९]+)", tail[n.end():])              # "1 15" for 115: both halves go
+            split = rest and (n.group() + rest.group(1)).translate(DEV) == res
+            tail = tail[:n.start()] + res + tail[n.end() + (rest.end() if split else 0):]
     else:
         m = re.fullmatch(r"(?:first|last)\((.+)\)", expr.strip())
         words = _ALL_DAYS if res in _ALL_DAYS else ([w.strip() for w in m.group(1).split(">")] if m else [res])
