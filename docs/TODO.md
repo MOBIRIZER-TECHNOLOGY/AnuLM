@@ -133,7 +133,8 @@ Waiting for the owner's yes: Common Voice Hindi and CMUdict downloads; any push 
 
 ## Search, memory and agent loop
 
-- [ ] No book open: a near passage instead of the right one ('plants need sunlight'); fix and measure
+- [x] Near passage instead of the right one ('plants need sunlight'): measured; today's rule accepts 18 and 13 of 30 near misses (docs/RESULTS.md).
+- [ ] Near passage: fix it without losing covered questions (stricter rule only marks "Not sure", or the model checks the passage); near_miss_bench.py.
 - [ ] Vector search, memory and agent loop: measure before and after each change
 
 ## Release by 31 Dec

@@ -3056,3 +3056,19 @@ The gate test was not run (new verbs below 85%) and v21 was not uploaded. It kno
 new verbs; 43 more verbs changed nothing there. The rows are many, the sentences few: they come from a few dozen patterns. Next: `wordproblems_v5`,
 168 stories that each have their own wording (the local qwen3 was tried for this and its stories were not usable). Logs:
 logs/overnight/v21_scores.log, logs/reasoning/v21_v4train.jsonl.
+
+
+## Book search: near passages are often accepted (20 Dec 2026)
+
+`edtech/packs/vectors/near_miss_bench.py`, 120 own questions on two Class 6 packs. Half are answered by a passage of the pack; half are on the
+same subject but not answered there ("why do plants need sunlight"). The rule was chosen on science; social science is only reported.
+
+| accept rule | science: covered questions accepted / near misses accepted | social science |
+|---|---|---|
+| today: half the words (at least two), or cosine 0.40 | 27 / **18** of 30 | 24 / **13** of 30 |
+| cosine 0.55, or the word rule with cosine 0.45 | 21 / **2** of 30 | 18 / **4** of 30 |
+
+The earlier check (0 of 22 off-topic questions accepted) used questions from other subjects, which are much easier to refuse. The default is not
+changed: the stricter rule also refuses 6 more covered questions in each subject. "Accepted" means any of the three hits passed, not that it was the
+right passage. One author, small sets. Next: let the stricter rule decide only whether the answer is marked "Not sure", or have the model check
+that the passage answers the question, and compare on the same sets.
