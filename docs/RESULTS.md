@@ -3161,6 +3161,7 @@ same verbs; those two sentences stay held out. v24 = v23 + 1,200 steps with it. 
   mark on one set (v17 set, 80.5%: countdown timers taken as reminders).
 - **Neither model knows school subjects by itself:** 8.8% and 4.0% on the school tests, answers often repeat themselves. In the app, answers come from the
   book packs; the model alone must not be trusted for them. `docs/SCHOOL_DATA_PLAN.md` is the plan for tests and data from kindergarten to Class 10.
+- The school tests finished with Class 12 included (190 questions): v17 12 right (6.3%), v23 13 right (6.8%).
 - v23's phone file is built (`mobile/out/anulm_omni_onefile_v23.pte`, 508,447,872 bytes); the parity check passes (exported graph = PC graph, 100%). Not
   uploaded at first; released for testers on 20 Dec (HF `toonist/AnuLM-Omni-400M`, `v23/`, commit 6ec85e8). Not run for v23: the multi-step command sets and
   a test on the OPPO.
