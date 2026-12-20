@@ -47,7 +47,8 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [ ] **Needs Pawan:** upload wordproblems v4-v6 and tool choice v21-v22 to the public data repo.
 - [ ] **Needs Pawan:** about 250 MB of downloads to test Shruti, AksharSTT and IndicConformer for Hindi speech (docs/SPEECH_IMAGE_OPTIONS.md).
 - [x] Plan for kindergarten to Class 10 tests and 50x school data (docs/SCHOOL_DATA_PLAN.md); kindergarten topics in edtech/syllabus/kindergarten.json.
-- [ ] `schoolbench_v1`: about 6,900 test questions, 576 topics; maths with computed answers first.
+- [x] `schoolbench_v1` part 1: 900 maths questions, kindergarten to Class 5 (docs/REVIEW_schoolbench_v1.md); baseline for v17, v23, v24 is in the training queue.
+- [ ] `schoolbench_v1` part 2: maths for Classes 6-10, then the other subjects (about 6,000 questions).
 - [ ] v24 = v23 + 1,200 steps with `toolchoice_v22`; then its scores. Upload to HF v24/ only if every mark and the gate test pass.
 - [x] Classes 1-5 read by hand: 253 rows, all sums right, 19 dropped; class1_9_qa_v1 is now 800 rows (REVIEW_class1_9_qa_v1.md).
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the

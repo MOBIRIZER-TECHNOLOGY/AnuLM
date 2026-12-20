@@ -30,7 +30,9 @@ Scores are in `logs/queue/<job>.scores.txt`, phone files in `mobile/out/`, the h
 | Job | What | Length |
 |---|---|---|
 | v24 | countdown timers against reminders | 1,200 steps |
+| bench | school tests for v17, v23 and v24: kindergarten to Class 5 maths | scoring only |
 | v25 | v24 plus all reviewed school data that no model has been trained on (13,812 rows) | 8,000 steps |
+| bench25 | the same school tests for v25 | scoring only |
 
 ## Add a job
 
