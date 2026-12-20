@@ -27,14 +27,14 @@ For a person or another AI assistant who continues this work on the training PC.
 
 ## What the GPU does until 22 December
 
-Estimates from v25's first 50 steps (1.8 seconds a step) plus the checks in between. Using the PC for other heavy work can double them.
+Estimates from v25's first 2,275 steps (3.5 seconds a step, checks included). Using the PC for other heavy work can double them.
 
 | about | job |
 |---|---|
-| 20 Dec 5 pm to midnight | v25: train 5 to 6 h, then score, export and school tests 1.5 h |
-| 21 Dec midnight to 8 am | v26: the same |
-| 21 Dec 8 am to 22 Dec 5 am | v27: train about 19 h, then 1.5 h of tests |
-| 22 Dec 5 am to 5 pm | v28: train about 10 h, then 1.5 h of tests |
+| until about 21 Dec 2 am | v25: train, then score, export and school tests 1.5 h, then publish if it passes |
+| until about 21 Dec 11 am | v26: the same (train about 8 h) |
+| until about 22 Dec 8 pm | v27: train about 31 h, then 1.5 h of tests |
+| until about 23 Dec 1 pm | v28: train about 16 h, then 1.5 h of tests |
 
 - **Start or resume:** double-click `RESUME_TRAINING.bat` (Desktop). **It does not start by itself after a Windows restart.**
 - **Check:** `python -X utf8 tools/train_queue.py status`. **All scores in one table:** `logs/queue/SUMMARY.md`, renewed after each round.
