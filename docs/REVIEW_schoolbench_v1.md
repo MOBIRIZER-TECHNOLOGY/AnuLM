@@ -17,3 +17,13 @@ Limits: the two halves share sentence patterns (the numbers differ), so a high g
 Questions are text only: reading a real clock, a drawn graph or a picture is not tested. No teacher has checked it yet.
 
 Still to write: maths for Classes 6-10 and all other subjects (docs/SCHOOL_DATA_PLAN.md).
+
+## Part 2: maths, Classes 6 to 10 (20 Dec 2026)
+
+Built by `data/edtech/eval_private/make_schoolbench_v1_b.py` (private, like part 1): 896 questions, 75 topics, English and Hindi, 450 development and 446 gate. Part 1 rebuilds byte for byte the same.
+
+- The grader accepts the right answer for all 896. 37 offer the answer as a choice and are flagged.
+- One question, "What is the cube of 7?", is also in the training data (class1_9_qa_v1, of 402,877 rows read).
+- mat.07.04.03 (congruent triangles) has 4 gate questions short of the planned 12 (2 in each language).
+- I read the English development questions. The Hindi ones have not been read through, and a maths teacher has not checked either.
+- Not scored on any model yet. The other subjects are on hold: open datasets come first.
