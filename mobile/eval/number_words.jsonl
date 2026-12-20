@@ -1,0 +1,14 @@
+{"id": "nw0", "kind": "reported", "lang": "hi", "q": "मेरे पास बारह आम थे, मैंने पाँच खा लिए, कितने बचे?", "answer": "7"}
+{"id": "nw1", "kind": "reported, digits", "lang": "hi", "q": "मेरे पास 12 आम थे, मैंने 5 खा लिए, कितने बचे?", "answer": "7"}
+{"id": "nw2", "kind": "reported, Hinglish words", "lang": "hing", "q": "Mere paas barah aam the, maine paanch kha liye, kitne bache?", "answer": "7"}
+{"id": "nw3", "kind": "reported, Hinglish digits", "lang": "hing", "q": "Mere paas 12 aam the, maine 5 kha liye, kitne bache?", "answer": "7"}
+{"id": "nw4", "kind": "reported, English words", "lang": "en", "q": "I had twelve mangoes, I ate five, how many are left?", "answer": "7"}
+{"id": "nw5", "kind": "reported, English digits", "lang": "en", "q": "I had 12 mangoes, I ate 5, how many are left?", "answer": "7"}
+{"id": "nw6", "kind": "add words", "lang": "hi", "q": "रीना के पास आठ पेंसिल थीं, माँ ने छह और दीं। अब कुल कितनी पेंसिल हैं?", "answer": "14"}
+{"id": "nw7", "kind": "add digits", "lang": "hi", "q": "रीना के पास 8 पेंसिल थीं, माँ ने 6 और दीं। अब कुल कितनी पेंसिल हैं?", "answer": "14"}
+{"id": "nw8", "kind": "times words", "lang": "hi", "q": "एक डिब्बे में नौ लड्डू हैं। चार डिब्बों में कितने लड्डू होंगे?", "answer": "36"}
+{"id": "nw9", "kind": "times digits", "lang": "hi", "q": "एक डिब्बे में 9 लड्डू हैं। 4 डिब्बों में कितने लड्डू होंगे?", "answer": "36"}
+{"id": "nw10", "kind": "share words", "lang": "hi", "q": "बीस टॉफ़ी पाँच बच्चों में बराबर बाँटी गईं। हर बच्चे को कितनी मिलीं?", "answer": "4"}
+{"id": "nw11", "kind": "share digits", "lang": "hi", "q": "20 टॉफ़ी 5 बच्चों में बराबर बाँटी गईं। हर बच्चे को कितनी मिलीं?", "answer": "4"}
+{"id": "nw12", "kind": "money words", "lang": "hi", "q": "मेरे पास पचास रुपये थे, मैंने तीस रुपये की कॉपी ली। कितने रुपये बचे?", "answer": "20"}
+{"id": "nw13", "kind": "money digits", "lang": "hi", "q": "मेरे पास 50 रुपये थे, मैंने 30 रुपये की कॉपी ली। कितने रुपये बचे?", "answer": "20"}

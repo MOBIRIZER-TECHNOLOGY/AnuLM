@@ -215,9 +215,11 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val childSaf
         // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11). Before the page and the
         // packs, whose nearest passage is no answer to a sum ("Reena is shorter than Meena…" found a passage on
         // shadows); a pack's own sample question still gets its worked answer.
-        if (toolCalls && CalcSteps.isWordProblem(q)) {
+        // Number words become digits first ("बारह आम थे, पाँच खा लिए"): the model learnt sums with digits only (NumWords).
+        val sum = NumWords.toDigits(q)
+        if (toolCalls && CalcSteps.isWordProblem(sum)) {
             packQuestion(q)?.let { return it }
-            reason(q, lang)?.let { return it }
+            reason(sum, lang)?.let { return it }
         }
         fromPage(q)?.let { return it }
         // Our own course material on the phone (study packs): the book's lines before the model's guess. A story

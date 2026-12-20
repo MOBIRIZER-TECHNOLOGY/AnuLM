@@ -3192,3 +3192,22 @@ v24 = v23's adapter trained on for 1,200 steps (96 minutes) with `toolchoice_v22
   had finished; the checkpoints are whole and the queue did the scoring.
 
 Logs: logs/queue/v24.scores.txt, v24.export.txt, logs/agent_multistep/v24_r1.log.
+
+
+## Sums with the numbers written as words (20 Dec 2026)
+
+Found on the phone by the Mac side: "मेरे पास बारह आम थे, मैंने पाँच खा लिए, कितने बचे?" was answered "दस". Two causes: `CalcSteps.isWordProblem` counts digits
+only, so the calculator steps never ran; and none of the 25,389 Hindi rows in the four word-problem and reasoning training sets has two number words and no digits.
+
+Fix, without training: number words become digits before both (`anulm/inference/num_words.py`, app `NumWords.kt`, used in `Assistant.kt`; shared cases in
+`tests/num_words.jsonl`). Only "how many / how much" questions with fewer than two digit numbers are changed.
+
+| 14 phone-style questions (`mobile/eval/number_words.jsonl`, 7 with words, 7 the same with digits) | v17 | v23 | v24 |
+|---|---|---|---|
+| right before | not run | 9 | 8 |
+| right after | 6 | **14** | 12 |
+
+- 761 of 764 held-out sums, rewritten in words, come back exactly; the other 3 differ only in "10 बजे" for "दस बजे".
+- v24 takes "maine 5 kha liye" (Hinglish) as 5 times 12, in both spellings; v23 does not. One question, but worth Hinglish "eaten / spent" rows in the next set.
+- The phone's "यह मुझे नहीं पता" for the digit version was not reproduced on the PC: v23 and v24 get it right here, v17 multiplies.
+- App unit tests: 325, none failed. Not tried on the OPPO. The school benchmark's scorer does not use the converter yet (it was in use).
