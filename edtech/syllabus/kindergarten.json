@@ -1,0 +1,210 @@
+{
+ "_about": "Kindergarten (LKG and UKG together): topics in the AnuLM team's own words, no book's table of contents. Same topic fields as classes.json; class 0.",
+ "version": 1,
+ "class_id": "kg",
+ "class": 0,
+ "title": {
+  "en": "Kindergarten",
+  "hi": "किंडरगार्टन"
+ },
+ "subjects": [
+  {
+   "subject": "maths",
+   "code": "mat",
+   "n_topics": 11,
+   "chapters": [
+    {
+     "no": 1,
+     "en": "Counting and numbers",
+     "hi": "गिनती और संख्याएँ",
+     "topics": [
+      {
+       "id": "mat.00.01.01",
+       "en": "Counting up to 10",
+       "hi": "10 तक गिनना"
+      },
+      {
+       "id": "mat.00.01.02",
+       "en": "Reading numbers 1 to 10",
+       "hi": "1 से 10 तक की संख्याएँ पढ़ना"
+      },
+      {
+       "id": "mat.00.01.03",
+       "en": "Counting up to 20",
+       "hi": "20 तक गिनना"
+      },
+      {
+       "id": "mat.00.01.04",
+       "en": "What comes after and before (up to 10)",
+       "hi": "ठीक बाद और ठीक पहले की संख्या (10 तक)"
+      },
+      {
+       "id": "mat.00.01.05",
+       "en": "More, fewer and the same",
+       "hi": "ज़्यादा, कम और बराबर"
+      },
+      {
+       "id": "mat.00.01.06",
+       "en": "One more and one less",
+       "hi": "एक ज़्यादा और एक कम"
+      }
+     ]
+    },
+    {
+     "no": 2,
+     "en": "Shapes, size and patterns",
+     "hi": "आकृतियाँ, माप और पैटर्न",
+     "topics": [
+      {
+       "id": "mat.00.02.01",
+       "en": "Circle, square and triangle",
+       "hi": "गोला, वर्ग और त्रिभुज"
+      },
+      {
+       "id": "mat.00.02.02",
+       "en": "Big and small, long and short",
+       "hi": "बड़ा-छोटा, लंबा-छोटा"
+      },
+      {
+       "id": "mat.00.02.03",
+       "en": "Heavy and light",
+       "hi": "भारी और हल्का"
+      },
+      {
+       "id": "mat.00.02.04",
+       "en": "Up, down, in, out, near, far",
+       "hi": "ऊपर, नीचे, अंदर, बाहर, पास, दूर"
+      },
+      {
+       "id": "mat.00.02.05",
+       "en": "Simple patterns",
+       "hi": "आसान पैटर्न"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "english",
+   "code": "eng",
+   "n_topics": 5,
+   "chapters": [
+    {
+     "no": 1,
+     "en": "Letters and first words",
+     "hi": "अंग्रेज़ी के अक्षर और पहले शब्द",
+     "topics": [
+      {
+       "id": "eng.00.01.01",
+       "en": "Capital and small letters",
+       "hi": "बड़े और छोटे अक्षर"
+      },
+      {
+       "id": "eng.00.01.02",
+       "en": "First sound of a word",
+       "hi": "शब्द की पहली आवाज़"
+      },
+      {
+       "id": "eng.00.01.03",
+       "en": "The letter that comes next",
+       "hi": "अगला अक्षर"
+      },
+      {
+       "id": "eng.00.01.04",
+       "en": "Naming everyday things",
+       "hi": "रोज़ की चीज़ों के नाम"
+      },
+      {
+       "id": "eng.00.01.05",
+       "en": "Rhyming words",
+       "hi": "एक जैसी आवाज़ वाले शब्द"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "hindi",
+   "code": "hin",
+   "n_topics": 4,
+   "chapters": [
+    {
+     "no": 1,
+     "en": "Letters and first words",
+     "hi": "अक्षर और पहले शब्द",
+     "topics": [
+      {
+       "id": "hin.00.01.01",
+       "en": "Vowels (swar)",
+       "hi": "स्वर"
+      },
+      {
+       "id": "hin.00.01.02",
+       "en": "Consonants (vyanjan)",
+       "hi": "व्यंजन"
+      },
+      {
+       "id": "hin.00.01.03",
+       "en": "First letter of a word",
+       "hi": "शब्द का पहला अक्षर"
+      },
+      {
+       "id": "hin.00.01.04",
+       "en": "Two-letter words without vowel signs",
+       "hi": "दो अक्षर वाले बिना मात्रा के शब्द"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "subject": "evs",
+   "code": "evs",
+   "n_topics": 7,
+   "chapters": [
+    {
+     "no": 1,
+     "en": "Me and the world around me",
+     "hi": "मैं और मेरे आसपास",
+     "topics": [
+      {
+       "id": "evs.00.01.01",
+       "en": "Parts of the body",
+       "hi": "शरीर के अंग"
+      },
+      {
+       "id": "evs.00.01.02",
+       "en": "Colours",
+       "hi": "रंग"
+      },
+      {
+       "id": "evs.00.01.03",
+       "en": "My family",
+       "hi": "मेरा परिवार"
+      },
+      {
+       "id": "evs.00.01.04",
+       "en": "Animals and their sounds",
+       "hi": "जानवर और उनकी आवाज़ें"
+      },
+      {
+       "id": "evs.00.01.05",
+       "en": "Fruits and vegetables",
+       "hi": "फल और सब्ज़ियाँ"
+      },
+      {
+       "id": "evs.00.01.06",
+       "en": "Days of the week",
+       "hi": "सप्ताह के दिन"
+      },
+      {
+       "id": "evs.00.01.07",
+       "en": "Good habits and staying safe",
+       "hi": "अच्छी आदतें और सुरक्षा"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -204,3 +204,10 @@ def test_copy_final_joins_a_split_result():
     assert C.copy_final("5 times 23. <<5 * 23=115>> The answer is 1 15.") == "5 times 23. <<5 * 23=115>> The answer is 115."
     assert C.copy_final("<<200 + 20=220>> Yaani 2 20.") == "<<200 + 20=220>> Yaani 220."
     assert C.copy_final("<<5 * 23=115>> It is 2 15.") == "<<5 * 23=115>> It is 115 15."
+
+
+def test_a_step_the_calculator_cannot_read_is_a_question_mark():
+    for bad in ("5(3)", "(2)(3)", "9**9**9", "7//2", "5 +", "()"):
+        pieces = iter([f"<<{bad}=", " done."])
+        assert C.generate(lambda t: next(pieces), "Q") == f"<<{bad}=?>> done.", bad
+    assert C.evaluate("5 * (3 + 1)") == "20"

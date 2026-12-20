@@ -40,6 +40,11 @@ Pushed as docs/PC_TODO.md on AnuLMMobile `pc/sdk-model`. New phone models go to 
 - [x] Calculator: split answers ("1 15") joined, a number that is not in the question put back (Python and app).
 - [x] v23 = v22 + 1,200 steps with more tool choice: v17 set 80.5% (needs 90%), the other marks reached. Gate test not run, not uploaded (docs/RESULTS.md).
 - [x] `toolchoice_v22` (+834 own rows): countdowns, alarms and reminders with the same verbs (REVIEW_toolchoice_v22.md).
+- [x] v23 against v17 (docs/RESULTS.md): gate test 91.3% (v17 38.9%), tool choice 94.1% over all sets (v17 66.5%). Phone file built, parity passes.
+- [ ] **Needs Pawan:** release v23 to testers (HF `v23/`) although one timer set is at 80.5%, or wait for v24.
+- [ ] **Needs Pawan:** about 250 MB of downloads to test Shruti, AksharSTT and IndicConformer for Hindi speech (docs/SPEECH_IMAGE_OPTIONS.md).
+- [x] Plan for kindergarten to Class 10 tests and 50x school data (docs/SCHOOL_DATA_PLAN.md); kindergarten topics in edtech/syllabus/kindergarten.json.
+- [ ] `schoolbench_v1`: about 6,900 test questions, 576 topics; maths with computed answers first.
 - [ ] v24 = v23 + 1,200 steps with `toolchoice_v22`; then its scores. Upload to HF v24/ only if every mark and the gate test pass.
 - [x] Classes 1-5 read by hand: 253 rows, all sums right, 19 dropped; class1_9_qa_v1 is now 800 rows (REVIEW_class1_9_qa_v1.md).
 - [x] English check (language_v1): 158 rows kept of 195 that passed the judge, all read by hand (REVIEW_language_v1.md). Passages and options are now inside the

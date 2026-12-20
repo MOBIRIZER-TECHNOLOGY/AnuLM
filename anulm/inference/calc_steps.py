@@ -36,6 +36,8 @@ def _arith(e: str) -> float:
     e = e.translate(DEV).replace("×", "*").replace("x", "*").replace("X", "*").replace("÷", "/").replace(",", "")
     if not re.fullmatch(r"[\d\s.+\-*/()]+", e) or not e.strip():
         raise ValueError(f"not a sum: {e!r}")
+    if "**" in e or "//" in e or re.search(r"[\d.)]\s*\(|\(\s*\)", e):   # a power, "5(3)", "()": not a sum as the calculator reads it
+        raise ValueError(f"not a sum: {e!r}")
     return float(eval(e, {"__builtins__": {}}, {}))      # noqa: S307  only digits, spaces and + - * / ( ) . reach here
 
 

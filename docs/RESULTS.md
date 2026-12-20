@@ -3142,3 +3142,28 @@ calculator fixes above.
 v17 set. 40 of the 43 rows still missed there come from two held-out sentences, "set a countdown: ..." and "उल्टी गिनती ... की". Plain countdowns are rare in
 the training rows (48 English, 48 Hindi, 96 Hinglish). `toolchoice_v22` adds 834 own rows where countdowns, alarms and reminders are asked for with the
 same verbs; those two sentences stay held out. v24 = v23 + 1,200 steps with it. Logs: logs/overnight/v23_scores.log.
+
+
+## The phone model v17 against v22 and v23 (20 Dec 2026)
+
+| measure | v17 (on the phone) | v22 | v23 |
+|---|---|---|---|
+| word-problem gate test (288) | 38.9% | 91.7% | **91.3%** (89 / 99 / 86% en / hi / Hinglish) |
+| word problems, dev (135) | 44.4% | 96.3% | 95.6% |
+| verbs never trained on, v3 (300) | 6.0% | 85.0% | 85.3% |
+| reasoning (645) | 99.1% | 99.2% | 99.5% |
+| tool choice, v16 / v17 / v18 sets | 93.6 / 66.5 / 49.0% | 95.4 / 70.6 / 85.4% | 97.4 / **80.5** / 95.3% |
+| tool choice, v20 / v21 sets | 49.2 / 61.4% | 98.8 / 93.8% | 100 / 94.6% |
+| tool choice, all five together (1,351) | 66.5% | 90.1% | **94.1%** |
+| private school tests without the book, Class 6 (80) / Classes 9-10 (50) | 10.0 / 4.0% | not run | 8.8 / 4.0% |
+
+- v23's gate test was run because Pawan asked whether v23 can go to testers (20 Dec). v23 is better than v17 on every phone and maths measure. It misses our own
+  mark on one set (v17 set, 80.5%: countdown timers taken as reminders).
+- **Neither model knows school subjects by itself:** 8.8% and 4.0% on the school tests, answers often repeat themselves. In the app, answers come from the
+  book packs; the model alone must not be trusted for them. `docs/SCHOOL_DATA_PLAN.md` is the plan for tests and data from kindergarten to Class 10.
+- v23's phone file is built (`mobile/out/anulm_omni_onefile_v23.pte`, 508,447,872 bytes); the parity check passes (exported graph = PC graph, 100%). Not
+  uploaded. Not run for v23: the multi-step command sets and a test on the OPPO.
+- v17's word-problem scores and all v22 scores are from before the calculator fixes. v23 and v17 were scored on the CPU where the GPU was training.
+- Found on the way: a step like "5(3)" crashed the PC calculator (the app already caught it). Fixed; 345,262 correct training steps give the same result.
+
+Logs: logs/reasoning/v23_gate_test.jsonl, v17_v3val.jsonl, logs/tutor/v17_school.json, v23_school.json, logs/overnight/rel_d.log (parity).
