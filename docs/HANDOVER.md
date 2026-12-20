@@ -11,7 +11,7 @@ For a person or another AI assistant who continues this work on the training PC.
 2. NCERT, Bihar Board and UP Board text is never trained on, shown, or uploaded. It is for checking facts only.
 3. Push only to the `backup/` branch (and `pc/sdk-model` in AnuLMMobile), never main. Both are public: look for keys and personal data first.
 4. No paid services. Nothing in `data/` and no checkpoint is deleted or put in git. One GPU job at a time.
-5. Uploads: a model goes to Hugging Face `toonist/AnuLM-Omni-400M`, in its own `v<N>/` folder, only if it reaches every pass mark. Anything else needs Pawan's yes.
+5. Uploads: a model goes to Hugging Face `toonist/AnuLM-Omni-400M`, in its own `v<N>/` folder, only if it reaches every pass mark and no tool-choice set is lower than in the newest public version. The queue does this by itself (`experiments/queue/release.py`, approved by Pawan on 20 December 2026). It sends only the phone model, its settings and a card of scores: never a checkpoint, data, or anything trained on NCERT text, and it runs no git push. Anything else needs Pawan's yes.
 
 ## State of each version
 
@@ -56,7 +56,7 @@ Estimates from v25's first 50 steps (1.8 seconds a step) plus the checks in betw
 
 ## Next, in this order
 
-1. Read `logs/queue/SUMMARY.md`. If one of v25 to v28 reaches every mark and beats v24 on the school tests, release it: check `logs/queue/<v>.export.txt` says EXPORT DONE, upload `anulm.pte`, `anulm.json` and a README to a new folder, add a row to `MODEL_VERSIONS.md`. If not, keep v24.
+1. Read `logs/queue/uploads.log` (what was published, what was kept and why) and `logs/queue/SUMMARY.md`. For each published version add a row to `MODEL_VERSIONS.md`. Publishing does not mean better at school questions: choose the version for the app from the school tests. To stop automatic uploads, create the file `logs/queue/NO_UPLOAD`.
 2. App: take `NumWords.kt` and the change in `Assistant.kt` (sums with numbers as words), and the calculator fixes of commit e4c3fdd. Then try v24 on the OPPO.
 3. Speech: IndicConformer Hindi makes 13.3% word errors against 21.4% for today's model. Measure its speed and memory on the OPPO before switching (`docs/SPEECH_IMAGE_OPTIONS.md`).
 4. Clean and review the raw school sets. TaleemSquare (27,094 maths questions with worked answers, CC BY) comes first; check where the ROPES passages come from before using them. Steps: skill `.claude/skills/build-dataset`, then a `REVIEW_*.md`.
@@ -75,4 +75,4 @@ Estimates from v25's first 50 steps (1.8 seconds a step) plus the checks in betw
 
 ## Waiting for Pawan
 
-Multi-turn chat training data; starting the training by itself at Windows login; teacher checks of the Hindi, English and school tests; the child-safety cards; the Kokoro voice upload. The full list is in `docs/TODO.md`.
+Multi-turn chat training data; starting the training by itself at Windows login; teacher checks of the Hindi, English and school tests; the child-safety cards. The full list is in `docs/TODO.md`.

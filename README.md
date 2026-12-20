@@ -4,7 +4,7 @@
 > 1. Double-click **`RESUME_TRAINING.bat`** (on the Desktop, also in this folder).
 > 2. Leave its window open. It shows what is done and goes on from the last saved point.
 >
-> No internet or AI assistant is needed and it uploads nothing. Status, stopping and adding a job: [docs/UNATTENDED_TRAINING.md](docs/UNATTENDED_TRAINING.md). Continuing the work: [docs/HANDOVER.md](docs/HANDOVER.md).
+> No AI assistant is needed. A version that passes every check is published on Hugging Face by itself; the others stay on the PC. Status, stopping and adding a job: [docs/UNATTENDED_TRAINING.md](docs/UNATTENDED_TRAINING.md). Continuing the work: [docs/HANDOVER.md](docs/HANDOVER.md).
 
 **AnuLM (अणु, "atom") is a small AI model for Hindi and English, trained from scratch on one home graphics card, and the free study tutor built on it that runs on an Android phone without internet.**
 

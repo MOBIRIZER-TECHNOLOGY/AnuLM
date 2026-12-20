@@ -1,6 +1,6 @@
 # Training that runs on its own
 
-The queue trains, scores and exports one model after another, from the data on this PC. It needs no AI assistant or internet, and it never uploads.
+The queue trains, scores and exports one model after another, from the data on this PC. It needs no AI assistant. After each round's tests, a script publishes the version on Hugging Face if it passes every check (`experiments/queue/release.py`); a version that fails stays on this PC. Only that step needs the internet: without it, training goes on and the upload is tried again after the next round. Results: `logs/queue/uploads.log`. To switch uploads off, create the file `logs/queue/NO_UPLOAD`.
 
 ## Use it
 

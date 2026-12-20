@@ -22,7 +22,9 @@ def test_a_failed_job_stops_only_the_jobs_that_need_it(tmp_path):
     assert q.next_step(jobs, {"a"}, tmp_path)[0]["name"] == "c"
 
 
-def test_the_jobs_file_is_valid_and_uploads_nothing():
+def test_the_jobs_file_is_valid_and_only_the_release_step_may_publish():
     jobs = q.load_jobs()
     assert jobs and all(s["done"]["file"] and s["run"] for j in jobs for s in j["steps"])
     assert not any(w in s["run"] for j in jobs for s in j["steps"] for w in ("upload", "push", "hf "))
+    assert all(j["name"].startswith("release") == ("release.py" in s["run"]) for j in jobs for s in j["steps"])
+    assert all(j["needs"] == ["bench" + j["name"][7:]] for j in jobs if j["name"].startswith("release"))      # never before the tests

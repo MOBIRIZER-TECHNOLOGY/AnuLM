@@ -23,7 +23,7 @@ for v in VERSIONS:
 have = [v for v in VERSIONS if any(v in r for r in rows.values())]
 out = ["# Scores of the training queue (per cent right)", "", "| test | pass mark | " + " | ".join(have) + " |", "|" + "---|" * (len(have) + 2)]
 out += [f"| {n} | {PASS.get(n, '-')} | " + " | ".join(f"{r[v]:.1f}" if v in r else "-" for v in have) + " |" for n, r in rows.items()]
-out += ["", "A version may be released only if it reaches every pass mark (a missing gate test means a mark was missed) and a person has read this table."]
+out += ["", "A version may be released only if it reaches every pass mark (a missing gate test means a mark was missed). What was published or kept: uploads.log."]
 for v in have:
     got = {n: r[v] for n, r in rows.items() if n in PASS and v in r}
     if got:

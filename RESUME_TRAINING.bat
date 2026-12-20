@@ -1,5 +1,5 @@
 @echo off
-rem Double-click to start or resume AnuLM training. It goes on from the last saved point and uploads nothing.
+rem Double-click to start or resume AnuLM training. It goes on from the last saved point; posts passed models
 title AnuLM training - keep this window open
 cd /d "%~dp0"
 if exist "C:\workspace\AnuLM-clean\tools\train_queue.py" cd /d "C:\workspace\AnuLM-clean"

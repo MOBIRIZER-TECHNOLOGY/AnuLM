@@ -11,7 +11,7 @@ unless that one names it in "needs".
 
 The runner starts nothing while another training or scoring run is going or the disk is nearly full, and stops its own step when the GPU stays too hot.
 Its steps live in a Windows job object: when the runner ends or its window is closed, they end too, so no training is left without an owner.
-It uploads nothing. Logs: logs/queue/.
+The runner itself uploads nothing; the release steps in jobs.json may (experiments/queue/release.py). Logs: logs/queue/.
 """
 from __future__ import annotations
 
