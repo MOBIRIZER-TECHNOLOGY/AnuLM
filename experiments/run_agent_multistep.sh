@@ -1,4 +1,5 @@
 #!/bin/bash
+{  # bash reads this whole block before running it, so editing the file during a run cannot break that run
 # Multi-step agent, Phase 4 of mobile/AGENT_DISTILL_PLAN.md: LoRA on ckpt_omni_tools.pt (the phone's model).
 #
 # Why this recipe:
@@ -233,8 +234,10 @@ elif [ "$MODE" = v4 ]; then
   MULTI=data/omni/multistep_train_v3.jsonl; MW=0.27; CW=0.40; AW=0.07; LR=5e-5
   LIMITS="$LIMITS --max-ratio asr_en=1.003"
   OUT=ckpt_agent_multistep_v4.pt; STEPS=1200; EXTRA="--eval-every 50 --log-every 25 --resume"
-else
+elif [ "$MODE" = full ]; then
   OUT=ckpt_agent_multistep.pt; STEPS=1200; EXTRA="--eval-every 100 --log-every 25 --resume"
+else
+  echo "unknown mode: $MODE"; exit 2
 fi
 PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omni_tools.pt --out $OUT \
   --steps $STEPS --accum 8 --warmup 30 --lr $LR --eval-n 200 --grad-ckpt $EXTRA \
@@ -253,3 +256,5 @@ PYTHONIOENCODING=utf-8 $P -X utf8 -m anulm.multimodal.omni_train --ckpt ckpt_omn
   --task vqa=image:data/omni/vqa_train_v2.jsonl:0.04:8 \
   --held chat=data/chat_heldout.jsonl --held read=data/rc_heldout.jsonl \
   --held toolcall=data/omni/toolcall_validation.jsonl $REASON
+exit $?
+}
