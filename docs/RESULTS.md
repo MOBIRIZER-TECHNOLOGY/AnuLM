@@ -3227,3 +3227,36 @@ schoolbench_v1, development half, 450 questions, half English and half Hindi, wi
 
 v23 and v24 are the same here: v24 had no new school material. v24 on the older tests: Class 6 (80) 7.5%, Classes 9-10 (50) 4.0%. v25 is the first version
 with the reviewed school sets, so this is the line it has to beat. Logs: logs/tutor/v17_schoolbench.json, v23_, v24_.
+
+## Book search and book answers (RAG), measured and fixed (20 Dec 2026)
+
+160 questions over our five Class 6 packs (108 passages, own text, no NCERT), English, Hindi and Hinglish; 80 the books answer, 80 they do not.
+Rules were chosen on the 60 "dev" questions only. Code: `edtech/packs/rag_eval/`. The app code gives the same passages (BookSearchTest).
+
+| 80 questions the books answer | before | after |
+|---|---|---|
+| right passage first (recall@1) | 55 (69%) | **76 (95%)** |
+| right passage in the first three (recall@3) | 69 (86%) | 78 (98%) |
+| MRR, dev / test / final | 0.72 / 0.78 / 0.91 | 0.95 / 0.98 / 0.96 |
+| the fact asked for is in the answer shown | 49 (61%) | **74 (93%)** |
+| of those, told plainly and not as "nearest" | 49 | 68 |
+| wrong text told plainly | 22 | 3 |
+
+| 73 questions the books do not answer (7 more are answered by the answer bank, left out) | before | after |
+|---|---|---|
+| marked "not a direct answer", or nothing shown | 30 (41%) | **58 (79%)** |
+
+Answer found, before -> after: dev 19 -> 27 of 30, test 17 -> 28 of 30, final 13 -> 19 of 20.
+
+What changed in the app: Hinglish questions are turned into Devanagari before the search (`Hinglish.kt`); all books are ranked together, not one by
+one; three sentences instead of two; a bank answer met by meaning needs cosine 0.80, not 0.70; a weaker passage is introduced with "I could not find
+a direct answer in the book. The nearest thing it says is:" (cosine 0.50, or the word rule with 0.35, counts as a direct answer).
+
+**The model's reader does not work on these books.** With two passages, as the app asked it, the base model said "not found" for 79 of 80 questions the
+passages answer; with one passage 69 of 80; v24 with one passage 71 of 80. Forbidding "not found" gives mostly wrong text. On 40 questions each of its
+older tests: English (SQuAD) base 20% exact, F1 29%; v24 22%, F1 35%; Hindi (MLQA) base 10%, F1 21%; v24 8%, F1 13%. The app's book path now shows the book's own sentences and does not call the reader.
+So faithfulness is by construction: the words are the book's or our answer bank's.
+
+Limits: the answer check looks for the fact (a pattern per question, written and read by Claude, not a second judge or a teacher); the questions are
+our own and few; the books are small; some Hinglish marker words were added after seeing missed questions; nothing here was run on a phone.
+15 of the 73 uncovered questions are still answered as if the book said it ("how deep is the Pacific Ocean").

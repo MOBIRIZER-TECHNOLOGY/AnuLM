@@ -35,6 +35,9 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 
 - [ ] v25 to v28: train, test, publish if they pass (running by itself); then a row each in `MODEL_VERSIONS.md`.
 - [ ] Clean and review the raw school sets (next week), then v29.
+- [x] Book search and answers: right passage first 69% -> 95%, right answer shown 61% -> 93% (`docs/RESULTS.md`, last section).
+- [ ] Book answers, next: (1) v29 rows that teach the reader to answer from our own short passages, in Hindi and English, and to say "not found" only when it is so;
+  (2) the 15 of 73 uncovered questions still answered as if covered; (3) the same test on the Class 7-10 packs.
 - [ ] Hinglish sums with eating and spending ("5 kha liye"), which v24 gets wrong.
 
 ## GPU PC: next 15-20 hours (from 18 Dec, 17:30)

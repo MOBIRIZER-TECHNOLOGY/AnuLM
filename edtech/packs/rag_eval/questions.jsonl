@@ -1,0 +1,160 @@
+{"part": "dev", "lang": "en", "q": "what vitamin shortage gives bleeding gums", "gold": ["sci_03_02"], "must": "vitamin c|विटामिन (c|सी)"}
+{"part": "dev", "lang": "en", "q": "why do wet clothes dry faster on a windy day", "gold": ["sci_08_01"], "must": "wind|हवा"}
+{"part": "dev", "lang": "en", "q": "which part of a magnet is strongest", "gold": ["sci_04_01"], "must": "pole|ends|ध्रुव|सिर"}
+{"part": "dev", "lang": "en", "q": "how many mm in one cm", "gold": ["sci_05_01"], "must": "10 ?(mm|मि)|= 10"}
+{"part": "dev", "lang": "en", "q": "why does the moon shine", "gold": ["sci_12_01"], "must": "reflect|sunlight|परावर्त|सूर्य (के|की)"}
+{"part": "dev", "lang": "en", "q": "which planet is the biggest", "gold": ["sci_12_01"], "must": "jupiter|बृहस्पति"}
+{"part": "dev", "lang": "en", "q": "how do we remove stones from dal", "gold": ["sci_09_01"], "must": "handpick|हाथ से|बीन|चुन"}
+{"part": "dev", "lang": "en", "q": "how to get salt back from salty water", "gold": ["sci_09_02"], "must": "evaporat|वाष्प"}
+{"part": "dev", "lang": "en", "q": "what kind of roots does grass have", "gold": ["sci_02_01"], "must": "fibrous|झकड़ा"}
+{"part": "dev", "lang": "en", "q": "is coal renewable", "gold": ["sci_11_01"], "must": "non-renewable|अनवीकरणीय"}
+{"part": "dev", "lang": "en", "q": "normal body temperature of a person", "gold": ["sci_07_01"], "must": "37"}
+{"part": "dev", "lang": "en", "q": "why is there a kink in a thermometer", "gold": ["sci_07_01"], "must": "fall|back|नीचे|वापस|गिर"}
+{"part": "dev", "lang": "hi", "q": "घेंघा रोग किसकी कमी से होता है", "gold": ["sci_03_02"], "must": "iodine|आयोडीन"}
+{"part": "dev", "lang": "hi", "q": "दो उत्तरी ध्रुव पास लाने पर क्या होगा", "gold": ["sci_04_01"], "must": "repel|प्रतिकर्ष|धकेल|दूर"}
+{"part": "dev", "lang": "hi", "q": "एक किलोमीटर में कितने मीटर होते हैं", "gold": ["sci_05_01"], "must": "1,?000"}
+{"part": "dev", "lang": "hi", "q": "सूर्य के सबसे पास कौन सा ग्रह है", "gold": ["sci_12_01"], "must": "mercury|बुध"}
+{"part": "dev", "lang": "hi", "q": "भूसा और अनाज कैसे अलग करते हैं", "gold": ["sci_09_01"], "must": "winnow|thresh|ओसा|थ्रेश|गहाई|फटक"}
+{"part": "dev", "lang": "hi", "q": "पत्थर निर्जीव क्यों है", "gold": ["sci_10_01"], "must": "कोई लक्षण|none of"}
+{"part": "dev", "lang": "hi", "q": "वाष्पन किन चीज़ों से तेज़ होता है", "gold": ["sci_08_01"], "must": "गरम|गर्म|धूप|हवा|heat|hot|warm"}
+{"part": "dev", "lang": "hi", "q": "कौन से संसाधन ख़त्म हो जाएँगे", "gold": ["sci_11_01"], "must": "कोयला|coal"}
+{"part": "dev", "lang": "hi", "q": "प्रोटीन हमारे शरीर में क्या करता है", "gold": ["sci_03_01"], "must": "grow|repair|बढ़|मरम्मत"}
+{"part": "dev", "lang": "hl", "q": "iron ki kami se kaunsi bimari hoti hai", "gold": ["sci_03_02"], "must": "ana?emia|एनीमिया|रक्ताल्पता|अरक्तता|ख़ून की कमी"}
+{"part": "dev", "lang": "hl", "q": "compass ki sui kis taraf rukti hai", "gold": ["sci_04_01"], "must": "north|उत्तर"}
+{"part": "dev", "lang": "hl", "q": "laboratory thermometer kitne degree tak padhta hai", "gold": ["sci_07_01"], "must": "110"}
+{"part": "dev", "lang": "hl", "q": "chand ki apni roshni hoti hai kya", "gold": ["sci_12_01"], "must": "reflect|own light|अपनी रोशनी|अपना प्रकाश|परावर्त"}
+{"part": "dev", "lang": "hl", "q": "aata aur chokar alag kaise karte hain", "gold": ["sci_09_01"], "must": "siev|छान|छन|चाल"}
+{"part": "dev", "lang": "hl", "q": "gehu ki jad kaisi hoti hai", "gold": ["sci_02_01"], "must": "fibrous|झकड़ा"}
+{"part": "dev", "lang": "hl", "q": "lambai ki SI unit kya hai", "gold": ["sci_05_01"], "must": "metre|meter|मीटर"}
+{"part": "dev", "lang": "hl", "q": "petrol banne mein kitna samay lagta hai", "gold": ["sci_11_01"], "must": "करोड़|million"}
+{"part": "dev", "lang": "hl", "q": "chhuimui ka paudha chhune par kya karta hai", "gold": ["sci_10_01"], "must": "बंद|clos|fold"}
+{"part": "dev", "lang": "en", "q": "why do plants need sunlight", "gold": []}
+{"part": "dev", "lang": "en", "q": "how do plants make their own food", "gold": []}
+{"part": "dev", "lang": "en", "q": "what is the temperature of the Sun", "gold": []}
+{"part": "dev", "lang": "en", "q": "how is an electromagnet made", "gold": []}
+{"part": "dev", "lang": "en", "q": "why does iron rust", "gold": []}
+{"part": "dev", "lang": "en", "q": "how long does the Moon take to go around the Earth", "gold": []}
+{"part": "dev", "lang": "en", "q": "what is the boiling point of water", "gold": []}
+{"part": "dev", "lang": "en", "q": "how do roots take up water", "gold": []}
+{"part": "dev", "lang": "en", "q": "which vitamin do we get from sunlight", "gold": []}
+{"part": "dev", "lang": "en", "q": "how is paper made from trees", "gold": []}
+{"part": "dev", "lang": "en", "q": "what is the speed of wind in a storm", "gold": []}
+{"part": "dev", "lang": "en", "q": "how do animals with a backbone differ from those without", "gold": []}
+{"part": "dev", "lang": "hi", "q": "पौधों को सूर्य के प्रकाश की ज़रूरत क्यों होती है", "gold": []}
+{"part": "dev", "lang": "hi", "q": "चंद्रग्रहण कैसे होता है", "gold": []}
+{"part": "dev", "lang": "hi", "q": "पानी में नमक कितना घुल सकता है", "gold": []}
+{"part": "dev", "lang": "hi", "q": "चुंबक की खोज किसने की", "gold": []}
+{"part": "dev", "lang": "hi", "q": "बर्फ़ पानी पर क्यों तैरती है", "gold": []}
+{"part": "dev", "lang": "hi", "q": "पत्ती हरी क्यों होती है", "gold": []}
+{"part": "dev", "lang": "hi", "q": "भोजन पचाने में पेट क्या करता है", "gold": []}
+{"part": "dev", "lang": "hi", "q": "पृथ्वी पर दिन और रात कैसे होते हैं", "gold": []}
+{"part": "dev", "lang": "hi", "q": "कोयले से बिजली कैसे बनती है", "gold": []}
+{"part": "dev", "lang": "hl", "q": "paudhe saans kaise lete hain", "gold": []}
+{"part": "dev", "lang": "hl", "q": "suraj kitna purana hai", "gold": []}
+{"part": "dev", "lang": "hl", "q": "doodh se dahi kaise banta hai", "gold": []}
+{"part": "dev", "lang": "hl", "q": "thermometer ka avishkar kisne kiya", "gold": []}
+{"part": "dev", "lang": "hl", "q": "baarish kaise hoti hai", "gold": []}
+{"part": "dev", "lang": "hl", "q": "magnet garam karne par kya hota hai", "gold": []}
+{"part": "dev", "lang": "hl", "q": "beej se paudha banne mein kitne din lagte hain", "gold": []}
+{"part": "dev", "lang": "hl", "q": "khoon ka rang laal kyu hota hai", "gold": []}
+{"part": "dev", "lang": "hl", "q": "hawa mein kaun kaun si gas hoti hai", "gold": []}
+{"part": "test", "lang": "en", "q": "which is the deepest ocean", "gold": ["sst_02_01"], "must": "pacific|प्रशांत"}
+{"part": "test", "lang": "en", "q": "what is 0 degree longitude called", "gold": ["sst_01_01"], "must": "prime meridian|मध्याह्न"}
+{"part": "test", "lang": "en", "q": "who heads the gram panchayat", "gold": ["sst_11_01"], "must": "sarpanch|सरपंच"}
+{"part": "test", "lang": "en", "q": "how many languages are in the Eighth Schedule", "gold": ["sst_08_01"], "must": "22"}
+{"part": "test", "lang": "en", "q": "is 500 BCE before or after 300 BCE", "gold": ["sst_04_01"], "must": "before|earlier|पहले"}
+{"part": "test", "lang": "en", "q": "what was the Great Bath", "gold": ["sst_06_01"], "must": "tank|pool|कुंड|जलाशय|तालाब"}
+{"part": "test", "lang": "en", "q": "why do many people live in the Ganga plains", "gold": ["sst_03_01"], "must": "fertile|उपजाऊ"}
+{"part": "test", "lang": "en", "q": "is teaching a primary or tertiary activity", "gold": ["sst_14_01"], "must": "tertiary|तृतीयक"}
+{"part": "test", "lang": "en", "q": "who elects the councillor of a ward", "gold": ["sst_12_01"], "must": "people|voters|residents|लोग|मतदाता|जनता"}
+{"part": "test", "lang": "en", "q": "how many years make a millennium", "gold": ["sst_04_01"], "must": "1,?000|हज़ार"}
+{"part": "test", "lang": "en", "q": "what can an old coin tell us about a king", "gold": ["sst_04_02"], "must": "name|date|नाम|चित्र|तारीख़"}
+{"part": "test", "lang": "en", "q": "where does a municipal corporation get its money", "gold": ["sst_12_01"], "must": "tax|कर "}
+{"part": "test", "lang": "hi", "q": "सबसे बड़ा महाद्वीप कौन सा है", "gold": ["sst_02_01"], "must": "एशिया|asia"}
+{"part": "test", "lang": "hi", "q": "भूमध्य रेखा कितने अंश पर है", "gold": ["sst_01_01"], "must": "0°"}
+{"part": "test", "lang": "hi", "q": "दक्कन का पठार कहाँ है", "gold": ["sst_03_01"], "must": "दक्षिण|south"}
+{"part": "test", "lang": "hi", "q": "लोथल किस लिए प्रसिद्ध है", "gold": ["sst_06_01"], "must": "dock|port|गोदी|बंदरगाह"}
+{"part": "test", "lang": "hi", "q": "नगर निगम का मुखिया कौन होता है", "gold": ["sst_12_01"], "must": "महापौर|मेयर|mayor"}
+{"part": "test", "lang": "hi", "q": "ग्राम सभा में कौन लोग होते हैं", "gold": ["sst_11_01"], "must": "18|वयस्क|मतदाता|adult|voter"}
+{"part": "test", "lang": "hi", "q": "सौ साल के समय को क्या कहते हैं", "gold": ["sst_04_01"], "must": "शताब्दी|century|सदी"}
+{"part": "test", "lang": "hi", "q": "मछली पकड़ना किस तरह की आर्थिक गतिविधि है", "gold": ["sst_14_01"], "must": "प्राथमिक|primary"}
+{"part": "test", "lang": "hi", "q": "ताड़ के पत्तों पर क्या लिखा जाता था", "gold": ["sst_04_02"], "must": "पांडुलिपि|manuscript"}
+{"part": "test", "lang": "hl", "q": "dharti ka kitna hissa paani se dhaka hai", "gold": ["sst_02_01"], "must": "71|70|तीन-चौथाई|three-quarters"}
+{"part": "test", "lang": "hl", "q": "hadappa ke ghar kis cheez se bane the", "gold": ["sst_06_01"], "must": "ईंट|brick"}
+{"part": "test", "lang": "hl", "q": "sarpanch kitne saal ke liye chuna jaata hai", "gold": ["sst_11_01"], "must": "5|five|पाँच"}
+{"part": "test", "lang": "hl", "q": "fasal ka tyohaar alag alag jagah kis naam se manate hain", "gold": ["sst_08_01"], "must": "पोंगल|pongal"}
+{"part": "test", "lang": "hl", "q": "kapas se kapda banana kaunsi activity hai", "gold": ["sst_14_01"], "must": "द्वितीयक|secondary"}
+{"part": "test", "lang": "hl", "q": "jahaz samudra mein apni jagah kaise batata hai", "gold": ["sst_01_01"], "must": "अक्षांश|latitude"}
+{"part": "test", "lang": "hl", "q": "pahad aur pathar mein kya fark hai", "gold": ["sst_03_01"], "must": "समतल|चपटा|flat"}
+{"part": "test", "lang": "hl", "q": "gaon ki sadak aur naali ka kaam kaun dekhta hai", "gold": ["sst_11_01"], "must": "पंचायत|panchayat"}
+{"part": "test", "lang": "hl", "q": "dada dadi ki kahaniyan itihas ka source hain kya", "gold": ["sst_04_02"], "must": "मौखिक|oral|कहानि|stories"}
+{"part": "test", "lang": "en", "q": "how deep is the Pacific Ocean", "gold": []}
+{"part": "test", "lang": "en", "q": "why did the Harappan cities come to an end", "gold": []}
+{"part": "test", "lang": "en", "q": "who was the first king of Magadha", "gold": []}
+{"part": "test", "lang": "en", "q": "how are mountains formed", "gold": []}
+{"part": "test", "lang": "en", "q": "who wrote the Constitution of India", "gold": []}
+{"part": "test", "lang": "en", "q": "how many members are in the gram panchayat", "gold": []}
+{"part": "test", "lang": "en", "q": "why is ocean water salty", "gold": []}
+{"part": "test", "lang": "en", "q": "what language did the Harappan people speak", "gold": []}
+{"part": "test", "lang": "en", "q": "how many wards does Mumbai have", "gold": []}
+{"part": "test", "lang": "en", "q": "why do we celebrate Pongal with sugarcane", "gold": []}
+{"part": "test", "lang": "en", "q": "which is the highest peak in the Himalayas", "gold": []}
+{"part": "test", "lang": "en", "q": "what is the population of Asia", "gold": []}
+{"part": "test", "lang": "hi", "q": "गंगा नदी कहाँ से निकलती है", "gold": []}
+{"part": "test", "lang": "hi", "q": "अंटार्कटिका में कौन से जानवर रहते हैं", "gold": []}
+{"part": "test", "lang": "hi", "q": "भारत के राष्ट्रीय झंडे का डिज़ाइन किसने बनाया", "gold": []}
+{"part": "test", "lang": "hi", "q": "सरपंच का वेतन कितना होता है", "gold": []}
+{"part": "test", "lang": "hi", "q": "मोहनजोदड़ो की खोज किसने की", "gold": []}
+{"part": "test", "lang": "hi", "q": "राष्ट्रपति का चुनाव कैसे होता है", "gold": []}
+{"part": "test", "lang": "hi", "q": "भारत में कितने राज्य हैं", "gold": []}
+{"part": "test", "lang": "hi", "q": "सिक्के किस धातु के बनते थे", "gold": []}
+{"part": "test", "lang": "hi", "q": "महासागर में लहरें कैसे बनती हैं", "gold": []}
+{"part": "test", "lang": "hl", "q": "samay kshetra kya hote hain", "gold": []}
+{"part": "test", "lang": "hl", "q": "Ramayana kisne likhi", "gold": []}
+{"part": "test", "lang": "hl", "q": "mayor ki salary kitni hoti hai", "gold": []}
+{"part": "test", "lang": "hl", "q": "bank mein khata kaise kholte hain", "gold": []}
+{"part": "test", "lang": "hl", "q": "gehu ugane ke liye kitna paani chahiye", "gold": []}
+{"part": "test", "lang": "hl", "q": "Ashoka kaun tha", "gold": []}
+{"part": "test", "lang": "hl", "q": "property tax kitna dena padta hai", "gold": []}
+{"part": "test", "lang": "hl", "q": "sabse lambi nadi kaunsi hai", "gold": []}
+{"part": "test", "lang": "hl", "q": "MLA ka chunav kaise hota hai", "gold": []}
+{"part": "final", "lang": "en", "q": "what do we call an angle smaller than 90 degrees", "gold": ["mat_02_01"], "must": "acute|न्यून"}
+{"part": "final", "lang": "en", "q": "how do I find the HCF of two numbers", "gold": ["mat_05_02"], "must": "largest|greatest|biggest|सबसे बड़"}
+{"part": "final", "lang": "en", "q": "when do we write an instead of a", "gold": ["eng_05_01"], "must": "vowel|स्वर"}
+{"part": "final", "lang": "en", "q": "where did Asha's kite get stuck", "gold": ["eng_10_01"], "must": "mango|आम "}
+{"part": "final", "lang": "en", "q": "how do I add fractions with different denominators", "gold": ["mat_07_02"], "must": "same denominator|equivalent|like|समान|तुल्य"}
+{"part": "final", "lang": "en", "q": "what goes at the top of a notice", "gold": ["eng_09_01"], "must": "school's name|date|विद्यालय का नाम|स्कूल का नाम"}
+{"part": "final", "lang": "en", "q": "which foods give us energy", "gold": ["sci_03_01"], "must": "carbohydrate|कार्बोहाइड्रेट"}
+{"part": "final", "lang": "en", "q": "what is the second largest continent", "gold": ["sst_02_01"], "must": "africa|अफ्रीका"}
+{"part": "final", "lang": "hi", "q": "आयत का क्षेत्रफल कैसे निकालते हैं", "gold": ["mat_06_02"], "must": "लंबाई × चौड़ाई|length × (width|breadth)"}
+{"part": "final", "lang": "hi", "q": "नौ दो ग्यारह होना का क्या मतलब है", "gold": ["hin_08_01"], "must": "भाग जाना|run away"}
+{"part": "final", "lang": "hi", "q": "तालाब के किनारे क्या बिखरा पड़ा था", "gold": ["hin_10_01"], "must": "प्लास्टिक|plastic"}
+{"part": "final", "lang": "hi", "q": "दादाजी को चिट्ठी में क्या संबोधन लिखें", "gold": ["hin_09_01"], "must": "पूज्य|आदरणीय"}
+{"part": "final", "lang": "hi", "q": "शून्य से छोटी संख्याएँ संख्या रेखा पर कहाँ होती हैं", "gold": ["mat_10_01"], "must": "बाईं|left"}
+{"part": "final", "lang": "hi", "q": "चुंबक के बीच का भाग कमज़ोर होता है या सिरे", "gold": ["sci_04_01"], "must": "सिर|ध्रुव|ends|pole"}
+{"part": "final", "lang": "hl", "q": "visheshan kise kehte hain", "gold": ["hin_04_01", "eng_03_01"], "must": "विशेषता|describ|बताता है|बताते"}
+{"part": "final", "lang": "hl", "q": "varg ka parimap kaise nikalte hain", "gold": ["mat_06_01"], "must": "4 ×"}
+{"part": "final", "lang": "hl", "q": "swar aur vyanjan mein kya antar hai", "gold": ["hin_01_01"], "must": "सहायता|मदद|स्वतंत्र|without|help"}
+{"part": "final", "lang": "hl", "q": "ret aur namak ko kaise alag karenge", "gold": ["sci_09_02"], "must": "घोल|dissolv|छान|filter"}
+{"part": "final", "lang": "hl", "q": "gram sabha mein kaun hota hai", "gold": ["sst_11_01"], "must": "18|वयस्क|मतदाता|voter|adult"}
+{"part": "final", "lang": "hl", "q": "sabse chhota mahadweep kaun sa hai", "gold": ["sst_02_01"], "must": "ऑस्ट्रेलिया|australia"}
+{"part": "final", "lang": "en", "q": "how do I find the area of a circle", "gold": []}
+{"part": "final", "lang": "en", "q": "what is an adverb", "gold": []}
+{"part": "final", "lang": "en", "q": "how do I multiply two decimals", "gold": []}
+{"part": "final", "lang": "en", "q": "who invented the telephone", "gold": []}
+{"part": "final", "lang": "en", "q": "what does the heart do", "gold": []}
+{"part": "final", "lang": "en", "q": "how do I write a formal letter to the bank", "gold": []}
+{"part": "final", "lang": "en", "q": "what is the volume of a cube", "gold": []}
+{"part": "final", "lang": "en", "q": "why do volcanoes erupt", "gold": []}
+{"part": "final", "lang": "hi", "q": "समास किसे कहते हैं", "gold": []}
+{"part": "final", "lang": "hi", "q": "वृत्त की परिधि कैसे निकालते हैं", "gold": []}
+{"part": "final", "lang": "hi", "q": "अकबर कौन था", "gold": []}
+{"part": "final", "lang": "hi", "q": "बिजली कैसे चमकती है", "gold": []}
+{"part": "final", "lang": "hi", "q": "संधि के कितने भेद हैं", "gold": []}
+{"part": "final", "lang": "hi", "q": "त्रिभुज के कोणों का योग कितना होता है", "gold": []}
+{"part": "final", "lang": "hl", "q": "pratishat kaise nikalte hain", "gold": []}
+{"part": "final", "lang": "hl", "q": "machhli paani mein saans kaise leti hai", "gold": []}
+{"part": "final", "lang": "hl", "q": "kriya visheshan kya hota hai", "gold": []}
+{"part": "final", "lang": "hl", "q": "bharat ka sabse bada rajya kaun sa hai", "gold": []}
+{"part": "final", "lang": "hl", "q": "bhukamp kyu aata hai", "gold": []}
+{"part": "final", "lang": "hl", "q": "dengue kaise failta hai", "gold": []}
