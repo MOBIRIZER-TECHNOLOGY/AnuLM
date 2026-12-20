@@ -212,6 +212,13 @@ elif [ "$MODE" = v23 ]; then
   W4=data/reasoning/wordproblems_v4_why; W5=data/reasoning/wordproblems_v5; W6=data/reasoning/wordproblems_v6
   REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:$W4/train.jsonl:0.25:8 --held words=$W4/validation.jsonl --task words5=text:$W5/train.jsonl:0.20:8 --held words5=$W5/validation.jsonl --task words6=text:$W6/train.jsonl:0.15:8 --held words6=$W6/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v21_train.jsonl:0.30:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
   OUT=ckpt_agent_multistep_v23.pt; STEPS=1200; EXTRA="--lora-from ckpt_agent_multistep_v22.pt --best-on toolchoice --best-on words --best-on words5 --best-on words6 --best-on reasoning --save-final ckpt_agent_multistep_v23_final.pt --eval-every 100 --log-every 25 --resume"
+elif [ "$MODE" = v24 ]; then
+  # v23 (same data, more tool choice) brought the v17 set back only to 80.5%: plain countdowns ("start a 20 minute countdown") are rare in training. From v23's
+  # adapter with tool choice v22: countdowns, alarms and reminders asked for with the same verbs. Otherwise as v23.
+  MULTI=data/omni/multistep_train_v10.jsonl; MW=0.40; CW=0.10; AW=0.02; LR=1e-4; LIMITS=""
+  W4=data/reasoning/wordproblems_v4_why; W5=data/reasoning/wordproblems_v5; W6=data/reasoning/wordproblems_v6
+  REASON="--task reasoning=text:data/reasoning/calc_v12/train.jsonl:0.18:8 --held reasoning=data/reasoning/calc_v12/validation.jsonl --task words=text:$W4/train.jsonl:0.25:8 --held words=$W4/validation.jsonl --task words5=text:$W5/train.jsonl:0.20:8 --held words5=$W5/validation.jsonl --task words6=text:$W6/train.jsonl:0.15:8 --held words6=$W6/validation.jsonl --task toolkit=text:data/omni/multistep_toolkit_v13.jsonl:0.03:8 --task toolchoice=text:data/omni/toolchoice_v22_train.jsonl:0.30:8 --held toolchoice=data/omni/toolchoice_v17_validation.jsonl --task tutor=text:data/edtech/tutor_v14/train.jsonl:0.08:8 --held tutor=data/edtech/tutor_v14/validation.jsonl"
+  OUT=ckpt_agent_multistep_v24.pt; STEPS=1200; EXTRA="--lora-from ckpt_agent_multistep_v23.pt --best-on toolchoice --best-on words --best-on words5 --best-on words6 --best-on reasoning --save-final ckpt_agent_multistep_v24_final.pt --eval-every 100 --log-every 25 --resume"
 elif [ "$MODE" = v4 ]; then
   # v3's data and limits, but chat held tighter: v3 drifted +0.6% on the training-time chat
   # measure and +1.51% on the clean held-out set (gate +1.42%). Half the learning rate, more chat

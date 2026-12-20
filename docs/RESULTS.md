@@ -3124,3 +3124,21 @@ questions for both; p from a paired sign test (the v3-v6 rows share stories, so 
   steps. On v22's saved replies: dev 96.3 to 97.0%, v3 85.3%, v4 81.3%, v6 66.7%, nothing broken (estimate, not a new run). The table above is without the fix.
 
 Logs: logs/overnight/v22_scores.log, v22_rest_scores.log.
+
+
+## v23: timers only partly repaired (20 Dec 2026)
+
+v23 = v22's adapter trained on for 1,200 steps (78 minutes) at half the learning rate, tool choice 0.30 of the mix instead of 0.10. Scored with the
+calculator fixes above.
+
+| measure | v22 | v23, chosen (step 1,100) | v23, last step |
+|---|---|---|---|
+| tool choice, v16 / v18 / v20 / v21 sets | 95.4 / 85.4 / 98.8 / 93.8% | 97.4 / 95.3 / 100 / 94.6% | 97.4 / 94.3 / 99.6% / not run |
+| tool choice, v17 set (221) | 70.6% | **80.5%** (58 / 67 / 98% en / hi / Hinglish) | **79.2%** |
+| word problems dev / new verbs v3 / v4 / v5 / v6 | 96.3 / 85.0 / 79.3 / 72.4 / 65.9% | 95.6 / 85.3 / 81.0 / 72.4 / 63.7% | not run |
+| reasoning (645) | 99.2% | 99.5% | not run |
+
+**Not passed (every tool-choice set must reach 90%), gate test not run, not uploaded.** The last step's other scores were stopped: it had already failed the
+v17 set. 40 of the 43 rows still missed there come from two held-out sentences, "set a countdown: ..." and "उल्टी गिनती ... की". Plain countdowns are rare in
+the training rows (48 English, 48 Hindi, 96 Hinglish). `toolchoice_v22` adds 834 own rows where countdowns, alarms and reminders are asked for with the
+same verbs; those two sentences stay held out. v24 = v23 + 1,200 steps with it. Logs: logs/overnight/v23_scores.log.
