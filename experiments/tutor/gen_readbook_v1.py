@@ -37,6 +37,7 @@ URL = "http://127.0.0.1:11434/api/chat"
 NOT_FOUND = {"en": "not found in the passages", "hi": "अनुच्छेदों में उत्तर नहीं मिला"}
 SENT = re.compile(r"(?<=[।.!?])\s+")
 DEV = re.compile(r"[ऀ-ॿ]")
+QUIZ = re.compile(r"विकल्प\s*:|Options?\s*:|\(क\).*\(ख\)|\(a\).*\(b\)", re.S)   # quiz pages: questions with choices, not book text
 META = re.compile(r"\b(passage|the text|paragraph)\b|अनुच्छेद|गद्यांश", re.I)
 S = {"type": "string"}
 
@@ -208,10 +209,14 @@ def norm(t: str) -> str:
 
 
 def finish(a) -> None:
+    from anulm.data.licences import eval_keys, key
     rng = random.Random(29)
     ev, ev_runs = tests()
+    private = eval_keys()
     why, rows, seen = Counter(), [], set()
     raw = [json.loads(x) for x in open(a.out / "raw.jsonl", encoding="utf-8")]
+    why["quiz page, not book text"] = sum(len(p["qs"]) for p in raw if QUIZ.search(p["text"]))
+    raw = [p for p in raw if not QUIZ.search(p["text"])]
     pool = defaultdict(list)
     for p in raw:
         pool[p["lang"], p["group"]].append(p)
@@ -228,7 +233,7 @@ def finish(a) -> None:
             ques, ans, chk = q["question"].strip(), q.get("answer", "").strip(" .।"), q.get("check", "").strip(" .।")
             none = "not found" in chk.lower()
             bad = ("length" if not 3 <= len(ques.split()) <= 25 else "talks about the passage" if META.search(ques) else
-                   "wrong script" if hi != bool(DEV.search(ques)) else "test overlap" if norm(ques) in ev or runs(ques) & ev_runs else
+                   "wrong script" if hi != bool(DEV.search(ques)) else "test overlap" if norm(ques) in ev or runs(ques) & ev_runs or key(ques) in private or key(q.get("hinglish", "")) in private else
                    "duplicate" if norm(ques) in seen else "no check" if not chk else None)
             if not bad and q["there"]:
                 aw, cw = set(words(ans)), set(words(chk))

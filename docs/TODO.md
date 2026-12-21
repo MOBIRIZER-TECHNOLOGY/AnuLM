@@ -37,8 +37,9 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 - [ ] Clean and review the raw school sets (next week), then v29.
 - [x] Book search and answers: right passage first 69% -> 95%, right answer shown 61% -> 93% (`docs/RESULTS.md`, last section).
 - [ ] **readbook_v1** (Pawan, 20 Dec 23:44: "v29 डेटा शुरू करो"): queue job `v29data`, after v25 is published and before v26; at most 6 hours of the GPU, so v26 to v28
-  come that much later. Builder: `experiments/tutor/gen_readbook_v1.py`. IndicQA is left out: it is one of our reading tests. Then: read rows by hand, write
-  `REVIEW_readbook_v1.md`, and only then add a v29 training job. Local only, not for upload.
+  came that much later. Builder: `experiments/tutor/gen_readbook_v1.py`; IndicQA left out (a reading test). **Done**: 6,644 rows, reviewed
+  (`REVIEW_readbook_v1.md`). v29 (v24 + this set) is queued after v27, with the book test for v24 and v29. Local only, not for upload.
+- [ ] The PC restarted by itself on 21-22 Dec (power or crash, 23:47; Windows event 41). The queue was started again by hand at 05:07. Watch for more.
 - [ ] Book answers, next: (1) v29 rows that teach the reader to answer from our own short passages, in Hindi and English, and to say "not found" only when it is so;
   (2) the 15 of 73 uncovered questions still answered as if covered; (3) the same test on each new class pack as it is built (today only Class 6 and one Class 10 Hindi maths pack exist);
   for (2) write new dev questions first: only 3 of the 15 are in the dev part, too few to choose a rule on.

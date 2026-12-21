@@ -36,7 +36,8 @@ def main(ckpt, which, mode, name, first=10**9):
     psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
     torch.set_num_threads(3)
     from anulm.inference.serve import Engine
-    eng = Engine(str(ROOT / ckpt), "cpu")
+    import os
+    eng = Engine(str(ROOT / ckpt), os.environ.get("RB_DEVICE", "cpu"))
     m, tok = eng.model, eng.tok
     ban = {tok.encode(p)[0] for p in ("not found in the passages", " not found in the passages", "अनुच्छेदों में उत्तर नहीं मिला", " अनुच्छेदों में उत्तर नहीं मिला")}
     out = H / f"out/{name}.jsonl"
@@ -48,11 +49,11 @@ def main(ckpt, which, mode, name, first=10**9):
             ids = tok.encode(prompt)[-(m.cfg.block_size - 48):]
             new = []
             if mode == "force":
-                lg = m(torch.tensor([ids]))
+                lg = m(torch.tensor([ids], device=eng.device))
                 lg = (lg[0] if isinstance(lg, tuple) else lg)[0, -1].float()
                 lg[list(ban) + [tok.eos_id]] = -1e9
                 new = [int(lg.argmax())]
-            o = m.generate(torch.tensor([ids + new]), 48 - len(new), temperature=1.0, top_k=1, eos_id=tok.eos_id)
+            o = m.generate(torch.tensor([ids + new], device=eng.device), 48 - len(new), temperature=1.0, top_k=1, eos_id=tok.eos_id)
             new += [t for t in o[0, len(ids) + len(new):].tolist() if t != tok.eos_id]
             f.write(json.dumps({**r, "answer": tok.decode(new).strip().split("\n")[0]}, ensure_ascii=False) + "\n")
             f.flush()
