@@ -60,3 +60,90 @@ subject, never as one number.
 
 So 50x takes about 10 days, nearly all of it GPU time. Without the passage questions it is about 2-3 days, but science, social science and reading would
 then stay thin.
+
+## Update 22 Dec 2026: what the training rows are for, all classes, and the mix rule
+
+### Why v25 and v26 missed v3val (pass 85; v24 85.3, v25 80.3, v26 79.7)
+
+Saved answers (`logs/reasoning/v2{4,5,6}_v3val.jsonl`, 300 questions) compared item by item:
+
+- v25 lost 25 questions v24 had right and gained 10; v26 lost 28, gained 11; 15 were lost by both.
+- Nearly every new miss is the **sign of a step**: "left", "fell into the river", "lent", "sold for" read as *more*, or "came back"
+  read as *less* (v25: 21 of 25 wrong operation, 4 wrong number of steps; v26: 24 of 28). Numbers, format and calculator use are fine.
+- By kind: two removals (R_R) 100 -> 72 -> 61%; add then remove (A_R) 79 -> 71 -> 56%. One-step, R_A and "groups" kinds held.
+- By language: Hindi 85 -> 72% (v25), English 86 -> 71% (v26); Hinglish rose (85 -> 88 -> 89%).
+
+Share of each group in the mix (`experiments/queue/mix_shares.py`; the trainer samples a task with weight / sum of weights):
+
+| | v24 | v25 | v26 |
+|---|---|---|---|
+| older word problems (`words`, wordproblems_v4) | 12.1% | 10.2% | 9.3% |
+| harder stories (words5, words6) | 17.0% | 14.3% | 22.3% |
+| reasoning (calc_v12) | 8.7% | 7.4% | 6.7% |
+| phone plans (multistep, toolkit) | 20.9% | 17.6% | 16.0% |
+| tool choice | 14.6% | 12.3% | 11.2% |
+| school sets | 3.9% | 18.9% | 17.1% |
+| steps from v24 | - | 8,000 | 16,000 |
+
+**Verdict on the guess:** partly supported. The share of the older, easy two-step stories (the kind v3val tests) fell 12.1 -> 10.2 -> 9.3%
+and v3val fell with it, step by step. But "word-problem maths" as a whole is not the explanation: v26 had *more* word stories than v24
+(31.6% against 29.1%) and was still worse, because the extra went to the harder words5/6 stories and the easy ones shrank further. The
+other change is length: 8,000 and 16,000 steps of drift away from v24 (v24 itself was 1,200 steps). The two cannot be told apart from
+these runs. A 5-point drop on 300 questions is about 15 questions; v25's 25 lost against 10 gained is unlikely to be chance (sign test p about 0.02).
+
+v27 (running) uses v25's mix, so expect the same risk on v3val. v29 (queued) adds readbook at 0.20 to v24's weights, so the older stories
+fall to 11.1% and tool choice to 13.3%: smaller dilution, still below v24.
+
+### The mix rule from now on
+
+1. The protected groups keep **v24's share**, not v24's weight: older stories 12.1%, words5/6 17.0%, reasoning 8.7%, phone plans 20.9%,
+   tool choice 14.6% (73.3% together). New school tasks are paid for only from the other 26.7% (chat, reading, intent, tool-call, speech,
+   vision, tutor). In weights: keep v24's protected weights and keep the **sum of all weights at 2.06**.
+2. So school data can have at most about 18% of the mix if speech and vision keep half their share; above that, lengthen the run instead of
+   raising the share. Watch the held loss of asr_hi, caption, vqa, chat: no more than 10% worse than v24's.
+3. Before a new mode goes in the queue: `python -X utf8 experiments/queue/mix_shares.py <its train log after the task lines>` must print
+   "as v24" (exit 0). A first 50-step dry run is enough to get the task lines.
+4. Add a little of the failing kind, from our own generator, not from v3val: two-step stories where the second verb removes
+   (left, fell, lent, sold, gave away, ate) in Hindi and English, and "came back / returned" as add. Also the Hinglish "kha liye" sums (HANDOVER item 5).
+5. Short runs from the best adapter (v24-style, 1,200 to 2,400 steps) before long ones. A 32,000-step run only when a short run with the
+   same mix passed.
+
+### What the training rows teach, kindergarten to Class 10
+
+A 400M model cannot hold the syllabus and should not try: facts of a chapter come from the book search (the app's packs, measured
+95% right passage first). The training rows teach the model to *use* a passage and to *do* things:
+
+| row type | share of school rows | what one row looks like | languages |
+|---|---|---|---|
+| answer from a given passage | 35% | passage + question -> short answer quoted or rephrased from it, or "not in this passage" | hi, en, hinglish |
+| explain from a given passage | 15% | passage + "explain simply / give an example / why" -> 2-4 sentences for a child of that class | hi, en |
+| method and worked sums | 35% | question -> steps with `<<calc>>`, the rule named in one line | hi, en, hinglish |
+| check my answer | 5% | question + a child's wrong answer -> where the mistake is, the right step | hi, en |
+| language skills | 10% | grammar drills, word meaning in a sentence, hi <-> en of a simple sentence, letter / paragraph outline | hi, en |
+
+Not trained: closed-book facts ("who wrote ...", "capital of ...", dates, definitions to recite). Existing closed-book rows
+(`class1_9_qa_v1`, `class10_12_qa_v1`) are rewritten as passage + question, or dropped.
+
+### Coverage by class and subject (sources: open or our own only)
+
+| classes | maths | science / EVS | social science | English | Hindi |
+|---|---|---|---|---|---|
+| KG | counting, more/less, shapes, patterns: own generators (`edtech/syllabus/kindergarten.json`) | picture-free talk rows: own | - | letters, words, rhymes from own short passages | वर्ण, मात्रा, शब्द: own |
+| 1-2 | number, add/subtract stories, money, time: own generators, IITB Hindi maths (CC0) | own short passages (body, plants, animals) | - | own reading passages, TaleemSquare reading (CC BY) | own passages, grammar drills |
+| 3-5 | 4 operations, fractions, measurement, money, time: own generators, Orca-Math (MIT) hi/en, GSM8K (MIT), TaleemSquare maths (CC BY) | EVS passages: Hindi/English Wikipedia (CC BY-SA), DIKSHA CC BY | maps, family, community: Wikipedia passages | reading, grammar: own, TaleemSquare | reading, grammar: own, Hindi Wikipedia |
+| 6-8 | integers, ratio, algebra start, geometry by computed answers: own generators, Orca-Math, TaleemSquare | numericals_v18 (own), passages from Wikipedia / DIKSHA; QASC / ARC train splits (check licence per set; test splits for scoring only) | history, geography, civics: passage questions only | grammar, comprehension: own, SQuAD / BoolQ train (share-alike: the derived set is shared alike) | grammar, comprehension: own, indic-squad / boolq-indic (share-alike) |
+| 9-10 | algebra, linear equations, quadratics, trigonometry, statistics, mensuration: own generators with computed answers | physics / chemistry numericals (own), passages | passage questions only | as 6-8 plus writing outlines | as 6-8 plus writing outlines |
+
+Passage questions are written by the local model (qwen3) from open passages and judged, as for readbook_v1; never from NCERT or board text,
+and never with that text in the prompt. ROPES stays out until its passage source is checked. Benchmarks (IndicQA, XQuAD, Belebele, SVAMP test,
+MAWPS test) are scoring only.
+
+### Order of work (CPU while v27 holds the GPU)
+
+1. `schoolbench_v1` part 2 (Classes 6-10 maths, then the other subjects, passage-given questions for science and social science), so the tests
+   exist before the data.
+2. Clean TaleemSquare maths (27,094 rows) and the share-alike reading sets; tag every row with class, subject, row type, language, `src`.
+3. Generators for the missing maths topics; the "sign of the step" stories of rule 4.
+4. First school step (10x): about 190,000 rows, row types as in the table above, mix by the rule above. Train a short run from v24, benchmark
+   by class and subject and v3val; go on to 25x and 50x only while school scores rise and every pass mark holds.
+5. Any new data upload to `toonist/AnuLM-data` waits for Pawan's yes.
