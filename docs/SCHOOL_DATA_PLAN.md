@@ -147,3 +147,20 @@ MAWPS test) are scoring only.
 4. First school step (10x): about 190,000 rows, row types as in the table above, mix by the rule above. Train a short run from v24, benchmark
    by class and subject and v3val; go on to 25x and 50x only while school scores rise and every pass mark holds.
 5. Any new data upload to `toonist/AnuLM-data` waits for Pawan's yes.
+
+### v27 so far (22 Dec, 05:30): the old maths is behind v24 and has stopped improving
+
+Held-out loss on the same validation files (lower is better; v24 = its final adapter, read at the start of v25's log):
+
+| set | v24 | v25 end (v3val 80.3) | v27 @7,600 | v27 @8,000 (saved best) | v27 @9,200 |
+|---|---|---|---|---|---|
+| words (older stories) | 0.598 | 0.575 | 0.657 | 0.658 | 0.675 |
+| words5 | 0.397 | 0.400 | 0.532 | 0.494 | 0.471 |
+| words6 | 0.434 | 0.453 | 0.579 | 0.547 | 0.539 |
+| reasoning | 0.395 | 0.378 | 0.520 | 0.517 | 0.499 |
+| phone plans (multistep) | 0.024 | 0.022 | 0.033 | 0.039 | 0.032 |
+| tool choice | 0.021 | 0.042 | 0.036 | 0.024 | 0.080 |
+
+Proposal (not done, v27 untouched): v28 starts from v27 with even more words5/6, which shrinks the older stories further. Instead give v28,
+and v29, the protected shares of v24 (rule 1): v28 weights words 0.42, words5 0.34, words6 0.25, reasoning 0.30, multistep 0.68, toolkit 0.05,
+tool choice 0.51, the rest as v27; v29 the same scaled by 1.36 over v24's weights. v27's own v3val is measured by the queue; it is not published below 85.
