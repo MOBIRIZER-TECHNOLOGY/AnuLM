@@ -180,3 +180,7 @@ Every new school row carries `class`, `subject`, `topic` (the topic id), `type` 
 `lang` and `src`. `experiments/tutor/topic_gaps.py <train files>` counts rows per topic and lists the class/subject cells with topics below a
 minimum. Today's school sets have no topic id (e.g. primary_maths_v1: 637 rows, all untagged), so the first job is to tag them, then fill the gaps.
 Work that needs the GPU (passage questions written by the local model) waits while v27 runs.
+
+**Done 22 Dec (Pawan: yes):** v28 and v29 in the queue now run the new modes `v28s` and `v29s` (same files, learning rate, steps and
+starting adapter as before; only the weights changed). Share check (`mix_shares.py mode:v28s mode:v29s`): both "as v24": older stories 12.1%,
+words5/6 17.0%, reasoning 8.6 / 8.7%, phone plans 21.0 / 20.9%, tool choice 14.7 / 14.6%. v27 unchanged.
