@@ -99,7 +99,7 @@ fall to 11.1% and tool choice to 13.3%: smaller dilution, still below v24.
 1. The protected groups keep **v24's share**, not v24's weight: older stories 12.1%, words5/6 17.0%, reasoning 8.7%, phone plans 20.9%,
    tool choice 14.6% (73.3% together). New school tasks are paid for only from the other 26.7% (chat, reading, intent, tool-call, speech,
    vision, tutor). In weights: keep v24's protected weights and keep the **sum of all weights at 2.06**.
-2. So school data can have at most about 18% of the mix if speech and vision keep half their share; above that, lengthen the run instead of
+2. So school data (tutor included) can have at most about 15% of the mix if chat, reading, intent, tool-call, speech and vision keep half their share; above that, lengthen the run instead of
    raising the share. Watch the held loss of asr_hi, caption, vqa, chat: no more than 10% worse than v24's.
 3. Before a new mode goes in the queue: `python -X utf8 experiments/queue/mix_shares.py <its train log after the task lines>` must print
    "as v24" (exit 0). A first 50-step dry run is enough to get the task lines.
