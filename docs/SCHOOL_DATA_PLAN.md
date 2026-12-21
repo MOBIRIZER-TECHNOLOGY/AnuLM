@@ -164,3 +164,19 @@ Held-out loss on the same validation files (lower is better; v24 = its final ada
 Proposal (not done, v27 untouched): v28 starts from v27 with even more words5/6, which shrinks the older stories further. Instead give v28,
 and v29, the protected shares of v24 (rule 1): v28 weights words 0.42, words5 0.34, words6 0.25, reasoning 0.30, multistep 0.68, toolkit 0.05,
 tool choice 0.51, the rest as v27; v29 the same scaled by 1.36 over v24's weights. v27's own v3val is measured by the queue; it is not published below 85.
+
+### Structure: the syllabus topic list, our own questions (22 Dec)
+
+Only the syllabus *structure* is used: which chapters and topics each class has, in our own words (`edtech/syllabus/classes.json`, CBSE
+ids for Classes 1-10, and `kindergarten.json`). No textbook text or exercises in training rows or in prompts. Topics per class:
+
+| class | KG | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| topics | 27 | 26 | 27 | 43 | 45 | 46 | 68 | 72 | 72 | 67 | 83 | 576 |
+
+(maths, English, Hindi in every class; EVS KG and 3-5; science and social science 6-10.)
+
+Every new school row carries `class`, `subject`, `topic` (the topic id), `type` (passage_answer, passage_explain, method, check, language),
+`lang` and `src`. `experiments/tutor/topic_gaps.py <train files>` counts rows per topic and lists the class/subject cells with topics below a
+minimum. Today's school sets have no topic id (e.g. primary_maths_v1: 637 rows, all untagged), so the first job is to tag them, then fill the gaps.
+Work that needs the GPU (passage questions written by the local model) waits while v27 runs.
