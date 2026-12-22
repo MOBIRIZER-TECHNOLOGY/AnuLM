@@ -106,7 +106,10 @@ def gold_chunks() -> list[dict]:
     return [c for c in pack_chunks() if c["id"].startswith("c6") and _topic(c["id"]) in gold]
 
 
-def passages() -> list[dict]:
+def passages(held: bool = True) -> list[dict]:
+    """held=True also skips the passages kept for the private reading test (edtech/eval_private_passages.txt)."""
+    ep = ROOT / "edtech/eval_private_passages.txt"
+    test_ids = {l.strip() for l in ep.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")} if held and ep.exists() else set()
     held = {c["id"] for c in gold_chunks()}
     _, ev_runs = tests()
     own, opened = [], []
@@ -141,7 +144,7 @@ def passages() -> list[dict]:
     seen, out = set(), []
     for r in order:
         key = " ".join(words(r["text"]))
-        if len(r["text"].split()) >= 30 and key not in seen and not runs(r["text"]) & ev_runs:
+        if len(r["text"].split()) >= 30 and key not in seen and r["id"] not in test_ids and not runs(r["text"]) & ev_runs:
             seen.add(key)
             out.append(r)
     return out

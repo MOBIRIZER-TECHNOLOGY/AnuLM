@@ -37,6 +37,10 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 - [ ] Which mode first takes the new sets (wordproblems_v7, taleem_maths_v1, numericals topic tags): a short run from v24 after v28, mix rule 1.
 - [ ] schoolbench part 2 for science, social science, English and Hindi (about 6,000 own questions): written by Claude (many tokens) or by
   the local model after v27 and checked. Classes 6-10 maths is already in `data/edtech/eval_private/`.
+- [ ] Reading test, bigger (Pawan, 22 Dec: "ordinary language questions must be right, keep the test set bigger"): 559 passages held out
+  (`edtech/eval_private_passages.txt`: 98 Hindi, 101 DIKSHA English, 300 OpenStax, 60 own; science, maths, social, English, Hindi), never read
+  by training (gen_readbook_v1 skips them). GPU after v27, about 70 min: `data/edtech/eval_private/make_schoolbench_v2_reading.py gen`, then
+  `finish` (dev / gate, about 1,500 questions in Hindi, English, Hinglish, one in five "not in the passage"), then `licences keys`, read the dev half.
 - [ ] Hindi versions of taleem_maths_v1 (local model, GPU, after v27).
 - [ ] Calculator steps must accept the Unicode minus "−" used by taleem_maths_v1 before it is trained on.
 
