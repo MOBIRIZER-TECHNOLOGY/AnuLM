@@ -190,3 +190,21 @@ words5/6 17.0%, reasoning 8.6 / 8.7%, phone plans 21.0 / 20.9%, tool choice 14.7
 stories use other verbs (sold, ate, spent, fell, broke, deleted, came back). Existing school rows now have topic ids (numericals_v18 by a side
 file, `experiments/tutor/tag_topics.py`); `docs/topic_gaps_2026-12-22.md`: 128 of 576 topics have no school row, all of KG and Class 10
 social science among them, and no topic has 50 rows yet outside a few maths and science numericals topics.
+
+### Proposal (22 Dec, not in the queue): row types aimed at clearing doubts
+
+Suggested by the voice-call session from the research Pawan asked for this morning; for Pawan to decide. The app is there to clear a child's
+doubt, and code (the calculator steps) does the arithmetic, so fewer worked-sum rows and more explaining:
+
+| row type | table above | proposal |
+|---|---|---|
+| answer from a given passage | 35% | 30% |
+| explain this passage simply | 15% | 25% |
+| method and worked sums | 35% | 20% |
+| one hint on a child's given mistake (not the whole answer) | 5% (check my answer) | 15% |
+| make one check question on the passage | - | 5% |
+| language skills | 10% | 5% |
+
+These shares are inside the school part of the mix only; the protected maths and tool-choice shares (rule 1) do not change. The hint and
+check-question rows need new builders (own wording, from open passages and own exercises); until then taleem_maths_v1 and numericals fill
+the method share, which is already above 20%.

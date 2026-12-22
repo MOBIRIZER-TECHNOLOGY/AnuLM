@@ -31,6 +31,15 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 - [ ] Downloads: Common Voice Hindi, Svarah, LibriSpeech clean-100.
 - [ ] People's checks (child safety, Hindi and English teachers, Bihar Class 6-8 books), StoryWeaver, `course/`: details under "Needs Pawan" below.
 
+**Open choices from 22 Dec (Pawan away; noted instead of asked)**
+
+- [ ] Row-type shares for school data: the plan's table or the doubt-clearing proposal (docs/SCHOOL_DATA_PLAN.md, last section).
+- [ ] Which mode first takes the new sets (wordproblems_v7, taleem_maths_v1, numericals topic tags): a short run from v24 after v28, mix rule 1.
+- [ ] schoolbench part 2 for science, social science, English and Hindi (about 6,000 own questions): written by Claude (many tokens) or by
+  the local model after v27 and checked. Classes 6-10 maths is already in `data/edtech/eval_private/`.
+- [ ] Hindi versions of taleem_maths_v1 (local model, GPU, after v27).
+- [ ] Calculator steps must accept the Unicode minus "−" used by taleem_maths_v1 before it is trained on.
+
 **Next on this PC, no approval needed**
 
 - [ ] v25 to v28: train, test, publish if they pass (running by itself); then a row each in `MODEL_VERSIONS.md`.

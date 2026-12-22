@@ -4,10 +4,10 @@
 | 0 | english | 5 | 0 | 5 | 5 |
 | 0 | evs | 7 | 0 | 7 | 7 |
 | 0 | hindi | 4 | 0 | 4 | 4 |
-| 0 | maths | 11 | 0 | 11 | 11 |
+| 0 | maths | 11 | 491 | 9 | 9 |
 | 1 | english | 6 | 26 | 0 | 6 |
 | 1 | hindi | 7 | 31 | 2 | 7 |
-| 1 | maths | 13 | 1139 | 0 | 9 |
+| 1 | maths | 13 | 648 | 0 | 10 |
 | 2 | english | 8 | 31 | 0 | 8 |
 | 2 | hindi | 8 | 36 | 3 | 8 |
 | 2 | maths | 11 | 337 | 0 | 10 |
@@ -48,4 +48,4 @@
 | 10 | maths | 16 | 5397 | 0 | 7 |
 | 10 | science | 24 | 1839 | 1 | 21 |
 | 10 | social | 22 | 0 | 22 | 22 |
-topics with no row: 125 of 576
+topics with no row: 123 of 576

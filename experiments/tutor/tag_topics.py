@@ -22,6 +22,10 @@ def syllabus():
             for s in c["subjects"]:
                 for ch in s["chapters"]:
                     out[(int(cid.split("-")[1]), s["subject"])] += ch.get("topics", [])
+    k = json.load(open("edtech/syllabus/kindergarten.json", encoding="utf8"))       # class 0
+    for s in k["subjects"]:
+        for ch in s["chapters"]:
+            out[(0, s["subject"])] += ch.get("topics", [])
     return out
 
 

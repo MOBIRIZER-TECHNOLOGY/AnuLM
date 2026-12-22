@@ -34,6 +34,10 @@ OVERRIDE = {"pythagorean-theorem": "mat.07.04.02", "sequences": "mat.10.02.05", 
             "logarithms": None}
 
 
+# KG rows of a K-1 or K-2 topic: the kindergarten topic (our KG has no adding; those rows keep the Class 1 topic).
+KG_OVERRIDE = {"count-on": "mat.00.01.06", "compare-numbers": "mat.00.01.05"}
+
+
 def grade(g):
     return 0 if g in ("K", "PK") else int(g)
 
@@ -56,8 +60,8 @@ def main():
         text = (rs[0]["topic_name"] + " " + rs[0]["strand"].replace("-", " ") + " " + " ".join(r["question_text"] for r in rs[:30])).lower()
         best, score = None, 0
         for c in range(lo, max(lo, hi) + 1):
-            for t in syl.get((c, "maths"), []) if c else []:
-                n = sum(len(re.findall(r"(?<![a-z])" + re.escape(re.sub(r"\s*\([^)]*\)", "", k.lower()).strip()), text)) for k in t["kw_en"] if len(k) >= 3)
+            for t in syl.get((c, "maths"), []):
+                n = sum(len(re.findall(r"(?<![a-z])" + re.escape(re.sub(r"\s*\([^)]*\)", "", k.lower()).strip()), text)) for k in t.get("kw_en", []) if len(k) >= 3)
                 n += 5 * sum(w in rs[0]["topic_name"].lower() for w in re.findall(r"[a-z]{5,}", t["en"].lower()))
                 if n > score:
                     best, score = t, n
@@ -85,7 +89,7 @@ def main():
         per[r["topic_id"]] += 1
         part = "validation" if per[r["topic_id"]] % 20 == 0 else "train"
         out[part].append({"question": q, "answer": f"{steps}\nAnswer: {r['answer']}", "lang": "en", "class": lo, "subject": "maths",
-                          "topic_id": tmap[r["topic_id"]][0], "type": "method", "kind": r["topic_id"], "level": r["level_label"],
+                          "topic_id": KG_OVERRIDE.get(r["topic_id"], tmap[r["topic_id"]][0]) if lo == 0 else tmap[r["topic_id"]][0], "type": "method", "kind": r["topic_id"], "level": r["level_label"],
                           "src": "taleemsquare_maths", "id": "tq_" + r["question_id"]})
     OUT.mkdir(parents=True, exist_ok=True)
     for name, rs in out.items():
