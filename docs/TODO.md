@@ -37,6 +37,11 @@ Kept in step with the phone's team to-do list (`mobile/android/app/src/main/asse
 - [ ] Which mode first takes the new sets (wordproblems_v7, taleem_maths_v1, numericals topic tags): a short run from v24 after v28, mix rule 1.
 - [ ] schoolbench part 2 for science, social science, English and Hindi (about 6,000 own questions): written by Claude (many tokens) or by
   the local model after v27 and checked. Classes 6-10 maths is already in `data/edtech/eval_private/`.
+- [ ] Class 6 test, at least 1,000 items, stories the biggest share (Pawan, 22 Dec): queue job `class6` after v27's checks, before v29.
+  The local qwen3 writes 370 own passages (200 stories, 128 science / social, 42 letters, notices, poems, dialogues) from our theme lists and
+  syllabus topic names only, then questions checked blind; plus the 180 Class 6 maths and 80 tutor items. Scores v24 and v27 on all of it:
+  `logs/queue/class6_scores.txt` (says plainly if fewer than 1,000 or stories not the biggest). Set: `data/edtech/eval_private/class6_bench_v1_{dev,gate}.jsonl`,
+  private, never trained on; the Mac gets a copy by hand, not by git or HF. After: run `licences keys`, read 100 dev items.
 - [ ] Reading test, bigger (Pawan, 22 Dec: "ordinary language questions must be right, keep the test set bigger"): 559 passages held out
   (`edtech/eval_private_passages.txt`: 98 Hindi, 101 DIKSHA English, 300 OpenStax, 60 own; science, maths, social, English, Hindi), never read
   by training (gen_readbook_v1 skips them). GPU after v27, about 70 min: `data/edtech/eval_private/make_schoolbench_v2_reading.py gen`, then

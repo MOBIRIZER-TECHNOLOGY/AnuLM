@@ -264,7 +264,7 @@ def finish(a) -> None:
         h = hashlib.sha256((p["id"] + ques).encode()).hexdigest()
         parts["validation" if int(hashlib.sha256(p["id"].encode()).hexdigest(), 16) % 20 == 0 else "train"].append(
             {"id": f"rb1_{h[:12]}", "question": f"{body}\n\n{'प्रश्न' if p['lang'] == 'hi' else 'Question'}: {ques}", "answer": out, "answers": [out], "lang": f"rc-{p['lang']}",
-             "unanswerable": not ans, "question_style": style, "src": p["src"], "srcs": sorted({x["src"] for x in ps}), "passages": [x["id"] for x in ps], "generator": p["generator"]})
+             "unanswerable": not ans, "question_style": style, "src": p["src"], "srcs": sorted({x["src"] for x in ps}), "passages": [x["id"] for x in ps], "src_passage": p["id"], "generator": p["generator"]})
     man = {"name": "readbook_v1", "for": "v29", "status": "generated, NOT reviewed: do not train on it before REVIEW_readbook_v1.md is written", "publish": False,
            "passages_read": len(raw), "dropped": dict(why), "files": {}, "licences": {
                "anulm_written": "own work (questions and answers by the local qwen3:30b-a3b, Apache 2.0)", "diksha_cc_by": "CC BY 4.0, DIKSHA; only items marked CC BY, none ShareAlike",

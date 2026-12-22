@@ -254,7 +254,7 @@ def prompt_for(row: dict) -> str:
     when the row has no lang)."""
     from anulm.data.make_qa import PROMPTS, template_for
     lang = row.get("lang")
-    t = PROMPTS[lang] if lang in ("hi", "en") else template_for(row["question"])
+    t = PROMPTS[lang] if lang in ("hi", "en", "rc-en", "rc-hi") else template_for(row["question"])   # rc-*: passages, then the question
     return t.format(q=row["question"].strip())
 
 
