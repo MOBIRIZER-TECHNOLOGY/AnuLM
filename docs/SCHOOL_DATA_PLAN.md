@@ -184,3 +184,9 @@ Work that needs the GPU (passage questions written by the local model) waits whi
 **Done 22 Dec (Pawan: yes):** v28 and v29 in the queue now run the new modes `v28s` and `v29s` (same files, learning rate, steps and
 starting adapter as before; only the weights changed). Share check (`mix_shares.py mode:v28s mode:v29s`): both "as v24": older stories 12.1%,
 words5/6 17.0%, reasoning 8.6 / 8.7%, phone plans 21.0 / 20.9%, tool choice 14.7 / 14.6%. v27 unchanged.
+
+**22 Dec, later:** rule 4 is done as `wordproblems_v7` (1,224 rows, `experiments/reasoning/REVIEW_wordproblems_v7.md`). Correction to rule 4:
+"lent" and "returned" are verbs that the builders hold out on purpose so that v3val tests unseen verbs; they are not trained on. The new
+stories use other verbs (sold, ate, spent, fell, broke, deleted, came back). Existing school rows now have topic ids (numericals_v18 by a side
+file, `experiments/tutor/tag_topics.py`); `docs/topic_gaps_2026-12-22.md`: 128 of 576 topics have no school row, all of KG and Class 10
+social science among them, and no topic has 50 rows yet outside a few maths and science numericals topics.

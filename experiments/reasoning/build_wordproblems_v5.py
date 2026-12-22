@@ -2,6 +2,7 @@
 
     python -X utf8 experiments/reasoning/build_wordproblems_v5.py [--per 24]
     python -X utf8 experiments/reasoning/build_wordproblems_v5.py --set v6        (wordstories_v6.txt, the second batch -> wordproblems_v6)
+    python -X utf8 experiments/reasoning/build_wordproblems_v5.py --set v7        (wordstories_v7.txt, sign of the second step -> wordproblems_v7)
         -> data/reasoning/wordproblems_v5/{train,validation}.jsonl            the new rows, what changed said first
         -> data/reasoning/wordproblems_v5_all/{train,validation}.jsonl        v2 + v3 + v4 + v5 in that style
 
@@ -25,7 +26,7 @@ from build_wordproblems_v1 import SAY              # noqa: E402
 from build_wordproblems_v4 import why              # noqa: E402
 
 DATA = ROOT / "data" / "reasoning"
-SEED, OLDER = {"v5": 2014, "v6": 2015}, {"v5": "wordproblems_v4_why", "v6": "wordproblems_v5_all"}
+SEED, OLDER = {"v5": 2014, "v6": 2015, "v7": 2016}, {"v5": "wordproblems_v4_why", "v6": "wordproblems_v5_all", "v7": "wordproblems_v6_all"}
 # R: some go, A: some come. _start: the first number is asked, {a} is what is there afterwards. share: {a} in all, {b} parts or {b} in a part
 KINDS = {"R": "{a} - {b}", "A": "{a} + {b}", "R_A": "{a} - {b} + {c}", "A_R": "{a} + {b} - {c}", "R_R": "{a} - {b} - {c}", "A_A": "{a} + {b} + {c}", "R_start": "{a} + {b}", "A_start": "{a} - {b}",
          "groups_R": "{a} * {b} - {c}", "groups_A": "{a} * {b} + {c}", "times": "{a} * {b}", "share": "{a} / {b}", "diff": "{a} - {b}", "need": "{a} - {b}"}
@@ -72,12 +73,12 @@ def numbers(r: random.Random, kind: str, top: int, percent: bool) -> tuple[dict,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--per", type=int, default=24, help="rows of one story in one language; a held-out story gets 3")
-    ap.add_argument("--set", choices=("v5", "v6"), default="v5", help="which batch of stories")
+    ap.add_argument("--set", choices=("v5", "v6", "v7"), default="v5", help="which batch of stories")
     a = ap.parse_args()
     mask = lambda q: re.sub(r"[^\w\u0900-\u097f ]+", " ", re.sub(r"{[abc]}|\d+", "0", q.lower())).split()
     runs = lambda q, n=6: {tuple(mask(q)[i:i + n]) for i in range(len(mask(q)) - n + 1)}
     tests = {}
-    older_tests = ["data/reasoning/wordproblems_v5/validation.jsonl"] if a.set == "v6" else []
+    older_tests = {"v5": [], "v6": ["data/reasoning/wordproblems_v5/validation.jsonl"], "v7": ["data/reasoning/wordproblems_v5/validation.jsonl", "data/reasoning/wordproblems_v6/validation.jsonl", "logs/reasoning/v3val_items.jsonl"]}[a.set]
     for f in (*older_tests, "data/reasoning/wordgate_v1/dev.jsonl", "data/reasoning/wordgate_v1/gate_test.jsonl", "experiments/reasoning/reasoning_set.jsonl", "data/reasoning/wordproblems_v3/validation.jsonl", "data/reasoning/wordproblems_v4/validation.jsonl"):
         for x in map(json.loads, open(ROOT / f, encoding="utf-8")):
             tests.update(dict.fromkeys(runs(x.get("q") or x["question"]), Path(f).parent.name + "/" + Path(f).stem))
