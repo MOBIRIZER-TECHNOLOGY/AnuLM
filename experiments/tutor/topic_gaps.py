@@ -37,17 +37,22 @@ if __name__ == "__main__":
     untagged = unknown = 0
     for f in a.files:
         for line in open(f, encoding="utf8"):
-            t = json.loads(line).get("topic")
+            r = json.loads(line)
+            t = r.get("topic") or r.get("topic_id")
             if not t:
                 untagged += 1
             elif t not in tp:
                 unknown += 1
             else:
                 n[t] += 1
-    cell = collections.defaultdict(lambda: [0, 0])          # (class, subject) -> topics, topics below --min
+    cell = collections.defaultdict(lambda: [0, 0, 0, 0])    # (class, subject) -> topics, below --min, with no row, rows
     for t, key in tp.items():
         cell[key][0] += 1
         cell[key][1] += n[t] < a.min
+        cell[key][2] += n[t] == 0
+        cell[key][3] += n[t]
     print(f"{len(tp)} topics | rows tagged {sum(n.values())}, untagged {untagged}, unknown topic id {unknown}")
-    for (c, s), (tot, low) in sorted(cell.items()):
-        print(f"class {c:2d} {s:8s} topics {tot:3d}  below {a.min} rows: {low}")
+    print(f"| class | subject | topics | rows | topics with no row | below {a.min} rows |\n|---|---|---|---|---|---|")
+    for (c, s), (tot, low, none, rows) in sorted(cell.items()):
+        print(f"| {c} | {s} | {tot} | {rows} | {none} | {low} |")
+    print(f"topics with no row: {sum(v[2] for v in cell.values())} of {len(tp)}")
