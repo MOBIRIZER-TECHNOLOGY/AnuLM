@@ -1,4 +1,4 @@
-576 topics | rows tagged 13477, untagged 0, unknown topic id 335
+576 topics | rows tagged 31941, untagged 661, unknown topic id 335
 | class | subject | topics | rows | topics with no row | below 50 rows |
 |---|---|---|---|---|---|
 | 0 | english | 5 | 0 | 5 | 5 |
@@ -7,45 +7,45 @@
 | 0 | maths | 11 | 0 | 11 | 11 |
 | 1 | english | 6 | 26 | 0 | 6 |
 | 1 | hindi | 7 | 31 | 2 | 7 |
-| 1 | maths | 13 | 175 | 0 | 13 |
+| 1 | maths | 13 | 1139 | 0 | 9 |
 | 2 | english | 8 | 31 | 0 | 8 |
 | 2 | hindi | 8 | 36 | 3 | 8 |
-| 2 | maths | 11 | 134 | 0 | 11 |
+| 2 | maths | 11 | 337 | 0 | 10 |
 | 3 | english | 9 | 33 | 0 | 9 |
 | 3 | evs | 12 | 29 | 0 | 12 |
 | 3 | hindi | 9 | 49 | 1 | 9 |
-| 3 | maths | 13 | 149 | 0 | 13 |
+| 3 | maths | 13 | 2587 | 0 | 7 |
 | 4 | english | 10 | 32 | 1 | 10 |
 | 4 | evs | 12 | 28 | 0 | 12 |
 | 4 | hindi | 9 | 38 | 0 | 9 |
-| 4 | maths | 14 | 145 | 1 | 14 |
+| 4 | maths | 14 | 3060 | 1 | 8 |
 | 5 | english | 10 | 34 | 0 | 10 |
 | 5 | evs | 14 | 36 | 0 | 14 |
 | 5 | hindi | 9 | 28 | 1 | 9 |
-| 5 | maths | 13 | 166 | 0 | 13 |
+| 5 | maths | 13 | 2578 | 0 | 9 |
 | 6 | english | 11 | 35 | 0 | 11 |
 | 6 | hindi | 10 | 57 | 1 | 10 |
-| 6 | maths | 15 | 0 | 15 | 15 |
+| 6 | maths | 15 | 565 | 13 | 13 |
 | 6 | science | 16 | 0 | 16 | 16 |
 | 6 | social | 16 | 0 | 16 | 16 |
 | 7 | english | 12 | 38 | 0 | 12 |
 | 7 | hindi | 11 | 64 | 1 | 11 |
-| 7 | maths | 15 | 91 | 1 | 15 |
+| 7 | maths | 15 | 4994 | 0 | 4 |
 | 7 | science | 15 | 45 | 3 | 15 |
 | 7 | social | 19 | 48 | 3 | 19 |
 | 8 | english | 13 | 29 | 2 | 13 |
 | 8 | hindi | 12 | 76 | 1 | 12 |
-| 8 | maths | 14 | 773 | 0 | 13 |
+| 8 | maths | 14 | 2471 | 0 | 7 |
 | 8 | science | 17 | 40 | 3 | 17 |
 | 8 | social | 16 | 51 | 0 | 16 |
 | 9 | english | 11 | 27 | 1 | 11 |
 | 9 | hindi | 9 | 53 | 2 | 9 |
-| 9 | maths | 15 | 1113 | 0 | 12 |
+| 9 | maths | 15 | 1852 | 0 | 11 |
 | 9 | science | 12 | 3979 | 0 | 7 |
 | 9 | social | 20 | 43 | 2 | 20 |
 | 10 | english | 10 | 33 | 0 | 10 |
 | 10 | hindi | 11 | 73 | 2 | 11 |
-| 10 | maths | 16 | 3770 | 0 | 9 |
+| 10 | maths | 16 | 5397 | 0 | 7 |
 | 10 | science | 24 | 1839 | 1 | 21 |
 | 10 | social | 22 | 0 | 22 | 22 |
-topics with no row: 128 of 576
+topics with no row: 125 of 576
